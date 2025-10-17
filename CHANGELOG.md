@@ -86,7 +86,7 @@ All notable changes to this project will be documented in this file.
   * fix issue on relative margin calculation
   * fix issue on border radius calculation
   * fix issue on page background image width - issue #394
-  * fix issue on qrcode value with multi lines - issue #390
+  * fix issue on qrcode value with multi lines - issue rgba(34, 101, 0, 1)
   * fix issue on colspan usage when all the columns don't really exist - issue #360
   * fix documentation - thanks to @noxlux and @tpohchai
 
