@@ -67,6 +67,14 @@ class Html2PdfTest extends AbstractTest
         $object = $this->getObject();
         $object->writeHTML('<div><div style="background-image: url(phar://test.com/php.phar)" /></div>');
     }
+
+    public function testCertificateWithNullByteIsIgnored()
+    {
+        $object = $this->getObject();
+        $object->writeHTML('<cert src="/tmp/test' . "\0" . '.crt" privkey="/tmp/test' . "\0" . '.key">Hello</cert>');
+
+        $this->assertStringStartsWith('%PDF', $object->output('test.pdf', 'S'));
+    }
 }
 
 class testTag extends AbstractTag

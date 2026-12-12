@@ -179,8 +179,6 @@ class Html2Pdf
      * @param string  $encoding    charset encoding; default is UTF-8
      * @param array   $margins     Default margins (left, top, right, bottom)
      * @param false|int $pdfa        If TRUE set the document to PDF/A mode.
-     *
-     * @return Html2Pdf
      */
     public function __construct(
         $orientation = 'P',
@@ -245,8 +243,6 @@ class Html2Pdf
 
         $this->addExtension(new Core\HtmlExtension());
         $this->addExtension(new Core\SvgExtension($this->svgDrawer));
-
-        return $this;
     }
 
     /**
@@ -5845,14 +5841,14 @@ class Html2Pdf
         // set certificate file
         $certificate = (string) $param['src'];
         $this->security->checkValidPath($certificate);
-        if(!file_exists($certificate)) {
+        if (!$this->isExistingFile($certificate)) {
             return true;
         }
 
         // Set private key
         $privkey = (string) $param['privkey'];
         $this->security->checkValidPath($privkey);
-        if(strlen($privkey)==0 || !file_exists($privkey)) {
+        if (!$this->isExistingFile($privkey)) {
             $privkey = $certificate;
         }
 
@@ -5894,6 +5890,19 @@ class Html2Pdf
         // nothing to do here
 
         return true;
+    }
+
+    /**
+     * Check that a path is an existing file, a path with a null byte being considered as missing
+     */
+    protected function isExistingFile(string $path): bool
+    {
+        // file_exists() throws a ValueError on a null byte since PHP 8.6
+        if (str_contains($path, "\0")) {
+            return false;
+        }
+
+        return file_exists($path);
     }
 
     /**

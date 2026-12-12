@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
   * bump tecnickcom/tcpdf from ^6.8 to ^6.11, for PHP 8.5 compatibility
   * bump phpunit/phpunit from ^5.0 || ^9.0 to ^12.0, and remove the PHPUnit compatibility layers of the tests
   * remove an old workaround for PHP 5.1.6
+  * fix PHP 8.6 deprecation: the Html2Pdf constructor no longer returns a value
+  * fix PHP 8.6 ValueError on a certificate path containing a null byte: the certificate is ignored, as before
+  * use an empty escape character to read the locale CSV files
 
 ## [5.3.3](https://github.com/spipu/html2pdf/compare/v5.3.2...v5.3.3) - 2025-06-08
 
