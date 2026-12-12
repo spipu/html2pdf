@@ -7,7 +7,7 @@
  *
  * @package   Html2pdf
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
- * @copyright 2025 Laurent MINGUET
+ * @copyright 2008-2026 Laurent MINGUET
  */
 
 namespace Spipu\Html2Pdf\Parsing;

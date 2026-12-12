@@ -46,4 +46,4 @@ For questions and bug reports, please use the GitHub issues page.
 
 This program is distributed under the OSL License. For more information see the [./LICENSE.md](./LICENSE.md) file.
 
-Copyright 2008-2025 by Laurent Minguet
+Copyright 2008-2026 by Laurent Minguet
