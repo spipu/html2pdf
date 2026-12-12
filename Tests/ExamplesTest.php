@@ -110,6 +110,16 @@ class ExamplesTest extends TestCase
     }
 
     /**
+     * test: example00
+     *
+     * @return void
+     */
+    public function testExample00(): void
+    {
+        $this->launchExample('example00');
+    }
+
+    /**
      * test: example01
      *
      * @return void
