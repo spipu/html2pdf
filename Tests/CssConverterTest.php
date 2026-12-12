@@ -3,7 +3,7 @@
 namespace Spipu\Html2Pdf\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\CssConverterTestCase;
+use Spipu\Html2Pdf\Tests\TestCase\CssConverterTestCase;
 
 /**
  * Class CssConverterTest
@@ -16,7 +16,7 @@ class CssConverterTest extends CssConverterTestCase
      * @param array  $expected
      */
     #[DataProvider('convertToMMProvider')]
-    public function testConvertToMM($css, $old, $expected)
+    public function testConvertToMM($css, $old, $expected): void
     {
         $result = $this->cssConverter->convertToMM($css, $old);
 
@@ -41,7 +41,7 @@ class CssConverterTest extends CssConverterTestCase
      * @param array  $expected
      */
     #[DataProvider('convertToRadiusProvider')]
-    public function testConvertToRadius($css, $expected)
+    public function testConvertToRadius($css, $expected): void
     {
         $result = $this->cssConverter->convertToRadius($css);
 
@@ -69,7 +69,7 @@ class CssConverterTest extends CssConverterTestCase
      * @param array   $expectedColor
      */
     #[DataProvider('convertToColorProvider')]
-    public function testConvertToColor($css, $expectedRes, $expectedColor)
+    public function testConvertToColor($css, $expectedRes, $expectedColor): void
     {
         $res = true;
         $resultColor = $this->cssConverter->convertToColor($css, $res);

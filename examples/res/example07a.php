@@ -50,7 +50,7 @@ td    { vertical-align: top; }
     <table cellspacing="0" style="width: 100%; text-align: left;font-size: 10pt">
         <tr>
             <td style="width:50%;"></td>
-            <td style="width:50%; ">Spipu Ville, le <?php echo date('d/m/Y'); ?></td>
+            <td style="width:50%; ">Spipu Ville, le <?php echo $documentDate->format('d/m/Y'); ?></td>
         </tr>
     </table>
     <br>
@@ -85,16 +85,23 @@ td    { vertical-align: top; }
         </thead>
         <tbody>
 <?php
-    $nb = rand(5, 11);
-    $produits = array();
+    // product number, name, quantity, unit price, quantity taken back
+    $produits = [
+        [100001, "le produit n°1", 1, 1.00, 0],
+        [104523, "le produit n°12", 3, 24.90, 1],
+        [218764, "le produit n°27", 1, 99.00, 1],
+        [305981, "le produit n°35", 12, 4.75, 5],
+        [529870, "le produit n°53", 2, 89.99, 2],
+        [631045, "le produit n°66", 20, 0.95, 8],
+        [640210, "l'accessoire « spécial » n°7", 7, 13.33, 3],
+        [742318, "le produit n°71", 15, 99.99, 15],
+        [856902, "le produit n°89", 9, 7.05, 4],
+        [999999, "le produit n°100", 20, 99.99, 20],
+    ];
     $total = 0;
-    for ($k=0; $k<$nb; $k++) {
-        $num = rand(100000, 999999);
-        $nom = "le produit n°".rand(1, 100);
-        $qua = rand(1, 20);
-        $prix = rand(100, 9999)/100.;
+    foreach ($produits as $produit) {
+        [$num, $nom, $qua, $prix] = $produit;
         $total+= $prix*$qua;
-        $produits[] = array($num, $nom, $qua, $prix, rand(0, $qua));
 ?>
             <tr>
                 <td><?php echo $num; ?></td>

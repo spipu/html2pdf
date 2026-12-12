@@ -1,6 +1,6 @@
 <?php
 
-namespace Spipu\Html2Pdf\Tests\CrossVersionCompatibility;
+namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Html2Pdf;

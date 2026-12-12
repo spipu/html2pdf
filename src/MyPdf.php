@@ -12,13 +12,17 @@
 
 namespace Spipu\Html2Pdf;
 
+use DateTimeImmutable;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Parsing\Marker;
 use TCPDF;
 
 class MyPdf extends TCPDF
 {
-    protected $_footerParam = array();
-    protected $_transf      = array();
+    protected DateTimeImmutable $generationDateTime;
+    protected Marker $marker;
+    protected $_footerParam = [];
+    protected $_transf      = [];
     protected $_myLastPageGroup = null;
     protected $_myLastPageGroupNb = 0;
 
@@ -91,6 +95,33 @@ class MyPdf extends TCPDF
     }
 
     /**
+     * Set the generation date and time of the document,
+     * also used for the creation and modification dates of the PDF metadata
+     */
+    public function setGenerationDateTime(DateTimeImmutable $dateTime): void
+    {
+        $this->generationDateTime = $dateTime;
+        $this->setDocCreationTimestamp($dateTime->getTimestamp());
+        $this->setDocModificationTimestamp($dateTime->getTimestamp());
+    }
+
+    /**
+     * Get the generation date and time of the document
+     */
+    public function getGenerationDateTime(): DateTimeImmutable
+    {
+        return $this->generationDateTime;
+    }
+
+    /**
+     * Set the markers to replace in the automatic footer
+     */
+    public function setMarker(Marker $marker): void
+    {
+        $this->marker = $marker;
+    }
+
+    /**
      * This function is call automatically by TCPDF at the end of a page
      * It takes no parameters
      *
@@ -118,16 +149,11 @@ class MyPdf extends TCPDF
 
         if (strlen($txt)>0) {
             // replace some values
-            $toReplace = array(
-                '[[date_d]]'  => date('d'),
-                '[[date_m]]'  => date('m'),
-                '[[date_y]]'  => date('Y'),
-                '[[date_h]]'  => date('H'),
-                '[[date_i]]'  => date('i'),
-                '[[date_s]]'  => date('s'),
+            $txt = $this->marker->replace($txt);
+            $toReplace = [
                 '[[page_cu]]' => $this->getMyNumPage(),
                 '[[page_nb]]' => $this->getMyAliasNbPages(),
-            );
+            ];
             $txt = str_replace(array_keys($toReplace), array_values($toReplace), $txt);
 
             // draw the footer

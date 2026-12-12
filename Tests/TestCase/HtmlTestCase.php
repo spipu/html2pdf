@@ -10,10 +10,11 @@
  * @copyright 2025 Laurent MINGUET
  */
 
-namespace Spipu\Html2Pdf\Tests\CrossVersionCompatibility;
+namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Parsing\Html;
+use Spipu\Html2Pdf\Parsing\Marker;
 
 abstract class HtmlTestCase extends TestCase
 {
@@ -30,6 +31,6 @@ abstract class HtmlTestCase extends TestCase
             ->method('prepareTxt')
             ->willReturnCallback([$this, 'mockPrepareTxt']);
 
-        $this->object = new Html($textParser);
+        $this->object = new Html($textParser, new Marker());
     }
 }

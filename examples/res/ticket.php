@@ -1,7 +1,9 @@
 <?php
-    $num = 'CMD01-'.date('ymd');
+    // last second of the signed 32-bit Unix timestamp: 2038-01-19 03:14:07 UTC
+    $purchaseDate = new DateTimeImmutable('@2147483647');
+    $num = 'CMD01-'.$purchaseDate->format('ymd');
     $nom = 'DUPONT Alphonse';
-    $date = '31/12/'.date('Y');
+    $date = '31/12/'.$purchaseDate->format('Y');
 ?>
 <style type="text/css">
 <!--
@@ -26,7 +28,7 @@
                         <b>1</b> place <b>plein tarif</b><br>
                         Prix unitaire TTC : <b>45,00&euro;</b><br>
                         N° commande : <b><?php echo $num; ?></b><br>
-                        Date d'achat : <b><?php echo date('d/m/Y à H:i:s'); ?></b><br>
+                        Date d'achat : <b><?php echo $purchaseDate->format('d/m/Y'); ?> à <?php echo $purchaseDate->format('H:i:s'); ?></b><br>
                     </div>
                     <h1>Billet soirée spécial Html2Pdf</h1>
                     &nbsp;&nbsp;&nbsp;&nbsp;<b>Valable le <?php echo $date; ?> à 20h30</b><br>

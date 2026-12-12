@@ -60,7 +60,7 @@ backimgx | center | x position of the image on the page background: left / cente
 backimgy | middle | y position of the image on the page background: top / middle / bottom / value with unit (mm, px, pt, % )
 backimgw | 100% | width on the image on the page background: value with unit (mm, px, pt, % )
 
-You can add a light footer by using the attribute footer. It takes coma-separated values:
+You can add a light footer by using the attribute footer. It takes semicolon-separated values, for example `footer="date;time;page"`:
 
 Value| Description
 -----|-------------
@@ -68,6 +68,8 @@ page | display the current page
 date | display the generation date
 time | display the generation time
 form | display a disclamer about form compatibility
+
+The date and time can be fixed with the `setGenerationDateTime` method (see [Useful Methods](./methods.md)).
 
 ### explanation
 
@@ -88,7 +90,7 @@ It is possible to reuse the layout of the previous tag page using property pages
 
 ## Page Header tag
 
-Its allows you to use complex HTML as the header of the current page.
+It allows you to use complex HTML as the header of the current page.
 
 Its definition must necessarily be located just after the opening of the `<page>` tag.
 
@@ -96,17 +98,17 @@ It can contain any valid HTML.
 
 It is **REQUIRED** to specify the top margin, using the `backtop` attribute on the `<page>` tag. 
 
-You can use ̀`css` and `class` attribute on this specific tag.
+You can use `css` and `class` attribute on this specific tag.
 
 ## Page Footer tag
 
-Its allows you to use complex HTML as the header of the current page.
+It allows you to use complex HTML as the footer of the current page.
 
 Its definition must necessarily be located just after the opening of the `<page>` tag.
 
 It can contain any valid HTML.
 
-It is **REQUIRED** to specify the top margin, using the `backtop` attribute on the `<page>` tag.
+It is **REQUIRED** to specify the bottom margin, using the `backbottom` attribute on the `<page>` tag.
 
 You can use `css` and `class` attribute on this specific tag.
 
@@ -128,7 +130,7 @@ Here's a little explanation of different margins:
 ```
 
 ```php
-$pdf = new \Spipu\Html2Pdf\Html2Pdf('P','A4','en', false, 'UTF-8', array(mL, mT, mR, mB)); 
+$pdf = new \Spipu\Html2Pdf\Html2Pdf('P','A4','en', false, 'UTF-8', [mL, mT, mR, mB]); 
 $pdf->writeHTML($htmlContent); 
 $pdf->Output(); 
 ```

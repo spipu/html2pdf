@@ -53,6 +53,41 @@ You can specify your own debugger. It must implement `\Spipu\Html2Pdf\Debug\Debu
 $debug = new \Spipu\Html2Pdf\Debug\Debug();
 $html2pdf->setModeDebug($debug);
 ```
+## Generation Date and Time
+
+The generation date and time is used by:
+
+  * the automatic footer of the pages (attribute `footer` of the `page` tag)
+  * the date markers `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]` (see [Markers](#markers))
+  * the creation and modification dates of the PDF metadata
+
+By default, it is the date and time of the creation of the Html2Pdf object. You can use a fixed date and time with the following method:
+
+```php
+$html2pdf->setGenerationDateTime(new \DateTimeImmutable('2026-01-15 14:35:20'));
+```
+
+This method must be called before any call to `writeHTML()`: the markers are replaced when the HTML is written.
+
+The footer and the markers display the date and time in the timezone of the given object. The PDF metadata use the default timezone of PHP: it is the same moment, possibly written with another offset.
+
+The current value can be read with `getGenerationDateTime()`.
+
+## Markers
+
+Markers `[[code]]` are replaced in the HTML and in the automatic footer:
+
+  * `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]`: the generation date and time
+  * `[[page_cu]]`, `[[page_nb]]`: the current page and the number of pages
+
+You can add your own markers with the following method, before calling `writeHTML()`:
+
+```php
+$html2pdf->getMarker()->addMarker('client', 'Dupont');
+```
+
+The HTML `Client: [[client]]` is then written `Client: Dupont`.
+
 ## Version
 
 You can get the current Html2Pdf version with the following methods:

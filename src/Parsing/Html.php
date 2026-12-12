@@ -20,38 +20,27 @@ class Html
 {
     const HTML_TAB = '        ';
 
-    /**
-     * @var TagParser
-     */
-    protected $tagParser;
-
-    /**
-     * @var TextParser
-     */
-    protected $textParser;
+    protected TagParser $tagParser;
+    protected TextParser $textParser;
+    protected Marker $marker;
 
     /**
      * are we in a pre ?
-     * @var boolean
      */
-    protected $tagPreIn = false;
+    protected bool $tagPreIn = false;
 
     /**
      * parsed HTML code
      * @var Node[]
      */
-    public $code = array();
+    public array $code = [];
 
-    /**
-     * main constructor
-     *
-     * @param TextParser $textParser
-     */
-    public function __construct(TextParser $textParser)
+    public function __construct(TextParser $textParser, Marker $marker)
     {
         $this->textParser = $textParser;
         $this->tagParser = new TagParser($this->textParser);
-        $this->code  = array();
+        $this->marker = $marker;
+        $this->code  = [];
     }
 
     /**
@@ -422,16 +411,7 @@ class Html
             $html = $this->getHtmlFromRealPage($html);
         }
 
-        // replace some constants
-        $html = str_replace('[[date_y]]', date('Y'), $html);
-        $html = str_replace('[[date_m]]', date('m'), $html);
-        $html = str_replace('[[date_d]]', date('d'), $html);
-
-        $html = str_replace('[[date_h]]', date('H'), $html);
-        $html = str_replace('[[date_i]]', date('i'), $html);
-        $html = str_replace('[[date_s]]', date('s'), $html);
-
-        return $html;
+        return $this->marker->replace($html);
     }
 
     /**

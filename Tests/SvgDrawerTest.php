@@ -4,7 +4,7 @@ namespace Spipu\Html2Pdf\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\SvgDrawerTestCase;
+use Spipu\Html2Pdf\Tests\TestCase\SvgDrawerTestCase;
 
 /**
  * Class SvgDrawerTest
@@ -14,7 +14,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
     /**
      * Test IsDrawing Exception
      */
-    public function testIsDrawingException()
+    public function testIsDrawingException(): void
     {
         $this->expectException(HtmlParsingException::class);
         $properties = [
@@ -31,7 +31,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
     /**
      * Test IsDrawing
      */
-    public function testIsDrawingOk()
+    public function testIsDrawingOk(): void
     {
         $properties = [
             'x' => 0,
@@ -50,7 +50,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
     /**
      * Test properties
      */
-    public function testProperties()
+    public function testProperties(): void
     {
         $properties = [
             'x' => 1,
@@ -74,7 +74,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
      * @param mixed  $expected
      */
     #[DataProvider('transformProvider')]
-    public function testTransform($transform, $expected)
+    public function testTransform($transform, $expected): void
     {
         $properties = [
             'x' => 0,

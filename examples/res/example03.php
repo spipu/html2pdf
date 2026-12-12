@@ -4,7 +4,7 @@
             <tr>
                 <td style="text-align: left;    width: 33%">html2pdf</td>
                 <td style="text-align: center;    width: 34%">Test d'header</td>
-                <td style="text-align: right;    width: 33%"><?php echo date('d/m/Y'); ?></td>
+                <td style="text-align: right;    width: 33%">Spipu</td>
             </tr>
         </table>
     </page_header>

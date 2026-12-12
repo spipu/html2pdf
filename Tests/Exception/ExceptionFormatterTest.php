@@ -17,7 +17,7 @@ use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
-use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\ExceptionFormatterTestCase;
+use Spipu\Html2Pdf\Tests\TestCase\ExceptionFormatterTestCase;
 
 /**
  * Class ExceptionFormaterTest
@@ -27,7 +27,7 @@ class ExceptionFormatterTest extends ExceptionFormatterTestCase
     /**
      * Test the formatter / generic exception
      */
-    public function testGeneric()
+    public function testGeneric(): void
     {
         $exception = new Html2PdfException('My Message');
         $formatter = new ExceptionFormatter($exception);
@@ -46,7 +46,7 @@ class ExceptionFormatterTest extends ExceptionFormatterTestCase
     /**
      * Test the formatter / parsing exception
      */
-    public function testParsing()
+    public function testParsing(): void
     {
         $exception = new HtmlParsingException('My Message');
         $exception->setInvalidTag('my_tag');
@@ -70,7 +70,7 @@ class ExceptionFormatterTest extends ExceptionFormatterTestCase
     /**
      * Test the formatter / image exception
      */
-    public function testImage()
+    public function testImage(): void
     {
         $exception = new ImageException('My Message');
         $exception->setImage('my_image.png');
@@ -92,7 +92,7 @@ class ExceptionFormatterTest extends ExceptionFormatterTestCase
     /**
      * Test the formatter / long sentence exception
      */
-    public function testLongSentence()
+    public function testLongSentence(): void
     {
         $exception = new LongSentenceException('My Message');
         $exception->setSentence('my sentence');

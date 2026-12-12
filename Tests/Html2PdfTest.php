@@ -10,7 +10,7 @@ use Spipu\Html2Pdf\Tag\AbstractTag;
  */
 class Html2PdfTest extends AbstractTest
 {
-    public function testExtensionTag()
+    public function testExtensionTag(): void
     {
         $tag = new testTag();
 
@@ -26,7 +26,7 @@ class Html2PdfTest extends AbstractTest
         $this->assertTrue(true);
     }
 
-    public function testSecurityGoodImg()
+    public function testSecurityGoodImg(): void
     {
         $object = $this->getObject();
         $object->getSecurityService()->addAllowedHost('www.spipu.net');
@@ -39,7 +39,7 @@ class Html2PdfTest extends AbstractTest
         $this->assertTrue(true);
     }
 
-    public function testSecurityGoodBackground()
+    public function testSecurityGoodBackground(): void
     {
         $object = $this->getObject();
         $object->getSecurityService()->addAllowedHost('www.spipu.net');
@@ -52,7 +52,7 @@ class Html2PdfTest extends AbstractTest
         $this->assertTrue(true);
     }
 
-    public function testSecurityKoImg()
+    public function testSecurityKoImg(): void
     {
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
@@ -60,7 +60,7 @@ class Html2PdfTest extends AbstractTest
         $object->writeHTML('<div><img src="phar://test.com/php.phar" alt="" /></div>');
     }
 
-    public function testSecurityKoBackground()
+    public function testSecurityKoBackground(): void
     {
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
@@ -68,12 +68,22 @@ class Html2PdfTest extends AbstractTest
         $object->writeHTML('<div><div style="background-image: url(phar://test.com/php.phar)" /></div>');
     }
 
-    public function testCertificateWithNullByteIsIgnored()
+    public function testCertificateWithNullByteIsIgnored(): void
     {
         $object = $this->getObject();
         $object->writeHTML('<cert src="/tmp/test' . "\0" . '.crt" privkey="/tmp/test' . "\0" . '.key">Hello</cert>');
 
         $this->assertStringStartsWith('%PDF', $object->output('test.pdf', 'S'));
+    }
+
+    public function testCustomMarker(): void
+    {
+        $object = $this->getObject();
+        $object->pdf->setCompression(false);
+        $object->getMarker()->addMarker('client', 'Dupont');
+        $object->writeHTML('<page>Client: [[client]]</page>');
+
+        $this->assertStringContainsString('Client: Dupont', $object->output('test.pdf', 'S'));
     }
 }
 

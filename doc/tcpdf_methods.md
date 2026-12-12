@@ -57,6 +57,6 @@ $permissions | | the set of permissions (specify the ones you want to block):<ul
 $userPass | | user password. Empty by default.
 $ownerPass | null | owner password. If not specified, a random value is used.
 $mode | 0 | encryption strength: 0 = RC4 40 bit; 1 = RC4 128 bit; 2 = AES 128 bit; 3 = AES 256 bit.
-$pubkeys | null| array of recipients containing public-key certificates ('c') and permissions ('p'). For example: array(array('c' => 'file://../examples/data/cert/tcpdf.crt', 'p' => array('print')))
+$pubkeys | null| array of recipients containing public-key certificates ('c') and permissions ('p'). For example: [['c' => 'file://../examples/data/cert/tcpdf.crt', 'p' => ['print']]]
 
 [back](./README.md)

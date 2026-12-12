@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-12
+## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-xx-xx
 
   * bump supported php version from **7.2 -> 8.4** to **8.3 -> 8.6**
   * bump tecnickcom/tcpdf from ^6.8 to ^6.11, for PHP 8.5 compatibility
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
   * fix PHP 8.6 deprecation: the Html2Pdf constructor no longer returns a value
   * fix PHP 8.6 ValueError on a certificate path containing a null byte: the certificate is ignored, as before
   * use an empty escape character to read the locale CSV files
+  * add `setGenerationDateTime` method, to fix the date and time used by the automatic footer, the `[[date_*]]` markers and the PDF metadata
+  * add `getMarker` method, to add custom `[[code]]` markers to the HTML
+  * `writeHTML` and `previewHTML` require a string
+  * use fixed data in the examples 07 and ticket, remove the version and the copyright year from the example about, the date from the example 03 and the copyright year from the example 10, to get the same result at each generation
 
 ## [5.3.3](https://github.com/spipu/html2pdf/compare/v5.3.2...v5.3.3) - 2025-06-08
 

@@ -12,6 +12,7 @@
 
 namespace Spipu\Html2Pdf;
 
+use DateTimeImmutable;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
@@ -20,6 +21,7 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Extension\Core;
 use Spipu\Html2Pdf\Extension\ExtensionInterface;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
+use Spipu\Html2Pdf\Parsing\Marker;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
@@ -70,6 +72,8 @@ class Html2Pdf
      * @var SvgDrawer
      */
     private $svgDrawer;
+
+    private Marker $marker;
 
     /**
      * @var SecurityInterface
@@ -186,7 +190,7 @@ class Html2Pdf
         $lang = 'fr',
         $unicode = true,
         $encoding = 'UTF-8',
-        $margins = array(5, 5, 5, 8),
+        $margins = [5, 5, 5, 8],
         $pdfa = false
     ) {
         // init the page number
@@ -205,7 +209,10 @@ class Html2Pdf
         Locale::load($this->_langue);
 
         $this->security = new Security();
+        $this->marker = new Marker();
         $this->pdf = new MyPdf($orientation, 'mm', $format, $unicode, $encoding, false, $pdfa);
+        $this->pdf->setMarker($this->marker);
+        $this->setGenerationDateTime(new DateTimeImmutable());
 
         $this->cssConverter = new CssConverter();
         $textParser = new TextParser($encoding);
@@ -217,7 +224,7 @@ class Html2Pdf
             $this->security
         );
         $this->parsingCss->fontSet();
-        $this->_defList = array();
+        $this->_defList = [];
 
         // init some tests
         $this->setTestTdInOnePage(true);
@@ -228,16 +235,16 @@ class Html2Pdf
 
         $this->lexer = new HtmlLexer();
         // init the HTML parsing object
-        $this->parsingHtml = new Parsing\Html($textParser);
+        $this->parsingHtml = new Parsing\Html($textParser, $this->marker);
         $this->_subHtml = null;
         $this->_subPart = false;
 
         $this->setDefaultMargins($margins);
         $this->setMargins();
-        $this->_marges = array();
+        $this->_marges = [];
 
         // init the form's fields
-        $this->_lstField = array();
+        $this->_lstField = [];
 
         $this->svgDrawer = new SvgDrawer($this->pdf, $this->cssConverter);
 
@@ -327,6 +334,34 @@ class Html2Pdf
     public function getSentenceMaxLines()
     {
         return $this->_sentenceMaxLines;
+    }
+
+    /**
+     * Set the generation date and time of the document, used by the automatic footer, the [[date_*]] markers
+     * of the HTML and the PDF metadata ; to call before writeHTML()
+     */
+    public function setGenerationDateTime(DateTimeImmutable $dateTime): self
+    {
+        $this->pdf->setGenerationDateTime($dateTime);
+        $this->marker->setCurrentDate($dateTime);
+
+        return $this;
+    }
+
+    /**
+     * Get the generation date and time of the document, the creation date and time of this object by default
+     */
+    public function getGenerationDateTime(): DateTimeImmutable
+    {
+        return $this->pdf->getGenerationDateTime();
+    }
+
+    /**
+     * Get the markers [[code]] replaced in the HTML and in the automatic footer
+     */
+    public function getMarker(): Marker
+    {
+        return $this->marker;
     }
 
     /**
@@ -618,11 +653,9 @@ class Html2Pdf
     /**
      * convert HTML to PDF
      *
-     * @param string $html
-     *
      * @return Html2Pdf
      */
-    public function writeHTML($html)
+    public function writeHTML(string $html)
     {
         $html = $this->parsingHtml->prepareHtml($html);
         $html = $this->parsingCss->extractStyle($html);
@@ -636,11 +669,9 @@ class Html2Pdf
     /**
      * Preview the HTML before conversion
      *
-     * @param string $html
-     *
      * @return void
      */
-    public function previewHTML($html)
+    public function previewHTML(string $html)
     {
         $html = $this->parsingHtml->prepareHtml($html);
 

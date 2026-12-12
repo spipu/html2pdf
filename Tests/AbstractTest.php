@@ -3,7 +3,7 @@
 namespace Spipu\Html2Pdf\Tests;
 
 use Spipu\Html2Pdf\Html2Pdf;
-use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\AbstractTestCase;
+use Spipu\Html2Pdf\Tests\TestCase\AbstractTestCase;
 
 /**
  * Class AbstractTest

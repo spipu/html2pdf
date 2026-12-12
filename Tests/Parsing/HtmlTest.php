@@ -12,7 +12,7 @@
 
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
-use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\HtmlTestCase;
+use Spipu\Html2Pdf\Tests\TestCase\HtmlTestCase;
 
 /**
  * Class HtmlTest
@@ -34,7 +34,7 @@ class HtmlTest extends HtmlTestCase
     /**
      * Test the prepareHtml method
      */
-    public function testPrepareHtml()
+    public function testPrepareHtml(): void
     {
         $result = $this->object->prepareHtml('Hello [[date_y]]-[[date_m]]-[[date_d]] World');
         $this->assertSame('Hello '.date('Y-m-d').' World', $result);
