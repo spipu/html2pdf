@@ -13,6 +13,7 @@
 namespace Spipu\Html2Pdf\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Spipu\Html2Pdf\Tests\TestCase\AbstractTestCase;
 
 /**
  * Class ExamplesTest
@@ -53,6 +54,16 @@ class ExamplesTest extends TestCase
         $regexp = '/\$html2pdf->output\(([^\)]*)\);/';
         $replace = 'return $html2pdf->output(\'test.pdf\', \'S\');';
         $content = preg_replace($regexp, $replace, $content);
+
+        // fixed generation date and time, set just after the creation of the Html2Pdf object
+        $content = preg_replace(
+            '/(\$html2pdf\s*=\s*new Html2Pdf\([^;]*\);)/',
+            '$1 $html2pdf->setGenerationDateTime(new \DateTimeImmutable(\'' . AbstractTestCase::GENERATION_DATE_TIME . '\'));',
+            $content,
+            -1,
+            $count
+        );
+        $this->assertSame(1, $count, 'The example must create the Html2Pdf object once');
 
         // TCPDF draws the QR code masks with rand(): a fixed seed gives the same PDF at each run
         mt_srand(42);

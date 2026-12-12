@@ -64,7 +64,7 @@ The generation date and time is used by:
 By default, it is the date and time of the creation of the Html2Pdf object. You can use a fixed date and time with the following method:
 
 ```php
-$html2pdf->setGenerationDateTime(new \DateTimeImmutable('2026-01-15 14:35:20'));
+$html2pdf->setGenerationDateTime(new \DateTimeImmutable('2027-07-14 12:45:30'));
 ```
 
 This method must be called before any call to `writeHTML()`: the markers are replaced when the HTML is written.

@@ -34,9 +34,9 @@ class MarkerTest extends TestCase
     {
         $marker = new Marker();
 
-        $this->assertSame($marker, $marker->setCurrentDate(new DateTimeImmutable('2026-01-15 14:35:20')));
+        $this->assertSame($marker, $marker->setCurrentDate(new DateTimeImmutable('2027-07-14 12:45:30')));
         $this->assertSame(
-            '15/01/2026 14:35:20',
+            '14/07/2027 12:45:30',
             $marker->replace('[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]')
         );
     }

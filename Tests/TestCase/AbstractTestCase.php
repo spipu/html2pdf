@@ -2,11 +2,17 @@
 
 namespace Spipu\Html2Pdf\Tests\TestCase;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Html2Pdf;
 
 abstract class AbstractTestCase extends TestCase
 {
+    /**
+     * Fixed generation date and time of the documents built by the tests: the same PDF at each run
+     */
+    public const GENERATION_DATE_TIME = '2027-07-14 12:45:30';
+
     /**
      * @var Html2Pdf
      */
@@ -19,6 +25,7 @@ abstract class AbstractTestCase extends TestCase
     {
         $this->html2pdf = new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', [0, 0, 0, 0]);
         $this->html2pdf->pdf->SetTitle('PhpUnit Test');
+        $this->html2pdf->setGenerationDateTime(new DateTimeImmutable(self::GENERATION_DATE_TIME));
     }
 
     /**
