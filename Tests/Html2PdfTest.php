@@ -14,9 +14,9 @@ class Html2PdfTest extends AbstractTest
     {
         $tag = new testTag();
 
-        $extension = $this->createMock('Spipu\Html2Pdf\Extension\ExtensionInterface');
-        $extension->expects($this->any())->method('getName')->willReturn('test');
-        $extension->expects($this->any())->method('getTags')->willReturn(array($tag));
+        $extension = $this->createStub('Spipu\Html2Pdf\Extension\ExtensionInterface');
+        $extension->method('getName')->willReturn('test');
+        $extension->method('getTags')->willReturn(array($tag));
 
         $object = $this->getObject();
 
@@ -55,7 +55,7 @@ class Html2PdfTest extends AbstractTest
     public function testSecurityKoImg()
     {
         $this->expectException(HtmlParsingException::class);
-        $this->expectExceptionMessage('Unauthorized path scheme', HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path scheme');
         $object = $this->getObject();
         $object->writeHTML('<div><img src="phar://test.com/php.phar" alt="" /></div>');
     }
@@ -63,7 +63,7 @@ class Html2PdfTest extends AbstractTest
     public function testSecurityKoBackground()
     {
         $this->expectException(HtmlParsingException::class);
-        $this->expectExceptionMessage('Unauthorized path scheme', HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path scheme');
         $object = $this->getObject();
         $object->writeHTML('<div><div style="background-image: url(phar://test.com/php.phar)" /></div>');
     }

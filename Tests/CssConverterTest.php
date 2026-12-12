@@ -2,6 +2,7 @@
 
 namespace Spipu\Html2Pdf\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\CssConverterTestCase;
 
 /**
@@ -13,9 +14,8 @@ class CssConverterTest extends CssConverterTestCase
      * @param string $css
      * @param string $old
      * @param array  $expected
-     *
-     * @dataProvider convertToMMProvider
      */
+    #[DataProvider('convertToMMProvider')]
     public function testConvertToMM($css, $old, $expected)
     {
         $result = $this->cssConverter->convertToMM($css, $old);
@@ -23,7 +23,7 @@ class CssConverterTest extends CssConverterTestCase
         $this->assertEquals($expected, $result);
     }
 
-    public function convertToMMProvider()
+    public static function convertToMMProvider()
     {
         return array(
             array('100mm', null, 100),
@@ -39,9 +39,8 @@ class CssConverterTest extends CssConverterTestCase
     /**
      * @param string $css
      * @param array  $expected
-     *
-     * @dataProvider convertToRadiusProvider
      */
+    #[DataProvider('convertToRadiusProvider')]
     public function testConvertToRadius($css, $expected)
     {
         $result = $this->cssConverter->convertToRadius($css);
@@ -53,7 +52,7 @@ class CssConverterTest extends CssConverterTestCase
         }
     }
 
-    public function convertToRadiusProvider()
+    public static function convertToRadiusProvider()
     {
         return array(
             array('100mm',           array(100)),
@@ -68,9 +67,8 @@ class CssConverterTest extends CssConverterTestCase
      * @param string  $css
      * @param boolean $expectedRes
      * @param array   $expectedColor
-     *
-     * @dataProvider convertToColorProvider
      */
+    #[DataProvider('convertToColorProvider')]
     public function testConvertToColor($css, $expectedRes, $expectedColor)
     {
         $res = true;
@@ -88,7 +86,7 @@ class CssConverterTest extends CssConverterTestCase
         }
     }
 
-    public function convertToColorProvider()
+    public static function convertToColorProvider()
     {
         return array(
             array('transparent',              true,  array(null, null, null)),

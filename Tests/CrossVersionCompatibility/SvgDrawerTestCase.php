@@ -2,12 +2,23 @@
 
 namespace Spipu\Html2Pdf\Tests\CrossVersionCompatibility;
 
-if (HTML2PDF_PHPUNIT_VERSION === 9) {
-    abstract class SvgDrawerTestCase extends \Spipu\Html2Pdf\Tests\CrossVersionCompatibility\PhpUnit9\SvgDrawerTestCase
+use PHPUnit\Framework\TestCase;
+use Spipu\Html2Pdf\CssConverter;
+use Spipu\Html2Pdf\SvgDrawer;
+
+abstract class SvgDrawerTestCase extends TestCase
+{
+    /**
+     * @var SvgDrawer
+     */
+    protected $svgDrawer;
+
+    public function setUp(): void
     {
-    }
-} else {
-    abstract class SvgDrawerTestCase extends \Spipu\Html2Pdf\Tests\CrossVersionCompatibility\PhpUnit5\SvgDrawerTestCase
-    {
+        $myPdf = $this->createStub('Spipu\Html2Pdf\MyPdf');
+
+        $cssConverter = new CssConverter();
+
+        $this->svgDrawer = new SvgDrawer($myPdf, $cssConverter);
     }
 }

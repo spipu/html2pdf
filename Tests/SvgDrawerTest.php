@@ -2,6 +2,7 @@
 
 namespace Spipu\Html2Pdf\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\SvgDrawerTestCase;
 
@@ -71,9 +72,8 @@ class SvgDrawerTest extends SvgDrawerTestCase
      *
      * @param mixed $transform
      * @param mixed  $expected
-     *
-     * @dataProvider transformProvider
      */
+    #[DataProvider('transformProvider')]
     public function testTransform($transform, $expected)
     {
         $properties = [
@@ -116,7 +116,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
      *
      * @return array
      */
-    public function transformProvider()
+    public static function transformProvider()
     {
         return array(
             array(

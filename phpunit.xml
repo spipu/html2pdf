@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-     xsi:noNamespaceSchemaLocation="http://schema.phpunit.de/4.1/phpunit.xsd"
-     bootstrap="./Tests/CrossVersionCompatibility/bootstrap.php"
+     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd"
+     bootstrap="./vendor/autoload.php"
+     cacheDirectory=".phpunit.cache"
      colors="true"
      backupGlobals="false"
-     backupStaticAttributes="false"
-     verbose="true"
+     backupStaticProperties="false"
 >
     <testsuites>
         <testsuite name="unit">
             <directory>Tests</directory>
+            <exclude>Tests/AbstractTest.php</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

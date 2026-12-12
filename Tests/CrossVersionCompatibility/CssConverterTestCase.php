@@ -2,12 +2,18 @@
 
 namespace Spipu\Html2Pdf\Tests\CrossVersionCompatibility;
 
-if (HTML2PDF_PHPUNIT_VERSION === 9) {
-    abstract class CssConverterTestCase extends \Spipu\Html2Pdf\Tests\CrossVersionCompatibility\PhpUnit9\CssConverterTestCase
+use PHPUnit\Framework\TestCase;
+use Spipu\Html2Pdf\CssConverter;
+
+abstract class CssConverterTestCase extends TestCase
+{
+    /**
+     * @var CssConverter
+     */
+    protected $cssConverter;
+
+    public function setUp(): void
     {
-    }
-} else {
-    abstract class CssConverterTestCase extends \Spipu\Html2Pdf\Tests\CrossVersionCompatibility\PhpUnit5\CssConverterTestCase
-    {
+        $this->cssConverter = new CssConverter();
     }
 }

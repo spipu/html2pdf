@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-12
+
+  * bump supported php version from **7.2 -> 8.4** to **8.3 -> 8.6**
+  * bump tecnickcom/tcpdf from ^6.8 to ^6.11, for PHP 8.5 compatibility
+  * bump phpunit/phpunit from ^5.0 || ^9.0 to ^12.0, and remove the PHPUnit compatibility layers of the tests
+  * remove an old workaround for PHP 5.1.6
+
 ## [5.3.3](https://github.com/spipu/html2pdf/compare/v5.3.2...v5.3.3) - 2025-06-08
 
   * improve the security service

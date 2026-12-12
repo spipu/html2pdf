@@ -258,8 +258,8 @@ class Html2Pdf
     {
         return array(
             'major'     => 5,
-            'minor'     => 3,
-            'revision'  => 3,
+            'minor'     => 4,
+            'revision'  => 0,
         );
     }
 
@@ -1182,9 +1182,6 @@ class Html2Pdf
         } else {
             $marge = $this->_margeLeft+$this->_margeRight;
         }
-
-        // BUGFIX : we have to call the method, because of a bug in php 5.1.6
-        self::$_subobj->pdf->getPage();
 
         // clone the sub object
         $subHtml = clone self::$_subobj;

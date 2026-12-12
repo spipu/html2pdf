@@ -32,7 +32,7 @@ class SecurityTest extends AbstractTest
     public function testBadScheme()
     {
         $this->expectException(HtmlParsingException::class);
-        $this->expectExceptionMessage('Unauthorized path scheme', HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path scheme');
 
         $security = new Security();
         $security->checkValidPath('phar://test.com/php.phar');
@@ -41,7 +41,7 @@ class SecurityTest extends AbstractTest
     public function testBadHost()
     {
         $this->expectException(HtmlParsingException::class);
-        $this->expectExceptionMessage('Unauthorized path host', HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path host');
 
         $security = new Security();
         $security->checkValidPath('https://www.html2pdf.fr/img/_langue/en/logo.gif');

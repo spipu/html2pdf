@@ -12,6 +12,7 @@
 
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Tests\CrossVersionCompatibility\TagParserTestCase;
@@ -36,9 +37,8 @@ class TagParserTest extends TagParserTestCase
     /**
      * @param string $code
      * @param array  $expected
-     *
-     * @dataProvider tagAttributesProvider
      */
+    #[DataProvider('tagAttributesProvider')]
     public function testExtractTagAttributes($code, $expected)
     {
         $result = $this->parser->extractTagAttributes($code);
@@ -49,7 +49,7 @@ class TagParserTest extends TagParserTestCase
     /**
      * @return array
      */
-    public function tagAttributesProvider()
+    public static function tagAttributesProvider()
     {
         return array(
             array('attr=value', array('attr' => 'value')),
