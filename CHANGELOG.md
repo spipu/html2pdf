@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 ### Breaking changes
 
   * the setters of `TagInterface` (`setParsingCssObject`, `setCssConverterObject`, `setPdfObject`, `setDebugObject`) now declare the `self` return type: custom tags that implement `TagInterface` directly, or that override these setters, must declare it too
+  * the `$pdfa` parameter of the `Html2Pdf` and `MyPdf` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 

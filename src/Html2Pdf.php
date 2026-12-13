@@ -51,16 +51,13 @@ class Html2Pdf
     protected ?Html2Pdf $_subHtml = null;
     static protected ?Html2Pdf $_subobj = null; // object html2pdf prepared in order to accelerate the creation of sub html2pdf
 
-    protected string $_langue = 'fr';     // locale of the messages
-    protected string $_orientation = 'P'; // page orientation : Portrait ou Landscape
-    protected $_format = 'A4';            // page format : A4, A3, ...
-    protected string $_encoding = '';     // charset encoding
-    protected bool $_unicode = true;      // means that the input text is unicode (default = true)
+    protected string $_langue = 'fr';       // locale of the messages
+    protected string $_orientation = 'P';   // page orientation : Portrait ou Landscape
+    protected string|array $_format = 'A4'; // page format : A4, A3, ... or [width, height] in mm
+    protected string $_encoding = '';       // charset encoding
+    protected bool $_unicode = true;        // means that the input text is unicode (default = true)
 
-    /**
-     * @var false|int
-     */
-    protected $_pdfa;
+    protected ?int $_pdfa = null;
 
     protected bool $_testTdInOnepage = true;  // test of TD that can not take more than one page
     protected bool $_testIsImage = true;      // test if the images exist or not
@@ -75,16 +72,17 @@ class Html2Pdf
     protected array $_subFOOTER = []; // sub action to make the footer
     protected array $_subSTATES = []; // array to save some parameters
 
-    protected bool $_isSubPart = false;    // flag : in a sub html2pdf
-    protected bool $_isInThead = false;    // flag : in a thead
-    protected bool $_isInTfoot = false;    // flag : in a tfoot
-    protected bool $_isInOverflow = false; // flag : in a overflow
-    protected bool $_isInFooter = false;   // flag : in a footer
-    protected bool $_isAfterFloat = false; // flag : is just after a float
-    protected $_isInForm = false;          // flag : is in a float. false / action of the form
-    protected $_isInLink = '';             // flag : is in a link. empty / href of the link
-    protected $_isInParagraph = false;     // flag : is in a paragraph
-    protected bool $_isForOneLine = false; // flag : in a specific sub html2pdf to have the height of the next line
+    protected bool $_isSubPart = false;      // flag : in a sub html2pdf
+    protected bool $_isInThead = false;      // flag : in a thead
+    protected bool $_isInTfoot = false;      // flag : in a tfoot
+    protected bool $_isInOverflow = false;   // flag : in a overflow
+    protected bool $_isInFooter = false;     // flag : in a footer
+    protected bool $_isAfterFloat = false;   // flag : is just after a float
+    protected ?string $_isInForm = null;     // flag : is in a form. null / action of the form
+    protected string $_isInLink = '';        // flag : is in a link. empty / href of the link
+    protected ?int $_isInLinkAnchor = null;  // flag : is in a link to an internal anchor. null / id of the TCPDF link
+    protected ?array $_isInParagraph = null; // flag : is in a paragraph
+    protected bool $_isForOneLine = false;   // flag : in a specific sub html2pdf to have the height of the next line
 
     protected float $_maxX = 0;     // maximum X of the current zone
     protected float $_maxY = 0;     // maximum Y of the current zone
@@ -139,21 +137,21 @@ class Html2Pdf
      * class constructor
      *
      * @param string  $orientation page orientation, same as TCPDF
-     * @param mixed   $format      The format used for pages, same as TCPDF
+     * @param string|array $format The format used for pages, same as TCPDF
      * @param string  $lang        Lang : fr, en, it...
      * @param boolean $unicode     TRUE means that the input text is unicode (default = true)
      * @param string  $encoding    charset encoding; default is UTF-8
      * @param array   $margins     Default margins (left, top, right, bottom)
-     * @param false|int $pdfa        If TRUE set the document to PDF/A mode.
+     * @param int|null $pdfa        PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(
         string $orientation = 'P',
-        $format = 'A4',
+        string|array $format = 'A4',
         string $lang = 'fr',
         bool $unicode = true,
         string $encoding = 'UTF-8',
         $margins = [5, 5, 5, 8],
-        $pdfa = false
+        ?int $pdfa = null
     ) {
         // init the page number
         $this->_page         = 0;
@@ -703,13 +701,13 @@ class Html2Pdf
      * create a new page
      *
      * @access protected
-     * @param  mixed   $format
+     * @param  string|array|null $format
      * @param  string  $orientation
      * @param  array   $background background information
      * @param  integer $curr real position in the html parser (if break line in the write of a text)
      * @param  boolean $resetPageNumber
      */
-    protected function _setNewPage($format = null, $orientation = '', $background = null, $curr = null, $resetPageNumber = false)
+    protected function _setNewPage(string|array|null $format = null, $orientation = '', $background = null, $curr = null, $resetPageNumber = false)
     {
         $this->_firstPage = false;
 
@@ -784,7 +782,7 @@ class Html2Pdf
 
         // set the float Margins
         $this->_pageMarges = array();
-        if ($this->_isInParagraph !== false) {
+        if ($this->_isInParagraph !== null) {
             $this->_pageMarges[floor($this->_margeTop*100)] = array($this->_isInParagraph[0], $this->pdf->getW()-$this->_isInParagraph[1]);
         } else {
             $this->_pageMarges[floor($this->_margeTop*100)] = array($this->_margeLeft, $this->pdf->getW()-$this->_margeRight);
@@ -1667,7 +1665,7 @@ class Html2Pdf
                 $file = $this->fileLoader->getImageFile((string) $src);
             }
             if ($file !== null) {
-                $this->pdf->Image($file, $x, $y, $w, $h, '', $this->_isInLink);
+                $this->pdf->Image($file, $x, $y, $w, $h, '', $this->_isInLinkAnchor ?? $this->_isInLink);
             } else {
                 // rectangle if the image can not be loaded
                 $this->pdf->SetFillColorArray([240, 220, 220]);
@@ -3843,7 +3841,7 @@ class Html2Pdf
 
             if (strlen($str[0])) {
                 $this->pdf->SetXY($this->pdf->GetX(), $y+$dh+$dy);
-                $this->pdf->Cell($wc, $h, $str[0], 0, 0, $align, $fill, $this->_isInLink);
+                $this->pdf->Cell($wc, $h, $str[0], 0, 0, $align, $fill, $this->_isInLinkAnchor ?? $this->_isInLink);
                 $this->pdf->SetXY($this->pdf->GetX(), $y);
             }
             $this->_maxH = max($this->_maxH, $lh);
@@ -3923,7 +3921,16 @@ class Html2Pdf
             }
             $w+= $this->pdf->getWordSpacing()*(count($words));
             $this->pdf->SetXY($this->pdf->GetX(), $y+$dh+$dy);
-            $this->pdf->Cell(($align === 'L' ? $w : $this->parsingCss->value['width']), $h, $txt, 0, 0, $align, $fill, $this->_isInLink);
+            $this->pdf->Cell(
+                (($align === 'L') ? $w : $this->parsingCss->value['width']),
+                $h,
+                $txt,
+                0,
+                0,
+                $align,
+                $fill,
+                $this->_isInLinkAnchor ?? $this->_isInLink
+            );
             $this->pdf->SetXY($this->pdf->GetX(), $y);
             $this->_maxH = max($this->_maxH, $lh);
             $this->_maxE+= count($words);
@@ -4055,7 +4062,7 @@ class Html2Pdf
                 $this->_lstAnchor[$name] = array($this->pdf->AddLink(), false);
             }
 
-            $this->_isInLink = $this->_lstAnchor[$name][0];
+            $this->_isInLinkAnchor = $this->_lstAnchor[$name][0];
         }
 
         $this->parsingCss->save();
@@ -4077,7 +4084,8 @@ class Html2Pdf
      */
     protected function _tag_close_A($param)
     {
-        $this->_isInLink    = '';
+        $this->_isInLink = '';
+        $this->_isInLinkAnchor = null;
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
 
@@ -4326,7 +4334,7 @@ class Html2Pdf
         if ($this->_maxH) {
             $this->_tag_open_BR(array());
         }
-        $this->_isInParagraph = false;
+        $this->_isInParagraph = null;
         $this->_loadMargin();
         $h = $this->parsingCss->value['margin']['b']+$this->parsingCss->value['padding']['b'];
 
@@ -4900,7 +4908,7 @@ class Html2Pdf
      */
     protected function _tag_close_FORM($param)
     {
-        $this->_isInForm = false;
+        $this->_isInForm = null;
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
 

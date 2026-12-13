@@ -44,7 +44,7 @@ class MyPdf extends TCPDF
      * @param boolean $unicode     TRUE means that the input text is unicode (default = true)
      * @param string  $encoding    charset encoding; default is UTF-8
      * @param boolean $diskcache   if TRUE reduce the RAM memory usage by caching temporary data on filesystem (slower).
-     * @param false|int $pdfa        If TRUE set the document to PDF/A mode.
+     * @param int|null $pdfa        PDF/A version (1 or 3), null for a standard PDF
      * @access public
      */
     public function __construct(
@@ -54,7 +54,7 @@ class MyPdf extends TCPDF
         $unicode = true,
         $encoding = 'UTF-8',
         $diskcache = false,
-        $pdfa = false
+        ?int $pdfa = null
     ) {
         // call the parent constructor
         parent::__construct($orientation, $unit, $format, $unicode, $encoding, $diskcache, $pdfa);

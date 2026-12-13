@@ -16,7 +16,7 @@ $lang | fr | Language to use, for some minor translations. The list of the avail
 $unicode | true | means that the input HTML string is unicode
 $encoding |UTF-8 | charset encoding of the input HTML string
 $margins | [5, 5, 5, 8] | Main margins of the page (left, top, right, bottom) in mm
-$pdfa | false | If TRUE set the document to PDF/A mode
+$pdfa | null | PDF/A version (1 or 3), null for a standard PDF
 
 In most of the case, you will just use the 3 first parameters :
 
