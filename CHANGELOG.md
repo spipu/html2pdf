@@ -12,14 +12,17 @@ All notable changes to this project will be documented in this file.
   * remove an old workaround for PHP 5.1.6
   * add `setGenerationDateTime` method, to fix the date and time used by the automatic footer, the `[[date_*]]` markers and the PDF metadata
   * add `getMarker` method, to add custom `[[code]]` markers to the HTML
+  * add `addAllowedDirectory`, `resetAllowedDirectories` and `disableLocalFiles` methods to the security service, to restrict the local files
   * use fixed data in the examples 07 and ticket, remove the version and the copyright year from the example about, the date from the example 03 and the copyright year from the example 10, to get the same result at each generation
 
 ### Bug fixes
 
   * fix security issue on the allowed hosts: the external files are loaded by Html2Pdf itself, without following any redirection, a redirection raising an exception ([GHSA-mv8f-vg3x-v88p](https://github.com/spipu/html2pdf/security/advisories/GHSA-mv8f-vg3x-v88p)) - thanks to @kta1kri
   * fix PHP 8.6 deprecation: the Html2Pdf constructor no longer returns a value
-  * fix PHP 8.6 ValueError on a certificate path containing a null byte: the certificate is ignored, as before
+  * fix PHP 8.6 ValueError on a path containing a null byte (image, stylesheet, certificate): the security service refuses it
+  * the security service refuses the local paths starting with `@` or `*`, special prefixes of TCPDF
   * use an empty escape character to read the locale CSV files
+  * fix memory exhaustion on a local special file (like `/dev/zero`) given as an image or a stylesheet: only the regular files are read
 
 ### Breaking changes
 

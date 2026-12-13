@@ -117,6 +117,159 @@ class SecurityTest extends AbstractTest
         $this->assertTrue(true);
     }
 
+    /**
+     * Temporary tree: allowed/inside.png, outside.png, allowed/link.png -> outside.png
+     */
+    private function createLocalTree(): string
+    {
+        $root = sys_get_temp_dir() . '/html2pdf_security_' . bin2hex(random_bytes(4));
+        mkdir($root . '/allowed', 0700, true);
+        touch($root . '/allowed/inside.png');
+        touch($root . '/outside.png');
+        symlink($root . '/outside.png', $root . '/allowed/link.png');
+
+        return $root;
+    }
+
+    private function removeLocalTree(string $root): void
+    {
+        unlink($root . '/allowed/link.png');
+        unlink($root . '/allowed/inside.png');
+        unlink($root . '/outside.png');
+        rmdir($root . '/allowed');
+        rmdir($root);
+    }
+
+    public function testAllLocalFilesAllowedByDefault(): void
+    {
+        $root = $this->createLocalTree();
+        try {
+            $security = new Security();
+            $security->checkValidPath($root . '/outside.png');
+            $this->assertTrue(true);
+        } finally {
+            $this->removeLocalTree($root);
+        }
+    }
+
+    public function testAllowedDirectory(): void
+    {
+        $root = $this->createLocalTree();
+        try {
+            $security = new Security();
+            $security->addAllowedDirectory($root . '/allowed');
+            $security->checkValidPath($root . '/allowed/inside.png');
+            $security->checkValidPath('file://' . $root . '/allowed/inside.png');
+            $security->checkValidPath($root . '/allowed/missing.png');
+            $this->assertTrue(true);
+        } finally {
+            $this->removeLocalTree($root);
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function providerPathOutsideAllowedDirectory(): array
+    {
+        return [
+            'outside'        => ['/outside.png'],
+            'parent'         => ['/allowed/../outside.png'],
+            'symbolic link'  => ['/allowed/link.png'],
+            'missing folder' => ['/missing/inside.png'],
+            'same prefix'    => ['/allowed-not/inside.png'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('providerPathOutsideAllowedDirectory')]
+    public function testPathOutsideAllowedDirectory(string $path): void
+    {
+        $root = $this->createLocalTree();
+        try {
+            $security = new Security();
+            $security->addAllowedDirectory($root . '/allowed');
+
+            $this->expectException(HtmlParsingException::class);
+            $this->expectExceptionMessage('Unauthorized local path');
+            $security->checkValidPath($root . $path);
+        } finally {
+            $this->removeLocalTree($root);
+        }
+    }
+
+    public function testResetAllowedDirectories(): void
+    {
+        $root = $this->createLocalTree();
+        try {
+            $security = new Security();
+            $security->addAllowedDirectory($root . '/allowed');
+            $security->resetAllowedDirectories();
+            $security->checkValidPath($root . '/outside.png');
+            $this->assertTrue(true);
+        } finally {
+            $this->removeLocalTree($root);
+        }
+    }
+
+    public function testUnknownAllowedDirectory(): void
+    {
+        $this->expectException(Html2PdfException::class);
+        $this->expectExceptionMessage('Unknown allowed directory');
+
+        $security = new Security();
+        $security->addAllowedDirectory(__DIR__ . '/missing');
+    }
+
+    public function testLocalFilesDisabled(): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized local file');
+
+        $security = new Security();
+        $security->disableLocalFiles();
+        $security->checkValidPath(__FILE__);
+    }
+
+    public function testLocalFilesDisabledKeepRemoteFiles(): void
+    {
+        $security = new Security();
+        $security->disableLocalFiles();
+        $security->addAllowedHost('www.html2pdf.fr');
+        $security->checkValidPath('https://www.html2pdf.fr/logo.gif');
+        $this->assertTrue(true);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function providerTcpdfPrefix(): array
+    {
+        return [
+            'image data'      => ['@GIF89a'],
+            'external stream' => ['*http://evil.example/logo.png'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('providerTcpdfPrefix')]
+    public function testTcpdfPrefixIsRefused(string $path): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized local path on ' . $path);
+
+        $security = new Security();
+        $security->checkValidPath($path);
+    }
+
+    public function testNullByte(): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path with a null byte');
+
+        $security = new Security();
+        $security->disableCheckAllowedHosts();
+        $security->checkValidPath('/tmp/logo' . "\0" . '.png');
+    }
+
     public function testDisableCheckAllowedHosts(): void
     {
         $security = new Security();

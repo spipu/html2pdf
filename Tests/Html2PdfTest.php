@@ -52,6 +52,33 @@ class Html2PdfTest extends AbstractTest
         $this->assertTrue(true);
     }
 
+    public function testSpecialLocalFilesAreNotRead(): void
+    {
+        if (!file_exists('/dev/zero')) {
+            $this->markTestSkipped('No /dev/zero on this system');
+        }
+
+        $object = $this->getObject();
+        $object->setTestIsImage(false);
+        $object->writeHTML('<link type="text/css" rel="stylesheet" href="/dev/zero"><div><img src="/dev/zero" alt="" /></div>');
+        $result = $object->output('test.pdf', 'S');
+
+        $this->assertStringStartsWith('%PDF-', $result);
+    }
+
+    public function testLocalImageOutsideAllowedDirectory(): void
+    {
+        $object = $this->getObject();
+        $security = $object->getSecurityService();
+        $this->assertInstanceOf(\Spipu\Html2Pdf\Security\Security::class, $security);
+        $security->addAllowedDirectory(__DIR__ . '/Image/res');
+        $object->writeHTML('<img src="' . __DIR__ . '/Image/res/logo.png" alt="" />');
+
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized local path');
+        $object->writeHTML('<img src="' . __DIR__ . '/Image/res/../../../examples/res/logo.png" alt="" />');
+    }
+
     public function testSecurityKoImg(): void
     {
         $this->expectException(HtmlParsingException::class);
@@ -68,12 +95,38 @@ class Html2PdfTest extends AbstractTest
         $object->writeHTML('<div><div style="background-image: url(phar://test.com/php.phar)" /></div>');
     }
 
-    public function testCertificateWithNullByteIsIgnored(): void
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function providerPathWithNullByte(): array
     {
-        $object = $this->getObject();
-        $object->writeHTML('<cert src="/tmp/test' . "\0" . '.crt" privkey="/tmp/test' . "\0" . '.key">Hello</cert>');
+        return [
+            'certificate' => ['<cert src="/tmp/test' . "\0" . '.crt" privkey="/tmp/test.key">Hello</cert>'],
+            'image'       => ['<img src="/tmp/test' . "\0" . '.png" alt="" />'],
+            'background'  => ['<div style="background-image: url(/tmp/test' . "\0" . '.png)">Hello</div>'],
+            'stylesheet'  => ['<link type="text/css" rel="stylesheet" href="/tmp/test' . "\0" . '.css"><div>Hello</div>'],
+        ];
+    }
 
-        $this->assertStringStartsWith('%PDF', $object->output('test.pdf', 'S'));
+    public function testTcpdfExternalStreamPrefixIsRefused(): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized local path');
+
+        $object = $this->getObject();
+        $object->setTestIsImage(false);
+        $object->writeHTML('<img src="*http://127.0.0.1:9/logo.png" alt="" />');
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('providerPathWithNullByte')]
+    public function testPathWithNullByteIsRefused(string $html): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path with a null byte');
+
+        $object = $this->getObject();
+        $object->setTestIsImage(false);
+        $object->writeHTML($html);
     }
 
     public function testCustomMarker(): void

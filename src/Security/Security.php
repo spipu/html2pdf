@@ -23,6 +23,11 @@ class Security implements SecurityInterface
     private const DEFAULT_PORTS = ['http' => 80, 'https' => 443];
 
     /**
+     * First characters with a special meaning for TCPDF: "@" image data, "*" external stream loaded by TCPDF itself
+     */
+    private const TCPDF_PREFIXES = ['@', '*'];
+
+    /**
      * @var string[]
      */
     protected $allowedSchemes = ['file', 'http', 'https'];
@@ -40,15 +45,37 @@ class Security implements SecurityInterface
     private $checkAllowedHosts = true;
 
     /**
+     * Real paths of the folders that can contain the local files, ending with a directory separator.
+     * Empty: all the local files are allowed.
+     *
+     * @var string[]
+     */
+    private array $allowedDirectories = [];
+
+    private bool $allowLocalFiles = true;
+
+    /**
      * @param string $path
      * @return void
      * @throws HtmlParsingException
      */
     public function checkValidPath(string $path): void
     {
-        $path = trim(strtolower($path));
+        // a null byte is never valid, and makes the PHP file functions throw a ValueError
+        if (str_contains($path, "\0")) {
+            throw new HtmlParsingException('Unauthorized path with a null byte');
+        }
+
+        // a local path is case sensitive: it is checked as given
+        $localPath = trim($path);
+        $path = strtolower($localPath);
         if (!$this->checkValidPathScheme($path)) {
             throw new HtmlParsingException('Unauthorized path scheme');
+        }
+
+        if ($this->isLocalPath($path)) {
+            $this->checkValidLocalPath($localPath);
+            return;
         }
 
         if ($this->checkAllowedHosts) {
@@ -91,10 +118,6 @@ class Security implements SecurityInterface
      */
     private function checkValidPathHost(string $path): bool
     {
-        if ($this->isLocalPath($path)) {
-            return true;
-        }
-
         $host = parse_url($path, PHP_URL_HOST);
 
         return is_string($host) && array_key_exists($host, $this->allowedHosts);
@@ -106,15 +129,69 @@ class Security implements SecurityInterface
      */
     private function checkValidPathPort(string $path): bool
     {
-        if ($this->isLocalPath($path)) {
-            return true;
-        }
-
         $host = (string) parse_url($path, PHP_URL_HOST);
         $scheme = (string) parse_url($path, PHP_URL_SCHEME);
         $port = parse_url($path, PHP_URL_PORT) ?? self::DEFAULT_PORTS[$scheme] ?? null;
 
         return $port !== null && in_array($port, $this->allowedHosts[$host] ?? [], true);
+    }
+
+    /**
+     * @param string $path local path, with its original case
+     * @return void
+     * @throws HtmlParsingException
+     */
+    private function checkValidLocalPath(string $path): void
+    {
+        if (!$this->allowLocalFiles) {
+            throw new HtmlParsingException('Unauthorized local file');
+        }
+
+        if (in_array(substr($path, 0, 1), self::TCPDF_PREFIXES, true)) {
+            throw new HtmlParsingException('Unauthorized local path on ' . $path);
+        }
+
+        if (count($this->allowedDirectories) === 0) {
+            return;
+        }
+
+        $realPath = $this->getLocalRealPath($path);
+        if ($realPath !== null) {
+            foreach ($this->allowedDirectories as $directory) {
+                if (str_starts_with($realPath, $directory)) {
+                    return;
+                }
+            }
+        }
+
+        throw new HtmlParsingException('Unauthorized local path on ' . $path);
+    }
+
+    /**
+     * Real path of a local file, its links and "../" resolved.
+     * A missing file is resolved from its folder: it can not be read, but its folder must be allowed.
+     *
+     * @param string $path
+     * @return string|null null if neither the file nor its folder exist
+     */
+    private function getLocalRealPath(string $path): ?string
+    {
+        if (strtolower(substr($path, 0, 7)) === 'file://') {
+            $path = substr($path, 7);
+        }
+
+        // the warnings are silenced like for the other file functions (path outside open_basedir for example)
+        $realPath = @realpath($path);
+        if ($realPath !== false) {
+            return $realPath;
+        }
+
+        $realDirectory = @realpath(dirname($path));
+        if ($realDirectory === false) {
+            return null;
+        }
+
+        return rtrim($realDirectory, '/\\') . DIRECTORY_SEPARATOR . basename($path);
     }
 
     /**
@@ -167,5 +244,44 @@ class Security implements SecurityInterface
     public function disableCheckAllowedHosts(): void
     {
         $this->checkAllowedHosts = false;
+    }
+
+    /**
+     * Allow the local files of a folder and of its sub folders only.
+     * Without any allowed folder, all the local files are allowed.
+     *
+     * @param string $directory
+     * @return void
+     * @throws Html2PdfException
+     */
+    public function addAllowedDirectory(string $directory): void
+    {
+        $realDirectory = @realpath($directory);
+        if ($realDirectory === false || !is_dir($realDirectory)) {
+            throw new Html2PdfException('Unknown allowed directory ' . $directory);
+        }
+
+        $realDirectory = rtrim($realDirectory, '/\\') . DIRECTORY_SEPARATOR;
+        if (!in_array($realDirectory, $this->allowedDirectories, true)) {
+            $this->allowedDirectories[] = $realDirectory;
+        }
+    }
+
+    /**
+     * @return void
+     */
+    public function resetAllowedDirectories(): void
+    {
+        $this->allowedDirectories = [];
+    }
+
+    /**
+     * Refuse all the local files
+     *
+     * @return void
+     */
+    public function disableLocalFiles(): void
+    {
+        $this->allowLocalFiles = false;
     }
 }

@@ -36,6 +36,20 @@ You can disable the check on the allowed hosts and ports for http/https scheme. 
 $html2pdf->getSecurityService()->disableCheckAllowedHosts();
 ```
 
+By default, all the local files are allowed. You can allow only the local files of some folders (and of their sub folders):
+the real path of the file is checked, so that `../` and symbolic links can not go out of the allowed folders.
+
+```php
+$html2pdf->getSecurityService()->addAllowedDirectory('/var/www/my-project/public/images');
+```
+
+You can reset the list of allowed folders, or refuse all the local files.
+
+```php
+$html2pdf->getSecurityService()->resetAllowedDirectories();
+$html2pdf->getSecurityService()->disableLocalFiles();
+```
+
 You must ensure that the HTML you want to convert is secure, **especially if it is generated from uncontrolled data contributed by users**.
 In such cases, an attacker could send requests to both external servers and restricted-access servers (e.g., within a local network) on the hosts and ports that you have added to the whitelist.
 

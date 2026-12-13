@@ -77,6 +77,21 @@ class FileLoaderTest extends TestCase
         $this->assertNull($loader->getContent(__DIR__ . '/res/missing.css'));
     }
 
+    public function testSpecialLocalFileIsNotRead(): void
+    {
+        if (!file_exists('/dev/zero')) {
+            $this->markTestSkipped('No /dev/zero on this system');
+        }
+
+        $loader = $this->getLoader();
+
+        $this->assertNull($loader->getContent('/dev/zero'));
+        $this->assertNull($loader->getImageSize('/dev/zero'));
+        $this->assertNull($loader->getImageFile('/dev/zero'));
+        $this->assertNull($loader->getContent(__DIR__));
+        $this->assertNull($loader->getImageSize(__DIR__));
+    }
+
     public function testRemoteFileLoadedOnce(): void
     {
         self::$server->resetRequests();

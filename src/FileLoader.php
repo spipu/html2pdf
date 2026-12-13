@@ -80,6 +80,10 @@ class FileLoader
             return $this->loadRemote($path);
         }
 
+        if (!$this->isRegularFile($path)) {
+            return null;
+        }
+
         $content = @file_get_contents($path);
         if ($content === false) {
             return null;
@@ -106,7 +110,7 @@ class FileLoader
                 if ($content !== null) {
                     $infos = @getimagesizefromstring($content);
                 }
-            } else {
+            } elseif ($this->isRegularFile($src)) {
                 $infos = @getimagesize($src);
             }
         }
@@ -132,6 +136,10 @@ class FileLoader
 
         $this->security->checkValidPath($src);
         if (!$this->isRemote($src)) {
+            if (!$this->isRegularFile($src)) {
+                return null;
+            }
+
             return $src;
         }
 
@@ -251,6 +259,15 @@ class FileLoader
         }
 
         return $file;
+    }
+
+    /**
+     * A local path must be a regular file: a device (/dev/zero), a FIFO or a folder is never read.
+     * The warnings are silenced like for the other file functions (path outside open_basedir for example).
+     */
+    private function isRegularFile(string $path): bool
+    {
+        return @is_file($path);
     }
 
     private function isDataUri(string $src): bool
