@@ -51,7 +51,8 @@ class Polygon extends AbstractSvgTag
 
             $amountPath = count($path);
             $actions = array();
-            for ($k=0; $k<$amountPath; $k+=2) {
+            // a lone last coordinate is ignored
+            for ($k=0; $k+1<$amountPath; $k+=2) {
                 $actions[] = array(
                     ($k ? 'L' : 'M') ,
                     $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w')),

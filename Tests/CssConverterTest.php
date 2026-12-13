@@ -28,7 +28,27 @@ class CssConverterTest extends CssConverterTestCase
             ['100in',   0., 25.4 * 100],
             ['10%',   100., 10.],
             ['100cm',   0., null],
+            ['10MM',    0., 10.],
+            [' 10mm ',  0., 10.],
+            ['-1.5mm',  0., -1.5],
+            ['.5mm',    0., 0.5],
+            ['+5mm',    0., 5.],
+            ['2e1mm',   0., 20.],
+            ['1e-5',    0., 25.4 / 96. * 1e-5],
+            ['1.0E-7',  0., 25.4 / 96. * 1e-7],
+            ['10 mm',   0., null],
+            ['1-2mm',   0., null],
+            ['.',       0., null],
+            ['mm',      0., null],
+            ['',        0., null],
+            ['abc',     0., null],
         ];
+    }
+
+    public function testConvertToMMFromFloat(): void
+    {
+        $this->assertEquals(25.4 / 96. * 10., $this->cssConverter->convertToMM(10.));
+        $this->assertEquals(25.4 / 96. * 1e-7, $this->cssConverter->convertToMM(1e-7));
     }
 
     #[DataProvider('convertToRadiusProvider')]

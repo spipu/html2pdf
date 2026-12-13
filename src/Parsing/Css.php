@@ -771,6 +771,9 @@ class Css
                         }
                     }
                     $val = array_values($val);
+                    if ($val === []) {
+                        break;
+                    }
                     $this->duplicateBorder($val);
                     $this->value['padding']['t'] = $this->cssConverter->convertToMM($val[0], 0);
                     $this->value['padding']['r'] = $this->cssConverter->convertToMM($val[1], 0);
@@ -809,6 +812,9 @@ class Css
                         }
                     }
                     $val = array_values($val);
+                    if ($val === []) {
+                        break;
+                    }
                     $this->duplicateBorder($val);
                     $this->value['margin']['t'] = $this->cssConverter->convertToMM($val[0], $this->getLastHeight());
                     $this->value['margin']['r'] = $this->cssConverter->convertToMM($val[1], $this->getLastWidth());

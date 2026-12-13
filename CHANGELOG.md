@@ -14,15 +14,19 @@ All notable changes to this project will be documented in this file.
 
   * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
+  * the CSS and SVG distances accept any number valid for PHP, like `+5mm`, `1e-5` or `2E1mm` (they were ignored before), and the units are no longer case sensitive
+  * an empty `margin` or `padding` CSS property is ignored, instead of raising warnings
+  * a SVG `polygon` or `polyline` with a lone last coordinate is drawn without it, and a SVG `path` is drawn up to its first incomplete command, instead of raising warnings
+  * a `line-height` with a unit that is not supported (like `1.5em` or `inherit`) gives the normal line height (108% of the font size), instead of a null line height
 
 ### Breaking changes
 
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\TcpdfProxy`
   * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
   * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
-  * the public methods of the classes now declare native parameter and return types: classes that extend them must declare compatible types
+  * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
   * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
-  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`
+  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 

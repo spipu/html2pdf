@@ -18,6 +18,19 @@ use Spipu\Html2Pdf\Tag\AbstractSvgTag;
  */
 class Path extends AbstractSvgTag
 {
+    // number of values read by each action
+    protected const NB_VALUES = [
+        'A' => 7,
+        'C' => 6,
+        'H' => 1,
+        'L' => 2,
+        'M' => 2,
+        'Q' => 4,
+        'S' => 4,
+        'T' => 2,
+        'V' => 1,
+    ];
+
     /**
      * @inheritdoc
      */
@@ -69,6 +82,12 @@ class Path extends AbstractSvgTag
                 if (preg_match('/^[a-z]+$/i', $path[$k]) || $lastAction === null) {
                     $lastAction = $path[$k];
                     $k++;
+                }
+
+                // incomplete action: stop reading, the complete actions found before are drawn
+                $nbValues = self::NB_VALUES[strtoupper($lastAction)] ?? 0;
+                if ($k + $nbValues > $amountPath) {
+                    break;
                 }
 
                 // current action

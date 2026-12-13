@@ -91,10 +91,10 @@ class Html2Pdf
     protected array $_maxSave = []; // save the maximums of the current zone
     protected float $_currentH = 0; // height of the current line
 
-    protected ?float $_defaultLeft = 0;     // default marges of the page
-    protected ?float $_defaultTop = 0;
-    protected ?float $_defaultRight = 0;
-    protected ?float $_defaultBottom = 0;
+    protected float $_defaultLeft = 0.;     // default marges of the page
+    protected float $_defaultTop = 0.;
+    protected float $_defaultRight = 0.;
+    protected float $_defaultBottom = 0.;
     protected ?string $_defaultFont = null; // default font to use, is the asked font does not exist
 
     protected ?float $_margeLeft = 0;  // current marges of the page
@@ -659,20 +659,26 @@ class Html2Pdf
 
     /**
      * set the default margins of the page, in mm (left, top, right, bottom)
+     *
+     * @throws Html2PdfException if there are not 4 margins, or if a margin is not a number
      */
     protected function setDefaultMargins(array $margins): void
     {
-        if (!isset($margins[2])) {
-            $margins[2] = $margins[0];
+        $margins = array_values($margins);
+
+        if (count($margins) !== 4) {
+            throw new Html2PdfException('The margins must be 4 numbers, in mm (left, top, right, bottom)');
         }
-        if (!isset($margins[3])) {
-            $margins[3] = 8;
+        foreach ($margins as $margin) {
+            if (!is_int($margin) && !is_float($margin)) {
+                throw new Html2PdfException('The margins must be 4 numbers, in mm (left, top, right, bottom)');
+            }
         }
 
-        $this->_defaultLeft   = $this->cssConverter->convertToMM($margins[0].'mm');
-        $this->_defaultTop    = $this->cssConverter->convertToMM($margins[1].'mm');
-        $this->_defaultRight  = $this->cssConverter->convertToMM($margins[2].'mm');
-        $this->_defaultBottom = $this->cssConverter->convertToMM($margins[3].'mm');
+        $this->_defaultLeft   = (float) $margins[0];
+        $this->_defaultTop    = (float) $margins[1];
+        $this->_defaultRight  = (float) $margins[2];
+        $this->_defaultBottom = (float) $margins[3];
     }
 
     /**
@@ -3172,16 +3178,19 @@ class Html2Pdf
             $this->pdf->setTranslate($tX, $tY);
         }
 
-        $this->_drawRectangle(
-            $this->parsingCss->value['x'],
-            $this->parsingCss->value['y'],
-            (float) $this->parsingCss->value['width'],
-            $this->parsingCss->value['height'],
-            $this->parsingCss->value['border'],
-            $this->parsingCss->value['padding'],
-            0.,
-            $this->parsingCss->value['background']
-        );
+        // draw the borders/background, only if the height is known
+        if ($this->parsingCss->value['height'] !== null) {
+            $this->_drawRectangle(
+                $this->parsingCss->value['x'],
+                $this->parsingCss->value['y'],
+                (float) $this->parsingCss->value['width'],
+                $this->parsingCss->value['height'],
+                $this->parsingCss->value['border'],
+                $this->parsingCss->value['padding'],
+                0.,
+                $this->parsingCss->value['background']
+            );
+        }
 
         $marge = array();
         $marge['l'] = $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['padding']['l']+0.03;
@@ -5994,16 +6003,19 @@ class Html2Pdf
             $this->_maxE = 0;
         }
 
-        $this->_drawRectangle(
-            $this->parsingCss->value['x'],
-            $this->parsingCss->value['y'],
-            (float) $this->parsingCss->value['width'],
-            $this->parsingCss->value['height'],
-            $this->parsingCss->value['border'],
-            $this->parsingCss->value['padding'],
-            0.,
-            $this->parsingCss->value['background']
-        );
+        // draw the borders/background, only if the height is known
+        if ($this->parsingCss->value['height'] !== null) {
+            $this->_drawRectangle(
+                $this->parsingCss->value['x'],
+                $this->parsingCss->value['y'],
+                (float) $this->parsingCss->value['width'],
+                $this->parsingCss->value['height'],
+                $this->parsingCss->value['border'],
+                $this->parsingCss->value['padding'],
+                0.,
+                $this->parsingCss->value['background']
+            );
+        }
 
         $marge = array();
         $marge['l'] = $this->parsingCss->value['border']['l']['width'];

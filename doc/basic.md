@@ -15,7 +15,7 @@ $format | A4 | The default page format used for pages. The list of the available
 $lang | fr | Language to use, for some minor translations. The list of the available languages are [here](https://github.com/spipu/html2pdf/tree/master/src/locale)
 $unicode | true | means that the input HTML string is unicode
 $encoding |UTF-8 | charset encoding of the input HTML string
-$margins | [5, 5, 5, 8] | Main margins of the page (left, top, right, bottom) in mm
+$margins | [5, 5, 5, 8] | Main margins of the page: exactly 4 numbers (int or float) in mm, in this order: left, top, right, bottom
 $pdfa | null | PDF/A version (1 or 3), null for a standard PDF
 
 In most of the case, you will just use the 3 first parameters :

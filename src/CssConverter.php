@@ -42,8 +42,9 @@ class CssConverter
     /**
      * convert a distance to mm
      *
-     * $css distance to convert
-     * $old parent distance
+     * $css distance to convert: a number (any number valid for PHP, like 10, -1.5, +5 or 1e-5),
+     *      followed by an optional unit (px by default, pt, in, mm or %)
+     * $old parent distance, used by the % unit
      */
     public function convertToMM(float|string $css, float $old = 0.): ?float
     {
@@ -51,25 +52,27 @@ class CssConverter
             $css = (string) $css;
         }
 
-        $css = trim($css);
-        if (preg_match('/^[0-9\.\-]+$/isU', $css)) {
-            $css.= 'px';
+        // the number and its unit, without any space
+        if (!preg_match('/^(\S*?)(px|pt|in|mm|%)?$/i', trim($css), $match) || !is_numeric($match[1])) {
+            return null;
         }
-        if (preg_match('/^[0-9\.\-]+px$/isU', $css)) {
-            $css = 25.4/96. * str_replace('px', '', $css);
-        } elseif (preg_match('/^[0-9\.\-]+pt$/isU', $css)) {
-            $css = 25.4/72. * str_replace('pt', '', $css);
-        } elseif (preg_match('/^[0-9\.\-]+in$/isU', $css)) {
-            $css = 25.4 * str_replace('in', '', $css);
-        } elseif (preg_match('/^[0-9\.\-]+mm$/isU', $css)) {
-            $css = 1.*str_replace('mm', '', $css);
-        } elseif (preg_match('/^[0-9\.\-]+%$/isU', $css)) {
-            $css = 1.*$old*str_replace('%', '', $css)/100.;
-        } else {
-            $css = null;
+        $value = (float) $match[1];
+        $unit = strtolower($match[2] ?? 'px');
+
+        switch ($unit) {
+            case 'px':
+                return 25.4/96. * $value;
+            case 'pt':
+                return 25.4/72. * $value;
+            case 'in':
+                return 25.4 * $value;
+            case 'mm':
+                return 1. * $value;
+            case '%':
+                return 1. * $old * $value / 100.;
         }
 
-        return $css;
+        return null;
     }
 
     /**
