@@ -235,371 +235,371 @@ Lots of classes / methods have been renamed, moved, deleted, exploded.
 
 ## 4.03 - 2011-05-27
 
-  * correction de l'exemple "form.php" : vulnérabilité cross-site scripting corrigée
-  * correction sur la gestion des retours à la ligne automatique
-  * correction sur le calcul de la hauteur des balises H1->H6
-  * amélioration de la gestion des exceptions
+  * fix the example "form.php": cross-site scripting vulnerability fixed
+  * fix the automatic line breaks
+  * fix the height computation of the tags H1->H6
+  * improve the exception handling
 
 ## 4.02 - 2011-04-29
 
-  * ATTENTION : beaucoup de changements dans la structure du projet. version 3.xx abandonnée
-  * uniformisation des fichiers du projet (standard Zend)
-  * conversion des fichiers de langue en CSV, déplacement dans le répertoire "locale". création d'une classe spécifique à la gestion des locales
-  * amélioration de la gestion de certaines erreurs
-  * modification du nom de toutes les sous classes
-  * déplacement de toutes les sous classes
-  * modification du nom de toutes les méthodes protected
-  * correction sur la gestion des tables
-  * correction sur la lecture des path des SVG
-  * premiere version de text-align:justify
-  * correction sur la gestion de la balise BLOCKQUOTE
-  * correction sur la gestion de la balise P
-  * gestion des styles CSS pour les balises TEXTAREA, SELECT, INPUT
-  * ajout de la propriété pagegroup="new" sur la balise PAGE
-  * correction pour la balise INPUT de type radio : checked au lieu de selected
+  * WARNING: many changes in the structure of the project. Version 3.xx is abandoned
+  * standardize the files of the project (Zend standard)
+  * convert the language files to CSV, and move them to the "locale" folder. Create a dedicated class to manage the locales
+  * improve the handling of some errors
+  * rename all the sub classes
+  * move all the sub classes
+  * rename all the protected methods
+  * fix the handling of the tables
+  * fix the reading of the SVG paths
+  * first version of text-align:justify
+  * fix the handling of the BLOCKQUOTE tag
+  * fix the handling of the P tag
+  * handle the CSS styles for the TEXTAREA, SELECT and INPUT tags
+  * add the property pagegroup="new" on the PAGE tag
+  * fix the INPUT tag of type radio: checked instead of selected
 
 ## 3.30 / 4.01 - 2010-05-07
 
-  * correction sur la gestion des textes
-  * correction sur le parseur HTML
-  * correction sur la gestion de border-collapse
-  * correction sur la gestion des TDs, H1->H6
-  * ajout des balises fieldset et legend (cf exemple 4)
-  * ajout de la langue CS
-  * nombreuses améliorations
-  * v4.01 uniquement : Utilisation de TCPDF 5.0.002
-  * v4.01 uniquement : Utilisation des QR-code de TCPDF, il n'y a plus besoin d'une librairie externe
-  * v4.01 uniquement : Utilisation des exceptions PHP pour les erreurs. Tous les exemples ont été mis à jour en consequence
-  * (merci à Pavel Kochman pour ses sugestions et ses ajouts)
+  * fix the handling of the texts
+  * fix the HTML parser
+  * fix the handling of border-collapse
+  * fix the handling of the TDs, H1->H6
+  * add the fieldset and legend tags (see example 4)
+  * add the CS language
+  * many improvements
+  * v4.01 only: use TCPDF 5.0.002
+  * v4.01 only: use the QR codes of TCPDF, an external library is no longer needed
+  * v4.01 only: use the PHP exceptions for the errors. All the examples have been updated accordingly
+  * (thanks to Pavel Kochman for his suggestions and his additions)
 
 ## 4.00 - 2010-03-17
 
-  * modification des barcodes. ATTENTION : bar_w et bar_h n'existent plus !
-  * correction sur la gestion de page_footer
-  * correction sur la gestion des html entities
-  * correction sur le positionnement des textes
-  * correction sur le positionnement des tableaux
-  * nombreuses corrections sur les positionnements, les couleurs, ...
-  * amélioration de la partie SVG (balise G, ...)
-  * amélioration sur createIndex
-  * harmonisation des noms des méthodes
-  * correction sur la gestion des textes
-  * v4.00 uniquement : Html2Pdf est maintenant écrit en PHP5 et basé sur TCPDF (=> unicode, utf8, ...)
-  * v4.00 uniquement : utilisation de TCPDF pour les formulaires et les barcodes
-  * v4.00 uniquement : amélioration de la partie SVG (alpha)
+  * change the barcodes. WARNING: bar_w and bar_h no longer exist!
+  * fix the handling of page_footer
+  * fix the handling of the html entities
+  * fix the positioning of the texts
+  * fix the positioning of the tables
+  * many fixes on the positioning, the colors, ...
+  * improve the SVG part (G tag, ...)
+  * improve createIndex
+  * harmonize the names of the methods
+  * fix the handling of the texts
+  * v4.00 only: Html2Pdf is now written in PHP5 and based on TCPDF (=> unicode, utf8, ...)
+  * v4.00 only: use TCPDF for the forms and the barcodes
+  * v4.00 only: improve the SVG part (alpha)
 
 ## 3.28 - 2010-01-18
 
-  * ajout de la gestion de la balise label
-  * correction pour compatibilité PHP4
+  * add the handling of the label tag
+  * fix for PHP4 compatibility
 
 ## 3.27 - 2010-01-11
 
-  * correction sur page_header et page_footer
-  * ajout de la possibilité de pouvoir mettre l'index automatique dans la page que l'on veut
-  * correction sur la gestion du canal alpha pour les PNGs
-  * correction sur la gestion des border-radius (cf exemple radius) conforme au CSS3
-  * correction sur la gestion du background-color
-  * correction sur la gestion de thead, tfoot, et tbody
-  * ajout du dessin verctoriel (cf exemples draw, tigre, sapin)
-  * ajout de la propriété label="none/label" pour la balise barcode
-  * nombreux petits correctifs
+  * fix page_header and page_footer
+  * add the possibility to put the automatic index on any page
+  * fix the handling of the alpha channel for the PNGs
+  * fix the handling of border-radius (see example radius), compliant with CSS3
+  * fix the handling of background-color
+  * fix the handling of thead, tfoot and tbody
+  * add the vector drawing (see examples draw, tiger, tree)
+  * add the property label="none/label" for the barcode tag
+  * many small fixes
 
 ## 3.26 - 2009-11-16
 
-  * correction pour support des images générés en CGI
-  * ajout de la gestion du canal alpha pour les PNGs (nécessite GD2)
-  * ajout de la méthode setDefaultFont permettant de spécifier une fonte par défaut
-  * ajout de la propriété format pour la balise page (cf exemple 4)
-  * amélioration de la gestion des couleurs css RGB (cf exemple 2)
-  * ajout de la gestion des couleurs css CMYK (cf exemple 2)
-  * ajout de la propriété css overflow:hidden pour la balise div (cf exemple 2)
-  * correction sur page_header et page_footer
-  * ajout de la possibilité de pouvoir directement convertir le résultat d'une vraie page HTML
-  * nombreux petits correctifs sur les styles
+  * fix the support of the images generated by CGI
+  * add the handling of the alpha channel for the PNGs (requires GD2)
+  * add the setDefaultFont method, to set a default font
+  * add the format property for the page tag (see example 4)
+  * improve the handling of the RGB CSS colors (see example 2)
+  * add the handling of the CMYK CSS colors (see example 2)
+  * add the CSS property overflow:hidden for the div tag (see example 2)
+  * fix page_header and page_footer
+  * add the possibility to directly convert the result of a real HTML page
+  * many small fixes on the styles
 
 ## 3.25 - 2009-10-07
 
-  * correctif sur le calcul des tableaux dans le page_footer
-  * correctif sur l'interprétation des espaces entre certaines balises
-  * correction sur la gestion des balises H1, H2, H3, H4, H5, H6
-  * correction sur la gestion de la balise table
-  * support des balises xhtml du type span
-  * ajout des balises COL (cf exemple 5), DEL, INS, et QRCODE (cf exemple 13)
-  * ajout de la propriété css text-transform
-  * ajout de la propriété css rotate (uniquement sur les DIV, cf exemple 8)
-  * ne plus rendre obligatoire l'existence d'une image (nouvelle méthode setTestIsImage)
-  * ajout d'un mode DEBUG - les anciennes fonction d'analyse des ressources ont été supprimées
-  * ajout de la méthode setEncoding
-  * ajout de la langue danoise DA (merci à Daniel K.)
+  * fix the computation of the tables in the page_footer
+  * fix the interpretation of the spaces between some tags
+  * fix the handling of the H1, H2, H3, H4, H5 and H6 tags
+  * fix the handling of the table tag
+  * support the xhtml tags like span
+  * add the COL (see example 5), DEL, INS and QRCODE (see example 13) tags
+  * add the CSS property text-transform
+  * add the CSS property rotate (only on the DIVs, see example 8)
+  * an image no longer has to exist (new method setTestIsImage)
+  * add a DEBUG mode - the old functions analysing the resources have been removed
+  * add the setEncoding method
+  * add the Danish language DA (thanks to Daniel K.)
 
 ## 3.24 - 2009-08-05
 
-  * correction sur le calcul de la largeur des divs
-  * modification pour compatibilité avec la localisation PHP
-  * modification pour compatibilité avec PHP 5.3.0
+  * fix the computation of the width of the divs
+  * change for compatibility with the PHP localization
+  * change for compatibility with PHP 5.3.0
 
 ## 3.23 - 2009-07-30
 
-  * correction sur le calcul des DIVs
-  * correction sur l'interpretation de certains styles CSS
-  * correction de la fonction de creation d'index automatique CreateIndex
-  * ATTENTION : la methode d'appel de CreateIndex a changé. Regardez l'exemple About !!!!
+  * fix the computation of the DIVs
+  * fix the interpretation of some CSS styles
+  * fix the function creating the automatic index, CreateIndex
+  * WARNING: the way to call CreateIndex has changed. Look at the example About!!!!
 
-## 3.22a (2009-06-16
+## 3.22a - 2009-06-16
 
-  * redistribution de Html2Pdf sous la licence LGPL !!! (au lieu de GPL)
+  * Html2Pdf is now distributed under the LGPL license!!! (instead of GPL)
 
 ## 3.22 - 2009-06-08
 
-  * correction sur le background-color
-  * refonte totale de la gestion de text-align. les valeurs center et right marchent maintenant meme en cas de contenu riche
+  * fix the background-color
+  * complete rewrite of the handling of text-align. The center and right values now work even with a rich content
 
 ## 3.21 - 2009-05-05
 
-  * ajout de la propriété css FLOAT pour la balise IMG
-  * correction sur la gestion des TFOOT
-  * correction sur le positionnement des images
+  * add the CSS property FLOAT for the IMG tag
+  * fix the handling of the TFOOTs
+  * fix the positioning of the images
 
 ## 3.20 - 2009-04-06
 
-  * ajout de la gestion des margins pour la balise DIV
-  * ajout de la gestion de la propriete css LINE-HEIGHT
-  * correction sur l'interpretation de la valeur de certains styles CSS (background-image, background-position, ...)
-  * correction sur la reconnaissance des balises thead et tfoot
-  * correction sur la balise select
-  * correction sur les fichiers de langue (merci à Sinan)
+  * add the handling of the margins for the DIV tag
+  * add the handling of the CSS property LINE-HEIGHT
+  * fix the interpretation of the value of some CSS styles (background-image, background-position, ...)
+  * fix the recognition of the thead and tfoot tags
+  * fix the select tag
+  * fix the language files (thanks to Sinan)
 
 ## 3.19 - 2009-03-11
 
-  * optimisation du parseur HTML - merci à Jezelinside
-  * ajout de la balise TFOOT
-  * amélioration de la gestion des tableaux : les contenus des balises THEAD et TFOOT sont maintenant répétés sur chaque page.
-  * ajout de la balise spécifique BOOKMARK afin de créer des "marques-page"
-  * possibilité de rajouter un index automatique en fin de fichier
-  * ajout de la langue turque TR (merci à Hidayet)
-  * amélioration de la méthode Output. Elle est maintenant également utilisable comme celle de FPDF
+  * optimize the HTML parser - thanks to Jezelinside
+  * add the TFOOT tag
+  * improve the handling of the tables: the contents of the THEAD and TFOOT tags are now repeated on each page.
+  * add the specific BOOKMARK tag, to create bookmarks
+  * possibility to add an automatic index at the end of the file
+  * add the Turkish language TR (thanks to Hidayet)
+  * improve the Output method. It can now also be used like the one of FPDF
 
 ## 3.18 - 2009-02-22
 
-  * correction sur les sauts de page automatique pour les balises TABLE, UL, OL
-  * correction sur l'interpretation des styles pour la balise HR
-  * correction sur l'interpretation du style border-collapse pour la balise TABLE
-  * prise en compte de margin:auto pour les tables et les divs
-  * les commentaires dans les CSS sont acceptés
+  * fix the automatic page breaks for the TABLE, UL and OL tags
+  * fix the interpretation of the styles for the HR tag
+  * fix the interpretation of the border-collapse style for the TABLE tag
+  * handle margin:auto for the tables and the divs
+  * the comments in the CSS are accepted
 
 ## 3.17 - 2008-12-30
 
-  * ajout de la gestion des balises INPUT (text, radio, checkbox, button, hidden, ...), SELECT, OPTION, TEXTAREA (cf exemple 14)
-  * ajout de la possibilité de mettre des scripts dans le pdf (cf exemples JS)
-  * correction sur le saut de page automatique pour les images
-  * correction sur les sauts de lignes automatiques pour certaines balises (UL, P, ...)
-  * ajout de la langue NL (merci à Roland)
+  * add the handling of the INPUT (text, radio, checkbox, button, hidden, ...), SELECT, OPTION and TEXTAREA tags (see example 14)
+  * add the possibility to put scripts in the pdf (see examples JS)
+  * fix the automatic page break for the images
+  * fix the automatic line breaks for some tags (UL, P, ...)
+  * add the NL language (thanks to Roland)
 
 ## 3.16 - 2008-12-09
 
-  * ajout de la gestion de list-style: none (cf exemple 13)
-  * correction dans la gestion des fontes ajoutées à fpdf (via la méthode AddFont)
-  * nombreuses corrections sur le calcul des largeurs des éléments table, div, hr, td, th
-  * ajout de l'exemple about.php
-  * (pour info, les PDF générés à partir des exemples sont maintenant dans le répertoire /exemples/pdf/, et sont supprimables)
+  * add the handling of list-style: none (see example 13)
+  * fix the handling of the fonts added to fpdf (with the AddFont method)
+  * many fixes on the computation of the widths of the table, div, hr, td and th elements
+  * add the example about.php
+  * (for information, the PDF generated from the examples are now in the /exemples/pdf/ folder, and can be deleted)
 
 ## 3.15 - 2008-12-01
 
-  * correction sur l'identification des styles en cas de valeurs multiples dans la propriete class
-  * prise en compte de border-radius pour la limite des backgrounds (color et image)
-  * ajout des proprietes CSS border-top-*, border-right-*, border-bottom-*, border-left-*
-  * ajout de la propriété CSS list-style-image (cf exemple 12)
-  * pour la balise table, ajout de l'interprétation de align="center" et align="right" (cf exemple 1)
-  * correction dans le positionnement des images
-  * correction de quelques bugs
-  * ajout d'une fonction d'analyse des ressources getTimerDebug (cf début du fichier html2pdf.class.php)
+  * fix the identification of the styles with several values in the class property
+  * handle border-radius for the limit of the backgrounds (color and image)
+  * add the CSS properties border-top-*, border-right-*, border-bottom-*, border-left-*
+  * add the CSS property list-style-image (see example 12)
+  * for the table tag, handle align="center" and align="right" (see example 1)
+  * fix the positioning of the images
+  * fix some bugs
+  * add a function analysing the resources, getTimerDebug (see the beginning of the file html2pdf.class.php)
 
 ## 3.14 - 2008-11-17
 
-  * ajout d'une langue (pt : Brazilian Portuguese language) et amelioration de la methode vueHTML (merci à Rodrigo)
-  * correction du positionnement du contenu des DIVs. gestion des proprietes valign et align
-  * ajout de la propriete CSS border-collapse (cf exemple 0)
-  * ajout de la propriete CSS border-radius (cf exemple 1)
-  * correction de quelques bugs
+  * add a language (pt: Brazilian Portuguese language) and improve the vueHTML method (thanks to Rodrigo)
+  * fix the positioning of the content of the DIVs. Handle the valign and align properties
+  * add the CSS property border-collapse (see example 0)
+  * add the CSS property border-radius (see example 1)
+  * fix some bugs
 
 ## 3.13 - 2008-09-24
 
-  * reecriture de la balise hr, avec prise en compte des styles (cf exemple 0)
-  * ajout de la propriete backcolor pour la balise page (cf exemple 9)
-  * ajout des proprietes backleft et backright pour la balise page afin de pouvoir changer les marges des pages (cf exemple 8)
-  * nombreuses corrections sur les balises et les styles
+  * rewrite the hr tag, with the handling of the styles (see example 0)
+  * add the backcolor property for the page tag (see example 9)
+  * add the backleft and backright properties for the page tag, to change the margins of the pages (see example 8)
+  * many fixes on the tags and the styles
 
 ## 3.12 - 2008-09-16
 
-  * ajout des balises ol, ul, li (cf exemple 12)
-  * correction sur le calcul de la taille des td en cas de colspan et rowspan
-  * ajout de la méthode setTestTdInOnePage afin de pouvoir desactiver le test sur la taille des TD (cf exemple 11)
-  * correction de quelques bugs
+  * add the ol, ul and li tags (see example 12)
+  * fix the computation of the size of the td with colspan and rowspan
+  * add the setTestTdInOnePage method, to disable the test on the size of the TD (see example 11)
+  * fix some bugs
 
 ## 3.11 - 2008-08-29
 
-  * ajout des balises div, p, pre, s
-  * gestion des styles CSS position (relative, absolute), left, top, right, bottom (cf exemple 10)
-  * meilleur gestion des border : border-style, border-color, border-width (cf exemple 10)
-  * possibilité d'indiquer les marges par défault, via le constructeur (cf exemple 2)
+  * add the div, p, pre and s tags
+  * handle the CSS styles position (relative, absolute), left, top, right, bottom (see example 10)
+  * better handling of the borders: border-style, border-color, border-width (see example 10)
+  * possibility to give the default margins, with the constructor (see example 2)
 
 ## 3.10a - 2008-08-26
 
-  * correction pour compatibilité php4 / php5
+  * fix for php4 / php5 compatibility
 
 ## 3.10 - 2008-08-25
 
-  * ajout des liens internes (cf exemple 7)
-  * gestion complete des background : image, repeat, position, color (cf exemple 1)
-  * gestion de underline, overline, linethrough (cf exemple 2)
-  * correction de quelques bugs
+  * add the internal links (see example 7)
+  * full handling of the backgrounds: image, repeat, position, color (see example 1)
+  * handle underline, overline, linethrough (see example 2)
+  * fix some bugs
 
 ## 3.09
 
-  * mise à jour vers fpdf version 1.6, ajout de barcode, correction de l'affichage de certains caractères spéciaux
-  * correction du calcul de la hauteur de ligne de la balise br
-  * detection en cas de contenu trop grand dans un TD
-  * amélioration de la balise page (ajout de l'attribue pageset, avec les valeurs new et old)
-  * ajout de FPDF_PROTECTION, accesible via $pdf->pdf->SetProtection(...)
+  * update to fpdf version 1.6, add barcode, fix the display of some special characters
+  * fix the computation of the line height of the br tag
+  * detect a content too large in a TD
+  * improve the page tag (add the pageset attribute, with the values new and old)
+  * add FPDF_PROTECTION, available with $pdf->pdf->SetProtection(...)
 
 ## 3.08
 
-  * version opérationnelle de page_header
-  * ajout de page_footer
-  * correction des borders des tableaux
+  * working version of page_header
+  * add page_footer
+  * fix the borders of the tables
 
 ## 3.07
 
-  * correction de l'interpretation de cellspacing,
-  * amélioration de la balise page_header
+  * fix the interpretation of cellspacing
+  * improve the page_header tag
 
 ## 3.06
 
-  * première gestion de la balise page_header
-  * correction des dimensions des tableaux
+  * first handling of the page_header tag
+  * fix the dimensions of the tables
 
 ## 3.05
 
-  * ajout de la propriété vertical-align
-  * ajout de la gestion des fichiers de langue
+  * add the vertical-align property
+  * add the handling of the language files
 
 ## 3.04
 
-  * correction du saut de page automatique pour les tableaux
-  * Ajout de propriétés à la balise PAGE
+  * fix the automatic page break for the tables
+  * add properties to the PAGE tag
 
 ## 3.03
 
-  * correction de bugs au niveau de la gestion des images PHP par FPDF
-  * meilleure gestion des erreurs
+  * fix some bugs on the handling of the PHP images by FPDF
+  * better error handling
 
 ## 3.02
 
-  * ajout de la gestion des noms des couleurs
-  * correction de la gestion des images générées par php
-  * correction de quelques bugs
+  * add the handling of the color names
+  * fix the handling of the images generated by php
+  * fix some bugs
 
 ## 3.01
 
-  * correction de quelques bugs
-  * ajout d'une protection pour les balises non existantes
+  * fix some bugs
+  * add a protection for the tags that do not exist
 
 ## 3.00
 
-  * refonte totale du calcul des tableaux
-  * Prise en compte des colspan et rowspan
-  * 
+  * complete rewrite of the computation of the tables
+  * handle colspan and rowspan
+
 ## 2.85
 
-  * ajout de la propriété cellspacing
-  * nouvelle gestion des padding des tableaux
+  * add the cellspacing property
+  * new handling of the padding of the tables
 
 ## 2.80
 
-  * ajout des types de border dotted et dasheds
+  * add the border types dotted and dashed
 
 ## 2.75
 
-  * ajout des top, left, right, bottom pour padding et border
+  * add top, left, right, bottom for padding and border
 
 ## 2.70
 
-  * correction de la balise HR, ajout de la propriété padding pour les table, th, td
-  * correction des dimensions, les unités px, mm, in, pt sont enfin réellement reproduites, correction de font-size, border, ...
-  * ajout d'une propriété à la balise page : footer
-  * correction dans l'affichage et le calcul des tables
+  * fix the HR tag, add the padding property for table, th, td
+  * fix the dimensions, the units px, mm, in, pt are now really reproduced, fix font-size, border, ...
+  * add a property to the page tag: footer
+  * fix the display and the computation of the tables
 
 ## 2.55
 
-  * vérification de la validité du code (ouverture / fermeture)
-  * ajout des unités mm, in, pt
+  * check the validity of the code (opening / closing)
+  * add the units mm, in, pt
 
 ## 2.50
 
-  * correction de nobreak
-  * correction des marges
-  * ajout de nombreuses balises
+  * fix nobreak
+  * fix the margins
+  * add many tags
 
 ## 2.40
 
-  * refonte totale de l'identification des styles CSS (Les héritages marchent)
+  * complete rewrite of the identification of the CSS styles (the inheritance works)
 
 ## 2.39
 
-  * corrections diverses
-  * ajout de certaines propriétés (bgcolor, ...)
+  * various fixes
+  * add some properties (bgcolor, ...)
 
 ## 2.38
 
-  * meilleur identification des propriétés border et color
+  * better identification of the border and color properties
 
 ## 2.37
 
-  * nombreuses corrections :
-  
-    * balise A
-    * couleur de fond
-    * retour à la ligne
-    * gestion des images dans un texte
+  * many fixes:
+
+    * A tag
+    * background color
+    * line break
+    * handling of the images in a text
 
 ## 2.36
 
-  * ajout de la balises STRONG
-  * ajout de la balise EM
+  * add the STRONG tag
+  * add the EM tag
 
 ## 2.35
 
-  * amélioration de la gestion des feuilles de style
+  * improve the handling of the stylesheets
 
 ## 2.31
 
-  * correction de quelques bugs
+  * fix some bugs
 
 ## 2.30
 
-  * première version opérationnel des feuilles de style
+  * first working version of the stylesheets
 
 ## 2.25
 
-  * ajout de la balise LINK pour le type text/css
+  * add the LINK tag for the type text/css
 
 ## 2.20
 
-  * premier jet de la gestion des feuilles de style, ajout de la balise STYLE
+  * first draft of the handling of the stylesheets, add the STYLE tag
 
 ## 2.15
 
-  * n'interpréte plus l'HTML en commentaire
+  * no longer interpret the HTML in comments
 
 ## 2.10
 
-  * ajout des balises H1 -> H6
+  * add the H1 -> H6 tags
 
 ## 2.01
 
-  * correction de quelques bugs
+  * fix some bugs
 
 ## 2.00
 
-  * première version diffusée
+  * first released version
