@@ -20,8 +20,8 @@ class TagParser
 {
     protected TextParser $textParser;
 
-    protected $level;         // table level
-    protected $num = 0;       // table number
+    protected array $level; // table level
+    protected int $num = 0; // table number
 
     public function __construct(TextParser $textParser)
     {

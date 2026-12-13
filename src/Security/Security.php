@@ -30,19 +30,16 @@ class Security implements SecurityInterface
     /**
      * @var string[]
      */
-    protected $allowedSchemes = ['file', 'http', 'https'];
+    protected array $allowedSchemes = ['file', 'http', 'https'];
 
     /**
      * Allowed hosts, with their allowed ports
      *
      * @var array<string, int[]>
      */
-    protected $allowedHosts = [];
+    protected array $allowedHosts = [];
 
-    /**
-     * @var bool
-     */
-    protected $checkAllowedHosts = true;
+    protected bool $checkAllowedHosts = true;
 
     /**
      * Real paths of the folders that can contain the local files, ending with a directory separator.

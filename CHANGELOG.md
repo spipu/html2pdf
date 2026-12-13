@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Updates
 
-  * add native types on the service properties and on their setters
+  * add native types on the properties (except the ones that accept several types), on their getters and setters, and on the parameters of the constructor that initialize them
+  * remove the unused `_isInDraw` property
 
 ### Bug fixes
 

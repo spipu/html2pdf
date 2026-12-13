@@ -21,10 +21,7 @@ class SvgDrawer
     private CssConverter $cssConverter;
     private MyPdf $pdf;
 
-    /**
-     * @var array
-     */
-    private $properties;
+    private ?array $properties = null;
 
     public function __construct(
         MyPdf $pdf,
@@ -38,10 +35,9 @@ class SvgDrawer
     /**
      * Start Drawing
      *
-     * @param array $properties
      * @throws HtmlParsingException
      */
-    public function startDrawing($properties)
+    public function startDrawing(array $properties): void
     {
         if ($this->isDrawing()) {
             $e = new HtmlParsingException('We are already in a draw tag');

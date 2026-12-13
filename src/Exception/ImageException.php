@@ -25,18 +25,13 @@ class ImageException extends Html2PdfException
 
     /**
      * asked unknown image
-     * @var string
      */
-    protected $image;
+    protected ?string $image = null;
 
     /**
      * set the image in error
-     *
-     * @param string $value the value
-     *
-     * @return ImageException
      */
-    public function setImage($value)
+    public function setImage(string $value): self
     {
         $this->image = $value;
 
@@ -45,10 +40,8 @@ class ImageException extends Html2PdfException
 
     /**
      * get the image in error
-     *
-     * @return string
      */
-    public function getImage()
+    public function getImage(): ?string
     {
         return $this->image;
     }

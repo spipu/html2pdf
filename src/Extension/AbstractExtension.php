@@ -18,10 +18,7 @@ use Spipu\Html2Pdf\Tag\TagInterface;
  */
 abstract class AbstractExtension implements ExtensionInterface
 {
-    /**
-     * @var array
-     */
-    protected $tagDefinitions = array();
+    protected array $tagDefinitions = [];
 
     /**
      * {@inheritDoc}

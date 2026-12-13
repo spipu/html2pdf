@@ -25,24 +25,18 @@ class HtmlParsingException extends Html2PdfException
 
     /**
      * invalid tag
-     * @var string
      */
-    protected $invalidTag;
+    protected ?string $invalidTag = null;
 
     /**
      * the line in HTML data where the error occurred
-     * @var int
      */
-    protected $htmlLine;
+    protected ?int $htmlLine = null;
 
     /**
      * set the invalid Tag
-     *
-     * @param string $value the value
-     *
-     * @return HtmlParsingException
      */
-    public function setInvalidTag($value)
+    public function setInvalidTag(string $value): self
     {
         $this->invalidTag = $value;
 
@@ -51,30 +45,20 @@ class HtmlParsingException extends Html2PdfException
 
     /**
      * get the invalid Tag
-     *
-     * @return string
      */
-    public function getInvalidTag()
+    public function getInvalidTag(): ?string
     {
         return $this->invalidTag;
     }
 
-    /**
-     * @param int $lineNumber the value
-     *
-     * @return HtmlParsingException
-     */
-    public function setHtmlLine($lineNumber)
+    public function setHtmlLine(?int $lineNumber): self
     {
         $this->htmlLine = $lineNumber;
 
         return $this;
     }
 
-    /**
-     * @return int
-     */
-    public function getHtmlLine()
+    public function getHtmlLine(): ?int
     {
         return $this->htmlLine;
     }

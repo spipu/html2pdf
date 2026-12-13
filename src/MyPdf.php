@@ -22,10 +22,10 @@ class MyPdf extends TCPDF
     protected Marker $marker;
 
     protected DateTimeImmutable $generationDateTime;
-    protected $_footerParam = [];
-    protected $_transf      = [];
-    protected $_myLastPageGroup = null;
-    protected $_myLastPageGroupNb = 0;
+    protected array $_footerParam = [];
+    protected array $_transf = [];
+    protected ?int $_myLastPageGroup = null;
+    protected int $_myLastPageGroupNb = 0;
 
     // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
     const MY_ARC = 0.5522847498;
@@ -33,10 +33,7 @@ class MyPdf extends TCPDF
     // nb of segment to build an arc with bezier curv
     const ARC_NB_SEGMENT = 8;
 
-    /**
-     * @var float
-     */
-    protected $ws = 0.;
+    protected float $ws = 0.;
 
     /**
      * class constructor
@@ -247,22 +244,16 @@ class MyPdf extends TCPDF
 
     /**
      * Get the Word Spacing
-     *
-     * @access public
-     * @return float word spacing
      */
-    public function getWordSpacing()
+    public function getWordSpacing(): float
     {
         return $this->ws;
     }
 
     /**
      * set the Word Spacing
-     *
-     * @param float $ws word spacing
-     * @access public
      */
-    public function setWordSpacing($ws = 0.)
+    public function setWordSpacing(float $ws = 0.): void
     {
         $this->ws = $ws;
         $this->_out(sprintf('%.3F Tw', $ws*$this->k));
@@ -1534,44 +1525,32 @@ class MyPdf extends TCPDF
 
     /**
      * get $_myLastPageGroup;
-     *
-     * @access public
-     * @return integer $_myLastPageGroup;
      */
-    public function getMyLastPageGroup()
+    public function getMyLastPageGroup(): ?int
     {
         return $this->_myLastPageGroup;
     }
 
     /**
      * set $_myLastPageGroup;
-     *
-     * @access public
-     * @param integer $myLastPageGroup;
      */
-    public function setMyLastPageGroup($myLastPageGroup)
+    public function setMyLastPageGroup(?int $myLastPageGroup): void
     {
         $this->_myLastPageGroup = $myLastPageGroup;
     }
 
     /**
      * get $_myLastPageGroupNb;
-     *
-     * @access public
-     * @return integer $_myLastPageGroupNb;
      */
-    public function getMyLastPageGroupNb()
+    public function getMyLastPageGroupNb(): int
     {
         return $this->_myLastPageGroupNb;
     }
 
     /**
      * set $_myLastPageGroupNb;
-     *
-     * @access public
-     * @param integer $myLastPageGroupNb;
      */
-    public function setMyLastPageGroupNb($myLastPageGroupNb)
+    public function setMyLastPageGroupNb(int $myLastPageGroupNb): void
     {
         $this->_myLastPageGroupNb = $myLastPageGroupNb;
     }

@@ -16,15 +16,9 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class TextParser
 {
-    /**
-     * @var string
-     */
-    private $encoding;
+    private string $encoding;
 
-    /**
-     * @param string $encoding
-     */
-    public function __construct($encoding = 'UTF-8')
+    public function __construct(string $encoding = 'UTF-8')
     {
         $this->encoding = $encoding;
     }

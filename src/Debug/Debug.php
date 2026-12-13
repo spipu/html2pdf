@@ -17,32 +17,12 @@ namespace Spipu\Html2Pdf\Debug;
  */
 class Debug implements DebugInterface
 {
-    /**
-     * @var float
-     */
-    protected $startTime;
+    protected ?float $startTime = null;
+    protected ?float $lastTime = null;
+    protected int $level = 0;
+    protected bool $htmlOutput;
 
-    /**
-     * @var float
-     */
-    protected $lastTime;
-
-    /**
-     * @var int
-     */
-    protected $level = 0;
-
-    /**
-     * @var bool
-     */
-    protected $htmlOutput;
-
-    /**
-     * Debug constructor
-     *
-     * @param bool $htmlOutput
-     */
-    public function __construct($htmlOutput = true)
+    public function __construct(bool $htmlOutput = true)
     {
         $this->htmlOutput = $htmlOutput;
     }

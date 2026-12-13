@@ -25,30 +25,23 @@ class LongSentenceException extends Html2PdfException
 
     /**
      * the sentence
-     * @var string
      */
-    protected $sentence;
+    protected ?string $sentence = null;
 
     /**
      * the width of the box
-     * @var string
      */
-    protected $widthBox;
+    protected ?float $widthBox = null;
 
     /**
      * the length of the sentence
-     * @var string
      */
-    protected $length;
+    protected ?float $length = null;
 
     /**
      * set the sentence
-     *
-     * @param string $value the value
-     *
-     * @return LongSentenceException
      */
-    public function setSentence($value)
+    public function setSentence(string $value): self
     {
         $this->sentence = $value;
 
@@ -56,23 +49,17 @@ class LongSentenceException extends Html2PdfException
     }
 
     /**
-     * get the image in error
-     *
-     * @return string
+     * get the sentence
      */
-    public function getSentence()
+    public function getSentence(): ?string
     {
         return $this->sentence;
     }
 
     /**
      * set the width of the box that contain the sentence
-     *
-     * @param string $value the value
-     *
-     * @return LongSentenceException
      */
-    public function setWidthBox($value)
+    public function setWidthBox(float $value): self
     {
         $this->widthBox = $value;
 
@@ -80,23 +67,17 @@ class LongSentenceException extends Html2PdfException
     }
 
     /**
-     * get the image in error
-     *
-     * @return string
+     * get the width of the box
      */
-    public function getWidthBox()
+    public function getWidthBox(): ?float
     {
         return $this->widthBox;
     }
 
     /**
      * set the length
-     *
-     * @param string $value the value
-     *
-     * @return LongSentenceException
      */
-    public function setLength($value)
+    public function setLength(float $value): self
     {
         $this->length = $value;
 
@@ -105,10 +86,8 @@ class LongSentenceException extends Html2PdfException
 
     /**
      * get the length
-     *
-     * @return string
      */
-    public function getLength()
+    public function getLength(): ?float
     {
         return $this->length;
     }

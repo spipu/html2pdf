@@ -18,38 +18,13 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class Node
 {
-    /**
-     * @var string
-     */
-    private $name;
+    private string $name;
+    private array $params;
+    private bool $close;
+    private bool $autoClose;
+    private ?int $line = null;
 
-    /**
-     * @var array
-     */
-    private $params;
-
-    /**
-     * @var bool
-     */
-    private $close;
-
-    /**
-     * @var bool
-     */
-    private $autoClose;
-
-    /**
-     * @var int
-     */
-    private $line;
-
-    /**
-     * @param string $name
-     * @param array  $params
-     * @param bool   $close
-     * @param bool   $autoClose
-     */
-    public function __construct($name, $params, $close, $autoClose = false)
+    public function __construct(string $name, array $params, bool $close, bool $autoClose = false)
     {
         $this->setName($name);
         $this->setParams($params);
@@ -57,26 +32,17 @@ class Node
         $this->setAutoClose($autoClose);
     }
 
-    /**
-     * @return mixed
-     */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     */
-    public function setName($name)
+    public function setName(string $name): void
     {
         $this->name = $name;
     }
 
-    /**
-     * @return array
-     */
-    public function getParams()
+    public function getParams(): array
     {
         return $this->params;
     }
@@ -123,57 +89,36 @@ class Node
         return $this->params[$key] = $value;
     }
 
-    /**
-     * @param array $params
-     */
-    public function setParams($params)
+    public function setParams(array $params): void
     {
         $this->params = $params;
     }
 
-    /**
-     * @return bool
-     */
-    public function isClose()
+    public function isClose(): bool
     {
         return $this->close;
     }
 
-    /**
-     * @param bool $close
-     */
-    public function setClose($close)
+    public function setClose(bool $close): void
     {
-        $this->close = (bool) $close;
+        $this->close = $close;
     }
-    /**
-     * @return bool
-     */
-    public function isAutoClose()
+    public function isAutoClose(): bool
     {
         return $this->autoClose;
     }
 
-    /**
-     * @param $autoClose
-     */
-    public function setAutoClose($autoClose)
+    public function setAutoClose(bool $autoClose): void
     {
-        $this->autoClose = (bool) $autoClose;
+        $this->autoClose = $autoClose;
     }
 
-    /**
-     * @return int
-     */
-    public function getLine()
+    public function getLine(): ?int
     {
         return $this->line;
     }
 
-    /**
-     * @param int $line
-     */
-    public function setLine($line)
+    public function setLine(int $line): void
     {
         $this->line = $line;
     }

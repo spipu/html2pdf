@@ -18,53 +18,28 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class Token
 {
-    /**
-     * @var string
-     */
-    private $type;
+    private string $type;
+    private string $data;
+    private int $line;
 
-    /**
-     * @var string
-     */
-    private $data;
-
-    /**
-     * @var int
-     */
-    private $line;
-
-    /**
-     * @param string $type
-     * @param string $data
-     * @param int    $line
-     */
-    public function __construct($type, $data, $line = -1)
+    public function __construct(string $type, string $data, int $line = -1)
     {
         $this->type = $type;
         $this->data = $data;
         $this->line = $line;
     }
 
-    /**
-     * @return string
-     */
-    public function getType()
+    public function getType(): string
     {
         return $this->type;
     }
 
-    /**
-     * @return string
-     */
-    public function getData()
+    public function getData(): string
     {
         return $this->data;
     }
 
-    /**
-     * @return int
-     */
-    public function getLine()
+    public function getLine(): int
     {
         return $this->line;
     }

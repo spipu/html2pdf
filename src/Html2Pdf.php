@@ -51,93 +51,89 @@ class Html2Pdf
     protected ?Html2Pdf $_subHtml = null;
     static protected ?Html2Pdf $_subobj = null; // object html2pdf prepared in order to accelerate the creation of sub html2pdf
 
-    protected $_langue           = 'fr';        // locale of the messages
-    protected $_orientation      = 'P';         // page orientation : Portrait ou Landscape
-    protected $_format           = 'A4';        // page format : A4, A3, ...
-    protected $_encoding         = '';          // charset encoding
-    protected $_unicode          = true;        // means that the input text is unicode (default = true)
+    protected string $_langue = 'fr';     // locale of the messages
+    protected string $_orientation = 'P'; // page orientation : Portrait ou Landscape
+    protected $_format = 'A4';            // page format : A4, A3, ...
+    protected string $_encoding = '';     // charset encoding
+    protected bool $_unicode = true;      // means that the input text is unicode (default = true)
 
     /**
      * @var false|int
      */
     protected $_pdfa;
 
-    protected $_testTdInOnepage  = true;        // test of TD that can not take more than one page
-    protected $_testIsImage      = true;        // test if the images exist or not
-    protected $_fallbackImage    = null;        // fallback image to use in img tags
+    protected bool $_testTdInOnepage = true;  // test of TD that can not take more than one page
+    protected bool $_testIsImage = true;      // test if the images exist or not
+    protected ?string $_fallbackImage = null; // fallback image to use in img tags
 
-    protected $_parsePos         = 0;           // position in the parsing
-    protected $_tempPos          = 0;           // temporary position for complex table
-    protected $_page             = 0;           // current page number
+    protected int $_parsePos = 0; // position in the parsing
+    protected int $_tempPos = 0;  // temporary position for complex table
+    protected int $_page = 0;     // current page number
 
-    protected $_subPart          = false;       // sub Html2Pdf
-    protected $_subHEADER        = array();     // sub action to make the header
-    protected $_subFOOTER        = array();     // sub action to make the footer
-    protected $_subSTATES        = array();     // array to save some parameters
+    protected bool $_subPart = false; // sub Html2Pdf
+    protected array $_subHEADER = []; // sub action to make the header
+    protected array $_subFOOTER = []; // sub action to make the footer
+    protected array $_subSTATES = []; // array to save some parameters
 
-    protected $_isSubPart        = false;       // flag : in a sub html2pdf
-    protected $_isInThead        = false;       // flag : in a thead
-    protected $_isInTfoot        = false;       // flag : in a tfoot
-    protected $_isInOverflow     = false;       // flag : in a overflow
-    protected $_isInFooter       = false;       // flag : in a footer
-    protected $_isInDraw         = null;        // flag : in a draw (svg)
-    protected $_isAfterFloat     = false;       // flag : is just after a float
-    protected $_isInForm         = false;       // flag : is in a float. false / action of the form
-    protected $_isInLink         = '';          // flag : is in a link. empty / href of the link
-    protected $_isInParagraph    = false;       // flag : is in a paragraph
-    protected $_isForOneLine     = false;       // flag : in a specific sub html2pdf to have the height of the next line
+    protected bool $_isSubPart = false;    // flag : in a sub html2pdf
+    protected bool $_isInThead = false;    // flag : in a thead
+    protected bool $_isInTfoot = false;    // flag : in a tfoot
+    protected bool $_isInOverflow = false; // flag : in a overflow
+    protected bool $_isInFooter = false;   // flag : in a footer
+    protected bool $_isAfterFloat = false; // flag : is just after a float
+    protected $_isInForm = false;          // flag : is in a float. false / action of the form
+    protected $_isInLink = '';             // flag : is in a link. empty / href of the link
+    protected $_isInParagraph = false;     // flag : is in a paragraph
+    protected bool $_isForOneLine = false; // flag : in a specific sub html2pdf to have the height of the next line
 
-    protected $_maxX             = 0;           // maximum X of the current zone
-    protected $_maxY             = 0;           // maximum Y of the current zone
-    protected $_maxE             = 0;           // number of elements in the current zone
-    protected $_maxH             = 0;           // maximum height of the line in the current zone
-    protected $_maxSave          = array();     // save the maximums of the current zone
-    protected $_currentH         = 0;           // height of the current line
+    protected float $_maxX = 0;     // maximum X of the current zone
+    protected float $_maxY = 0;     // maximum Y of the current zone
+    protected int $_maxE = 0;       // number of elements in the current zone
+    protected float $_maxH = 0;     // maximum height of the line in the current zone
+    protected array $_maxSave = []; // save the maximums of the current zone
+    protected float $_currentH = 0; // height of the current line
 
-    protected $_defaultLeft      = 0;           // default marges of the page
-    protected $_defaultTop       = 0;
-    protected $_defaultRight     = 0;
-    protected $_defaultBottom    = 0;
-    protected $_defaultFont      = null;        // default font to use, is the asked font does not exist
+    protected ?float $_defaultLeft = 0;     // default marges of the page
+    protected ?float $_defaultTop = 0;
+    protected ?float $_defaultRight = 0;
+    protected ?float $_defaultBottom = 0;
+    protected ?string $_defaultFont = null; // default font to use, is the asked font does not exist
 
-    protected $_margeLeft        = 0;           // current marges of the page
-    protected $_margeTop         = 0;
-    protected $_margeRight       = 0;
-    protected $_margeBottom      = 0;
-    protected $_marges           = array();     // save the different marges of the current page
-    protected $_pageMarges       = array();     // float marges of the current page
-    protected $_background       = array();     // background informations
+    protected ?float $_margeLeft = 0;  // current marges of the page
+    protected ?float $_margeTop = 0;
+    protected ?float $_margeRight = 0;
+    protected ?float $_margeBottom = 0;
+    protected array $_marges = [];     // save the different marges of the current page
+    protected array $_pageMarges = []; // float marges of the current page
+    protected array $_background = []; // background informations
 
-    protected $_hideHeader       = array();     // array : list of pages which the header gonna be hidden
-    protected $_hideFooter       = array();     // array : list of pages which the footer gonna be hidden
-    protected $_firstPage        = true;        // flag : first page
-    protected $_defList          = array();     // table to save the stats of the tags UL and OL
+    protected array $_hideHeader = []; // array : list of pages which the header gonna be hidden
+    protected array $_hideFooter = []; // array : list of pages which the footer gonna be hidden
+    protected bool $_firstPage = true; // flag : first page
+    protected array $_defList = [];    // table to save the stats of the tags UL and OL
 
-    protected $_lstAnchor        = array();     // list of the anchors
-    protected $_lstField         = array();     // list of the fields
-    protected $_lstSelect        = array();     // list of the options of the current select
-    protected $_previousCall     = null;        // last action called
+    protected array $_lstAnchor = [];        // list of the anchors
+    protected array $_lstField = [];         // list of the fields
+    protected array $_lstSelect = [];        // list of the options of the current select
+    protected ?string $_previousCall = null; // last action called
 
-    protected $_sentenceMaxLines = 1000;        // max number of lines for a sentence
+    protected int $_sentenceMaxLines = 1000; // max number of lines for a sentence
 
-    static protected $_tables    = array();     // static table to prepare the nested html tables
+    static protected array $_tables = []; // static table to prepare the nested html tables
 
     /**
      * list of tag definitions
      * @var ExtensionInterface[]
      */
-    protected $extensions = array();
+    protected array $extensions = [];
 
     /**
      * List of tag objects
      * @var TagInterface[]
      */
-    protected $tagObjects = array();
+    protected array $tagObjects = [];
 
-    /**
-     * @var bool
-     */
-    protected $extensionsLoaded = false;
+    protected bool $extensionsLoaded = false;
 
     /**
      * class constructor
@@ -151,11 +147,11 @@ class Html2Pdf
      * @param false|int $pdfa        If TRUE set the document to PDF/A mode.
      */
     public function __construct(
-        $orientation = 'P',
+        string $orientation = 'P',
         $format = 'A4',
-        $lang = 'fr',
-        $unicode = true,
-        $encoding = 'UTF-8',
+        string $lang = 'fr',
+        bool $unicode = true,
+        string $encoding = 'UTF-8',
         $margins = [5, 5, 5, 8],
         $pdfa = false
     ) {
@@ -285,24 +281,18 @@ class Html2Pdf
 
     /**
      * Set the max number of lines for a sentence
-     *
-     * @param int $nbLines
-     *
-     * @return $this
      */
-    public function setSentenceMaxLines($nbLines)
+    public function setSentenceMaxLines(int $nbLines): self
     {
-        $this->_sentenceMaxLines = (int) $nbLines;
+        $this->_sentenceMaxLines = $nbLines;
 
         return $this;
     }
 
     /**
      * Get the max number of lines for a sentence
-     *
-     * @return int
      */
-    public function getSentenceMaxLines()
+    public function getSentenceMaxLines(): int
     {
         return $this->_sentenceMaxLines;
     }
@@ -346,9 +336,8 @@ class Html2Pdf
 
     /**
      * Get the number of pages
-     * @return int
      */
-    public function getNbPages()
+    public function getNbPages(): int
     {
         return $this->_page;
     }
@@ -431,40 +420,29 @@ class Html2Pdf
 
     /**
      * Set the test of TD that can not take more than one page
-     *
-     * @access public
-     * @param  boolean  $mode
-     * @return Html2Pdf $this
      */
-    public function setTestTdInOnePage($mode = true)
+    public function setTestTdInOnePage(bool $mode = true): self
     {
-        $this->_testTdInOnepage = $mode ? true : false;
+        $this->_testTdInOnepage = $mode;
 
         return $this;
     }
 
     /**
      * Set the test if the images exist or not
-     *
-     * @access public
-     * @param  boolean  $mode
-     * @return Html2Pdf $this
      */
-    public function setTestIsImage($mode = true)
+    public function setTestIsImage(bool $mode = true): self
     {
-        $this->_testIsImage = $mode ? true : false;
+        $this->_testIsImage = $mode;
 
         return $this;
     }
 
     /**
-     * Set the default font to use, if no font is specified, or if the asked font does not exist
-     *
-     * @access public
-     * @param  string   $default name of the default font to use. If null : Arial if no font is specified, and error if the asked font does not exist
-     * @return Html2Pdf $this
+     * Set the default font to use, if no font is specified, or if the asked font does not exist.
+     * If null: Arial if no font is specified, and error if the asked font does not exist
      */
-    public function setDefaultFont($default = null)
+    public function setDefaultFont(?string $default = null): self
     {
         $this->_defaultFont = $default;
         $this->parsingCss->setDefaultFont($default);
@@ -473,13 +451,9 @@ class Html2Pdf
     }
 
     /**
-     * Set a fallback image
-     *
-     * @param string $fallback Path or URL to the fallback image
-     *
-     * @return $this
+     * Set a fallback image, by its path or URL
      */
-    public function setFallbackImage($fallback)
+    public function setFallbackImage(?string $fallback): self
     {
         $this->_fallbackImage = $fallback;
 

@@ -19,15 +19,13 @@ class ExceptionFormatter
 {
     /**
      * the text message
-     * @var string
      */
-    protected $message;
+    protected string $message;
 
     /**
      * the html message
-     * @var string
      */
-    protected $htmlMessage;
+    protected string $htmlMessage;
 
     /**
      * PHP Constructor
@@ -46,20 +44,16 @@ class ExceptionFormatter
 
     /**
      * get the txt message
-     *
-     * @return string
      */
-    public function getMessage()
+    public function getMessage(): string
     {
         return $this->message;
     }
 
     /**
      * get tht HTML message
-     *
-     * @return string
      */
-    public function getHtmlMessage()
+    public function getHtmlMessage(): string
     {
         return $this->htmlMessage;
     }

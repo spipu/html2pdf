@@ -24,13 +24,13 @@ class Css
 
     protected ?MyPdf $pdf = null;
 
-    protected $onlyLeft    = false; // flag if we are in a sub html => only "text-align:left" is used
-    protected $defaultFont = null;  // default font to use if the asked font does not exist
+    protected bool $onlyLeft = false;       // flag if we are in a sub html => only "text-align:left" is used
+    protected ?string $defaultFont = null; // default font to use if the asked font does not exist
 
-    public $value        = array(); // current values
-    public $css          = array(); // css values
-    public $cssKeys      = array(); // css key, for the execution order
-    public $table        = array(); // level history
+    public array $value = [];   // current values
+    public array $css = [];     // css values
+    public array $cssKeys = []; // css key, for the execution order
+    public array $table = [];   // level history
 
     public function __construct(
         MyPdf $pdf,
@@ -85,13 +85,11 @@ class Css
     }
 
    /**
-    * Define the Default Font to use, if the font does not exist, or if no font asked
-    *
-    * @param string $default default font-family. If null : Arial for no font asked, and error fot ont does not exist
-    *
-    * @return string  old default font-family
+    * Define the Default Font to use, if the font does not exist, or if no font asked.
+    * If null: Arial for no font asked, and error for a font that does not exist.
+    * Return the old default font-family
     */
-    public function setDefaultFont($default = null)
+    public function setDefaultFont(?string $default = null): ?string
     {
         $old = $this->defaultFont;
         $this->defaultFont = $default;

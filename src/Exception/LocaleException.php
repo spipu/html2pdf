@@ -23,19 +23,12 @@ class LocaleException extends Html2PdfException
      */
     const ERROR_CODE = 5;
 
-    /**
-     * @var string
-     */
-    protected $localCode;
+    protected ?string $localCode = null;
 
     /**
      * set the code
-     *
-     * @param string $localCode
-     *
-     * @return $this
      */
-    public function setLocaleCode($localCode)
+    public function setLocaleCode(string $localCode): self
     {
         $this->localCode = $localCode;
 
@@ -44,10 +37,8 @@ class LocaleException extends Html2PdfException
 
     /**
      * get the local code
-     *
-     * @return string
      */
-    public function getLocalCode()
+    public function getLocalCode(): ?string
     {
         return $this->localCode;
     }

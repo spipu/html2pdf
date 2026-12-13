@@ -18,21 +18,18 @@ class Locale
 {
     /**
      * code of the current used locale
-     * @var string
      */
-    static protected $code = null;
+    static protected ?string $code = null;
 
     /**
      * texts of the current used locale
-     * @var array
      */
-    static protected $list = array();
+    static protected array $list = [];
 
     /**
      * directory where locale files are
-     * @var string
      */
-    static protected $directory = null;
+    static protected ?string $directory = null;
 
     /**
      * load the locale

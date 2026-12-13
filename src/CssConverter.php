@@ -16,13 +16,13 @@ namespace Spipu\Html2Pdf;
  */
 class CssConverter
 {
-    protected $htmlColor   = array(); // list of the HTML colors
+    protected array $htmlColor = []; // list of the HTML colors
 
     /**
      * fontsize ratios
      * @var float[]
      */
-    protected $fontSizeRatio = [
+    protected array $fontSizeRatio = [
         'smaller'  => 0.8,
         'larger'   => 1.25,
         'xx-small' => 0.512,
