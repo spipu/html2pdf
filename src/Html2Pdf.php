@@ -224,11 +224,11 @@ class Html2Pdf
      */
     public function getVersionAsArray()
     {
-        return array(
-            'major'     => 5,
-            'minor'     => 4,
-            'revision'  => 1,
-        );
+        return [
+            'major'     => 6,
+            'minor'     => 0,
+            'revision'  => 0,
+        ];
     }
 
     /**

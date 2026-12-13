@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [5.4.1](https://github.com/spipu/html2pdf/compare/v5.4.0...v5.4.1) - 2027-xx-xx
+## [6.0.0](https://github.com/spipu/html2pdf/compare/v5.4.0...v6.0.0) - 2027-xx-xx
 
 ### Updates
 
