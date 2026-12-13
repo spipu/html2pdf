@@ -18,13 +18,8 @@ interface ExtensionInterface
 {
     /**
      * Get the extension's name
-     *
-     * @return string
      */
-    public function getName();
+    public function getName(): string;
 
-    /**
-     * @return array()
-     */
-    public function getTags();
+    public function getTags(): array;
 }

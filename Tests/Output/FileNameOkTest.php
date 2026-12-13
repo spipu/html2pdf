@@ -22,10 +22,8 @@ class FileNameOkTest extends AbstractTest
 {
     /**
      * test: the file extension must be PDF - OK
-     *
-     * @return void
      */
-    public function testOk()
+    public function testOk(): void
     {
         $object = $this->getObject();
         $object->writeHTML('Hello World');
@@ -39,10 +37,8 @@ class FileNameOkTest extends AbstractTest
 
     /**
      * test: the file extension is ignored if output string
-     *
-     * @return void
      */
-    public function testIgnore()
+    public function testIgnore(): void
     {
         $object = $this->getObject();
         $object->writeHTML('Hello World');
@@ -53,10 +49,8 @@ class FileNameOkTest extends AbstractTest
 
     /**
      * test: the file extension must be PDF - Error
-     *
-     * @return void
      */
-    public function testError()
+    public function testError(): void
     {
         $this->expectException(Html2PdfException::class);
         $object = $this->getObject();

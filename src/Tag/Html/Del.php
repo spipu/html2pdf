@@ -19,7 +19,7 @@ class Del extends S
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'del';
     }

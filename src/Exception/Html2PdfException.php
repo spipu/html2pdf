@@ -23,14 +23,7 @@ class Html2PdfException extends \Exception
      */
     const ERROR_CODE = 0;
 
-    /**
-     * Construct the exception.
-     *
-     * @param string $message The Exception message to throw.
-     *
-     * @return Html2PdfException
-     */
-    public function __construct($message)
+    public function __construct(string $message)
     {
         parent::__construct($message, static::ERROR_CODE);
     }

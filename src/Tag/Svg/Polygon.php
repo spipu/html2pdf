@@ -21,7 +21,7 @@ class Polygon extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'polygon';
     }
@@ -29,7 +29,7 @@ class Polygon extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -59,6 +59,11 @@ class Polygon extends AbstractSvgTag
                 );
             }
             $actions[] = array('z');
+
+            // a value that can not be converted: nothing to draw
+            if ($this->hasNullValue($actions)) {
+                return;
+            }
 
             // drawing
             $this->pdf->svgPolygone($actions, $style);

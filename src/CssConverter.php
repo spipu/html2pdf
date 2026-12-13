@@ -42,13 +42,15 @@ class CssConverter
     /**
      * convert a distance to mm
      *
-     * @param string $css distance to convert
-     * @param float  $old parent distance
-     *
-     * @return float
+     * $css distance to convert
+     * $old parent distance
      */
-    public function convertToMM($css, $old = 0.)
+    public function convertToMM(float|string $css, float $old = 0.): ?float
     {
+        if (is_float($css)) {
+            $css = (string) $css;
+        }
+
         $css = trim($css);
         if (preg_match('/^[0-9\.\-]+$/isU', $css)) {
             $css.= 'px';
@@ -71,11 +73,10 @@ class CssConverter
     }
 
     /**
-     * @param string $css    font size to convert
-     * @param float  $parent parent font size
-     * @return float
+     * $css font size to convert
+     * $parent parent font size
      */
-    public function convertFontSize($css, $parent = 0.)
+    public function convertFontSize(string $css, float $parent = 0.): ?float
     {
         $css = trim($css);
         if (array_key_exists($css, $this->fontSizeRatio)) {
@@ -87,12 +88,8 @@ class CssConverter
 
     /**
      * convert a css radius
-     *
-     * @access public
-     * @param  string $css
-     * @return array
      */
-    public function convertToRadius($css)
+    public function convertToRadius(string $css): array
     {
         // explode the value
         $css = explode(' ', $css);
@@ -117,12 +114,9 @@ class CssConverter
     /**
      * convert a css color to an RGB array
      *
-     * @param string   $css
-     * @param &boolean $res
-     *
      * @return array (r, g, b)
      */
-    public function convertToColor($css, &$res)
+    public function convertToColor(string $css, ?bool &$res): array
     {
         // prepare the value
         $css = trim($css);
@@ -184,11 +178,9 @@ class CssConverter
     /**
      * color value to convert
      *
-     * @access protected
-     * @param  string $c
      * @return float $c 0.->1.
      */
-    protected function convertSubColor($c)
+    protected function convertSubColor(string $c): float
     {
         if (substr($c, -1) === '%') {
             $c = floatVal(substr($c, 0, -1)) / 100.;
@@ -206,12 +198,10 @@ class CssConverter
     /**
      * Analyse a background
      *
-     * @param  string $css css background properties
-     * @param  &array $value parsed values (by reference, because, there is a legacy of the parent CSS properties)
-     *
-     * @return void
+     * $css css background properties
+     * $value parsed values (by reference, because, there is a legacy of the parent CSS properties)
      */
-    public function convertBackground($css, &$value)
+    public function convertBackground(string $css, array &$value): void
     {
         // is there an image ?
         $text = '/url\(([^)]*)\)/isU';
@@ -273,11 +263,9 @@ class CssConverter
     /**
      * Parse a background color
      *
-     * @param  string $css
-     *
      * @return float[]|null $value
      */
-    public function convertBackgroundColor($css)
+    public function convertBackgroundColor(string $css): ?array
     {
         $res = null;
         if ($css === 'transparent') {
@@ -290,11 +278,9 @@ class CssConverter
     /**
      * Parse a background image
      *
-     * @param  string $css
-     *
      * @return string|null $value
      */
-    public function convertBackgroundImage($css)
+    public function convertBackgroundImage(string $css): ?string
     {
         if ($css === 'none') {
             return null;
@@ -310,12 +296,11 @@ class CssConverter
     /**
      * Parse a background position
      *
-     * @param  string $css
-     * @param  boolean &$res flag if convert is ok or not
-     *
      * @return array (x, y)
+     *
+     * $res flag if convert is ok or not
      */
-    public function convertBackgroundPosition($css, &$res)
+    public function convertBackgroundPosition(string $css, ?bool &$res): ?array
     {
         // init the res
         $res = false;
@@ -384,11 +369,9 @@ class CssConverter
     /**
      * Parse a background repeat
      *
-     * @param  string $css
-     *
      * @return array|null background repeat as array
      */
-    public function convertBackgroundRepeat($css)
+    public function convertBackgroundRepeat(string $css): ?array
     {
         switch ($css) {
             case 'repeat':

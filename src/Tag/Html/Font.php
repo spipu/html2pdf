@@ -19,7 +19,7 @@ class Font extends Span
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'font';
     }

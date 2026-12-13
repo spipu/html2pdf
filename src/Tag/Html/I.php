@@ -21,7 +21,7 @@ class I extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'i';
     }
@@ -29,7 +29,7 @@ class I extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    protected function overrideStyles()
+    protected function overrideStyles(): self
     {
         $this->parsingCss->value['font-italic'] = true;
 

@@ -21,7 +21,7 @@ class Rect extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'rect';
     }
@@ -29,7 +29,7 @@ class Rect extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -52,6 +52,11 @@ class Rect extends AbstractSvgTag
         $h = 0.;
         if (isset($properties['h'])) {
             $h = $this->cssConverter->convertToMM($properties['h'], $this->svgDrawer->getProperty('h'));
+        }
+
+        // a value that can not be converted: nothing to draw
+        if (($x === null) || ($y === null) || ($w === null) || ($h === null)) {
+            return;
         }
 
         $this->pdf->svgRect($x, $y, $w, $h, $style);

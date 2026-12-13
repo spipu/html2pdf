@@ -60,12 +60,8 @@ class ExceptionFormatter
 
     /**
      * get the additional data from the exception
-     *
-     * @param Html2PdfException $e the exception to display
-     *
-     * @return array
      */
-    protected function getAdditionalData(Html2PdfException $e)
+    protected function getAdditionalData(Html2PdfException $e): array
     {
         $data = array();
 
@@ -98,15 +94,7 @@ class ExceptionFormatter
         return $data;
     }
 
-    /**
-     * Build the text message
-     *
-     * @param Html2PdfException $e    the exception of the error
-     * @param array             $data additionnal data
-     *
-     * @return void
-     */
-    protected function buildTextMessage(Html2PdfException $e, $data)
+    protected function buildTextMessage(Html2PdfException $e, array $data): void
     {
         $this->message = 'Html2Pdf Error ['.$e->getCode().']'."\n";
         $this->message.= $e->getMessage()."\n";
@@ -120,15 +108,7 @@ class ExceptionFormatter
         }
     }
 
-    /**
-     * build the html message
-     *
-     * @param Html2PdfException $e    the exception of the error
-     * @param array             $data additional data
-     *
-     * @return void
-     */
-    protected function buildHtmlMessage(Html2PdfException $e, $data)
+    protected function buildHtmlMessage(Html2PdfException $e, array $data): void
     {
         $this->htmlMessage = '<span style="color: #A00; font-weight: bold;">';
         $this->htmlMessage.= 'Html2Pdf Error ['.$e->getCode().']';

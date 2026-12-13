@@ -19,7 +19,7 @@ class Samp extends I
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'samp';
     }

@@ -21,10 +21,8 @@ class BackgroundOkTest extends AbstractTest
 {
     /**
      * test: The image src is unknown
-     *
-     * @return void
      */
-    public function testCase()
+    public function testCase(): void
     {
         $object = $this->getObject();
         $object->writeHTML('<div style="background-image: url('.dirname(__FILE__).'/res/logo.png)">Hello World</div>');

@@ -21,12 +21,8 @@ class HtmlTest extends HtmlTestCase
 {
     /**
      * mock of prepareTxt method
-     *
-     * @param $txt
-     * @param bool $spaces
-     * @return mixed
      */
-    public function mockPrepareTxt($txt, $spaces = true)
+    public function mockPrepareTxt(string $txt, bool $spaces = true): string
     {
         return $txt;
     }

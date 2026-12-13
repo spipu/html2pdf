@@ -21,10 +21,8 @@ class SrcOkTest extends AbstractTest
 {
     /**
      * test: The image src is unknown
-     *
-     * @return void
      */
-    public function testCase()
+    public function testCase(): void
     {
         $object = $this->getObject();
         $object->writeHTML('Hello World <img src="'.dirname(__FILE__).'/res/logo.png" />');

@@ -24,7 +24,7 @@ class TokenTest extends TestCase
     /**
      * Test if it works
      */
-    public function testOk()
+    public function testOk(): void
     {
         $token = new Token('hello', 'world', 45);
         $this->assertSame('hello', $token->getType());

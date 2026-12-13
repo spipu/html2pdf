@@ -23,10 +23,8 @@ class LocaleTest extends TestCase
 {
     /**
      * test bad code
-     *
-     * @return void
      */
-    public function testBadCode()
+    public function testBadCode(): void
     {
         $this->expectException(LocaleException::class);
         Locale::clean();
@@ -41,10 +39,8 @@ class LocaleTest extends TestCase
 
     /**
      * test unknown code
-     *
-     * @return void
      */
-    public function testUnknownCode()
+    public function testUnknownCode(): void
     {
         $this->expectException(LocaleException::class);
         Locale::clean();
@@ -58,10 +54,8 @@ class LocaleTest extends TestCase
 
     /**
      * test good code
-     *
-     * @return void
      */
-    public function testGoodCode()
+    public function testGoodCode(): void
     {
         Locale::clean();
         Locale::load('en');

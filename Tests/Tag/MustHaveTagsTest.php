@@ -21,10 +21,8 @@ class MustHaveTagsTest extends AbstractTest
 {
     /**
      * test
-     *
-     * @return void
      */
-    public function testOk()
+    public function testOk(): void
     {
         $html = '<table>';
         $html.= '<thead><tr><td>Hello</td></tr></thead>';
@@ -40,10 +38,8 @@ class MustHaveTagsTest extends AbstractTest
 
     /**
      * test
-     *
-     * @return void
      */
-    public function testNotEmptyThead()
+    public function testNotEmptyThead(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\HtmlParsingException::class);
         $html = '<table>';
@@ -58,10 +54,8 @@ class MustHaveTagsTest extends AbstractTest
 
     /**
      * test
-     *
-     * @return void
      */
-    public function testNotEmptyTfoot()
+    public function testNotEmptyTfoot(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\HtmlParsingException::class);
         $html = '<table>';

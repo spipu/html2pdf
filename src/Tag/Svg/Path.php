@@ -21,7 +21,7 @@ class Path extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'path';
     }
@@ -29,7 +29,7 @@ class Path extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -148,6 +148,11 @@ class Path extends AbstractSvgTag
                 }
                 // add the action
                 $actions[] = $action;
+            }
+
+            // a value that can not be converted: nothing to draw
+            if ($this->hasNullValue($actions)) {
+                return;
             }
 
             // drawing

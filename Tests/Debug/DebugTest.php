@@ -22,10 +22,8 @@ class DebugTest extends AbstractTest
 {
     /**
      * test Debug Mode, Automatic
-     *
-     * @return void
      */
-    public function testAutomatic()
+    public function testAutomatic(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div>Second Tag</div>';
@@ -44,10 +42,8 @@ class DebugTest extends AbstractTest
 
     /**
      * test Debug Mode, manual
-     *
-     * @return void
      */
-    public function testManual()
+    public function testManual(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div>Second Tag</div>';

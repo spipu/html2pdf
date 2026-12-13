@@ -21,10 +21,8 @@ class TdTooLongTest extends AbstractTest
 {
     /**
      * test
-     *
-     * @return void
      */
-    public function testCase()
+    public function testCase(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\TableException::class);
         $sentence = 'Hello World ! ';

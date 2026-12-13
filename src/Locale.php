@@ -34,12 +34,9 @@ class Locale
     /**
      * load the locale
      *
-     * @param  string $code
-     *
-     * @return void
      * @throws LocaleException
      */
-    public static function load($code)
+    public static function load(string $code): void
     {
         if (self::$directory === null) {
             self::$directory = __DIR__ . '/locale/';
@@ -89,10 +86,8 @@ class Locale
 
     /**
      * clean the locale
-     *
-     * @return void
      */
-    public static function clean()
+    public static function clean(): void
     {
         self::$code = null;
         self::$list = array();
@@ -100,13 +95,8 @@ class Locale
 
     /**
      * get a text
-     *
-     * @param string $key
-     * @param string $default
-     *
-     * @return string
      */
-    public static function get($key, $default = '######')
+    public static function get(string $key, string $default = '######'): string
     {
         return (isset(self::$list[$key]) ? self::$list[$key] : $default);
     }

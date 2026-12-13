@@ -12,10 +12,10 @@ abstract class SvgDrawerTestCase extends TestCase
 
     public function setUp(): void
     {
-        $myPdf = $this->createStub('Spipu\Html2Pdf\MyPdf');
+        $tcpdfProxy = $this->createStub('Spipu\Html2Pdf\TcpdfProxy');
 
         $cssConverter = new CssConverter();
 
-        $this->svgDrawer = new SvgDrawer($myPdf, $cssConverter);
+        $this->svgDrawer = new SvgDrawer($tcpdfProxy, $cssConverter);
     }
 }

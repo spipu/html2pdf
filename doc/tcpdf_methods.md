@@ -2,10 +2,10 @@
 
 [back](./README.md)
 
-All the TCPDF methods can be used, by using the `pdf` property:
+All the TCPDF methods can be used, on the object returned by the `getTcpdf` method:
 
 ```php
-$html2pdf->pdf->...
+$html2pdf->getTcpdf()->...
 ```
 
 ## Display Mode
@@ -14,7 +14,7 @@ You can change how your PDF document will be displayed, with the `SetDisplayMode
 
 ```php
 $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
-$html2pdf->pdf->SetDisplayMode('fullpage');
+$html2pdf->getTcpdf()->SetDisplayMode('fullpage');
 $html2pdf->writeHTML($htmlContent);
 $html2pdf->output();
 ```
@@ -33,10 +33,10 @@ You can change the document information, with the following methods:
 
 ```php
 $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
-$html2pdf->pdf->SetAuthor('LAST-NAME Frist-Name');
-$html2pdf->pdf->SetTitle('My Pdf Document');
-$html2pdf->pdf->SetSubject('it will be about something important');
-$html2pdf->pdf->SetKeywords('example, keywords, others');
+$html2pdf->getTcpdf()->SetAuthor('LAST-NAME Frist-Name');
+$html2pdf->getTcpdf()->SetTitle('My Pdf Document');
+$html2pdf->getTcpdf()->SetSubject('it will be about something important');
+$html2pdf->getTcpdf()->SetKeywords('example, keywords, others');
 $html2pdf->writeHTML($htmlContent);
 $html2pdf->output();
 ```
@@ -46,7 +46,7 @@ $html2pdf->output();
 You can protect your PDF document, with the `setProtection` method:
 
 ```php
-$html2pdf->pdf->SetProtection($permissions, $userPass, $ownerPass, $mode, $pubkeys);
+$html2pdf->getTcpdf()->SetProtection($permissions, $userPass, $ownerPass, $mode, $pubkeys);
 ```
 
 The parameters are:

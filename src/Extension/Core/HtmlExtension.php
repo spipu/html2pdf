@@ -22,7 +22,7 @@ class HtmlExtension extends AbstractExtension
     /**
      * {@inheritDoc}
      */
-    public function getName()
+    public function getName(): string
     {
         return 'core_html';
     }
@@ -30,7 +30,7 @@ class HtmlExtension extends AbstractExtension
     /**
      * @inheritdoc
      */
-    protected function initTags()
+    protected function initTags(): array
     {
         return array(
             new Html\Address(),

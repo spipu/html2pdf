@@ -19,7 +19,7 @@ class Em extends I
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'em';
     }

@@ -13,8 +13,9 @@
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\CssConverter;
+use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\FileLoader;
-use Spipu\Html2Pdf\MyPdf;
+use Spipu\Html2Pdf\TcpdfProxy;
 
 class Css
 {
@@ -22,7 +23,7 @@ class Css
     protected FileLoader $fileLoader;
     protected TagParser $tagParser;
 
-    protected ?MyPdf $pdf = null;
+    protected ?TcpdfProxy $pdf = null;
 
     protected bool $onlyLeft = false;       // flag if we are in a sub html => only "text-align:left" is used
     protected ?string $defaultFont = null; // default font to use if the asked font does not exist
@@ -33,7 +34,7 @@ class Css
     public array $table = [];   // level history
 
     public function __construct(
-        MyPdf $pdf,
+        TcpdfProxy $pdf,
         TagParser $tagParser,
         CssConverter $cssConverter,
         FileLoader $fileLoader
@@ -58,17 +59,15 @@ class Css
     /**
      * Set the $pdf parent object
      */
-    public function setPdfParent(?MyPdf $pdf): void
+    public function setPdfParent(?TcpdfProxy $pdf): void
     {
         $this->pdf = $pdf;
     }
 
     /**
      * Inform that we want only "test-align:left" because we are in a sub HTML
-     *
-     * @return void
      */
-    public function setOnlyLeft()
+    public function setOnlyLeft(): void
     {
         $this->value['text-align'] = 'left';
         $this->onlyLeft = true;
@@ -79,7 +78,7 @@ class Css
      *
      * @return array CSS values
      */
-    public function getOldValues()
+    public function getOldValues(): array
     {
         return isset($this->table[count($this->table)-1]) ? $this->table[count($this->table)-1] : $this->value;
     }
@@ -101,10 +100,8 @@ class Css
 
     /**
      * Init the object
-     *
-     * @return void
      */
-    protected function init()
+    protected function init(): void
     {
         // init the Style
         $this->table = array();
@@ -117,10 +114,8 @@ class Css
 
     /**
      * Init the CSS Style
-     *
-     * @return void
      */
-    public function initStyle()
+    public function initStyle(): void
     {
         $this->value['id_tag']           = 'body';       // tag name
         $this->value['id_name']          = null;         // tag - attribute name
@@ -180,12 +175,8 @@ class Css
 
     /**
      * Init the CSS Style without legacy
-     *
-     * @param string tag name
-     *
-     * @return void
      */
-    public function resetStyle($tagName = '')
+    public function resetStyle(string $tagName = ''): void
     {
         // prepare some values
         $border = $this->readBorder('solid 1px #000000');
@@ -317,10 +308,8 @@ class Css
 
     /**
      * Init the PDF Font
-     *
-     * @return void
      */
-    public function fontSet()
+    public function fontSet(): void
     {
         $family = strtolower($this->value['font-family']);
 
@@ -371,20 +360,16 @@ class Css
 
     /**
      * Add a level in the CSS history
-     *
-     * @return void
      */
-    public function save()
+    public function save(): void
     {
         array_push($this->table, $this->value);
     }
 
     /**
      * Remove a level in the CSS history
-     *
-     * @return void
      */
-    public function load()
+    public function load(): void
     {
         if (count($this->table)) {
             $this->value = array_pop($this->table);
@@ -393,10 +378,8 @@ class Css
 
     /**
      * Restore the Y position (used after a span)
-     *
-     * @return void
      */
-    public function restorePosition()
+    public function restorePosition(): void
     {
         if ($this->value['y'] == $this->pdf->GetY()) {
             $this->pdf->SetY($this->value['yc'], false);
@@ -405,10 +388,8 @@ class Css
 
     /**
      * Set the New position for the current Tag
-     *
-     * @return void
      */
-    public function setPosition()
+    public function setPosition(): void
     {
         // get the current position
         $currentX = $this->pdf->GetX();
@@ -470,7 +451,7 @@ class Css
      *
      * @return array styles
      */
-    public function getFormStyle()
+    public function getFormStyle(): array
     {
         $prop = array(
             'alignment' => $this->value['text-align']
@@ -506,12 +487,9 @@ class Css
     /**
      * Analise the CSS style to convert it into SVG style
      *
-     * @param string tag name
-     * @param array  styles
-     *
      * @return array svg style
      */
-    public function getSvgStyle($tagName, &$param)
+    public function getSvgStyle(string $tagName, array &$param): array
     {
         // prepare
         $tagName = strtolower($tagName);
@@ -589,14 +567,8 @@ class Css
 
     /**
      * Analyse the CSS properties from the HTML parsing
-     *
-     * @param string $tagName
-     * @param array  $param
-     * @param array  $legacy
-     *
-     * @return boolean
      */
-    public function analyse($tagName, &$param, $legacy = null)
+    public function analyse(string $tagName, array &$param, ?array $legacy = null): bool
     {
         // prepare the information
         $tagName = strtolower($tagName);
@@ -1291,27 +1263,33 @@ class Css
     }
 
     /**
-     * Get the height of the current line
-     *
-     * @return float height in mm
+     * Get the height of the current line, in mm
      */
-    public function getLineHeight()
+    public function getLineHeight(): float
     {
+        $normal = '108%';
+
         $val = $this->value['line-height'];
         if ($val === 'normal') {
-            $val = '108%';
+            $val = $normal;
         }
-        return $this->cssConverter->convertToMM($val, $this->value['font-size']);
+
+        $lineHeight = $this->cssConverter->convertToMM($val, $this->value['font-size']);
+
+        // unit not supported (em, rem, inherit...): normal line height, as if the property was not given
+        if ($lineHeight === null) {
+            $lineHeight = $this->cssConverter->convertToMM($normal, $this->value['font-size']);
+        }
+
+        return $lineHeight;
     }
 
     /**
-     * Get the width of the parent
-     *
-     * @param  boolean $mode true => adding padding and border
+     * Get the width of the parent, with its padding and border if mode is true
      *
      * @return float width in mm
      */
-    public function getLastWidth($mode = false)
+    public function getLastWidth(bool $mode = false): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
             if ($this->table[$k]['width']) {
@@ -1320,20 +1298,18 @@ class Css
                     $w+= $this->table[$k]['border']['l']['width'] + $this->table[$k]['padding']['l'] + 0.02;
                     $w+= $this->table[$k]['border']['r']['width'] + $this->table[$k]['padding']['r'] + 0.02;
                 }
-                return $w;
+                return (float) $w;
             }
         }
         return $this->pdf->getW() - $this->pdf->getlMargin() - $this->pdf->getrMargin();
     }
 
     /**
-     * Get the height of the parent
-     *
-     * @param  boolean $mode true => adding padding and border
+     * Get the height of the parent, with its padding and border if mode is true
      *
      * @return float height in mm
      */
-    public function getLastHeight($mode = false)
+    public function getLastHeight(bool $mode = false): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
             if ($this->table[$k]['height']) {
@@ -1342,7 +1318,7 @@ class Css
                     $h+= $this->table[$k]['border']['t']['width'] + $this->table[$k]['padding']['t'] + 0.02;
                     $h+= $this->table[$k]['border']['b']['width'] + $this->table[$k]['padding']['b'] + 0.02;
                 }
-                return $h;
+                return (float) $h;
             }
         }
         return $this->pdf->getH() - $this->pdf->gettMargin() - $this->pdf->getbMargin();
@@ -1353,7 +1329,7 @@ class Css
      *
      * @return string left/right
      */
-    public function getFloat()
+    public function getFloat(): ?string
     {
         if ($this->value['float'] === 'left') {
             return 'left';
@@ -1366,12 +1342,8 @@ class Css
 
     /**
      * Get the last value for a specific key
-     *
-     * @param  string $key
-     *
-     * @return mixed
      */
-    public function getLastValue($key)
+    public function getLastValue(string $key): mixed
     {
         $nb = count($this->table);
         if ($nb>0) {
@@ -1386,7 +1358,7 @@ class Css
      *
      * @return float x
      */
-    protected function getLastAbsoluteX()
+    protected function getLastAbsoluteX(): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
             if ($this->table[$k]['x'] && $this->table[$k]['position']) {
@@ -1401,7 +1373,7 @@ class Css
      *
      * @return float y
      */
-    protected function getLastAbsoluteY()
+    protected function getLastAbsoluteY(): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
             if ($this->table[$k]['y'] && $this->table[$k]['position']) {
@@ -1416,7 +1388,7 @@ class Css
      *
      * @return array styles
      */
-    protected function getFromCSS()
+    protected function getFromCSS(): array
     {
         // styles to apply
         $styles = array();
@@ -1453,13 +1425,11 @@ class Css
     /**
      * Identify if the selector $key match with the list of tag selectors
      *
-     * @param  string   $key CSS selector to analyse
-     * @param  array    $lst list of the selectors of each tags
-     * @param  string   $next next step of parsing the selector
-     *
-     * @return boolean
+     * $key CSS selector to analyse
+     * $lst list of the selectors of each tags
+     * $next next step of parsing the selector
      */
-    protected function getReccursiveStyle($key, $lst, $next = null)
+    protected function getReccursiveStyle(string $key, array $lst, ?string $next = null): bool
     {
         // if next step
         if ($next !== null) {
@@ -1499,12 +1469,8 @@ class Css
 
     /**
      * Analyse a border
-     *
-     * @param   string $css css border properties
-     *
-     * @return  array border properties
      */
-    public function readBorder($css)
+    public function readBorder(string $css): array
     {
         // border none
         $none = array('type' => 'none', 'width' => 0, 'color' => array(0, 0, 0));
@@ -1564,12 +1530,8 @@ class Css
 
     /**
      * Duplicate the borders if needed
-     *
-     * @param  &array $val
-     *
-     * @return void
      */
-    protected function duplicateBorder(&$val)
+    protected function duplicateBorder(array &$val): void
     {
         // 1 value => L => RTB
         if (count($val) == 1) {
@@ -1589,12 +1551,8 @@ class Css
 
     /**
      * Read a css content
-     *
-     * @param  &string $code
-     *
-     * @return void
      */
-    protected function analyseStyle($code)
+    protected function analyseStyle(string $code): void
     {
         // clean the spaces
         $code = preg_replace('/[\s]+/', ' ', $code);
@@ -1660,11 +1618,9 @@ class Css
     /**
      * Extract the css files from a html code
      *
-     * @param  string $html
-     *
-     * @return string
+     * @throws HtmlParsingException
      */
-    public function extractStyle($html)
+    public function extractStyle(string $html): string
     {
         // the CSS content
         $style = ' ';
@@ -1672,9 +1628,15 @@ class Css
         // extract the link tags, and remove them in the html code
         preg_match_all('/<link([^>]*)>/isU', $html, $match);
         $html = preg_replace('/<link[^>]*>/isU', '', $html);
+        if ($html === null) {
+            $this->throwRegexErrorException();
+        }
         $html = preg_replace('/<\/link[^>]*>/isU', '', $html);
+        if ($html === null) {
+            $this->throwRegexErrorException();
+        }
 
-        // analyse each link tag
+        // analyze each link tag
         foreach ($match[1] as $code) {
             $tmp = $this->tagParser->extractTagAttributes($code);
 
@@ -1716,8 +1678,11 @@ class Css
         // extract the style tags des tags style, and remove them in the html code
         preg_match_all('/<style[^>]*>(.*)<\/style[^>]*>/isU', $html, $match);
         $html = preg_replace_callback('/<style[^>]*>(.*)<\/style[^>]*>/isU', [$this, 'removeStyleTag'], $html);
+        if ($html === null) {
+            $this->throwRegexErrorException();
+        }
 
-        // analyse each style tags
+        // analyze each style tags
         foreach ($match[1] as $code) {
             // add to the CSS content
             $code = str_replace('<!--', '', $code);
@@ -1731,12 +1696,16 @@ class Css
         return $html;
     }
 
+    protected function throwRegexErrorException(): never
+    {
+        throw new HtmlParsingException('Unable to parse the HTML code: '.preg_last_error_msg());
+    }
+
     /**
      * put the same line number for the lexer
      * @param string[] $match
-     * @return string
      */
-    protected function removeStyleTag(array $match)
+    protected function removeStyleTag(array $match): string
     {
         $nbLines = count(explode("\n", $match[0]))-1;
 

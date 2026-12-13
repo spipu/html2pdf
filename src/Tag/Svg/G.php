@@ -21,7 +21,7 @@ class G extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'g';
     }
@@ -29,7 +29,7 @@ class G extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function open($properties)
+    public function open(array $properties): bool
     {
         $this->openSvg($properties);
         $this->drawSvg($properties);
@@ -40,7 +40,7 @@ class G extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         $this->closeSvg();
 
@@ -50,7 +50,7 @@ class G extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $this->pdf->svgSetStyle($styles);

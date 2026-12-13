@@ -132,7 +132,7 @@ class Html2PdfTest extends AbstractTest
     public function testCustomMarker(): void
     {
         $object = $this->getObject();
-        $object->pdf->setCompression(false);
+        $object->getTcpdf()->setCompression(false);
         $object->getMarker()->addMarker('client', 'Dupont');
         $object->writeHTML('<page>Client: [[client]]</page>');
 
@@ -142,16 +142,18 @@ class Html2PdfTest extends AbstractTest
 
 class testTag extends AbstractTag
 {
-    public function getName()
+    public function getName(): string
     {
         return 'test_tag';
     }
 
-    public function open($properties)
+    public function open(array $properties): bool
     {
+        return true;
     }
 
-    public function close($properties)
+    public function close(array $properties): bool
     {
+        return true;
     }
 }

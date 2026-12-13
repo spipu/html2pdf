@@ -13,7 +13,7 @@
 namespace Spipu\Html2Pdf\Tag;
 
 use Spipu\Html2Pdf\CssConverter;
-use Spipu\Html2Pdf\MyPdf;
+use Spipu\Html2Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 
@@ -23,32 +23,22 @@ interface TagInterface
 
     public function setCssConverterObject(CssConverter $cssConverter): self;
 
-    public function setPdfObject(MyPdf $pdf): self;
+    public function setPdfObject(TcpdfProxy $pdf): self;
 
     public function setDebugObject(DebugInterface $debug): self;
 
     /**
      * get the name of the tag
-     *
-     * @return string
      */
-    public function getName();
+    public function getName(): string;
 
     /**
      * Open the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function open($properties);
+    public function open(array $properties): bool;
 
     /**
      * Close the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function close($properties);
+    public function close(array $properties): bool;
 }

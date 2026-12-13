@@ -47,13 +47,7 @@ class Node
         return $this->params;
     }
 
-    /**
-     * @param string $key
-     * @param mixed  $default
-     *
-     * @return null
-     */
-    public function getParam($key, $default = null)
+    public function getParam(string $key, mixed $default = null): mixed
     {
         if (array_key_exists($key, $this->params)) {
             return $this->params[$key];
@@ -63,12 +57,8 @@ class Node
 
     /**
      * Get a style
-     * @param string $key
-     * @param string|null $default
-     *
-     * @return string|null
      */
-    public function getStyle($key, $default = null)
+    public function getStyle(string $key, ?string $default = null): ?string
     {
         $styles = $this->getParam('style', []);
 
@@ -78,15 +68,9 @@ class Node
         return $default;
     }
 
-    /**
-     * @param string $key
-     * @param mixed  $value
-     *
-     * @return mixed
-     */
-    public function setParam($key, $value)
+    public function setParam(string $key, mixed $value): void
     {
-        return $this->params[$key] = $value;
+        $this->params[$key] = $value;
     }
 
     public function setParams(array $params): void

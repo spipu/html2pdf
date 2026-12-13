@@ -142,7 +142,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testRemoteStylesheet(): void
     {
-        $this->html2pdf->pdf->setCompression(false);
+        $this->html2pdf->getTcpdf()->setCompression(false);
         $this->html2pdf->writeHTML(
             '<link type="text/css" rel="stylesheet" href="' . self::$server->getUrl('/style.css') . '"><div>Hello</div>'
         );

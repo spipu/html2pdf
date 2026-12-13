@@ -24,32 +24,21 @@ class TagParserTest extends TagParserTestCase
 {
     /**
      * mock of prepareTxt method
-     *
-     * @param $txt
-     * @param bool $spaces
-     * @return mixed
      */
-    public function mockPrepareTxt($txt, $spaces = true)
+    public function mockPrepareTxt(string $txt, bool $spaces = true): string
     {
         return $txt;
     }
 
-    /**
-     * @param string $code
-     * @param array  $expected
-     */
     #[DataProvider('tagAttributesProvider')]
-    public function testExtractTagAttributes($code, $expected): void
+    public function testExtractTagAttributes(string $code, array $expected): void
     {
         $result = $this->parser->extractTagAttributes($code);
 
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @return array
-     */
-    public static function tagAttributesProvider()
+    public static function tagAttributesProvider(): array
     {
         return array(
             array('attr=value', array('attr' => 'value')),

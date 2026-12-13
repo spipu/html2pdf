@@ -19,7 +19,7 @@ class Figure extends Span
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'figure';
     }

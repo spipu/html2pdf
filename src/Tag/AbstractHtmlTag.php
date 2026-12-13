@@ -19,12 +19,8 @@ abstract class AbstractHtmlTag extends AbstractTag
 {
     /**
      * Open the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function open($properties)
+    public function open(array $properties): bool
     {
         $this->parsingCss->save();
         $this->overrideStyles();
@@ -37,22 +33,16 @@ abstract class AbstractHtmlTag extends AbstractTag
 
     /**
      * override some styles
-     *
-     * @return $this
      */
-    protected function overrideStyles()
+    protected function overrideStyles(): self
     {
         return $this;
     }
 
     /**
      * Close the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         $this->parsingCss->load();
         $this->parsingCss->fontSet();

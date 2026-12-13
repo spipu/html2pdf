@@ -22,10 +22,8 @@ class BackgroundErrorTest extends AbstractTest
 {
     /**
      * test: The image src is unknown
-     *
-     * @return void
      */
-    public function testCase()
+    public function testCase(): void
     {
         $this->expectException(ImageException::class);
         $image = '/res/wrong.png';

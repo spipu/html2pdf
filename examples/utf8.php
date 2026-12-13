@@ -22,7 +22,7 @@ try {
     $content = file_get_contents(dirname(__FILE__) . '/res/utf8.txt');
     $content = '<page style="font-family: freeserif"><br />'.nl2br($content).'</page>';
 
-    $html2pdf->pdf->SetDisplayMode('real');
+    $html2pdf->getTcpdf()->SetDisplayMode('real');
     $html2pdf->writeHTML($content);
     $html2pdf->output('utf8.pdf');
 } catch (Html2PdfException $e) {

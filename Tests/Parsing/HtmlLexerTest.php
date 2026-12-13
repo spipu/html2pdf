@@ -24,11 +24,11 @@ class HtmlLexerTest extends TestCase
     /**
      * Test: tokenize
      *
-     * @param string $html           html to test
-     * @param array  $expectedTokens expected token
+     * $html html to test
+     * $expectedTokens expected token
      */
     #[DataProvider('tokenizeProvider')]
-    public function testTokenize($html, $expectedTokens)
+    public function testTokenize(string $html, array $expectedTokens): void
     {
         $lexer = new HtmlLexer();
         $tokens = $lexer->tokenize($html);
@@ -44,10 +44,8 @@ class HtmlLexerTest extends TestCase
 
     /**
      * provider: tokenize
-     *
-     * @return array
      */
-    public static function tokenizeProvider()
+    public static function tokenizeProvider(): array
     {
         return array(
             array(

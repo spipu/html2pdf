@@ -26,12 +26,11 @@ class TextParser
     /**
      * prepare the text
      *
-     * @param   string $txt
-     * @param   boolean $spaces true => replace multiple space+\t+\r+\n by a single space
      * @return  string txt
-     * @access  protected
+     *
+     * $spaces true => replace multiple space+\t+\r+\n by a single space
      */
-    public function prepareTxt($txt, $spaces = true)
+    public function prepareTxt(string $txt, bool $spaces = true): string
     {
         if ($spaces) {
             $txt = preg_replace('/\s+/isu', ' ', $txt);

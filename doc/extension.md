@@ -25,22 +25,16 @@ class Example extends AbstractTag
 {
     /**
      * get the name of the tag
-     *
-     * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'example';
     }
 
     /**
      * Open the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function open($properties)
+    public function open(array $properties): bool
     {
         // there is nothing to do here
 
@@ -49,12 +43,8 @@ class Example extends AbstractTag
 
     /**
      * Close the HTML tag
-     *
-     * @param array $properties properties of the HTML tag
-     *
-     * @return boolean
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         // there is nothing to do here
 
@@ -89,15 +79,12 @@ use \Spipu\Html2Pdf\Extension\ExtensionInterface;
  */
 class MyExtension implements ExtensionInterface
 {
-    /**
-     * @var array
-     */
-    private $tagDefinitions = [];
+    private array $tagDefinitions = [];
 
     /**
      * {@inheritDoc}
      */
-    public function getName()
+    public function getName(): string
     {
         return 'example_extension';
     }
@@ -105,7 +92,7 @@ class MyExtension implements ExtensionInterface
     /**
      * {@inheritDoc}
      */
-    public function getTags()
+    public function getTags(): array
     {
         if (empty($this->tagDefinitions)) {
             $this->tagDefinitions = [

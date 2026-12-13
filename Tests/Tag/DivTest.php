@@ -21,10 +21,8 @@ class DivTest extends AbstractTest
 {
     /**
      * test No Break
-     *
-     * @return void
      */
-    public function testNoBreak()
+    public function testNoBreak(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div>Second Tag</div>';
@@ -40,10 +38,8 @@ class DivTest extends AbstractTest
 
     /**
      * test Break Before
-     *
-     * @return void
      */
-    public function testBreakBefore()
+    public function testBreakBefore(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div style="page-break-before:always">Second Tag</div>';
@@ -59,10 +55,8 @@ class DivTest extends AbstractTest
 
     /**
      * test Break After
-     *
-     * @return void
      */
-    public function testBreakAfter()
+    public function testBreakAfter(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div style="page-break-after:always">Second Tag</div>';
@@ -79,10 +73,8 @@ class DivTest extends AbstractTest
 
     /**
      * test Break before and After
-     *
-     * @return void
      */
-    public function testBreakBeforeAndAfter()
+    public function testBreakBeforeAndAfter(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div style="page-break-before:always; page-break-after:always">Second Tag</div>';

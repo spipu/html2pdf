@@ -69,12 +69,9 @@ class SvgDrawerTest extends SvgDrawerTestCase
 
     /**
      * Test: tokenize
-     *
-     * @param mixed $transform
-     * @param mixed  $expected
      */
     #[DataProvider('transformProvider')]
-    public function testTransform($transform, $expected): void
+    public function testTransform(string $transform, ?array $expected): void
     {
         $properties = [
             'x' => 0,
@@ -90,11 +87,7 @@ class SvgDrawerTest extends SvgDrawerTestCase
         $this->assertArraySame($expected, $result);
     }
 
-    /**
-     * @param array $expected
-     * @param array $result
-     */
-    protected function assertArraySame($expected, $result)
+    protected function assertArraySame(?array $expected, ?array $result): void
     {
         if (is_array($expected)) {
             foreach ($expected as $key => $value) {
@@ -113,168 +106,166 @@ class SvgDrawerTest extends SvgDrawerTestCase
 
     /**
      * provider: tokenize
-     *
-     * @return array
      */
-    public static function transformProvider()
+    public static function transformProvider(): array
     {
-        return array(
-            array(
-                false,
+        return [
+            [
+                '',
                 null
-            ),
-            array(
+            ],
+            [
                 'no instruction',
                 null
-            ),
-            array(
+            ],
+            [
                 'foo(1,2)',
                 null
-            ),
-            array(
+            ],
+            [
                 'before scale( 0.1 , 0.2 ) after',
                 [
                     0.1,  0.,
                     0.,   0.2,
                     0.,   0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'scale(0.1,0.2)',
                 [
                     0.1, 0.,
                     0.,  0.2,
                     0.,  0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'scale(0.1)',
                 [
                     0.1, 0.,
                     0.,  0.1,
                     0.,  0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'scale(,)',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'scale()',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'translate()',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'translate(10mm)',
                 [
                     1.,  0.,
                     0.,  1.,
                     10., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'translate(10mm, 20mm)',
                 [
                     1.,  0.,
                     0.,  1.,
                     10., 20.
                 ]
-            ),
-            array(
+            ],
+            [
                 'rotate()',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'rotate(90)',
                 [
                     0.,  1.,
                     -1., 0.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'rotate(180)',
                 [
                     -1.,  0.,
                     0.,  -1.,
                     0.,   0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'rotate(180, 10mm, 10mm)',
                 [
                     -1.,    0.,
                     0.,    -1.,
                     -20.,  -20.
                 ]
-            ),
-            array(
+            ],
+            [
                 'skewx()',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'skewx(45)',
                 [
                     1., 0.,
                     1., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'skewy()',
                 [
                     1., 0.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'skewy(45)',
                 [
                     1., 1.,
                     0., 1.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'matrix()',
                 [
                     0., 0.,
                     0., 0.,
                     0., 0.
                 ]
-            ),
-            array(
+            ],
+            [
                 'matrix(1,2,3,4,5%,6%)',
                 [
                     1., 2.,
                     3., 4.,
                     5., 6.
                 ]
-            ),
-        );
+            ],
+        ];
     }
 }

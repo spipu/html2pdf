@@ -22,10 +22,8 @@ class GErrorTest extends AbstractTest
 {
     /**
      * test
-     *
-     * @return void
      */
-    public function testCase()
+    public function testCase(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();

@@ -19,7 +19,7 @@ class Ins extends U
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'ins';
     }

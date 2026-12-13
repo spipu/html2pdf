@@ -21,7 +21,7 @@ class Ellipse extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'ellipse';
     }
@@ -29,7 +29,7 @@ class Ellipse extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -52,6 +52,11 @@ class Ellipse extends AbstractSvgTag
         $ry = 0.;
         if (isset($properties['ry'])) {
             $ry = $this->cssConverter->convertToMM($properties['ry'], $this->svgDrawer->getProperty('h'));
+        }
+
+        // a value that can not be converted: nothing to draw
+        if (($cx === null) || ($cy === null) || ($rx === null) || ($ry === null)) {
+            return;
         }
 
         $this->pdf->svgEllipse($cx, $cy, $rx, $ry, $style);

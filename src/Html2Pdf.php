@@ -43,7 +43,7 @@ class Html2Pdf
     protected Marker $marker;
     public ParsingCss $parsingCss;
     public ParsingHtml $parsingHtml;
-    public MyPdf $pdf;
+    protected TcpdfProxy $pdf;
     protected SecurityInterface $security;
     protected SvgDrawer $svgDrawer;
 
@@ -136,13 +136,13 @@ class Html2Pdf
     /**
      * class constructor
      *
-     * @param string  $orientation page orientation, same as TCPDF
-     * @param string|array $format The format used for pages, same as TCPDF
-     * @param string  $lang        Lang : fr, en, it...
-     * @param boolean $unicode     TRUE means that the input text is unicode (default = true)
-     * @param string  $encoding    charset encoding; default is UTF-8
-     * @param array   $margins     Default margins (left, top, right, bottom)
-     * @param int|null $pdfa        PDF/A version (1 or 3), null for a standard PDF
+     * $orientation page orientation, same as TCPDF
+     * $format the format used for pages, same as TCPDF
+     * $lang lang: fr, en, it...
+     * $unicode true means that the input text is unicode
+     * $encoding charset encoding
+     * $margins default margins in mm (left, top, right, bottom)
+     * $pdfa PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(
         string $orientation = 'P',
@@ -150,7 +150,7 @@ class Html2Pdf
         string $lang = 'fr',
         bool $unicode = true,
         string $encoding = 'UTF-8',
-        $margins = [5, 5, 5, 8],
+        array $margins = [5, 5, 5, 8],
         ?int $pdfa = null
     ) {
         // init the page number
@@ -175,7 +175,7 @@ class Html2Pdf
         $this->security = new Security();
         $this->fileLoader = new FileLoader($this->security);
         $this->marker = new Marker();
-        $this->pdf = new MyPdf($orientation, 'mm', $format, $unicode, $encoding, false, $pdfa);
+        $this->pdf = new TcpdfProxy($orientation, 'mm', $format, $unicode, $encoding, false, $pdfa);
         $this->pdf->setMarker($this->marker);
         $this->setGenerationDateTime(new DateTimeImmutable());
 
@@ -219,10 +219,8 @@ class Html2Pdf
 
     /**
      * Gets the detailed version as array
-     *
-     * @return array
      */
-    public function getVersionAsArray()
+    public function getVersionAsArray(): array
     {
         return [
             'major'     => 6,
@@ -233,10 +231,8 @@ class Html2Pdf
 
     /**
      * Gets the current version as string
-     *
-     * @return string
      */
-    public function getVersion()
+    public function getVersion(): string
     {
         $v = $this->getVersionAsArray();
         return $v['major'].'.'.$v['minor'].'.'.$v['revision'];
@@ -316,6 +312,14 @@ class Html2Pdf
     }
 
     /**
+     * Get the TCPDF object used to build the document, to call the TCPDF methods directly
+     */
+    public function getTcpdf(): TcpdfProxy
+    {
+        return $this->pdf;
+    }
+
+    /**
      * Get the markers [[code]] replaced in the HTML and in the automatic footer
      */
     public function getMarker(): Marker
@@ -323,10 +327,7 @@ class Html2Pdf
         return $this->marker;
     }
 
-    /**
-     * @param ExtensionInterface $extension
-     */
-    public function addExtension(ExtensionInterface $extension)
+    public function addExtension(ExtensionInterface $extension): void
     {
         $name = strtolower($extension->getName());
         $this->extensions[$name] = $extension;
@@ -345,7 +346,7 @@ class Html2Pdf
      *
      * @throws Html2PdfException
      */
-    protected function loadExtensions()
+    protected function loadExtensions(): void
     {
         if ($this->extensionsLoaded) {
             return;
@@ -364,10 +365,8 @@ class Html2Pdf
 
     /**
      * register a tag object
-     *
-     * @param TagInterface $tagObject the object
      */
-    protected function addTagObject(TagInterface $tagObject)
+    protected function addTagObject(TagInterface $tagObject): void
     {
         $tagName = strtolower($tagObject->getName());
         $this->tagObjects[$tagName] = $tagObject;
@@ -376,11 +375,9 @@ class Html2Pdf
     /**
      * get the tag object from a tag name
      *
-     * @param string $tagName tag name to load
-     *
-     * @return TagInterface|null
+     * $tagName tag name to load
      */
-    protected function getTagObject($tagName)
+    protected function getTagObject(string $tagName): ?TagInterface
     {
         if (!$this->extensionsLoaded) {
             $this->loadExtensions();
@@ -461,14 +458,14 @@ class Html2Pdf
     /**
      * add a font, see TCPDF function addFont
      *
-     * @access public
-     * @param string $family Font family. The name can be chosen arbitrarily. If it is a standard family name, it will override the corresponding font.
-     * @param string $style Font style. Possible values are (case insensitive):<ul><li>empty string: regular (default)</li><li>B: bold</li><li>I: italic</li><li>BI or IB: bold italic</li></ul>
-     * @param string $file The font definition file. By default, the name is built from the family and style, in lower case with no spaces.
      * @return Html2Pdf $this
      * @see TCPDF::addFont
+     *
+     * $family Font family. The name can be chosen arbitrarily. If it is a standard family name, it will override the corresponding font.
+     * $style Font style. Possible values are (case insensitive):<ul><li>empty string: regular (default)</li><li>B: bold</li><li>I: italic</li><li>BI or IB: bold italic</li></ul>
+     * $file The font definition file. By default, the name is built from the family and style, in lower case with no spaces.
      */
-    public function addFont($family, $style = '', $file = '')
+    public function addFont(string $family, string $style = '', string $file = ''): self
     {
         $this->pdf->AddFont($family, $style, $file);
 
@@ -478,27 +475,25 @@ class Html2Pdf
     /**
      * display a automatic index, from the bookmarks
      *
-     * @access public
-     * @param  string  $titre         index title
-     * @param  int     $sizeTitle     font size of the index title, in mm
-     * @param  int     $sizeBookmark  font size of the index, in mm
-     * @param  boolean $bookmarkTitle add a bookmark for the index, at his beginning
-     * @param  boolean $displayPage   display the page numbers
-     * @param  int     $onPage        if null : at the end of the document on a new page, else on the $onPage page
-     * @param  string  $fontName      font name to use
-     * @param  string  $marginTop     margin top to use on the index page
-     * @return null
+     * $titre index title
+     * $sizeTitle font size of the index title, in mm
+     * $sizeBookmark font size of the index, in mm
+     * $bookmarkTitle add a bookmark for the index, at his beginning
+     * $displayPage display the page numbers
+     * $onPage if null : at the end of the document on a new page, else on the $onPage page
+     * $fontName font name to use
+     * $marginTop margin top to use on the index page
      */
     public function createIndex(
-        $titre = 'Index',
-        $sizeTitle = 20,
-        $sizeBookmark = 15,
-        $bookmarkTitle = true,
-        $displayPage = true,
-        $onPage = null,
-        $fontName = null,
-        $marginTop = null
-    ) {
+        string $titre = 'Index',
+        float $sizeTitle = 20,
+        float $sizeBookmark = 15,
+        bool $bookmarkTitle = true,
+        bool $displayPage = true,
+        ?int $onPage = null,
+        ?string $fontName = null,
+        ?string $marginTop = null
+    ): void {
         if ($fontName === null) {
             $fontName = 'helvetica';
         }
@@ -506,8 +501,7 @@ class Html2Pdf
         $oldPage = $this->_INDEX_NewPage($onPage);
 
         if ($marginTop !== null) {
-            $marginTop = $this->cssConverter->convertToMM($marginTop);
-            $this->pdf->SetY($this->pdf->GetY() + $marginTop);
+            $this->pdf->SetY($this->pdf->GetY() + $this->cssConverter->convertToMM($marginTop));
         }
 
         $this->pdf->createIndex($this, $titre, $sizeTitle, $sizeBookmark, $bookmarkTitle, $displayPage, $onPage, $fontName);
@@ -518,10 +512,8 @@ class Html2Pdf
 
     /**
      * clean up the objects, if the method output can not be called because of an exception
-     *
-     * @return Html2Pdf
      */
-    public function clean()
+    public function clean(): self
     {
         self::$_subobj = null;
         self::$_tables = [];
@@ -534,6 +526,7 @@ class Html2Pdf
 
     /**
      * Send the document to a given destination: string, local file or browser.
+     * Name is the name of the file when saved, dest is the destination where to send the document.
      * Dest can be :
      *  I : send the file inline to the browser (default). The plug-in is used if available. The name given by name is used when one selects the "Save as" option on the link generating the PDF.
      *  D : send to the browser and force a file download with the name given by name.
@@ -543,14 +536,11 @@ class Html2Pdf
      *  FD: equivalent to F + D option
      *  E : return the document as base64 mime multi-part email attachment (RFC 2045)
      *
-     * @param string $name The name of the file when saved.
-     * @param string $dest Destination where to send the document.
-     *
      * @throws Html2PdfException
      * @return string content of the PDF, if $dest=S
      * @see    TCPDF::close
      */
-    public function output($name = 'document.pdf', $dest = 'I')
+    public function output(string $name = 'document.pdf', string $dest = 'I'): string
     {
         // if on debug mode
         if (!is_null($this->debug)) {
@@ -592,10 +582,8 @@ class Html2Pdf
 
     /**
      * convert HTML to PDF
-     *
-     * @return Html2Pdf
      */
-    public function writeHTML(string $html)
+    public function writeHTML(string $html): self
     {
         $html = $this->parsingHtml->prepareHtml($html);
         $html = $this->parsingCss->extractStyle($html);
@@ -608,10 +596,8 @@ class Html2Pdf
 
     /**
      * Preview the HTML before conversion
-     *
-     * @return void
      */
-    public function previewHTML(string $html)
+    public function previewHTML(string $html): void
     {
         $html = $this->parsingHtml->prepareHtml($html);
 
@@ -645,25 +631,23 @@ class Html2Pdf
 
     /**
      * init a sub Html2Pdf. do not use it directly. Only the method createSubHTML must use it
-     *
-     * @access public
-     * @param  string  $format
-     * @param  string  $orientation
-     * @param  array   $marge
-     * @param  integer $page
-     * @param  array   $defLIST
-     * @param  integer $myLastPageGroup
-     * @param  integer $myLastPageGroupNb
      */
-    public function initSubHtml($format, $orientation, $marge, $page, $defLIST, $myLastPageGroup, $myLastPageGroupNb)
-    {
+    public function initSubHtml(
+        string|array $format,
+        string $orientation,
+        float $marge,
+        int $page,
+        array $defLIST,
+        ?int $myLastPageGroup,
+        int $myLastPageGroupNb
+    ): void {
         $this->_isSubPart = true;
 
         $this->parsingCss->setOnlyLeft();
 
         $this->_setNewPage($format, $orientation, null, null, ($myLastPageGroup !== null));
 
-        $this->_saveMargin(0, 0, $marge);
+        $this->_saveMargin(0., 0., $marge);
         $this->_defList = $defLIST;
 
         $this->_page = $page;
@@ -674,16 +658,10 @@ class Html2Pdf
     }
 
     /**
-     * set the default margins of the page
-     *
-     * @param array|int $margins (mm, left top right bottom)
+     * set the default margins of the page, in mm (left, top, right, bottom)
      */
-    protected function setDefaultMargins($margins)
+    protected function setDefaultMargins(array $margins): void
     {
-        if (!is_array($margins)) {
-            $margins = array($margins, $margins, $margins, $margins);
-        }
-
         if (!isset($margins[2])) {
             $margins[2] = $margins[0];
         }
@@ -700,15 +678,19 @@ class Html2Pdf
     /**
      * create a new page
      *
-     * @access protected
      * @param  string|array|null $format
      * @param  string  $orientation
      * @param  array   $background background information
      * @param  integer $curr real position in the html parser (if break line in the write of a text)
      * @param  boolean $resetPageNumber
      */
-    protected function _setNewPage(string|array|null $format = null, $orientation = '', $background = null, $curr = null, $resetPageNumber = false)
-    {
+    protected function _setNewPage(
+        string|array|null $format = null,
+        ?string $orientation = '',
+        ?array $background = null,
+        ?int $curr = null,
+        bool $resetPageNumber = false
+    ): void {
         $this->_firstPage = false;
 
         $this->_format = $format ? $format : $this->_format;
@@ -768,7 +750,7 @@ class Html2Pdf
     /**
      * set the real margin, using the default margins and the page margins
      */
-    protected function setMargins()
+    protected function setMargins(): void
     {
         // prepare the margins
         $this->_margeLeft   = $this->_defaultLeft   + (isset($this->_background['left'])   ? $this->_background['left']   : 0);
@@ -793,11 +775,9 @@ class Html2Pdf
     /**
      * get the Min and Max X, for Y (use the float margins)
      *
-     * @access protected
-     * @param  float $y
      * @return array(float, float)
      */
-    protected function _getMargins($y)
+    protected function _getMargins(?float $y): array
     {
         $y = floor($y*100);
         $x = array($this->pdf->getlMargin(), $this->pdf->getW()-$this->pdf->getrMargin());
@@ -814,14 +794,9 @@ class Html2Pdf
     /**
      * Add margins, for a float
      *
-     * @access protected
-     * @param  string $float (left / right)
-     * @param  float  $xLeft
-     * @param  float  $yTop
-     * @param  float  $xRight
-     * @param  float  $yBottom
+     * $float (left / right)
      */
-    protected function _addMargins($float, $xLeft, $yTop, $xRight, $yBottom)
+    protected function _addMargins(string $float, float $xLeft, float $yTop, float $xRight, float $yBottom): void
     {
         // get the current float margins, for top and bottom
         $oldTop    = $this->_getMargins($yTop);
@@ -868,12 +843,11 @@ class Html2Pdf
     /**
      * Save old margins (push), and set new ones
      *
-     * @access protected
-     * @param  float  $ml left margin
-     * @param  float  $mt top margin
-     * @param  float  $mr right margin
+     * $ml left margin
+     * $mt top margin
+     * $mr right margin
      */
-    protected function _saveMargin($ml, $mt, $mr)
+    protected function _saveMargin(float $ml, float $mt, float $mr): void
     {
         // save old margins
         $this->_marges[] = array(
@@ -893,10 +867,8 @@ class Html2Pdf
 
     /**
      * load the last saved margins (pop)
-     *
-     * @access protected
      */
-    protected function _loadMargin()
+    protected function _loadMargin(): void
     {
         $old = array_pop($this->_marges);
         if ($old) {
@@ -917,20 +889,16 @@ class Html2Pdf
 
     /**
      * save the current maxs (push)
-     *
-     * @access protected
      */
-    protected function _saveMax()
+    protected function _saveMax(): void
     {
         $this->_maxSave[] = array($this->_maxX, $this->_maxY, $this->_maxH, $this->_maxE);
     }
 
     /**
      * load the last saved current maxs (pop)
-     *
-     * @access protected
      */
-    protected function _loadMax()
+    protected function _loadMax(): void
     {
         $old = array_pop($this->_maxSave);
 
@@ -949,17 +917,15 @@ class Html2Pdf
 
     /**
      * draw the PDF header with the HTML in page_header
-     *
-     * @access protected
      */
-    protected function _setPageHeader()
+    protected function _setPageHeader(): void
     {
         if (!count($this->_subHEADER)) {
-            return false;
+            return;
         }
 
         if (in_array($this->pdf->getPage(), $this->_hideHeader)) {
-            return false;
+            return;
         }
 
         $oldParsePos = $this->_parsePos;
@@ -975,17 +941,15 @@ class Html2Pdf
 
     /**
      * draw the PDF footer with the HTML in page_footer
-     *
-     * @access protected
      */
-    protected function _setPageFooter()
+    protected function _setPageFooter(): void
     {
         if (!count($this->_subFOOTER)) {
-            return false;
+            return;
         }
 
         if (in_array($this->pdf->getPage(), $this->_hideFooter)) {
-            return false;
+            return;
         }
 
         $oldParsePos = $this->_parsePos;
@@ -1004,11 +968,9 @@ class Html2Pdf
     /**
      * new line, with a specific height
      *
-     * @access protected
-     * @param float   $h
-     * @param integer $curr real current position in the text, if new line in the write of a text
+     * $curr real current position in the text, if new line in the write of a text
      */
-    protected function _setNewLine($h, $curr = null)
+    protected function _setNewLine(float $h, ?int $curr = null): void
     {
         $this->pdf->Ln($h);
         $this->_setNewPositionForNewLine($curr);
@@ -1017,10 +979,9 @@ class Html2Pdf
     /**
      * calculate the start position of the next line,  depending on the text-align
      *
-     * @access protected
-     * @param  integer $curr real current position in the text, if new line in the write of a text
+     * $curr real current position in the text, if new line in the write of a text
      */
-    protected function _setNewPositionForNewLine($curr = null)
+    protected function _setNewPositionForNewLine(?int $curr = null): void
     {
         // get the margins for the current line
         list($lx, $rx) = $this->_getMargins($this->pdf->GetY());
@@ -1031,12 +992,12 @@ class Html2Pdf
         // if subPart => return because align left
         if ($this->_subPart || $this->_isSubPart || $this->_isForOneLine) {
             $this->pdf->setWordSpacing(0.);
-            return null;
+            return;
         }
 
         // create the sub object
         $sub = $this->createSubHTML();
-        $sub->_saveMargin(0, 0, $sub->pdf->getW()-$wMax);
+        $sub->_saveMargin(0., 0., $sub->pdf->getW()-$wMax);
         $sub->_isForOneLine = true;
         $sub->_parsePos = $this->_parsePos;
         $sub->parsingHtml->code = $this->parsingHtml->getCloneCodes();
@@ -1090,10 +1051,8 @@ class Html2Pdf
 
     /**
      * prepare self::$_subobj (used for create the sub Html2Pdf objects
-     *
-     * @access protected
      */
-    protected function _prepareSubObj()
+    protected function _prepareSubObj(): void
     {
         $pdf = null;
 
@@ -1146,10 +1105,8 @@ class Html2Pdf
 
     /**
      * create a sub Html2Pdf, to calculate the multi-tables
-     *
-     * @return Html2Pdf
      */
-    protected function createSubHTML()
+    protected function createSubHTML(): Html2Pdf
     {
         // prepare the subObject, if never prepare before
         if (self::$_subobj === null) {
@@ -1162,7 +1119,7 @@ class Html2Pdf
             $marge+= $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
             $marge = $this->pdf->getW() - $this->parsingCss->value['width'] + $marge;
         } else {
-            $marge = $this->_margeLeft+$this->_margeRight;
+            $marge = (float) ($this->_margeLeft + $this->_margeRight);
         }
 
         // clone the sub object
@@ -1185,33 +1142,29 @@ class Html2Pdf
     /**
      * destroy a subHtml2Pdf
      */
-    protected function _destroySubHTML(?Html2Pdf &$subHtml): void
+    protected function _destroySubHTML(Html2Pdf &$subHtml): void
     {
         $subHtml = null;
     }
 
     /**
      * Convert an arabic number into a roman number
-     *
-     * @access protected
-     * @param  integer $nbArabic
-     * @return string  $nbRoman
      */
-    protected function _listeArab2Rom($nbArabic)
+    protected function _listeArab2Rom(int $nbArabic): string
     {
         $nbBaseTen  = array('i','x','c','m');
         $nbBaseFive = array('v','l','d');
         $nbRoman    = '';
 
         if ($nbArabic<1) {
-            return $nbArabic;
+            return (string) $nbArabic;
         }
         if ($nbArabic>3999) {
-            return $nbArabic;
+            return (string) $nbArabic;
         }
 
         for ($i=3; $i>=0; $i--) {
-            $digit=floor($nbArabic/pow(10, $i));
+            $digit = (int) floor($nbArabic/pow(10, $i));
             if ($digit>=1) {
                 $nbArabic -= $digit*pow(10, $i);
                 if ($digit<=3) {
@@ -1235,10 +1188,8 @@ class Html2Pdf
 
     /**
      * add a LI to the current level
-     *
-     * @access protected
      */
-    protected function _listeAddLi()
+    protected function _listeAddLi(): void
     {
         $this->_defList[count($this->_defList)-1]['nb']++;
     }
@@ -1246,10 +1197,9 @@ class Html2Pdf
     /**
      * get the width to use for the column of the list
      *
-     * @access protected
      * @return string $width
      */
-    protected function _listeGetWidth()
+    protected function _listeGetWidth(): string
     {
         return '7mm';
     }
@@ -1257,10 +1207,9 @@ class Html2Pdf
     /**
      * get the padding to use for the column of the list
      *
-     * @access protected
      * @return string $padding
      */
-    protected function _listeGetPadding()
+    protected function _listeGetPadding(): string
     {
         return '1mm';
     }
@@ -1268,10 +1217,9 @@ class Html2Pdf
     /**
      * get the information of the li on the current level
      *
-     * @access protected
      * @return array(fontName, small size, string)
      */
-    protected function _listeGetLi()
+    protected function _listeGetLi(): array
     {
         $im = $this->_defList[count($this->_defList)-1]['img'];
         $st = $this->_defList[count($this->_defList)-1]['style'];
@@ -1321,13 +1269,15 @@ class Html2Pdf
     /**
      * add a level to the list
      *
-     * @access protected
-     * @param  string $type  : ul, ol
-     * @param  string $style : lower-alpha, ...
-     * @param  string $img
+     * $type ul, ol
+     * $style lower-alpha, ...
      */
-    protected function _listeAddLevel($type = 'ul', $style = '', $img = null, $start = null)
-    {
+    protected function _listeAddLevel(
+        string $type = 'ul',
+        string $style = '',
+        string $img = '',
+        ?int $start = null
+    ): void {
         // get the url of the image, if we want to use a image
         if ($img) {
             if (preg_match('/^url\(([^)]+)\)$/isU', trim($img), $match)) {
@@ -1367,10 +1317,8 @@ class Html2Pdf
 
     /**
      * remove a level from the list
-     *
-     * @access protected
      */
-    protected function _listeDelLevel()
+    protected function _listeDelLevel(): void
     {
         if (count($this->_defList)) {
             unset($this->_defList[count($this->_defList)-1]);
@@ -1380,10 +1328,8 @@ class Html2Pdf
 
     /**
      * execute the actions to convert the html
-     *
-     * @access protected
      */
-    protected function _makeHTMLcode()
+    protected function _makeHTMLcode(): void
     {
         $amountHtmlCode = count($this->parsingHtml->code);
 
@@ -1428,10 +1374,8 @@ class Html2Pdf
 
     /**
      * execute the action from the parsing
-     *
-     * @param Node $action
      */
-    protected function _executeAction(Node $action)
+    protected function _executeAction(Node $action): ?bool
     {
         $name = strtoupper($action->getName());
 
@@ -1474,15 +1418,11 @@ class Html2Pdf
 
     /**
      * get the position of the element on the current line, depending on its height
-     *
-     * @access protected
-     * @param  float $h
-     * @return float
      */
-    protected function _getElementY($h)
+    protected function _getElementY(float $h): float
     {
         if ($this->_subPart || $this->_isSubPart || !$this->_currentH || $this->_currentH<$h) {
-            return 0;
+            return 0.;
         }
 
         return ($this->_currentH-$h)*0.8;
@@ -1491,11 +1431,10 @@ class Html2Pdf
     /**
      * make a break line
      *
-     * @access protected
-     * @param  float $h current line height
-     * @param  integer $curr real current position in the text, if new line in the write of a text
+     * $h current line height
+     * $curr real current position in the text, if new line in the write of a text
      */
-    protected function _makeBreakLine($h, $curr = null)
+    protected function _makeBreakLine(float $h, ?int $curr = null): void
     {
         if ($h) {
             if (($this->pdf->GetY()+$h<$this->pdf->getH() - $this->pdf->getbMargin()) || $this->_isInOverflow || $this->_isInFooter) {
@@ -1514,12 +1453,11 @@ class Html2Pdf
     /**
      * display an image
      *
-     * @access protected
-     * @param  string $src
-     * @param  boolean $subLi if true=image of a list
      * @return boolean depending on "isForOneLine"
+     *
+     * $subLi if true=image of a list
      */
-    protected function _drawImage($src, $subLi = false)
+    protected function _drawImage(string $src, bool $subLi = false): bool
     {
         // get the size of the image
         // WARNING : if URL, "allow_url_fopen" must turn to "on" in php.ini
@@ -1716,21 +1654,21 @@ class Html2Pdf
     /**
      * draw a rectangle
      *
-     * @access protected
-     * @param  float $x
-     * @param  float $y
-     * @param  float $w
-     * @param  float $h
-     * @param  array $border
-     * @param  float $padding - internal margin of the rectangle => not used, but...
-     * @param  float $margin  - external margin of the rectangle
-     * @param  array $background
-     * @return boolean
+     * $padding internal margin of the rectangle => not used, but...
+     * $margin external margin of the rectangle
      */
-    protected function _drawRectangle($x, $y, $w, $h, $border, $padding, $margin, $background)
-    {
-        // if we are in a subpart or if height is null => return false
-        if ($this->_subPart || $this->_isSubPart || $h === null) {
+    protected function _drawRectangle(
+        float $x,
+        float $y,
+        float $w,
+        float $h,
+        array $border,
+        array $padding,
+        float $margin,
+        array $background
+    ): bool {
+        // if we are in a subpart => return false
+        if ($this->_subPart || $this->_isSubPart) {
             return false;
         }
 
@@ -2221,12 +2159,8 @@ class Html2Pdf
 
     /**
      * draw a curve (for border radius)
-     *
-     * @access protected
-     * @param  array $pt
-     * @param  array $color
      */
-    protected function _drawCurve($pt, $color)
+    protected function _drawCurve(array $pt, array $color): void
     {
         $this->pdf->SetFillColorArray($color);
 
@@ -2240,14 +2174,10 @@ class Html2Pdf
     /**
      * draw a line with a specific type, and specific start and end for radius
      *
-     * @access protected
-     * @param  array   $pt
-     * @param  array   $color
-     * @param  string  $type (dashed, dotted, double, solid)
-     * @param  float   $width
-     * @param  integer $radius (binary from 0 to 3 with 1=>start with a radius, 2=>end with a radius)
+     * $type (dashed, dotted, double, solid)
+     * $radius (binary from 0 to 3 with 1=>start with a radius, 2=>end with a radius)
      */
-    protected function _drawLine($pt, $color, $type, $width, $radius = 3)
+    protected function _drawLine(array $pt, array $color, string $type, float $width, int $radius = 3): void
     {
         // set the fill color
         $this->pdf->SetFillColorArray($color);
@@ -2446,15 +2376,10 @@ class Html2Pdf
         }
     }
 
-    /**
-     * @access protected
-     * @param  &array $cases
-     * @param  &array $corr
-     */
-    protected function _calculateTableCellSize(&$cases, &$corr)
+    protected function _calculateTableCellSize(array &$cases, array &$corr): void
     {
         if (!isset($corr[0])) {
-            return true;
+            return;
         }
 
         $amountCorr = count($corr);
@@ -2594,11 +2519,8 @@ class Html2Pdf
     /**
      * tag : PAGE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_PAGE($param)
+    protected function _tag_open_PAGE(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2758,10 +2680,10 @@ class Html2Pdf
                 $time    = in_array('time', $lst);
                 $form    = in_array('form', $lst);
             } else {
-                $page    = null;
-                $date    = null;
-                $time    = null;
-                $form    = null;
+                $page    = false;
+                $date    = false;
+                $time    = false;
+                $form    = false;
             }
             $this->pdf->SetMyFooter($page, $date, $time, $form);
         // else => we use the last page set used
@@ -2780,11 +2702,8 @@ class Html2Pdf
     /**
      * tag : PAGE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_PAGE($param)
+    protected function _tag_close_PAGE(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2805,11 +2724,8 @@ class Html2Pdf
     /**
      * tag : PAGE_HEADER
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_PAGE_HEADER($param)
+    protected function _tag_open_PAGE_HEADER(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2837,11 +2753,8 @@ class Html2Pdf
     /**
      * tag : PAGE_FOOTER
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_PAGE_FOOTER($param)
+    protected function _tag_open_PAGE_FOOTER(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2868,11 +2781,8 @@ class Html2Pdf
 
     /**
      * It is not a real tag. Does not use it directly
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_PAGE_HEADER_SUB($param)
+    protected function _tag_open_PAGE_HEADER_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2915,11 +2825,8 @@ class Html2Pdf
 
     /**
      * It is not a real tag. Does not use it directly
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_PAGE_HEADER_SUB($param)
+    protected function _tag_close_PAGE_HEADER_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -2948,11 +2855,8 @@ class Html2Pdf
 
     /**
      * It is not a real tag. Does not use it directly
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_PAGE_FOOTER_SUB($param)
+    protected function _tag_open_PAGE_FOOTER_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3003,11 +2907,8 @@ class Html2Pdf
 
     /**
      * It is not a real tag. Do not use it directly
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_PAGE_FOOTER_SUB($param)
+    protected function _tag_close_PAGE_FOOTER_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3035,11 +2936,8 @@ class Html2Pdf
     /**
      * tag : NOBREAK
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_NOBREAK($param)
+    protected function _tag_open_NOBREAK(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3070,11 +2968,8 @@ class Html2Pdf
     /**
      * tag : NOBREAK
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_NOBREAK($param)
+    protected function _tag_close_NOBREAK(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3089,11 +2984,9 @@ class Html2Pdf
      * tag : DIV
      * mode : OPEN
      *
-     * @param  array $param
-     * @param  string $other name of tag that used the div tag
-     * @return boolean
+     * $other name of tag that used the div tag
      */
-    protected function _tag_open_DIV($param, $other = 'div')
+    protected function _tag_open_DIV(array $param, string $other = 'div'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3275,18 +3168,18 @@ class Html2Pdf
 
         if ($this->parsingCss->value['rotate']) {
             $this->pdf->startTransform();
-            $this->pdf->setRotation($this->parsingCss->value['rotate']);
+            $this->pdf->setRotation((float) $this->parsingCss->value['rotate']);
             $this->pdf->setTranslate($tX, $tY);
         }
 
         $this->_drawRectangle(
             $this->parsingCss->value['x'],
             $this->parsingCss->value['y'],
-            $this->parsingCss->value['width'],
+            (float) $this->parsingCss->value['width'],
             $this->parsingCss->value['height'],
             $this->parsingCss->value['border'],
             $this->parsingCss->value['padding'],
-            0,
+            0.,
             $this->parsingCss->value['background']
         );
 
@@ -3346,7 +3239,7 @@ class Html2Pdf
 
         $x = $this->parsingCss->value['x']+$marge['l'];
         $y = $this->parsingCss->value['y']+$marge['t']+$yCorr;
-        $this->_saveMargin($mL, 0, $mR);
+        $this->_saveMargin($mL, 0., $mR);
         $this->pdf->SetXY($x, $y);
 
         $this->_setNewPositionForNewLine();
@@ -3357,11 +3250,8 @@ class Html2Pdf
     /**
      * tag : BLOCKQUOTE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_BLOCKQUOTE($param)
+    protected function _tag_open_BLOCKQUOTE(array $param): bool
     {
         return $this->_tag_open_DIV($param, 'blockquote');
     }
@@ -3369,11 +3259,8 @@ class Html2Pdf
     /**
      * tag : LEGEND
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_LEGEND($param)
+    protected function _tag_open_LEGEND(array $param): bool
     {
         return $this->_tag_open_DIV($param, 'legend');
     }
@@ -3383,10 +3270,8 @@ class Html2Pdf
      * mode : OPEN
      *
      * @author Pavel Kochman
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_FIELDSET($param)
+    protected function _tag_open_FIELDSET(array $param): bool
     {
 
         $this->parsingCss->save();
@@ -3440,11 +3325,9 @@ class Html2Pdf
      * tag : DIV
      * mode : CLOSE
      *
-     * @param  array $param
-     * @param  string $other name of tag that used the div tag
-     * @return boolean
+     * $other name of tag that used the div tag
      */
-    protected function _tag_close_DIV($param, $other = 'div')
+    protected function _tag_close_DIV(array $param, string $other = 'div'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3526,11 +3409,8 @@ class Html2Pdf
     /**
      * tag : BLOCKQUOTE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_BLOCKQUOTE($param)
+    protected function _tag_close_BLOCKQUOTE(array $param): bool
     {
         return $this->_tag_close_DIV($param, 'blockquote');
     }
@@ -3538,11 +3418,8 @@ class Html2Pdf
     /**
      * tag : FIELDSET
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_FIELDSET($param)
+    protected function _tag_close_FIELDSET(array $param): bool
     {
         return $this->_tag_close_DIV($param, 'fieldset');
     }
@@ -3550,11 +3427,8 @@ class Html2Pdf
     /**
      * tag : LEGEND
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_LEGEND($param)
+    protected function _tag_close_LEGEND(array $param): bool
     {
         return $this->_tag_close_DIV($param, 'legend');
     }
@@ -3562,17 +3436,14 @@ class Html2Pdf
     /**
      * tag : BARCODE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_BARCODE($param)
+    protected function _tag_open_BARCODE(array $param): bool
     {
         if (!isset($param['type'])) {
             $param['type'] = 'C39';
         }
         if (!isset($param['value'])) {
-            $param['value']    = 0;
+            $param['value']    = '0';
         }
         if (!isset($param['label'])) {
             $param['label']    = 'label';
@@ -3601,8 +3472,20 @@ class Html2Pdf
         if (!$h) {
             $h = $this->cssConverter->convertToMM('10mm');
         }
-        $txt = ($param['label'] !== 'none' ? $this->parsingCss->value['font-size'] : false);
+        $txt = null;
+        if ($param['label'] !== 'none') {
+            $txt = $this->parsingCss->value['font-size'];
+        }
         $c = $this->parsingCss->value['color'];
+
+        // no current position: nothing to draw
+        if (($x === null) || ($y === null)) {
+            $this->parsingCss->load();
+            $this->parsingCss->fontSet();
+
+            return true;
+        }
+
         $infos = $this->pdf->myBarcode($param['value'], $param['type'], $x, $y, $w, $h, $txt, $c, $param['dimension']);
 
         $this->_maxX = max($this->_maxX, $x+$infos[0]);
@@ -3621,11 +3504,8 @@ class Html2Pdf
     /**
      * tag : BARCODE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_BARCODE($param)
+    protected function _tag_close_BARCODE(array $param): bool
     {
         // there is nothing to do here
 
@@ -3635,11 +3515,8 @@ class Html2Pdf
     /**
      * tag : QRCODE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_QRCODE($param)
+    protected function _tag_open_QRCODE(array $param): bool
     {
         if (!is_null($this->debug)) {
             $this->debug->addStep('QRCODE');
@@ -3718,11 +3595,8 @@ class Html2Pdf
     /**
      * tag : QRCODE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_QRCODE($param)
+    protected function _tag_close_QRCODE(array $param): bool
     {
         // there is nothing to do here
 
@@ -3731,11 +3605,8 @@ class Html2Pdf
 
     /**
      * this is not a real TAG, it is just to write texts
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_WRITE($param)
+    protected function _tag_open_WRITE(array $param): ?bool
     {
         $fill = ($this->parsingCss->value['background']['color'] !== null && $this->parsingCss->value['background']['image'] === null);
         if (in_array($this->parsingCss->value['id_tag'], array('fieldset', 'legend', 'div', 'table', 'tr', 'td', 'th'))) {
@@ -3949,11 +3820,9 @@ class Html2Pdf
      * tag : BR
      * mode : OPEN
      *
-     * @param  array   $param
-     * @param  integer $curr real position in the html parseur (if break line in the write of a text)
-     * @return boolean
+     * $curr real position in the html parseur (if break line in the write of a text)
      */
-    protected function _tag_open_BR($param, $curr = null)
+    protected function _tag_open_BR(array $param, ?int $curr = null): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -3976,11 +3845,8 @@ class Html2Pdf
     /**
      * tag : HR
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_HR($param)
+    protected function _tag_open_HR(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4014,7 +3880,16 @@ class Html2Pdf
             $h = $this->parsingCss->value['border']['t']['width']+$this->parsingCss->value['border']['b']['width'];
         }
 
-        $this->_drawRectangle($this->pdf->GetX(), $this->pdf->GetY(), $this->parsingCss->value['width'], $h, $this->parsingCss->value['border'], 0, 0, $this->parsingCss->value['background']);
+        $this->_drawRectangle(
+            $this->pdf->GetX(),
+            $this->pdf->GetY(),
+            (float) $this->parsingCss->value['width'],
+            $h,
+            $this->parsingCss->value['border'],
+            [],
+            0.,
+            $this->parsingCss->value['background']
+        );
         $this->_maxH = $h;
 
         $this->parsingCss->load();
@@ -4036,11 +3911,8 @@ class Html2Pdf
     /**
      * tag : A
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_A($param)
+    protected function _tag_open_A(array $param): bool
     {
         $this->_isInLink = str_replace('&amp;', '&', isset($param['href']) ? $param['href'] : '');
 
@@ -4078,11 +3950,8 @@ class Html2Pdf
     /**
      * tag : A
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_A($param)
+    protected function _tag_close_A(array $param): bool
     {
         $this->_isInLink = '';
         $this->_isInLinkAnchor = null;
@@ -4095,12 +3964,8 @@ class Html2Pdf
     /**
      * tag : H1
      * mode : OPEN
-     *
-     * @param  array $param
-     * @param  string $other
-     * @return boolean
      */
-    protected function _tag_open_H1($param, $other = 'h1')
+    protected function _tag_open_H1(array $param, string $other = 'h1'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4130,11 +3995,8 @@ class Html2Pdf
     /**
      * tag : H2
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_H2($param)
+    protected function _tag_open_H2(array $param): bool
     {
         return $this->_tag_open_H1($param, 'h2');
     }
@@ -4142,11 +4004,8 @@ class Html2Pdf
     /**
      * tag : H3
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_H3($param)
+    protected function _tag_open_H3(array $param): bool
     {
         return $this->_tag_open_H1($param, 'h3');
     }
@@ -4154,11 +4013,8 @@ class Html2Pdf
     /**
      * tag : H4
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_H4($param)
+    protected function _tag_open_H4(array $param): bool
     {
         return $this->_tag_open_H1($param, 'h4');
     }
@@ -4166,11 +4022,8 @@ class Html2Pdf
     /**
      * tag : H5
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_H5($param)
+    protected function _tag_open_H5(array $param): bool
     {
         return $this->_tag_open_H1($param, 'h5');
     }
@@ -4178,11 +4031,8 @@ class Html2Pdf
     /**
      * tag : H6
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_H6($param)
+    protected function _tag_open_H6(array $param): bool
     {
         return $this->_tag_open_H1($param, 'h6');
     }
@@ -4190,11 +4040,8 @@ class Html2Pdf
     /**
      * tag : H1
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H1($param)
+    protected function _tag_close_H1(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4217,11 +4064,8 @@ class Html2Pdf
     /**
      * tag : H2
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H2($param)
+    protected function _tag_close_H2(array $param): bool
     {
         return $this->_tag_close_H1($param);
     }
@@ -4229,11 +4073,8 @@ class Html2Pdf
     /**
      * tag : H3
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H3($param)
+    protected function _tag_close_H3(array $param): bool
     {
         return $this->_tag_close_H1($param);
     }
@@ -4241,11 +4082,8 @@ class Html2Pdf
     /**
      * tag : H4
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H4($param)
+    protected function _tag_close_H4(array $param): bool
     {
         return $this->_tag_close_H1($param);
     }
@@ -4253,11 +4091,8 @@ class Html2Pdf
     /**
      * tag : H5
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H5($param)
+    protected function _tag_close_H5(array $param): bool
     {
         return $this->_tag_close_H1($param);
     }
@@ -4265,11 +4100,8 @@ class Html2Pdf
     /**
      * tag : H6
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_H6($param)
+    protected function _tag_close_H6(array $param): bool
     {
         return $this->_tag_close_H1($param);
     }
@@ -4277,11 +4109,8 @@ class Html2Pdf
     /**
      * tag : P
      * mode : OPEN
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_open_P($param)
+    protected function _tag_open_P(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4305,7 +4134,7 @@ class Html2Pdf
         $mR = $this->pdf->getW()-$mR;
         $mL+= $this->parsingCss->value['margin']['l']+$this->parsingCss->value['padding']['l'];
         $mR+= $this->parsingCss->value['margin']['r']+$this->parsingCss->value['padding']['r'];
-        $this->_saveMargin($mL, 0, $mR);
+        $this->_saveMargin($mL, 0., $mR);
 
         if ($this->parsingCss->value['text-indent']>0) {
             $y = $this->pdf->GetY()+$this->parsingCss->value['margin']['t']+$this->parsingCss->value['padding']['t'];
@@ -4313,7 +4142,7 @@ class Html2Pdf
             $y+= $this->parsingCss->getLineHeight()*0.1;
             $this->_pageMarges[floor($y*100)] = array($mL, $this->pdf->getW()-$mR);
         }
-        $this->_makeBreakLine($this->parsingCss->value['margin']['t']+$this->parsingCss->value['padding']['t']);
+        $this->_makeBreakLine((float) ($this->parsingCss->value['margin']['t'] + $this->parsingCss->value['padding']['t']));
         $this->_isInParagraph = array($mL, $mR);
         return true;
     }
@@ -4321,11 +4150,8 @@ class Html2Pdf
     /**
      * tag : P
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_P($param)
+    protected function _tag_close_P(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4336,7 +4162,7 @@ class Html2Pdf
         }
         $this->_isInParagraph = null;
         $this->_loadMargin();
-        $h = $this->parsingCss->value['margin']['b']+$this->parsingCss->value['padding']['b'];
+        $h = (float) ($this->parsingCss->value['margin']['b'] + $this->parsingCss->value['padding']['b']);
 
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
@@ -4348,12 +4174,8 @@ class Html2Pdf
     /**
      * tag : PRE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @param  string $other
-     * @return boolean
      */
-    protected function _tag_open_PRE($param, $other = 'pre')
+    protected function _tag_open_PRE(array $param, string $other = 'pre'): bool
     {
         if ($other === 'pre' && $this->_maxH) {
             $this->_tag_open_BR(array());
@@ -4375,11 +4197,8 @@ class Html2Pdf
     /**
      * tag : CODE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_CODE($param)
+    protected function _tag_open_CODE(array $param): bool
     {
         return $this->_tag_open_PRE($param, 'code');
     }
@@ -4387,12 +4206,8 @@ class Html2Pdf
     /**
      * tag : PRE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @param  string $other
-     * @return boolean
      */
-    protected function _tag_close_PRE($param, $other = 'pre')
+    protected function _tag_close_PRE(array $param, string $other = 'pre'): bool
     {
         if ($other === 'pre') {
             if ($this->_isForOneLine) {
@@ -4411,11 +4226,8 @@ class Html2Pdf
     /**
      * tag : CODE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_CODE($param)
+    protected function _tag_close_CODE(array $param): bool
     {
         return $this->_tag_close_PRE($param, 'code');
     }
@@ -4423,12 +4235,8 @@ class Html2Pdf
     /**
      * tag : UL
      * mode : OPEN
-     *
-     * @param  array $param
-     * @param  string $other
-     * @return boolean
      */
-    protected function _tag_open_UL($param, $other = 'ul')
+    protected function _tag_open_UL(array $param, string $other = 'ul'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4446,7 +4254,7 @@ class Html2Pdf
         if (!isset($param['style']['width'])) {
             $param['allwidth'] = true;
         }
-        $param['cellspacing'] = 0;
+        $param['cellspacing'] = 0.;
 
         // a list is like a table
         $this->_tag_open_TABLE($param, $other);
@@ -4461,11 +4269,8 @@ class Html2Pdf
     /**
      * tag : OL
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_OL($param)
+    protected function _tag_open_OL(array $param): bool
     {
         return $this->_tag_open_UL($param, 'ol');
     }
@@ -4473,11 +4278,8 @@ class Html2Pdf
     /**
      * tag : UL
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_UL($param)
+    protected function _tag_close_UL(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4499,11 +4301,8 @@ class Html2Pdf
     /**
      * tag : OL
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_OL($param)
+    protected function _tag_close_OL(array $param): bool
     {
         return $this->_tag_close_UL($param);
     }
@@ -4511,11 +4310,8 @@ class Html2Pdf
     /**
      * tag : LI
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_LI($param)
+    protected function _tag_open_LI(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4600,11 +4396,8 @@ class Html2Pdf
     /**
      * tag : LI
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_LI($param)
+    protected function _tag_close_LI(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4620,11 +4413,8 @@ class Html2Pdf
     /**
      * tag : TBODY
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_TBODY($param)
+    protected function _tag_open_TBODY(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4641,11 +4431,8 @@ class Html2Pdf
     /**
      * tag : TBODY
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TBODY($param)
+    protected function _tag_close_TBODY(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4660,11 +4447,8 @@ class Html2Pdf
     /**
      * tag : THEAD
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_THEAD($param)
+    protected function _tag_open_THEAD(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4703,11 +4487,8 @@ class Html2Pdf
     /**
      * tag : THEAD
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_THEAD($param)
+    protected function _tag_close_THEAD(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4729,11 +4510,8 @@ class Html2Pdf
     /**
      * tag : TFOOT
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_TFOOT($param)
+    protected function _tag_open_TFOOT(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4772,11 +4550,8 @@ class Html2Pdf
     /**
      * tag : TFOOT
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TFOOT($param)
+    protected function _tag_close_TFOOT(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4797,11 +4572,8 @@ class Html2Pdf
 
     /**
      * It is not a real TAG, do not use it !
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_THEAD_SUB($param)
+    protected function _tag_open_THEAD_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4817,11 +4589,8 @@ class Html2Pdf
 
     /**
      * It is not a real TAG, do not use it !
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_THEAD_SUB($param)
+    protected function _tag_close_THEAD_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4835,11 +4604,8 @@ class Html2Pdf
 
     /**
      * It is not a real TAG, do not use it !
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_open_TFOOT_SUB($param)
+    protected function _tag_open_TFOOT_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4855,11 +4621,8 @@ class Html2Pdf
 
     /**
      * It is not a real TAG, do not use it !
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TFOOT_SUB($param)
+    protected function _tag_close_TFOOT_SUB(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -4874,11 +4637,8 @@ class Html2Pdf
     /**
      * tag : FORM
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_FORM($param)
+    protected function _tag_open_FORM(array $param): bool
     {
         $this->parsingCss->save();
         $this->parsingCss->analyse('form', $param);
@@ -4902,11 +4662,8 @@ class Html2Pdf
     /**
      * tag : FORM
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_FORM($param)
+    protected function _tag_close_FORM(array $param): bool
     {
         $this->_isInForm = null;
         $this->parsingCss->load();
@@ -4918,11 +4675,8 @@ class Html2Pdf
     /**
      * tag : TABLE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_TABLE($param, $other = 'table')
+    protected function _tag_open_TABLE(array $param, string $other = 'table'): bool
     {
         if ($this->_maxH) {
             if ($this->_isForOneLine) {
@@ -4964,7 +4718,7 @@ class Html2Pdf
         // if collapse => no borders for the table, only for TD
         if ($collapse) {
             $param['style']['border'] = 'none';
-            $param['cellspacing'] = 0;
+            $param['cellspacing'] = 0.;
             $none = $this->parsingCss->readBorder('none');
             $this->parsingCss->value['border']['t'] = $none;
             $this->parsingCss->value['border']['r'] = $none;
@@ -5021,17 +4775,19 @@ class Html2Pdf
             self::$_tables[$param['num']]['td_x']        = self::$_tables[$param['num']]['marge']['l']+self::$_tables[$param['num']]['curr_x'];
             self::$_tables[$param['num']]['td_y']        = self::$_tables[$param['num']]['marge']['t']+self::$_tables[$param['num']]['curr_y'];
 
-            // draw the borders/background of the first page/part of the table
-            $this->_drawRectangle(
-                self::$_tables[$param['num']]['curr_x'],
-                self::$_tables[$param['num']]['curr_y'],
-                self::$_tables[$param['num']]['width'],
-                isset(self::$_tables[$param['num']]['height'][0]) ? self::$_tables[$param['num']]['height'][0] : null,
-                $this->parsingCss->value['border'],
-                $this->parsingCss->value['padding'],
-                0,
-                $this->parsingCss->value['background']
-            );
+            // draw the borders/background of the first page/part of the table, once its height is known
+            if (isset(self::$_tables[$param['num']]['height'][0])) {
+                $this->_drawRectangle(
+                    self::$_tables[$param['num']]['curr_x'],
+                    self::$_tables[$param['num']]['curr_y'],
+                    (float) self::$_tables[$param['num']]['width'],
+                    self::$_tables[$param['num']]['height'][0],
+                    $this->parsingCss->value['border'],
+                    $this->parsingCss->value['padding'],
+                    0.,
+                    $this->parsingCss->value['background']
+                );
+            }
 
             self::$_tables[$param['num']]['style_value'] = $this->parsingCss->value;
         }
@@ -5042,11 +4798,8 @@ class Html2Pdf
     /**
      * tag : TABLE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TABLE($param)
+    protected function _tag_close_TABLE(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5209,11 +4962,8 @@ class Html2Pdf
     /**
      * tag : COL
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_COL($param)
+    protected function _tag_open_COL(array $param): bool
     {
         $span = isset($param['span']) ? $param['span'] : 1;
         for ($k=0; $k<$span; $k++) {
@@ -5226,11 +4976,8 @@ class Html2Pdf
     /**
      * tag : COL
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_COL($param)
+    protected function _tag_close_COL(array $param): bool
     {
         // there is nothing to do here
 
@@ -5240,11 +4987,8 @@ class Html2Pdf
     /**
      * tag : COLGROUP
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_COLGROUP($param)
+    protected function _tag_open_COLGROUP(array $param): bool
     {
         // there is nothing to do here
 
@@ -5254,11 +4998,8 @@ class Html2Pdf
     /**
      * tag : COLGROUP
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_COLGROUP($param)
+    protected function _tag_close_COLGROUP(array $param): bool
     {
         // there is nothing to do here
 
@@ -5268,11 +5009,8 @@ class Html2Pdf
     /**
      * tag : TR
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_TR($param, $other = 'tr')
+    protected function _tag_open_TR(array $param, string $other = 'tr'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5343,7 +5081,7 @@ class Html2Pdf
                     $this->_drawRectangle(
                         self::$_tables[$param['num']]['curr_x'],
                         self::$_tables[$param['num']]['curr_y'],
-                        self::$_tables[$param['num']]['width'],
+                        (float) self::$_tables[$param['num']]['width'],
                         self::$_tables[$param['num']]['height'][self::$_tables[$param['num']]['page']],
                         $this->parsingCss->value['border'],
                         $this->parsingCss->value['padding'],
@@ -5397,11 +5135,8 @@ class Html2Pdf
     /**
      * tag : TR
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TR($param)
+    protected function _tag_close_TR(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5438,13 +5173,8 @@ class Html2Pdf
     /**
      * tag : TD
      * mode : OPEN
-     *
-     * @param  array $param
-     * @param string $other
-     *
-     * @return boolean
      */
-    protected function _tag_open_TD($param, $other = 'td')
+    protected function _tag_open_TD(array $param, string $other = 'td'): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5627,7 +5357,7 @@ class Html2Pdf
             $this->_drawRectangle(
                 self::$_tables[$param['num']]['td_x'],
                 self::$_tables[$param['num']]['td_y'],
-                self::$_tables[$param['num']]['cases'][$y][$x]['w'],
+                (float) self::$_tables[$param['num']]['cases'][$y][$x]['w'],
                 self::$_tables[$param['num']]['cases'][$y][$x]['h'],
                 $this->parsingCss->value['border'],
                 $this->parsingCss->value['padding'],
@@ -5640,7 +5370,7 @@ class Html2Pdf
             // marges = size of the TD
             $mL = self::$_tables[$param['num']]['td_x']+$marge['l'];
             $mR = $this->pdf->getW() - $mL - $this->parsingCss->value['width'];
-            $this->_saveMargin($mL, 0, $mR);
+            $this->_saveMargin($mL, 0., $mR);
 
             // position of the content, from vertical-align
             $hCorr = self::$_tables[$param['num']]['cases'][$y][$x]['h'];
@@ -5673,11 +5403,8 @@ class Html2Pdf
     /**
      * tag : TD
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TD($param)
+    protected function _tag_close_TD(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5738,11 +5465,8 @@ class Html2Pdf
     /**
      * tag : TH
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_TH($param)
+    protected function _tag_open_TH(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5759,11 +5483,8 @@ class Html2Pdf
     /**
      * tag : TH
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TH($param)
+    protected function _tag_close_TH(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -5779,11 +5500,8 @@ class Html2Pdf
     /**
      * tag : IMG
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_IMG($param)
+    protected function _tag_open_IMG(array $param): bool
     {
         $src    = str_replace('&amp;', '&', $param['src']);
 
@@ -5811,11 +5529,8 @@ class Html2Pdf
    /**
      * tag : SIGN
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_CERT($param)
+    protected function _tag_open_CERT(array $param): bool
     {
         $res = $this->_tag_open_DIV($param);
         if (!$res) {
@@ -5864,11 +5579,8 @@ class Html2Pdf
     /**
      * tag : SIGN
      * mode : CLOSE
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_close_CERT($param)
+    protected function _tag_close_CERT(array $param): bool
     {
         $this->_tag_close_DIV($param);
         // nothing to do here
@@ -5892,11 +5604,8 @@ class Html2Pdf
     /**
      * tag : SELECT
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_SELECT($param)
+    protected function _tag_open_SELECT(array $param): bool
     {
         if (!isset($param['name'])) {
             $param['name'] = 'champs_pdf_'.(count($this->_lstField)+1);
@@ -5931,11 +5640,8 @@ class Html2Pdf
     /**
      * tag : OPTION
      * mode : OPEN
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_open_OPTION($param)
+    protected function _tag_open_OPTION(array $param): bool
     {
         // get the content of the option : it is the text of the option
         $level = $this->parsingHtml->getLevel($this->_parsePos);
@@ -5950,11 +5656,8 @@ class Html2Pdf
     /**
      * tag : OPTION
      * mode : CLOSE
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_close_OPTION($param)
+    protected function _tag_close_OPTION(array $param): bool
     {
         // nothing to do here
 
@@ -5964,11 +5667,8 @@ class Html2Pdf
     /**
      * tag : SELECT
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_SELECT()
+    protected function _tag_close_SELECT(): bool
     {
         // position of the select
         $x = $this->pdf->GetX();
@@ -6016,11 +5716,8 @@ class Html2Pdf
     /**
      * tag : TEXTAREA
      * mode : OPEN
-     *
-     * @param    array $param
-     * @return boolean
      */
-    protected function _tag_open_TEXTAREA($param)
+    protected function _tag_open_TEXTAREA(array $param): bool
     {
         if (!isset($param['name'])) {
             $param['name'] = 'champs_pdf_'.(count($this->_lstField)+1);
@@ -6072,11 +5769,8 @@ class Html2Pdf
     /**
      * tag : TEXTAREA
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_TEXTAREA()
+    protected function _tag_close_TEXTAREA(): bool
     {
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
@@ -6087,11 +5781,8 @@ class Html2Pdf
     /**
      * tag : INPUT
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_INPUT($param)
+    protected function _tag_open_INPUT(array $param): bool
     {
         if (!isset($param['name'])) {
             $param['name']  = 'champs_pdf_'.(count($this->_lstField)+1);
@@ -6229,11 +5920,8 @@ class Html2Pdf
     /**
      * tag : DRAW
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_open_DRAW($param)
+    protected function _tag_open_DRAW(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -6309,11 +5997,11 @@ class Html2Pdf
         $this->_drawRectangle(
             $this->parsingCss->value['x'],
             $this->parsingCss->value['y'],
-            $this->parsingCss->value['width'],
+            (float) $this->parsingCss->value['width'],
             $this->parsingCss->value['height'],
             $this->parsingCss->value['border'],
             $this->parsingCss->value['padding'],
-            0,
+            0.,
             $this->parsingCss->value['background']
         );
 
@@ -6346,7 +6034,7 @@ class Html2Pdf
         $y = $this->parsingCss->value['y']+$marge['t'];
 
         // prepare the drawing area
-        $this->_saveMargin($mL, 0, $mR);
+        $this->_saveMargin($mL, 0., $mR);
         $this->pdf->SetXY($x, $y);
 
         $this->svgDrawer->startDrawing(
@@ -6364,11 +6052,8 @@ class Html2Pdf
     /**
      * tag : DRAW
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return boolean
      */
-    protected function _tag_close_DRAW($param)
+    protected function _tag_close_DRAW(array $param): bool
     {
         if ($this->_isForOneLine) {
             return false;
@@ -6425,14 +6110,11 @@ class Html2Pdf
     /**
      * tag : END_LAST_PAGE
      * mode : OPEN
-     *
-     * @param  array $param
-     * @return void
      */
-    protected function _tag_open_END_LAST_PAGE($param)
+    protected function _tag_open_END_LAST_PAGE(array $param): void
     {
         $height = $this->cssConverter->convertToMM(
-            $param['end_height'],
+            $param['end_height'] ?? 0.,
             $this->pdf->getH() - $this->pdf->gettMargin()-$this->pdf->getbMargin()
         );
 
@@ -6453,23 +6135,19 @@ class Html2Pdf
     /**
      * tag : END_LAST_PAGE
      * mode : CLOSE
-     *
-     * @param  array $param
-     * @return void
      */
-    protected function _tag_close_END_LAST_PAGE($param)
+    protected function _tag_close_END_LAST_PAGE(array $param): void
     {
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
     }
 
     /**
-     * new page for the automatic Index, do not use this method. Only myPdf could use it !!!!
+     * new page for the automatic Index, do not use this method. Only TcpdfProxy could use it !!!!
      *
-     * @param  &int $page
      * @return integer $oldPage
      */
-    public function _INDEX_NewPage(&$page)
+    public function _INDEX_NewPage(?int &$page): ?int
     {
         if ($page) {
             $oldPage = $this->pdf->getPage();

@@ -45,10 +45,8 @@ class Html
 
     /**
      * Get the list of the codes, but cloned
-     *
-     * @return Node[]
      */
-    public function getCloneCodes()
+    public function getCloneCodes(): array
     {
         $codes = array();
         foreach ($this->code as $key => $code) {
@@ -64,7 +62,7 @@ class Html
      *
      * @throws HtmlParsingException
      */
-    public function parse($tokens)
+    public function parse(array $tokens): void
     {
         $parents = array();
 
@@ -178,10 +176,9 @@ class Html
      * @param string $mainTag
      * @param string $mustTag
      *
-     * @return bool
      * @throws HtmlParsingException
      */
-    protected function verifyMustContain(&$actions, $mainTag, $mustTag)
+    protected function verifyMustContain(array &$actions, string $mainTag, string $mustTag): bool
     {
         $inMainTag = 0;
         $foundMustTag = false;
@@ -215,13 +212,9 @@ class Html
     /**
      * TODO remove the reference on the $parents variable
      *
-     * @param Token $token
-     * @param array $parents
-     *
-     * @return array
      * @throws HtmlParsingException
      */
-    protected function getTagAction(Token $token, &$parents)
+    protected function getTagAction(Token $token, array &$parents): array
     {
         // tag that can be not closed
         $tagsNotClosed = array(
@@ -285,12 +278,8 @@ class Html
 
     /**
      * get the Text action
-     *
-     * @param Token $token
-     *
-     * @return array
      */
-    protected function getTextAction(Token $token)
+    protected function getTextAction(Token $token): array
     {
         // action to use for each line of the content of a <pre> Tag
         $tagPreBr = new Node('br', array('style' => array(), 'num' => 0), false);
@@ -326,11 +315,8 @@ class Html
 
     /**
      * get a full level of HTML, between an opening and closing corresponding
-     *
-     * @param   integer $k
-     * @return  array   actions
      */
-    public function getLevel($k)
+    public function getLevel(int $k): array
     {
         // if the code does not exist => return empty
         if (!isset($this->code[$k])) {
@@ -399,12 +385,8 @@ class Html
 
     /**
      * prepare the HTML
-     *
-     * @param string $html
-     *
-     * @return string
      */
-    public function prepareHtml($html)
+    public function prepareHtml(string $html): string
     {
         // if it is a real html page, we have to convert it
         if (preg_match('/<body/isU', $html)) {
@@ -416,11 +398,8 @@ class Html
 
     /**
      * convert the HTML of a real page, to a code adapted to Html2Pdf
-     *
-     * @param  string $html HTML code of a real page
-     * @return string HTML adapted to Html2Pdf
      */
-    protected function getHtmlFromRealPage($html)
+    protected function getHtmlFromRealPage(string $html): string
     {
         // set body tag to lower case
         $html = str_replace('<BODY', '<body', $html);
@@ -429,7 +408,7 @@ class Html
         // explode from the body tag. If no body tag => end
         $res = explode('<body', $html);
 
-        // the html content is between body tag openning and closing
+        // the html content is between body tag opening and closing
         $content = '<page'.$res[1];
         $content = explode('</body', $content);
         $content = $content[0].'</page>';

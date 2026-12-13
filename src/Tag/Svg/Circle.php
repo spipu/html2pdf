@@ -21,7 +21,7 @@ class Circle extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'circle';
     }
@@ -29,7 +29,7 @@ class Circle extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -47,6 +47,11 @@ class Circle extends AbstractSvgTag
         $r = 0.;
         if (isset($properties['r'])) {
             $r = $this->cssConverter->convertToMM($properties['r'], $this->svgDrawer->getProperty('w'));
+        }
+
+        // a value that can not be converted: nothing to draw
+        if (($cx === null) || ($cy === null) || ($r === null)) {
+            return;
         }
 
         $this->pdf->svgEllipse($cx, $cy, $r, $r, $style);

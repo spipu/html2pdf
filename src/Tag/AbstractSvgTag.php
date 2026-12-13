@@ -32,7 +32,7 @@ abstract class AbstractSvgTag extends AbstractTag
     /**
      * @inheritdoc
      */
-    public function open($properties)
+    public function open(array $properties): bool
     {
         $this->openSvg($properties);
         $this->drawSvg($properties);
@@ -43,7 +43,7 @@ abstract class AbstractSvgTag extends AbstractTag
     /**
      * @inheritdoc
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         return true;
     }
@@ -51,10 +51,9 @@ abstract class AbstractSvgTag extends AbstractTag
     /**
      * Open the SVG tag
      *
-     * @param array $properties
      * @throws HtmlParsingException
      */
-    protected function openSvg($properties)
+    protected function openSvg(array $properties): void
     {
         if (!$this->svgDrawer->isDrawing()) {
             $e = new HtmlParsingException('The asked ['.$this->getName().'] tag is not in a [DRAW] tag');
@@ -74,7 +73,7 @@ abstract class AbstractSvgTag extends AbstractTag
     /**
      * Close the SVG tag
      */
-    protected function closeSvg()
+    protected function closeSvg(): void
     {
         $this->pdf->undoTransform();
 
@@ -82,11 +81,21 @@ abstract class AbstractSvgTag extends AbstractTag
     }
 
     /**
-     * Draw the SVG tag
-     *
-     * @param array $properties
-     *
-     * @return void
+     * A drawing action has a value that can not be converted (null)
      */
-    abstract protected function drawSvg($properties);
+    protected function hasNullValue(array $actions): bool
+    {
+        foreach ($actions as $action) {
+            if (in_array(null, $action, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Draw the SVG tag
+     */
+    abstract protected function drawSvg(array $properties): void;
 }

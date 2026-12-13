@@ -6,17 +6,23 @@ All notable changes to this project will be documented in this file.
 
 ### Updates
 
-  * add native types on the properties (except the ones that accept several types), on their getters and setters, and on the parameters of the constructor that initialize them
+  * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
+  * add native return types and parameter types on the methods, when the type is always the same
   * remove the unused `_isInDraw` property
 
 ### Bug fixes
 
   * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
+  * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
 
 ### Breaking changes
 
-  * the setters of `TagInterface` (`setParsingCssObject`, `setCssConverterObject`, `setPdfObject`, `setDebugObject`) now declare the `self` return type: custom tags that implement `TagInterface` directly, or that override these setters, must declare it too
-  * the `$pdfa` parameter of the `Html2Pdf` and `MyPdf` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
+  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\TcpdfProxy`
+  * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
+  * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
+  * the public methods of the classes now declare native parameter and return types: classes that extend them must declare compatible types
+  * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
+  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 

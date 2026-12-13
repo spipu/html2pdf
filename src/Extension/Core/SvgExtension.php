@@ -30,7 +30,7 @@ class SvgExtension extends AbstractExtension
     /**
      * {@inheritDoc}
      */
-    public function getName()
+    public function getName(): string
     {
         return 'core_svg';
     }
@@ -38,7 +38,7 @@ class SvgExtension extends AbstractExtension
     /**
      * @inheritdoc
      */
-    protected function initTags()
+    protected function initTags(): array
     {
         return array(
             new Svg\Circle($this->svgDrawer),

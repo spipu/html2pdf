@@ -21,7 +21,7 @@ class Bookmark extends AbstractTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'bookmark';
     }
@@ -29,7 +29,7 @@ class Bookmark extends AbstractTag
     /**
      * @inheritdoc
      */
-    public function open($properties)
+    public function open(array $properties): bool
     {
         $titre = isset($properties['title']) ? trim($properties['title']) : '';
         $level = isset($properties['level']) ? floor($properties['level']) : 0;
@@ -47,7 +47,7 @@ class Bookmark extends AbstractTag
     /**
      * @inheritdoc
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         // there is nothing to do here
 

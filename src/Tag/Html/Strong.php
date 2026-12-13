@@ -19,7 +19,7 @@ class Strong extends B
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'strong';
     }

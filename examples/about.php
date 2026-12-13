@@ -17,7 +17,7 @@ use Spipu\Html2Pdf\Exception\ExceptionFormatter;
 
 try {
     $html2pdf = new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', array(0, 0, 0, 0));
-    $html2pdf->pdf->SetDisplayMode('fullpage');
+    $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
 
     ob_start();
     include dirname(__FILE__).'/res/about.php';

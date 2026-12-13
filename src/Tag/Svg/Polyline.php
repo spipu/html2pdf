@@ -21,7 +21,7 @@ class Polyline extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'polyline';
     }
@@ -29,7 +29,7 @@ class Polyline extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
@@ -58,6 +58,11 @@ class Polyline extends AbstractSvgTag
                     $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w')),
                     $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'))
                 );
+            }
+
+            // a value that can not be converted: nothing to draw
+            if ($this->hasNullValue($actions)) {
+                return;
             }
 
             // drawing

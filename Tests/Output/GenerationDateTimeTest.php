@@ -29,7 +29,7 @@ class GenerationDateTimeTest extends AbstractTest
         $dateTime = $object->getGenerationDateTime();
 
         $this->assertEqualsWithDelta(time(), $dateTime->getTimestamp(), 5);
-        $this->assertSame($dateTime->getTimestamp(), $object->pdf->getDocCreationTimestamp());
+        $this->assertSame($dateTime->getTimestamp(), $object->getTcpdf()->getDocCreationTimestamp());
         $this->assertSame(
             $dateTime->format('d/m/Y H:i:s'),
             $object->getMarker()->replace('[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]')
@@ -48,7 +48,7 @@ class GenerationDateTimeTest extends AbstractTest
     public function testFooterDisplaysTheFixedDateTime(): void
     {
         $object = $this->getObject();
-        $object->pdf->setCompression(false);
+        $object->getTcpdf()->setCompression(false);
         $object->setGenerationDateTime(new DateTimeImmutable('2027-07-14 12:45:30'));
         $object->writeHTML('<page footer="date;time">Hello</page>');
 
@@ -61,7 +61,7 @@ class GenerationDateTimeTest extends AbstractTest
     public function testHtmlMarkersDisplayTheFixedDateTime(): void
     {
         $object = $this->getObject();
-        $object->pdf->setCompression(false);
+        $object->getTcpdf()->setCompression(false);
         $object->setGenerationDateTime(new DateTimeImmutable('2027-07-14 12:45:30'));
         $object->writeHTML('<page>[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]</page>');
 
@@ -76,8 +76,8 @@ class GenerationDateTimeTest extends AbstractTest
         $dateTime = new DateTimeImmutable('2027-07-14 12:45:30');
         $object->setGenerationDateTime($dateTime);
 
-        $this->assertSame($dateTime->getTimestamp(), $object->pdf->getDocCreationTimestamp());
-        $this->assertSame($dateTime->getTimestamp(), $object->pdf->getDocModificationTimestamp());
+        $this->assertSame($dateTime->getTimestamp(), $object->getTcpdf()->getDocCreationTimestamp());
+        $this->assertSame($dateTime->getTimestamp(), $object->getTcpdf()->getDocModificationTimestamp());
     }
 
     public function testPreviewHtmlMarkersDisplayTheFixedDateTime(): void

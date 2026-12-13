@@ -19,7 +19,7 @@ class Label extends Span
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'label';
     }

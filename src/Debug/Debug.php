@@ -29,17 +29,14 @@ class Debug implements DebugInterface
 
     /**
      * display a debug line
-     *
-     * @param  string $name
-     * @param  string $timeTotal
-     * @param  string $timeStep
-     * @param  string $memoryUsage
-     * @param  string $memoryPeak
-     *
-     * @return void
      */
-    protected function displayLine($name, $timeTotal, $timeStep, $memoryUsage, $memoryPeak)
-    {
+    protected function displayLine(
+        string $name,
+        string $timeTotal,
+        string $timeStep,
+        string $memoryUsage,
+        string $memoryPeak
+    ): void {
         $output =
             str_pad($name, 30, ' ', STR_PAD_RIGHT).
             str_pad($timeTotal, 12, ' ', STR_PAD_LEFT).
@@ -56,10 +53,8 @@ class Debug implements DebugInterface
 
     /**
      * Start the debugger
-     *
-     * @return Debug
      */
-    public function start()
+    public function start(): self
     {
         $time = microtime(true);
 
@@ -74,24 +69,17 @@ class Debug implements DebugInterface
 
     /**
      * stop the debugger
-     *
-     * @return Debug
      */
-    public function stop()
+    public function stop(): self
     {
         $this->addStep('Before output');
         return $this;
     }
 
     /**
-     * add a debug step
-     *
-     * @param  string  $name step name
-     * @param  boolean $level (true=up, false=down, null=nothing to do)
-     *
-     * @return Debug
+     * add a debug step, the level goes up (true), down (false) or does not change (null)
      */
-    public function addStep($name, $level = null)
+    public function addStep(string $name, ?bool $level = null): self
     {
         // if true : UP
         if ($level === true) {

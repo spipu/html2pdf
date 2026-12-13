@@ -32,12 +32,12 @@ class TagParser
     /**
      * analyze a HTML tag
      *
-     * @param string $code HTML code to analyze
-     *
      * @return Node corresponding action
      * @throws HtmlParsingException
+     *
+     * $code HTML code to analyze
      */
-    public function analyzeTag($code)
+    public function analyzeTag(string $code): Node
     {
         // name of the tag, opening, closure, autoclosure
         $tag = '<([\/]{0,1})([_a-z0-9]+)([\/>\s]+)';
@@ -202,11 +202,9 @@ class TagParser
     /**
      * Extract the list of attribute => value inside an HTML tag
      *
-     * @param string $code The full HTML tag to parse
-     *
-     * @return array
+     * $code The full HTML tag to parse
      */
-    public function extractTagAttributes($code)
+    public function extractTagAttributes(string $code): array
     {
         $param = array();
         $regexes = array(

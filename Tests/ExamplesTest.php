@@ -23,12 +23,10 @@ class ExamplesTest extends TestCase
     /**
      * Launch a example
      *
-     * @param string $example code of the example
-     *
      * @return void
      * @throws \Exception
      */
-    protected function launchExample($example): void
+    protected function launchExample(string $example): void
     {
         $filename = dirname(dirname(__FILE__)).'/examples/'.$example.'.php';
         if (!is_file($filename)) {

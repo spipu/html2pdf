@@ -21,7 +21,7 @@ class Big extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'big';
     }
@@ -29,7 +29,7 @@ class Big extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    protected function overrideStyles()
+    protected function overrideStyles(): self
     {
         $this->parsingCss->value['mini-decal']-= $this->parsingCss->value['mini-size']*0.12;
         $this->parsingCss->value['mini-size'] *= 1.2;

@@ -22,10 +22,8 @@ class ParsingTest extends AbstractTest
 {
     /**
      * test: The tag is unknown
-     *
-     * @return void
      */
-    public function testUnknownTag()
+    public function testUnknownTag(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();
@@ -35,10 +33,8 @@ class ParsingTest extends AbstractTest
 
     /**
      * test: Too many tag closures found
-     *
-     * @return void
      */
-    public function testTooManyClosuresFound()
+    public function testTooManyClosuresFound(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();
@@ -48,10 +44,8 @@ class ParsingTest extends AbstractTest
 
     /**
      * test: Tags are closed in a wrong order
-     *
-     * @return void
      */
-    public function testWrongClosedOrder()
+    public function testWrongClosedOrder(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();
@@ -61,10 +55,8 @@ class ParsingTest extends AbstractTest
 
     /**
      * test: The following tag has not been closed
-     *
-     * @return void
      */
-    public function testNotClosed()
+    public function testNotClosed(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();
@@ -74,10 +66,8 @@ class ParsingTest extends AbstractTest
 
     /**
      * test: The following tags have not been closed
-     *
-     * @return void
      */
-    public function testNotClosedMore()
+    public function testNotClosedMore(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();
@@ -87,10 +77,8 @@ class ParsingTest extends AbstractTest
 
     /**
      * test: The HTML tag code provided is invalid
-     *
-     * @return void
      */
-    public function testInvalidCode()
+    public function testInvalidCode(): void
     {
         $this->expectException(HtmlParsingException::class);
         $object = $this->getObject();

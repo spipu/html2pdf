@@ -1,6 +1,6 @@
 <?php
 /**
- * Html2Pdf Library - myPdf class
+ * Html2Pdf Library - TcpdfProxy class
  *
  * HTML => PDF converter
  * distributed under the OSL-3.0 License
@@ -17,8 +17,14 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Parsing\Marker;
 use TCPDF;
 
-class MyPdf extends TCPDF
+class TcpdfProxy extends TCPDF
 {
+    // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
+    protected const MY_ARC = 0.5522847498;
+
+    // nb of segment to build an arc with bezier curv
+    protected const ARC_NB_SEGMENT = 8;
+
     protected Marker $marker;
 
     protected DateTimeImmutable $generationDateTime;
@@ -26,34 +32,26 @@ class MyPdf extends TCPDF
     protected array $_transf = [];
     protected ?int $_myLastPageGroup = null;
     protected int $_myLastPageGroupNb = 0;
-
-    // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
-    const MY_ARC = 0.5522847498;
-
-    // nb of segment to build an arc with bezier curv
-    const ARC_NB_SEGMENT = 8;
-
     protected float $ws = 0.;
 
     /**
      * class constructor
      *
-     * @param string  $orientation page orientation, same as TCPDF
-     * @param string  $unit        User measure unit, same as TCPDF
-     * @param mixed   $format      The format used for pages, same as TCPDF
-     * @param boolean $unicode     TRUE means that the input text is unicode (default = true)
-     * @param string  $encoding    charset encoding; default is UTF-8
-     * @param boolean $diskcache   if TRUE reduce the RAM memory usage by caching temporary data on filesystem (slower).
-     * @param int|null $pdfa        PDF/A version (1 or 3), null for a standard PDF
-     * @access public
+     * $orientation page orientation, same as TCPDF
+     * $unit user measure unit, same as TCPDF
+     * $format the format used for pages, same as TCPDF
+     * $unicode true means that the input text is unicode
+     * $encoding charset encoding
+     * $diskcache if true, reduce the RAM memory usage by caching temporary data on filesystem (slower)
+     * $pdfa PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(
-        $orientation = 'P',
-        $unit = 'mm',
-        $format = 'A4',
-        $unicode = true,
-        $encoding = 'UTF-8',
-        $diskcache = false,
+        string $orientation = 'P',
+        string $unit = 'mm',
+        string|array $format = 'A4',
+        bool $unicode = true,
+        string $encoding = 'UTF-8',
+        bool $diskcache = false,
         ?int $pdfa = null
     ) {
         // call the parent constructor
@@ -76,20 +74,14 @@ class MyPdf extends TCPDF
     /**
      * Set the parameters for the automatic footer
      *
-     * @param boolean $page display the page number
-     * @param boolean $date display the date
-     * @param boolean $time display the time
-     * @param boolean $form display a warning abour forms
-     * @access public
+     * $page display the page number
+     * $date display the date
+     * $time display the time
+     * $form display a warning abour forms
      */
-    public function SetMyFooter($page = false, $date = false, $time = false, $form = false)
+    public function SetMyFooter(bool $page = false, bool $date = false, bool $time = false, bool $form = false): void
     {
-        $page    = ($page ? true : false);
-        $date    = ($date ? true : false);
-        $time    = ($time ? true : false);
-        $form    = ($form ? true : false);
-
-        $this->_footerParam = array('page' => $page, 'date' => $date, 'time' => $time, 'form' => $form);
+        $this->_footerParam = ['page' => $page, 'date' => $date, 'time' => $time, 'form' => $form];
     }
 
     /**
@@ -122,12 +114,10 @@ class MyPdf extends TCPDF
     /**
      * This function is call automatically by TCPDF at the end of a page
      * It takes no parameters
-     *
-     * @access public
      */
-    public function Footer()
+    public function Footer(): void
     {
-        // prepare the text from the tranlated text
+        // prepare the text from the translated text
         $txt = '';
         if ($this->_footerParam['form']) {
             $txt = Locale::get('pdf05');
@@ -165,7 +155,7 @@ class MyPdf extends TCPDF
      * after cloning an object, we do not want to clone all the front information
      * because it takes a lot a time and a lot of memory => we use reference
      */
-    public function cloneFontFrom(MyPdf $pdf): void
+    public function cloneFontFrom(TcpdfProxy $pdf): void
     {
         $this->n                = &$pdf->getN();
         $this->fonts            = &$pdf->getFonts();
@@ -181,43 +171,40 @@ class MyPdf extends TCPDF
     /**
      * multiple public accessor for some private attributs
      * used only by cloneFontFrom
-     *
-     * @return array
-     * @access public
      */
-    public function &getFonts()
+    public function &getFonts(): array
     {
         return $this->fonts;
     }
-    public function &getFontFiles()
+    public function &getFontFiles(): array
     {
         return $this->FontFiles;
     }
-    public function &getDiffs()
+    public function &getDiffs(): array
     {
         return $this->diffs;
     }
-    public function &getFontList()
+    public function &getFontList(): array
     {
         return $this->fontlist;
     }
-    public function &getNumFonts()
+    public function &getNumFonts(): int
     {
         return $this->numfonts;
     }
-    public function &getFontKeys()
+    public function &getFontKeys(): array
     {
         return $this->fontkeys;
     }
-    public function &getFontObjIds()
+    public function &getFontObjIds(): array
     {
         return $this->font_obj_ids;
     }
-    public function &getAnnotFonts()
+    public function &getAnnotFonts(): array
     {
         return $this->annotation_fonts;
     }
-    public function &getN()
+    public function &getN(): int
     {
         return $this->n;
     }
@@ -225,11 +212,9 @@ class MyPdf extends TCPDF
     /**
      * Verify that a Font is already loaded
      *
-     * @param string $fontKey Font Key
-     * @return boolean
-     * @access public
+     * $fontKey Font Key
      */
-    public function isLoadedFont($fontKey)
+    public function isLoadedFont(string $fontKey): bool
     {
         if (isset($this->fonts[$fontKey])) {
             return true;
@@ -262,26 +247,25 @@ class MyPdf extends TCPDF
     /**
      * start to use a rectangular Cliping Path with radius corners
      *
-     * @param float $x (top left corner)
-     * @param float $y (top left corner)
-     * @param float $w (x+w  = botom rigth corner)
-     * @param float $h (y+h = botom rigth corner)
-     * @param array $cornerTL radius of the Top Left corner
-     * @param array $cornerTR radius of the Top Right corner
-     * @param array $cornerBL radius of the Bottom Left corner
-     * @param array $cornerBR radius of the Bottom Right corner
-     * @access public
+     * $x (top left corner)
+     * $y (top left corner)
+     * $w (x+w  = botom rigth corner)
+     * $h (y+h = botom rigth corner)
+     * $cornerTL radius of the Top Left corner
+     * $cornerTR radius of the Top Right corner
+     * $cornerBL radius of the Bottom Left corner
+     * $cornerBR radius of the Bottom Right corner
      */
     public function clippingPathStart(
-        $x = null,
-        $y = null,
-        $w = null,
-        $h = null,
-        $cornerTL = null,
-        $cornerTR = null,
-        $cornerBL = null,
-        $cornerBR = null
-    ) {
+        ?float $x = null,
+        ?float $y = null,
+        ?float $w = null,
+        ?float $h = null,
+        ?array $cornerTL = null,
+        ?array $cornerTR = null,
+        ?array $cornerBL = null,
+        ?array $cornerBR = null
+    ): void {
 
         // init the path
         $path = '';
@@ -393,11 +377,9 @@ class MyPdf extends TCPDF
     }
 
     /**
-     * stop to use the Cliping Path
-     *
-     * @access public
+     * stop to use the Clipping Path
      */
-    public function clippingPathStop()
+    public function clippingPathStop(): void
     {
         $this->_out(' Q');
     }
@@ -412,21 +394,19 @@ class MyPdf extends TCPDF
      *      | |
      *      | |
      * ext1 +-+ int1        + cen
-     *
-     * @param float $ext1X
-     * @param float $ext1Y
-     * @param float $ext2X
-     * @param float $ext2Y
-     * @param float $int1X
-     * @param float $int1Y
-     * @param float $int2X
-     * @param float $int2Y
-     * @param float $cenX
-     * @param float $cenY
-     * @access public
      */
-    public function drawCurve($ext1X, $ext1Y, $ext2X, $ext2Y, $int1X, $int1Y, $int2X, $int2Y, $cenX, $cenY)
-    {
+    public function drawCurve(
+        float $ext1X,
+        float $ext1Y,
+        float $ext2X,
+        float $ext2Y,
+        float $int1X,
+        float $int1Y,
+        float $int2X,
+        float $int2Y,
+        float $cenX,
+        float $cenY
+    ): void {
         // prepare the coordinates
         $ext1X = $ext1X*$this->k;
         $ext2X = $ext2X*$this->k;
@@ -485,19 +465,17 @@ class MyPdf extends TCPDF
      *      |     |
      *      |     |
      * ext1 +-----+ int      + cen
-     *
-     * @param float $ext1X
-     * @param float $ext1Y
-     * @param float $ext2X
-     * @param float $ext2Y
-     * @param float $intX
-     * @param float $intY
-     * @param float $cenX
-     * @param float $cenY
-     * @access public
      */
-    public function drawCorner($ext1X, $ext1Y, $ext2X, $ext2Y, $intX, $intY, $cenX, $cenY)
-    {
+    public function drawCorner(
+        float $ext1X,
+        float $ext1Y,
+        float $ext2X,
+        float $ext2Y,
+        float $intX,
+        float $intY,
+        float $cenX,
+        float $cenY
+    ): void {
         // prepare the coordinates
         $ext1X = $ext1X*$this->k;
         $ext2X = $ext2X*$this->k;
@@ -534,32 +512,24 @@ class MyPdf extends TCPDF
 
     /**
      * Start a transformation
-     *
-     * @access public
      */
-    public function startTransform()
+    public function startTransform(): void
     {
         $this->_out('q');
     }
 
     /**
      * Stop a transformation
-     *
-     * @access public
      */
-    public function stopTransform()
+    public function stopTransform(): void
     {
         $this->_out('Q');
     }
 
     /**
      * add a Translate transformation
-     *
-     * @param $xT
-     * @param $yT
-     * @access public
      */
-    public function setTranslate($xT, $yT)
+    public function setTranslate(float $xT, float $yT): void
     {
         // Matrix for Translate
         $tm[0]=1;
@@ -575,20 +545,15 @@ class MyPdf extends TCPDF
 
     /**
      * add a Rotate transformation
-     *
-     * @param float $angle
-     * @param float|null $xC
-     * @param float|null $yC
-     * @access public
      */
-    public function setRotation($angle, $xC = null, $yC = null)
+    public function setRotation(float $angle, ?float $xC = null, ?float $yC = null): void
     {
-        // if no center, rotate around the current posiition
+        // if no center, rotate around the current position
         if ($xC === null) {
-            $xC=$this->x;
+            $xC = (float) $this->x;
         }
         if ($yC === null) {
-            $yC=$this->y;
+            $yC = (float) $this->y;
         }
 
         // prepare the coordinate
@@ -614,9 +579,8 @@ class MyPdf extends TCPDF
      *
      * @param float   $x
      * @param boolean $rtloff
-     * @access public
      */
-    public function SetX($x, $rtloff = false)
+    public function SetX($x, $rtloff = false): void
     {
         if (!$rtloff && $this->rtl) {
             parent::SetX($x, $rtloff);
@@ -634,9 +598,8 @@ class MyPdf extends TCPDF
      * @param float   $y
      * @param boolean $resetx Reset the X position
      * @param boolean $rtloff
-     * @access public
      */
-    public function SetY($y, $resetx = true, $rtloff = false)
+    public function SetY($y, $resetx = true, $rtloff = false): void
     {
         if (!$rtloff && $this->rtl) {
             parent::SetY($y, $resetx, $rtloff);
@@ -658,9 +621,8 @@ class MyPdf extends TCPDF
      * @param integer $x
      * @param integer $y
      * @param boolean $rtloff
-     * @access public
      */
-    public function SetXY($x, $y, $rtloff = false)
+    public function SetXY($x, $y, $rtloff = false): void
     {
         if (!$rtloff && $this->rtl) {
             parent::SetXY($x, $y, $rtloff);
@@ -673,39 +635,36 @@ class MyPdf extends TCPDF
 
     /**
      * multiple public accessor because Html2Pdf need to use TCPDF without being a extend of it
-     *
-     * @return mixed
-     * @access public
      */
-    public function getK()
+    public function getK(): float
     {
         return $this->k;
     }
-    public function getW()
+    public function getW(): float
     {
         return $this->w;
     }
-    public function getH()
+    public function getH(): float
     {
         return $this->h;
     }
-    public function getlMargin()
+    public function getlMargin(): float
     {
         return $this->lMargin;
     }
-    public function getrMargin()
+    public function getrMargin(): float
     {
         return $this->rMargin;
     }
-    public function gettMargin()
+    public function gettMargin(): float
     {
         return $this->tMargin;
     }
-    public function getbMargin()
+    public function getbMargin(): ?float
     {
         return $this->bMargin;
     }
-    public function setbMargin($v)
+    public function setbMargin(?float $v): void
     {
         $this->bMargin=$v;
     }
@@ -713,11 +672,11 @@ class MyPdf extends TCPDF
     /**
      * SVG - Convert a SVG Style in PDF Style
      *
-     * @param  array  $styles SVG Style
      * @return string PDF style
-     * @access public
+     *
+     * $styles SVG Style
      */
-    public function svgSetStyle($styles)
+    public function svgSetStyle(array $styles): string
     {
         // init the PDF style
         $style = '';
@@ -746,14 +705,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a Rectangle
      *
-     * @param float $x
-     * @param float $y
-     * @param float $w
-     * @param float $h
-     * @param string $style PDF Style
-     * @access public
+     * $style PDF Style
      */
-    public function svgRect($x, $y, $w, $h, $style)
+    public function svgRect(float $x, float $y, float $w, float $h, string $style): void
     {
         // prepare the 4 corners
         $x1=$x;
@@ -786,14 +740,8 @@ class MyPdf extends TCPDF
 
     /**
      * SVG - make a Line
-     *
-     * @param float $x1
-     * @param float $y1
-     * @param float $x2
-     * @param float $y2
-     * @access public
      */
-    public function svgLine($x1, $y1, $x2, $y2)
+    public function svgLine(float $x1, float $y1, float $x2, float $y2): void
     {
         // get the Closing operator
         $op='S';
@@ -807,14 +755,13 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a Ellipse
      *
-     * @param float  $x0 x Center
-     * @param float  $y0 y Center
-     * @param float  $rx x radius
-     * @param float  $ry y radius
-     * @param string $style PDF Style
-     * @access public
+     * $x0 x Center
+     * $y0 y Center
+     * $rx x radius
+     * $ry y radius
+     * $style PDF Style
      */
-    public function svgEllipse($x0, $y0, $rx, $ry, $style)
+    public function svgEllipse(float $x0, float $y0, float $rx, float $ry, string $style): void
     {
         // get the Closing operator from the PDF Style
         if ($style === 'F') {
@@ -826,18 +773,17 @@ class MyPdf extends TCPDF
         }
 
         // drawing
-        $this->_Arc($x0, $y0, $rx, $ry, 0, 2*M_PI, true, true, true);
+        $this->_Arc($x0, $y0, $rx, $ry, 0., 2*M_PI, true, true, true);
         $this->_out($op);
     }
 
     /**
      * SVG - make a Advanced Polygone
      *
-     * @param array  $actions list of actions
-     * @param string $style PDF Style
-     * @access public
+     * $actions list of actions
+     * $style PDF Style
      */
-    public function svgPolygone($actions, $style)
+    public function svgPolygone(array $actions, string $style): void
     {
         // get the Closing operator from the PDF Style
         if ($style === 'F') {
@@ -1024,12 +970,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - go to a point
      *
-     * @param float   $x
-     * @param float   $y
-     * @param boolean $trans apply transformation
-     * @access protected
+     * $trans apply transformation
      */
-    protected function _Point($x, $y, $trans = false)
+    protected function _Point(float $x, float $y, bool $trans = false): void
     {
         if ($trans) {
             $this->ptTransform($x, $y);
@@ -1041,12 +984,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a line from the last point to (x,y)
      *
-     * @param float   $x
-     * @param float   $y
-     * @param boolean $trans apply transformation
-     * @access protected
+     * $trans apply transformation
      */
-    protected function _Line($x, $y, $trans = false)
+    protected function _Line(float $x, float $y, bool $trans = false): void
     {
         if ($trans) {
             $this->ptTransform($x, $y);
@@ -1058,16 +998,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a bezier curve from the last point to (xf,yf), with the 2 direction points (x1,y1) and (x2,y2)
      *
-     * @param float $x1
-     * @param float $y1
-     * @param float $x2
-     * @param float $y2
-     * @param float $xf
-     * @param float $yf
-     * @param boolean $trans apply transformation
-     * @access protected
+     * $trans apply transformation
      */
-    protected function _Curve($x1, $y1, $x2, $y2, $xf, $yf, $trans = false)
+    protected function _Curve(float $x1, float $y1, float $x2, float $y2, float $xf, float $yf, bool $trans = false): void
     {
         if ($trans) {
             $this->ptTransform($x1, $y1);
@@ -1080,28 +1013,22 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a arc with Center, Radius, from angleBegin to angleEnd
      *
-     * @param float $xc
-     * @param float $yc
-     * @param float $rx
-     * @param float $ry
-     * @param float $angleBegin in radians
-     * @param float $angleEnd in radians
-     * @param boolean $direction
-     * @param boolean $drawFirst, true => add the first point
-     * @param boolean $trans apply transformation
-     * @access protected
+     * $angleBegin in radians
+     * $angleEnd in radians
+     * $drawFirst true => add the first point
+     * $trans apply transformation
      */
     protected function _Arc(
-        $xc,
-        $yc,
-        $rx,
-        $ry,
-        $angleBegin,
-        $angleEnd,
-        $direction = true,
-        $drawFirst = true,
-        $trans = false
-    ) {
+        float $xc,
+        float $yc,
+        float $rx,
+        float $ry,
+        float $angleBegin,
+        float $angleEnd,
+        bool $direction = true,
+        bool $drawFirst = true,
+        bool $trans = false
+    ): void {
 
         // if we want the no trigo direction : add 2PI to the begin angle, to invert the direction
         if (!$direction) {
@@ -1159,20 +1086,23 @@ class MyPdf extends TCPDF
     /**
      * SVG - make a arc from Pt1 to Pt2, with Radius
      *
-     * @param float $x1
-     * @param float $y1
-     * @param float $x2
-     * @param float $y2
-     * @param float $rx
-     * @param float $ry
-     * @param float $angle deviation angle of the axis X
-     * @param boolean $l large-arc-flag
-     * @param boolean $s sweep-flag
-     * @param boolean $trans apply transformation
-     * @access protected
+     * $angle deviation angle of the axis X
+     * $l large-arc-flag
+     * $s sweep-flag
+     * $trans apply transformation
      */
-    protected function _Arc2($x1, $y1, $x2, $y2, $rx, $ry, $angle = 0., $l = 0, $s = 0, $trans = false)
-    {
+    protected function _Arc2(
+        float $x1,
+        float $y1,
+        float $x2,
+        float $y2,
+        float $rx,
+        float $ry,
+        float $angle = 0.,
+        int $l = 0,
+        int $s = 0,
+        bool $trans = false
+    ): void {
         // array to stock the parameters
         $v = array();
 
@@ -1268,13 +1198,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - transform the point (reference)
      *
-     * @param float &$x
-     * @param float &$y
-     * @param boolean $trans true => convert into PDF unit
-     * @return boolean
-     * @access public
+     * $trans true => convert into PDF unit
      */
-    public function ptTransform(&$x, &$y, $trans = true)
+    public function ptTransform(float &$x, float &$y, bool $trans = true): bool
     {
         // load the last Transfomation Matrix
         $nb = count($this->_transf);
@@ -1299,10 +1225,9 @@ class MyPdf extends TCPDF
     /**
      * SVG - add a transformation Matric
      *
-     * @param array $n matrix
-     * @access public
+     * $n matrix
      */
-    public function doTransform($n = null)
+    public function doTransform(?array $n = null): void
     {
         // get the last Transformation Matrix
         $nb = count($this->_transf);
@@ -1330,10 +1255,8 @@ class MyPdf extends TCPDF
 
     /**
      * SVG - remove a transformation Matric
-     *
-     * @access public
      */
-    public function undoTransform()
+    public function undoTransform(): void
     {
         array_pop($this->_transf);
     }
@@ -1341,19 +1264,24 @@ class MyPdf extends TCPDF
     /**
      * Convert a Html2Pdf barcode in a TCPDF barcode
      *
-     * @param string $code code to print
-     * @param string $type type of barcode (see tcpdf/barcodes.php for supported formats)
-     * @param int $x x position in user units
-     * @param int $y y position in user units
-     * @param int $w width in user units
-     * @param int $h height in user units
-     * @param int $labelFontsize of the Test Label. If false : no Label
-     * @param array $color color of the foreground
-     * @param string $dimension 1D or 2D
-     * @access public
+     * $code code to print
+     * $type type of barcode (see tcpdf/barcodes.php for supported formats)
+     * $x, $y, $w, $h position and size in user units
+     * $labelFontsize font size of the text label, null for no label
+     * $color color of the foreground
+     * $dimension 1D or 2D
      */
-    public function myBarcode($code, $type, $x, $y, $w, $h, $labelFontsize, $color, $dimension = '1D')
-    {
+    public function myBarcode(
+        string $code,
+        string $type,
+        float $x,
+        float $y,
+        float $w,
+        float $h,
+        ?float $labelFontsize,
+        array $color,
+        string $dimension = '1D'
+    ): array {
         // the style of the barcode
         $style = array(
             'position' => 'S',
@@ -1382,26 +1310,25 @@ class MyPdf extends TCPDF
     /**
      * create a automatic Index on a page
      *
-     * @param html2pdf $obj           parent object
-     * @param string   $titre         Title of the Index Page
-     * @param integer  $sizeTitle     Font size for hthe Title
-     * @param integer  $sizeBookmark  Font size for the bookmarks
-     * @param boolean  $bookmarkTitle Bookmark the Title
-     * @param boolean  $displayPage   Display the page number for each bookmark
-     * @param integer  $page draw the automatic Index on a specific Page. if null => add a page at the end
-     * @param string   $fontName      FontName to use
-     * @access public
+     * $obj parent object
+     * $titre Title of the Index Page
+     * $sizeTitle Font size for hthe Title
+     * $sizeBookmark Font size for the bookmarks
+     * $bookmarkTitle Bookmark the Title
+     * $displayPage Display the page number for each bookmark
+     * $page draw the automatic Index on a specific Page. if null => add a page at the end
+     * $fontName FontName to use
      */
     public function createIndex(
-        &$obj,
-        $titre = 'Index',
-        $sizeTitle = 20,
-        $sizeBookmark = 15,
-        $bookmarkTitle = true,
-        $displayPage = true,
-        $page = null,
-        $fontName = 'helvetica'
-    ) {
+        Html2Pdf &$obj,
+        string $titre = 'Index',
+        float $sizeTitle = 20,
+        float $sizeBookmark = 15,
+        bool $bookmarkTitle = true,
+        bool $displayPage = true,
+        ?int $page = null,
+        string $fontName = 'helvetica'
+    ): void {
 
         // bookmark the Title if wanted
         if ($bookmarkTitle) {
@@ -1442,20 +1369,20 @@ class MyPdf extends TCPDF
 
             // Caption (cut to fit on the width page)
             $str=$this->outlines[$i]['t'];
-            $strsize=$this->GetStringWidth($str);
+            $strSize=$this->GetStringWidth($str);
             $availableSize=$this->w-$this->lMargin-$this->rMargin-$pageCellSize-($level*8)-4;
-            while ($strsize>=$availableSize) {
+            while ($strSize>=$availableSize) {
                 $str=substr($str, 0, -1);
-                $strsize=$this->GetStringWidth($str);
+                $strSize=$this->GetStringWidth($str);
             }
 
             // if we want to display the page nmber
             if ($displayPage) {
                 // display the Bookmark Caption
-                $this->Cell($strsize+2, $this->FontSize+2, $str);
+                $this->Cell($strSize+2, $this->FontSize+2, $str);
 
                 //Filling dots
-                $w=$this->w-$this->lMargin-$this->rMargin-$pageCellSize-($level*8)-($strsize+2);
+                $w=$this->w-$this->lMargin-$this->rMargin-$pageCellSize-($level*8)-($strSize+2);
                 $nb = (int) ($w/$this->GetStringWidth('.'));
                 $dots=str_repeat('.', $nb);
                 $this->Cell($w, $this->FontSize+2, $dots, 0, 0, 'R');
@@ -1464,7 +1391,7 @@ class MyPdf extends TCPDF
                 $this->Cell($pageCellSize, $this->FontSize+2, 'p. '.$this->outlines[$i]['p'], 0, 1, 'R');
             } else {
                 // display the Bookmark Caption
-                $this->Cell($strsize+2, $this->FontSize+2, $str, 0, 1);
+                $this->Cell($strSize+2, $this->FontSize+2, $str, 0, 1);
             }
         }
     }
@@ -1472,11 +1399,9 @@ class MyPdf extends TCPDF
     /**
      * Returns the string alias used for the total number of pages.
      *
-     * @access public
-     * @return string;
      * @see TCPDF::getAliasNbPages(), TCPDF::getPageGroupAlias()
      */
-    public function getMyAliasNbPages()
+    public function getMyAliasNbPages(): string
     {
         if ($this->_myLastPageGroupNb == 0) {
             return $this->getAliasNbPages();
@@ -1492,12 +1417,8 @@ class MyPdf extends TCPDF
 
     /**
      * Returns the current page number.
-     *
-     * @access public
-     * @param  integer $page
-     * @return integer;
      */
-    public function getMyNumPage($page = null)
+    public function getMyNumPage(?int $page = null): int
     {
         if ($page === null) {
             $page = $this->page;
@@ -1513,11 +1434,9 @@ class MyPdf extends TCPDF
     /**
      * Start a new group of pages
      *
-     * @access public
-     * @return void
      * @see tcpdf::startPageGroup
      */
-    public function myStartPageGroup()
+    public function myStartPageGroup(): void
     {
         $this->_myLastPageGroup = $this->page-1;
         $this->_myLastPageGroupNb++;

@@ -21,7 +21,7 @@ class B extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'b';
     }
@@ -29,7 +29,7 @@ class B extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    protected function overrideStyles()
+    protected function overrideStyles(): self
     {
         $this->parsingCss->value['font-bold'] = true;
 

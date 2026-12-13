@@ -21,7 +21,7 @@ class Line extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'line';
     }
@@ -29,7 +29,7 @@ class Line extends AbstractSvgTag
     /**
      * @inheritdoc
      */
-    protected function drawSvg($properties)
+    protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $styles['fill'] = null;
@@ -53,6 +53,11 @@ class Line extends AbstractSvgTag
         $y2 = 0.;
         if (isset($properties['y2'])) {
             $y2 = $this->cssConverter->convertToMM($properties['y2'], $this->svgDrawer->getProperty('h'));
+        }
+
+        // a value that can not be converted: nothing to draw
+        if (($x1 === null) || ($y1 === null) || ($x2 === null) || ($y2 === null)) {
+            return;
         }
 
         $this->pdf->svgLine($x1, $y1, $x2, $y2);

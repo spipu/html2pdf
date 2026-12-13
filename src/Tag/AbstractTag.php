@@ -13,7 +13,7 @@
 namespace Spipu\Html2Pdf\Tag;
 
 use Spipu\Html2Pdf\CssConverter;
-use Spipu\Html2Pdf\MyPdf;
+use Spipu\Html2Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 
@@ -25,7 +25,7 @@ abstract class AbstractTag implements TagInterface
 {
     protected CssConverter $cssConverter;
     protected ParsingCss $parsingCss;
-    protected MyPdf $pdf;
+    protected TcpdfProxy $pdf;
 
     protected ?DebugInterface $debug = null;
 
@@ -51,7 +51,7 @@ abstract class AbstractTag implements TagInterface
         return $this;
     }
 
-    public function setPdfObject(MyPdf $pdf): self
+    public function setPdfObject(TcpdfProxy $pdf): self
     {
         $this->pdf = $pdf;
 

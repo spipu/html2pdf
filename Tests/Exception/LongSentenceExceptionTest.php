@@ -22,10 +22,8 @@ class LongSentenceExceptionTest extends AbstractTest
 {
     /**
      * test LongSentence Exception
-     *
-     * @return void
      */
-    public function testBug()
+    public function testBug(): void
     {
         $this->expectException(LongSentenceException::class);
 

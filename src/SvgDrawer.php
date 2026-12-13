@@ -19,12 +19,12 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 class SvgDrawer
 {
     private CssConverter $cssConverter;
-    private MyPdf $pdf;
+    private TcpdfProxy $pdf;
 
     private ?array $properties = null;
 
     public function __construct(
-        MyPdf $pdf,
+        TcpdfProxy $pdf,
         CssConverter $cssConverter
     ) {
 
@@ -55,7 +55,7 @@ class SvgDrawer
     /**
      * Stop Drawing
      */
-    public function stopDrawing()
+    public function stopDrawing(): void
     {
         $this->properties = null;
 
@@ -66,21 +66,13 @@ class SvgDrawer
 
     /**
      * Are we drawing ?
-     *
-     * @return bool
      */
-    public function isDrawing()
+    public function isDrawing(): bool
     {
         return is_array($this->properties);
     }
 
-    /**
-     * Get the property
-     *
-     * @param string $key
-     * @return mixed
-     */
-    public function getProperty($key)
+    public function getProperty(string $key): mixed
     {
         return $this->properties[$key];
     }
@@ -88,11 +80,8 @@ class SvgDrawer
 
     /**
      * prepare a transform matrix
-     *
-     * @param  string $transform
-     * @return array
      */
-    public function prepareTransform($transform)
+    public function prepareTransform(string $transform): ?array
     {
         // it can not be  empty
         if (!$transform) {

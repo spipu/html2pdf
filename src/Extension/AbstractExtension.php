@@ -23,7 +23,7 @@ abstract class AbstractExtension implements ExtensionInterface
     /**
      * {@inheritDoc}
      */
-    public function getTags()
+    public function getTags(): array
     {
         if (empty($this->tagDefinitions)) {
             $this->tagDefinitions = $this->initTags();
@@ -34,8 +34,6 @@ abstract class AbstractExtension implements ExtensionInterface
 
     /**
      * Init the tags
-     *
-     * @return TagInterface[]
      */
-    abstract protected function initTags();
+    abstract protected function initTags(): array;
 }

@@ -19,11 +19,9 @@ class HtmlLexer
     /**
      * Tokenize the HTML code
      *
-     * @param string $html HTML code to tokenize
-     *
-     * @return Token[]
+     * $html HTML code to tokenize
      */
-    public function tokenize($html)
+    public function tokenize(string $html): array
     {
         // initialise the array
         $tokens = array();

@@ -16,25 +16,16 @@ interface DebugInterface
 {
     /**
      * Start the debugger
-     *
-     * @return DebugInterface
      */
-    public function start();
+    public function start(): self;
 
     /**
      * Stop the debugger
-     *
-     * @return DebugInterface
      */
-    public function stop();
+    public function stop(): self;
 
     /**
-     * add a debug step
-     *
-     * @param  string  $name step name
-     * @param  boolean $level (true=up, false=down, null=nothing to do)
-     *
-     * @return DebugInterface
+     * add a debug step, the level goes up (true), down (false) or does not change (null)
      */
-    public function addStep($name, $level = null);
+    public function addStep(string $name, ?bool $level = null): self;
 }

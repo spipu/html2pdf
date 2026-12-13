@@ -21,7 +21,7 @@ class Span extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    public function getName()
+    public function getName(): string
     {
         return 'span';
     }
@@ -29,7 +29,7 @@ class Span extends AbstractHtmlTag
     /**
      * @inheritdoc
      */
-    public function close($properties)
+    public function close(array $properties): bool
     {
         $this->parsingCss->restorePosition();
 
