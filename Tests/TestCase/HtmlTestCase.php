@@ -18,10 +18,7 @@ use Spipu\Html2Pdf\Parsing\Marker;
 
 abstract class HtmlTestCase extends TestCase
 {
-    /**
-     * @var Html
-     */
-    protected $object;
+    protected Html $object;
 
     protected function setUp(): void
     {

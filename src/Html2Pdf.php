@@ -20,6 +20,8 @@ use Spipu\Html2Pdf\Exception\TableException;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Extension\Core;
 use Spipu\Html2Pdf\Extension\ExtensionInterface;
+use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\Marker;
 use Spipu\Html2Pdf\Parsing\Node;
@@ -35,52 +37,19 @@ require_once dirname(__FILE__) . '/config/tcpdf.config.php';
 
 class Html2Pdf
 {
-    /**
-     * myPdf object, extends from TCPDF
-     * @var MyPdf
-     */
-    public $pdf = null;
+    protected CssConverter $cssConverter;
+    protected FileLoader $fileLoader;
+    protected HtmlLexer $lexer;
+    protected Marker $marker;
+    public ParsingCss $parsingCss;
+    public ParsingHtml $parsingHtml;
+    public MyPdf $pdf;
+    protected SecurityInterface $security;
+    protected SvgDrawer $svgDrawer;
 
-    /**
-     * CSS parsing
-     * @var Parsing\Css
-     */
-    public $parsingCss = null;
-
-    /**
-     * HTML parsing
-     * @var Parsing\Html
-     */
-    public $parsingHtml = null;
-
-    /**
-     * @var Debug
-     */
-    private $debug;
-
-    /**
-     * @var HtmlLexer
-     */
-    private $lexer;
-
-    /**
-     * @var CssConverter
-     */
-    private $cssConverter;
-
-    /**
-     * @var SvgDrawer
-     */
-    private $svgDrawer;
-
-    private Marker $marker;
-
-    /**
-     * @var SecurityInterface
-     */
-    private $security;
-
-    private FileLoader $fileLoader;
+    protected ?DebugInterface $debug = null;
+    protected ?Html2Pdf $_subHtml = null;
+    static protected ?Html2Pdf $_subobj = null; // object html2pdf prepared in order to accelerate the creation of sub html2pdf
 
     protected $_langue           = 'fr';        // locale of the messages
     protected $_orientation      = 'P';         // page orientation : Portrait ou Landscape
@@ -101,7 +70,6 @@ class Html2Pdf
     protected $_tempPos          = 0;           // temporary position for complex table
     protected $_page             = 0;           // current page number
 
-    protected $_subHtml          = null;        // sub html
     protected $_subPart          = false;       // sub Html2Pdf
     protected $_subHEADER        = array();     // sub action to make the header
     protected $_subFOOTER        = array();     // sub action to make the footer
@@ -152,10 +120,6 @@ class Html2Pdf
 
     protected $_sentenceMaxLines = 1000;        // max number of lines for a sentence
 
-    /**
-     * @var Html2Pdf
-     */
-    static protected $_subobj    = null;        // object html2pdf prepared in order to accelerate the creation of sub html2pdf
     static protected $_tables    = array();     // static table to prepare the nested html tables
 
     /**
@@ -269,7 +233,7 @@ class Html2Pdf
         return array(
             'major'     => 5,
             'minor'     => 4,
-            'revision'  => 0,
+            'revision'  => 1,
         );
     }
 
@@ -452,12 +416,8 @@ class Html2Pdf
 
     /**
      * set the debug mode to On
-     *
-     * @param DebugInterface|null $debugObject
-     *
-     * @return Html2Pdf $this
      */
-    public function setModeDebug(?DebugInterface $debugObject = null)
+    public function setModeDebug(?DebugInterface $debugObject = null): self
     {
         if (is_null($debugObject)) {
             $this->debug = new Debug();
@@ -1206,7 +1166,7 @@ class Html2Pdf
     /**
      * Use the file loader of the main document
      */
-    private function setFileLoader(FileLoader $fileLoader): void
+    protected function setFileLoader(FileLoader $fileLoader): void
     {
         $this->fileLoader = $fileLoader;
         $this->parsingCss->setFileLoader($fileLoader);
@@ -1252,12 +1212,9 @@ class Html2Pdf
 
     /**
      * destroy a subHtml2Pdf
-     *
-     * @access protected
      */
-    protected function _destroySubHTML(&$subHtml)
+    protected function _destroySubHTML(?Html2Pdf &$subHtml): void
     {
-        unset($subHtml);
         $subHtml = null;
     }
 

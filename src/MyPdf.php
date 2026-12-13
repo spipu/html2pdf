@@ -19,8 +19,9 @@ use TCPDF;
 
 class MyPdf extends TCPDF
 {
-    protected DateTimeImmutable $generationDateTime;
     protected Marker $marker;
+
+    protected DateTimeImmutable $generationDateTime;
     protected $_footerParam = [];
     protected $_transf      = [];
     protected $_myLastPageGroup = null;
@@ -166,11 +167,8 @@ class MyPdf extends TCPDF
     /**
      * after cloning an object, we do not want to clone all the front information
      * because it takes a lot a time and a lot of memory => we use reference
-     *
-     * @param myPdf &$pdf
-     * @access public
      */
-    public function cloneFontFrom(&$pdf)
+    public function cloneFontFrom(MyPdf $pdf): void
     {
         $this->n                = &$pdf->getN();
         $this->fonts            = &$pdf->getFonts();

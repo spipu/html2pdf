@@ -18,22 +18,11 @@ use Spipu\Html2Pdf\MyPdf;
 
 class Css
 {
-    /**
-     * @var TagParser
-     */
-    protected $tagParser;
+    protected CssConverter $cssConverter;
+    protected FileLoader $fileLoader;
+    protected TagParser $tagParser;
 
-    /**
-     * @var CssConverter
-     */
-    protected $cssConverter;
-
-    private FileLoader $fileLoader;
-
-    /**
-     * @var MyPdf
-     */
-    protected $pdf         = null;
+    protected ?MyPdf $pdf = null;
 
     protected $onlyLeft    = false; // flag if we are in a sub html => only "text-align:left" is used
     protected $defaultFont = null;  // default font to use if the asked font does not exist
@@ -43,12 +32,6 @@ class Css
     public $cssKeys      = array(); // css key, for the execution order
     public $table        = array(); // level history
 
-    /**
-     * @param MyPdf $pdf
-     * @param TagParser $tagParser
-     * @param CssConverter $cssConverter
-     * @param FileLoader $fileLoader
-     */
     public function __construct(
         MyPdf $pdf,
         TagParser $tagParser,
@@ -74,14 +57,10 @@ class Css
 
     /**
      * Set the $pdf parent object
-     *
-     * @param  MyPdf &$pdf reference to the Html2Pdf parent
-     *
-     * @return void
      */
-    public function setPdfParent(&$pdf)
+    public function setPdfParent(?MyPdf $pdf): void
     {
-        $this->pdf = &$pdf;
+        $this->pdf = $pdf;
     }
 
     /**
@@ -1759,7 +1738,7 @@ class Css
      * @param string[] $match
      * @return string
      */
-    private function removeStyleTag(array $match)
+    protected function removeStyleTag(array $match)
     {
         $nbLines = count(explode("\n", $match[0]))-1;
 

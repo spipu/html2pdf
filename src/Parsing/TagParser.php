@@ -18,9 +18,10 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
  */
 class TagParser
 {
+    protected TextParser $textParser;
+
     protected $level;         // table level
     protected $num = 0;       // table number
-    protected $textParser;
 
     public function __construct(TextParser $textParser)
     {

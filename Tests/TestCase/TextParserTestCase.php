@@ -17,10 +17,7 @@ use Spipu\Html2Pdf\Parsing\TextParser;
 
 abstract class TextParserTestCase extends TestCase
 {
-    /**
-     * @var TextParser
-     */
-    protected $parser;
+    protected TextParser $parser;
 
     protected function setUp(): void
     {

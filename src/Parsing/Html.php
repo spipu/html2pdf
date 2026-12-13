@@ -20,9 +20,9 @@ class Html
 {
     const HTML_TAB = '        ';
 
+    protected Marker $marker;
     protected TagParser $tagParser;
     protected TextParser $textParser;
-    protected Marker $marker;
 
     /**
      * are we in a pre ?

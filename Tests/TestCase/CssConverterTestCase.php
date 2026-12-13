@@ -7,10 +7,7 @@ use Spipu\Html2Pdf\CssConverter;
 
 abstract class CssConverterTestCase extends TestCase
 {
-    /**
-     * @var CssConverter
-     */
-    protected $cssConverter;
+    protected CssConverter $cssConverter;
 
     public function setUp(): void
     {

@@ -23,29 +23,11 @@ use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
  */
 abstract class AbstractTag implements TagInterface
 {
-    /**
-     * Css Parsing object
-     * @var ParsingCss
-     */
-    protected $parsingCss;
+    protected CssConverter $cssConverter;
+    protected ParsingCss $parsingCss;
+    protected MyPdf $pdf;
 
-    /**
-     * Css Converter object
-     * @var CssConverter
-     */
-    protected $cssConverter;
-
-    /**
-     * Pdf object
-     * @var MyPdf
-     */
-    protected $pdf;
-
-    /**
-     * Debug object
-     * @var DebugInterface
-     */
-    protected $debug;
+    protected ?DebugInterface $debug = null;
 
     /**
      * PHP constructor.
@@ -55,56 +37,28 @@ abstract class AbstractTag implements TagInterface
 
     }
 
-    /**
-     * Set the Parsing Css Object
-     *
-     * @param ParsingCss $parsingCss The parsing css object
-     *
-     * @return AbstractTag
-     */
-    public function setParsingCssObject(ParsingCss $parsingCss)
+    public function setParsingCssObject(ParsingCss $parsingCss): self
     {
         $this->parsingCss = $parsingCss;
 
         return $this;
     }
 
-    /**
-     * Set the Parsing Css Object
-     *
-     * @param CssConverter $cssConverter The css converter object
-     *
-     * @return AbstractTag
-     */
-    public function setCssConverterObject(CssConverter $cssConverter)
+    public function setCssConverterObject(CssConverter $cssConverter): self
     {
         $this->cssConverter = $cssConverter;
 
         return $this;
     }
 
-    /**
-     * Set the Pdf Object
-     *
-     * @param MyPdf $pdf The pdf object
-     *
-     * @return TagInterface
-     */
-    public function setPdfObject(MyPdf $pdf)
+    public function setPdfObject(MyPdf $pdf): self
     {
         $this->pdf = $pdf;
 
         return $this;
     }
 
-    /**
-     * Set the Debug Object
-     *
-     * @param DebugInterface $debug The Debug object
-     *
-     * @return TagInterface
-     */
-    public function setDebugObject(DebugInterface $debug)
+    public function setDebugObject(DebugInterface $debug): self
     {
         $this->debug = $debug;
 

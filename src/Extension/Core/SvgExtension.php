@@ -20,16 +20,8 @@ use Spipu\Html2Pdf\Tag\Svg;
  */
 class SvgExtension extends AbstractExtension
 {
-    /**
-     * @var SvgDrawer
-     */
-    private $svgDrawer;
+    protected SvgDrawer $svgDrawer;
 
-    /**
-     * SvgExtension constructor.
-     *
-     * @param SvgDrawer $svgDrawer
-     */
     public function __construct(SvgDrawer $svgDrawer)
     {
         $this->svgDrawer = $svgDrawer;

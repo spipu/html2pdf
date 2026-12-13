@@ -8,10 +8,7 @@ use Spipu\Html2Pdf\SvgDrawer;
 
 abstract class SvgDrawerTestCase extends TestCase
 {
-    /**
-     * @var SvgDrawer
-     */
-    protected $svgDrawer;
+    protected SvgDrawer $svgDrawer;
 
     public function setUp(): void
     {

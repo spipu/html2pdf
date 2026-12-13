@@ -18,26 +18,14 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
  */
 class SvgDrawer
 {
-    /**
-     * @var MyPdf
-     */
-    private $pdf;
+    private CssConverter $cssConverter;
+    private MyPdf $pdf;
 
     /**
      * @var array
      */
     private $properties;
-    /**
-     * @var CssConverter
-     */
-    private $cssConverter;
 
-    /**
-     * SvgDrawer constructor.
-     *
-     * @param MyPdf $pdf
-     * @param CssConverter $cssConverter
-     */
     public function __construct(
         MyPdf $pdf,
         CssConverter $cssConverter

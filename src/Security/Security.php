@@ -20,12 +20,12 @@ class Security implements SecurityInterface
     /**
      * Port used when the URL does not give one, by scheme
      */
-    private const DEFAULT_PORTS = ['http' => 80, 'https' => 443];
+    protected const DEFAULT_PORTS = ['http' => 80, 'https' => 443];
 
     /**
      * First characters with a special meaning for TCPDF: "@" image data, "*" external stream loaded by TCPDF itself
      */
-    private const TCPDF_PREFIXES = ['@', '*'];
+    protected const TCPDF_PREFIXES = ['@', '*'];
 
     /**
      * @var string[]
@@ -42,7 +42,7 @@ class Security implements SecurityInterface
     /**
      * @var bool
      */
-    private $checkAllowedHosts = true;
+    protected $checkAllowedHosts = true;
 
     /**
      * Real paths of the folders that can contain the local files, ending with a directory separator.
@@ -50,9 +50,9 @@ class Security implements SecurityInterface
      *
      * @var string[]
      */
-    private array $allowedDirectories = [];
+    protected array $allowedDirectories = [];
 
-    private bool $allowLocalFiles = true;
+    protected bool $allowLocalFiles = true;
 
     /**
      * @param string $path
@@ -93,7 +93,7 @@ class Security implements SecurityInterface
      * @param string $path
      * @return bool
      */
-    private function checkValidPathScheme(string $path): bool
+    protected function checkValidPathScheme(string $path): bool
     {
         $scheme = parse_url($path, PHP_URL_SCHEME);
         if ($scheme === null) {
@@ -116,7 +116,7 @@ class Security implements SecurityInterface
      * @param string $path
      * @return bool
      */
-    private function checkValidPathHost(string $path): bool
+    protected function checkValidPathHost(string $path): bool
     {
         $host = parse_url($path, PHP_URL_HOST);
 
@@ -127,7 +127,7 @@ class Security implements SecurityInterface
      * @param string $path
      * @return bool
      */
-    private function checkValidPathPort(string $path): bool
+    protected function checkValidPathPort(string $path): bool
     {
         $host = (string) parse_url($path, PHP_URL_HOST);
         $scheme = (string) parse_url($path, PHP_URL_SCHEME);
@@ -141,7 +141,7 @@ class Security implements SecurityInterface
      * @return void
      * @throws HtmlParsingException
      */
-    private function checkValidLocalPath(string $path): void
+    protected function checkValidLocalPath(string $path): void
     {
         if (!$this->allowLocalFiles) {
             throw new HtmlParsingException('Unauthorized local file');
@@ -174,7 +174,7 @@ class Security implements SecurityInterface
      * @param string $path
      * @return string|null null if neither the file nor its folder exist
      */
-    private function getLocalRealPath(string $path): ?string
+    protected function getLocalRealPath(string $path): ?string
     {
         if (strtolower(substr($path, 0, 7)) === 'file://') {
             $path = substr($path, 7);
@@ -200,7 +200,7 @@ class Security implements SecurityInterface
      * @param string $path
      * @return bool
      */
-    private function isLocalPath(string $path): bool
+    protected function isLocalPath(string $path): bool
     {
         $scheme = parse_url($path, PHP_URL_SCHEME);
 

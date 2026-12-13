@@ -13,10 +13,7 @@ abstract class AbstractTestCase extends TestCase
      */
     public const GENERATION_DATE_TIME = '2027-07-14 12:45:30';
 
-    /**
-     * @var Html2Pdf
-     */
-    protected $html2pdf;
+    protected ?Html2Pdf $html2pdf = null;
 
     /**
      * Executed before each test

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.4.1](https://github.com/spipu/html2pdf/compare/v5.4.0...v5.4.1) - 2027-xx-xx
+
+### Updates
+
+  * add native types on the service properties and on their setters
+
+### Bug fixes
+
+  * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
+
+### Breaking changes
+
+  * the setters of `TagInterface` (`setParsingCssObject`, `setCssConverterObject`, `setPdfObject`, `setDebugObject`) now declare the `self` return type: custom tags that implement `TagInterface` directly, or that override these setters, must declare it too
+
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 
 ### Updates

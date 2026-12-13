@@ -19,41 +19,13 @@ use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 
 interface TagInterface
 {
-    /**
-     * Set the Parsing Css Object
-     *
-     * @param ParsingCss $parsingCss The parsing css object
-     *
-     * @return TagInterface
-     */
-    public function setParsingCssObject(ParsingCss $parsingCss);
+    public function setParsingCssObject(ParsingCss $parsingCss): self;
 
-    /**
-     * Set the Parsing Css Object
-     *
-     * @param CssConverter $cssConverter The css converter object
-     *
-     * @return TagInterface
-     */
-    public function setCssConverterObject(CssConverter $cssConverter);
+    public function setCssConverterObject(CssConverter $cssConverter): self;
 
-    /**
-     * Set the Pdf Object
-     *
-     * @param MyPdf $pdf The pdf object
-     *
-     * @return TagInterface
-     */
-    public function setPdfObject(MyPdf $pdf);
+    public function setPdfObject(MyPdf $pdf): self;
 
-    /**
-     * Set the Debug Object
-     *
-     * @param DebugInterface $debug The Debug object
-     *
-     * @return TagInterface
-     */
-    public function setDebugObject(DebugInterface $debug);
+    public function setDebugObject(DebugInterface $debug): self;
 
     /**
      * get the name of the tag

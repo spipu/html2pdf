@@ -17,10 +17,7 @@ use Spipu\Html2Pdf\Parsing\TagParser;
 
 abstract class TagParserTestCase extends TestCase
 {
-    /**
-     * @var TagParser
-     */
-    protected $parser;
+    protected TagParser $parser;
 
     protected function setUp(): void
     {
