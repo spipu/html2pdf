@@ -2,19 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
-## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-xx-xx
+## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
+
+### Updates
 
   * bump supported php version from **7.2 -> 8.4** to **8.3 -> 8.6**
   * bump tecnickcom/tcpdf from ^6.8 to ^6.11, for PHP 8.5 compatibility
   * bump phpunit/phpunit from ^5.0 || ^9.0 to ^12.0, and remove the PHPUnit compatibility layers of the tests
   * remove an old workaround for PHP 5.1.6
+  * add `setGenerationDateTime` method, to fix the date and time used by the automatic footer, the `[[date_*]]` markers and the PDF metadata
+  * add `getMarker` method, to add custom `[[code]]` markers to the HTML
+  * use fixed data in the examples 07 and ticket, remove the version and the copyright year from the example about, the date from the example 03 and the copyright year from the example 10, to get the same result at each generation
+
+### Bug fixes
+
+  * fix security issue on the allowed hosts: the external files are loaded by Html2Pdf itself, without following any redirection, a redirection raising an exception ([GHSA-mv8f-vg3x-v88p](https://github.com/spipu/html2pdf/security/advisories/GHSA-mv8f-vg3x-v88p)) - thanks to @kta1kri
   * fix PHP 8.6 deprecation: the Html2Pdf constructor no longer returns a value
   * fix PHP 8.6 ValueError on a certificate path containing a null byte: the certificate is ignored, as before
   * use an empty escape character to read the locale CSV files
-  * add `setGenerationDateTime` method, to fix the date and time used by the automatic footer, the `[[date_*]]` markers and the PDF metadata
-  * add `getMarker` method, to add custom `[[code]]` markers to the HTML
-  * `writeHTML` and `previewHTML` require a string
-  * use fixed data in the examples 07 and ticket, remove the version and the copyright year from the example about, the date from the example 03 and the copyright year from the example 10, to get the same result at each generation
+
+### Breaking changes
+
+  * the allowed hosts of the security service only allow the ports 80 and 443 by default, the other ports must be given to `addAllowedHost`
+  * the external files that answer with an HTTP redirection now raise an exception: use their final URL
+  * classes extending `Security` must be updated: new signature of `addAllowedHost`, new format of `$allowedHosts`
+  * add parameter types on some public methods (`writeHTML`, `previewHTML`)
 
 ## [5.3.3](https://github.com/spipu/html2pdf/compare/v5.3.2...v5.3.3) - 2025-06-08
 

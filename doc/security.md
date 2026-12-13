@@ -6,14 +6,23 @@ Html2Pdf is using the default [Security](../src/Security/Security.php) service t
 
 It allows : 
 
- * HTTP/HTTPS external files
+ * HTTP/HTTPS external files, on the allowed hosts and ports only
  * Local Files
 
 You can add a specific host to be allowed for http/https scheme. By default, the whitelist is empty.
 
+Only the ports 80 and 443 of an allowed host are allowed by default. If the host uses other ports, give the full list of its allowed ports:
+
 ```php
 $html2pdf->getSecurityService()->addAllowedHost('www.html2pdf.fr');
+$html2pdf->getSecurityService()->addAllowedHost('intranet.example', [8080]);
 ```
+
+The list of ports is closed: a port that is not in the list is refused, even if the host is allowed.
+Adding a host again replaces its allowed ports.
+
+The external files are loaded by Html2Pdf itself, once, and the HTTP redirections are never followed:
+a redirection raises an `HtmlParsingException`, so that an allowed host can not redirect to a host or a port that is not allowed.
 
 You can reset the list of allowed hosts for http/https scheme.
 
@@ -21,14 +30,14 @@ You can reset the list of allowed hosts for http/https scheme.
 $html2pdf->getSecurityService()->resetAllowedHosts();
 ```
 
-You can disable the check on the allowed hosts for http/https scheme.
+You can disable the check on the allowed hosts and ports for http/https scheme. The redirections are still refused.
 
 ```php
 $html2pdf->getSecurityService()->disableCheckAllowedHosts();
 ```
 
 You must ensure that the HTML you want to convert is secure, **especially if it is generated from uncontrolled data contributed by users**.
-In such cases, an attacker could send requests to both external servers and restricted-access servers (e.g., within a local network) on host that you have added to the whitelist.
+In such cases, an attacker could send requests to both external servers and restricted-access servers (e.g., within a local network) on the hosts and ports that you have added to the whitelist.
 
 If you need additional security, you can implement the [SecurityInterface](../src/Security/SecurityInterface.php),
 and call the method `setSecurityService` on the Html2Pdf object to use it.

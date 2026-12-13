@@ -80,6 +80,8 @@ class Html2Pdf
      */
     private $security;
 
+    private FileLoader $fileLoader;
+
     protected $_langue           = 'fr';        // locale of the messages
     protected $_orientation      = 'P';         // page orientation : Portrait ou Landscape
     protected $_format           = 'A4';        // page format : A4, A3, ...
@@ -208,7 +210,12 @@ class Html2Pdf
         // load the Locale
         Locale::load($this->_langue);
 
+        // forget the sub object of a previous document not cleaned (after an exception for example):
+        // it would measure this document with the security service and the file loader of the previous one
+        self::$_subobj = null;
+
         $this->security = new Security();
+        $this->fileLoader = new FileLoader($this->security);
         $this->marker = new Marker();
         $this->pdf = new MyPdf($orientation, 'mm', $format, $unicode, $encoding, false, $pdfa);
         $this->pdf->setMarker($this->marker);
@@ -221,7 +228,7 @@ class Html2Pdf
             $this->pdf,
             new TagParser($textParser),
             $this->cssConverter,
-            $this->security
+            $this->fileLoader
         );
         $this->parsingCss->fontSet();
         $this->_defList = [];
@@ -298,7 +305,7 @@ class Html2Pdf
     public function setSecurityService(SecurityInterface $security): self
     {
         $this->security = $security;
-        $this->parsingCss->setSecurityService($security);
+        $this->fileLoader->setSecurityService($security);
 
         return $this;
     }
@@ -585,7 +592,8 @@ class Html2Pdf
     public function clean()
     {
         self::$_subobj = null;
-        self::$_tables = array();
+        self::$_tables = [];
+        $this->fileLoader->clean();
 
         Locale::clean();
 
@@ -807,7 +815,10 @@ class Html2Pdf
                     $posX = $this->cssConverter->convertToMM($this->_background['posX'], $this->pdf->getW() - $imageWidth);
                     $posY = $this->cssConverter->convertToMM($this->_background['posY'], $this->pdf->getH() - $imageHeight);
 
-                    $this->pdf->Image($this->_background['img']['file'], $posX, $posY, $imageWidth);
+                    $file = $this->fileLoader->getImageFile((string) $this->_background['img']['src']);
+                    if ($file !== null) {
+                        $this->pdf->Image($file, $posX, $posY, $imageWidth);
+                    }
                 }
             }
 
@@ -1187,6 +1198,18 @@ class Html2Pdf
 
         // set the security service
         self::$_subobj->setSecurityService($this->getSecurityService());
+
+        // share the file loader, so that each remote file is loaded once for the whole document
+        self::$_subobj->setFileLoader($this->fileLoader);
+    }
+
+    /**
+     * Use the file loader of the main document
+     */
+    private function setFileLoader(FileLoader $fileLoader): void
+    {
+        $this->fileLoader = $fileLoader;
+        $this->parsingCss->setFileLoader($fileLoader);
     }
 
     /**
@@ -1572,17 +1595,10 @@ class Html2Pdf
         // get the size of the image
         // WARNING : if URL, "allow_url_fopen" must turn to "on" in php.ini
 
-        if (strpos($src,'data:') === 0) {
-            $src = base64_decode( preg_replace('#^data:image/[^;]+;base64,#', '', $src) );
-            $infos = @getimagesizefromstring($src);
-            $src = "@{$src}";
-        } else {
-            $this->security->checkValidPath((string) $src);
-            $infos = @getimagesize($src);
-        }
+        $infos = $this->fileLoader->getImageSize((string) $src);
 
         // if the image does not exist, or can not be loaded
-        if (!is_array($infos) || count($infos)<2) {
+        if ($infos === null) {
             if ($this->_testIsImage) {
                 $e = new ImageException('Unable to get the size of the image ['.$src.']');
                 $e->setImage($src);
@@ -1591,19 +1607,17 @@ class Html2Pdf
 
             // display a gray rectangle
             $src = null;
-            $infos = array(16, 16);
+            $infos = [16, 16];
 
             // if we have a fallback Image, we use it
             if ($this->_fallbackImage) {
-                $src = $this->_fallbackImage;
-                $this->security->checkValidPath((string) $src);
-                $infos = @getimagesize($src);
-
-                if (count($infos)<2) {
-                    $e = new ImageException('Unable to get the size of the fallback image ['.$src.']');
-                    $e->setImage($src);
+                $infos = $this->fileLoader->getImageSize((string) $this->_fallbackImage);
+                if ($infos === null) {
+                    $e = new ImageException('Unable to get the size of the fallback image ['.$this->_fallbackImage.']');
+                    $e->setImage($this->_fallbackImage);
                     throw $e;
                 }
+                $src = $this->_fallbackImage;
             }
         }
 
@@ -1717,11 +1731,15 @@ class Html2Pdf
 
         // display the image
         if (!$this->_subPart && !$this->_isSubPart) {
+            $file = null;
             if ($src) {
-                $this->pdf->Image($src, $x, $y, $w, $h, '', $this->_isInLink);
+                $file = $this->fileLoader->getImageFile((string) $src);
+            }
+            if ($file !== null) {
+                $this->pdf->Image($file, $x, $y, $w, $h, '', $this->_isInLink);
             } else {
                 // rectangle if the image can not be loaded
-                $this->pdf->SetFillColorArray(array(240, 220, 220));
+                $this->pdf->SetFillColorArray([240, 220, 220]);
                 $this->pdf->Rect($x, $y, $w, $h, 'F');
             }
         }
@@ -1884,11 +1902,14 @@ class Html2Pdf
 
             // get the size of the image
             // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
-            $this->security->checkValidPath((string) $iName);
-            $imageInfos=@getimagesize($iName);
+            $imageInfos = $this->fileLoader->getImageSize((string) $iName);
+            $iFile = null;
+            if ($imageInfos !== null) {
+                $iFile = $this->fileLoader->getImageFile((string) $iName);
+            }
 
             // if the image can not be loaded
-            if (!is_array($imageInfos) || count($imageInfos)<2) {
+            if ($iFile === null) {
                 if ($this->_testIsImage) {
                     $e = new ImageException('Unable to get the size of the image ['.$iName.']');
                     $e->setImage($iName);
@@ -1955,7 +1976,7 @@ class Html2Pdf
                             $cW = $imageXmax-$iX;
                         }
 
-                        $this->pdf->Image($iName, $iX, $iY, $imageWidth, $imageHeight, '', '');
+                        $this->pdf->Image($iFile, $iX, $iY, $imageWidth, $imageHeight, '', '');
                     }
                 }
 
@@ -2741,25 +2762,18 @@ class Html2Pdf
                 if ($background['img']) {
                     // get the size of the image
                     // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
-                    if( strpos($background['img'],'data:') === 0 ) {
-                        $src = base64_decode( preg_replace('#^data:image/[^;]+;base64,#', '', $background['img']) );
-                        $infos = @getimagesizefromstring($src);
-                        $background['img'] = "@{$src}";
-                    }else{
-                        $this->security->checkValidPath((string) $background['img']);
-                        $infos = @getimagesize($background['img']);
-                    }
-                    if (is_array($infos) && count($infos)>1) {
+                    $infos = $this->fileLoader->getImageSize((string) $background['img']);
+                    if ($infos !== null) {
                         $background['img'] = [
-                            'file'   => $background['img'],
-                            'width'  => (int) $infos[0],
-                            'height' => (int) $infos[1]
+                            'src'    => $background['img'],
+                            'width'  => $infos[0],
+                            'height' => $infos[1]
                         ];
                     } else {
-                        $background = array();
+                        $background = [];
                     }
                 } else {
-                    $background = array();
+                    $background = [];
                 }
             }
 

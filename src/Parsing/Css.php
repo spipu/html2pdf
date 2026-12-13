@@ -13,8 +13,8 @@
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\CssConverter;
+use Spipu\Html2Pdf\FileLoader;
 use Spipu\Html2Pdf\MyPdf;
-use Spipu\Html2Pdf\Security\SecurityInterface;
 
 class Css
 {
@@ -28,10 +28,7 @@ class Css
      */
     protected $cssConverter;
 
-    /**
-     * @var SecurityInterface
-     */
-    private $security;
+    private FileLoader $fileLoader;
 
     /**
      * @var MyPdf
@@ -50,24 +47,28 @@ class Css
      * @param MyPdf $pdf
      * @param TagParser $tagParser
      * @param CssConverter $cssConverter
-     * @param SecurityInterface $security
+     * @param FileLoader $fileLoader
      */
     public function __construct(
         MyPdf $pdf,
         TagParser $tagParser,
         CssConverter $cssConverter,
-        SecurityInterface $security
+        FileLoader $fileLoader
     ) {
-        $this->setSecurityService($security);
+        $this->fileLoader = $fileLoader;
         $this->cssConverter = $cssConverter;
         $this->init();
         $this->setPdfParent($pdf);
         $this->tagParser = $tagParser;
     }
 
-    public function setSecurityService(SecurityInterface $security): self
+    /**
+     * @param FileLoader $fileLoader
+     * @return self
+     */
+    public function setFileLoader(FileLoader $fileLoader): self
     {
-        $this->security = $security;
+        $this->fileLoader = $fileLoader;
         return $this;
     }
 
@@ -1707,8 +1708,7 @@ class Css
                 $url = (string) $tmp['href'];
 
                 // get the content of the css file
-                $this->security->checkValidPath($url);
-                $content = @file_get_contents($url);
+                $content = (string) $this->fileLoader->getContent($url);
 
                 // if "http://" in the url
                 if (strpos($url, 'http://') !== false) {
