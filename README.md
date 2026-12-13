@@ -30,10 +30,6 @@ You will find all the documentation [here](./doc/README.md).
 
 You will find lots of examples [here](./examples).
 
-## Donate
-
-You can support this project by making a [donation](http://html2pdf.fr/en/donate).
-
 ## Change log
 
 See the [./CHANGELOG.md](./CHANGELOG.md) file.
