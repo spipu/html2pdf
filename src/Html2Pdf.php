@@ -41,8 +41,8 @@ class Html2Pdf
     protected FileLoader $fileLoader;
     protected HtmlLexer $lexer;
     protected Marker $marker;
-    public ParsingCss $parsingCss;
-    public ParsingHtml $parsingHtml;
+    protected ParsingCss $parsingCss;
+    protected ParsingHtml $parsingHtml;
     protected TcpdfProxy $pdf;
     protected SecurityInterface $security;
     protected SvgDrawer $svgDrawer;
