@@ -26,16 +26,23 @@ class ImageRenderer
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
     private Layout $layout;
+    private LinkRenderer $linkRenderer;
     private FileLoader $fileLoader;
 
     private bool $testIsImage = true;
     private ?string $fallbackImage = null;
 
-    public function __construct(TcpdfProxy $pdf, ParsingCss $parsingCss, Layout $layout, FileLoader $fileLoader)
-    {
+    public function __construct(
+        TcpdfProxy $pdf,
+        ParsingCss $parsingCss,
+        Layout $layout,
+        LinkRenderer $linkRenderer,
+        FileLoader $fileLoader
+    ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->layout = $layout;
+        $this->linkRenderer = $linkRenderer;
         $this->fileLoader = $fileLoader;
     }
 
@@ -261,7 +268,7 @@ class ImageRenderer
             return;
         }
 
-        $this->pdf->Image($file, $posX, $posY, $width, $height, '', $this->layout->link);
+        $this->pdf->Image($file, $posX, $posY, $width, $height, '', $this->linkRenderer->getCurrent());
     }
 
     private function moveAfterImage(float $posX, float $posY, float $width, float $height, float $lineY): void

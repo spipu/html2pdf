@@ -25,6 +25,7 @@ class TextRenderer
     private ParsingCss $parsingCss;
     private Layout $layout;
     private PageRenderer $pageRenderer;
+    private LinkRenderer $linkRenderer;
     private string $encoding;
     private int $sentenceMaxLines = 1000;
 
@@ -33,12 +34,14 @@ class TextRenderer
         ParsingCss $parsingCss,
         Layout $layout,
         PageRenderer $pageRenderer,
+        LinkRenderer $linkRenderer,
         string $encoding
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->layout = $layout;
         $this->pageRenderer = $pageRenderer;
+        $this->linkRenderer = $linkRenderer;
         $this->encoding = $encoding;
     }
 
@@ -239,7 +242,7 @@ class TextRenderer
             0,
             ($this->isBullet() ? 'R' : 'L'),
             $this->hasBackground(),
-            $this->layout->link
+            $this->linkRenderer->getCurrent()
         );
         $this->pdf->SetXY($this->pdf->GetX(), $posY);
     }

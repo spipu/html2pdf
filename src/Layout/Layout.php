@@ -31,7 +31,6 @@ class Layout
     public bool $isAfterFloat = false;       // we are just after a float
     public ?array $paragraphMargins = null;  // left and right margins of the current paragraph
 
-    public string|int $link = ''; // url of the current link, or id of its TCPDF link for an internal anchor
     public ?string $previousClosedTag = null; // name of the previous tag, if it was a closing one
 
     public float $maxX = 0;     // maximum X of the current zone

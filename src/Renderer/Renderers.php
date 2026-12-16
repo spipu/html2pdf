@@ -50,11 +50,11 @@ class Renderers
         string $encoding
     ) {
         $this->page = new PageRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $fileLoader);
-        $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $encoding);
+        $this->link = new LinkRenderer($pdf, $parsingCss);
+        $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link, $encoding);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
-        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $fileLoader);
+        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $fileLoader);
         $this->index = new IndexRenderer($pdf, $layout);
-        $this->link = new LinkRenderer($pdf, $parsingCss, $layout);
         $this->form = new FormRenderer($pdf, $parsingHtml, $layout);
         $this->rectangle = new RectangleRenderer($pdf, $layout, $fileLoader);
         $this->block = new BlockRenderer($pdf, $parsingCss, $parsingHtml, $layout, $this->rectangle);
