@@ -24,10 +24,10 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class RectangleRenderer
 {
-    private TcpdfProxy $pdf;
-    private Layout $layout;
-    private FileLoader $fileLoader;
-    private bool $testIsImage = true;
+    protected TcpdfProxy $pdf;
+    protected Layout $layout;
+    protected FileLoader $fileLoader;
+    protected bool $testIsImage = true;
 
     public function __construct(TcpdfProxy $pdf, Layout $layout, FileLoader $fileLoader)
     {
