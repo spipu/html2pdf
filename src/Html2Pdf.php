@@ -547,9 +547,9 @@ class Html2Pdf
 
         // if $curr => adapt the current position of the parsing
         if ($curr !== null && $sub->parsingHtml->code[$this->parsingHtml->position]->isText()) {
-            $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('txt');
+            $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('#txt');
             $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
-            $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('txt', substr($txt, $curr + 1));
+            $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr + 1));
         } else {
             $sub->parsingHtml->position++;
         }
@@ -795,7 +795,7 @@ class Html2Pdf
         if ($action->isText()) {
             $this->layout->previousClosedTag = null;
 
-            return $this->renderers->getText()->write($action->getParam('txt'));
+            return $this->renderers->getText()->write($action->getParam('#txt'));
         }
 
         $res = $this->tagProcessor->execute($action);

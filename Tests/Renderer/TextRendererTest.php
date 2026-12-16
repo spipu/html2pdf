@@ -33,7 +33,7 @@ class TextRendererTest extends AbstractTest
         $nbPages = [];
         for ($nbLines = 50; $nbLines < 80; $nbLines++) {
             $text = str_repeat($word.' ', $nbLines).'end of the text';
-            $size = $layout->measure([new Node(Node::TEXT, ['txt' => $text], false)]);
+            $size = $layout->measure([new Node(Node::TEXT, ['#txt' => $text], false)]);
 
             $nbPages[] = $size->nbPages;
             $this->assertGreaterThan(180., $size->width, $nbLines.' lines');

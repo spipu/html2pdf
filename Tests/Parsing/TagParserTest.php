@@ -116,7 +116,7 @@ class TagParserTest extends TagParserTestCase
         $this->assertSame('my_tag', $result->getName());
         $this->assertSame(false, $result->isAutoClose());
         $this->assertSame(false, $result->isClose());
-        $this->assertSame(['style' => [], 'num' => 0], $result->getParams());
+        $this->assertSame(['style' => [], '#num' => 0], $result->getParams());
         $this->assertSame('default', $result->getParam('attr', 'default'));
 
         $result = $this->parser->analyzeTag('</my_tag>');
@@ -196,28 +196,28 @@ class TagParserTest extends TagParserTestCase
     public function testLevels(): void
     {
         $result = $this->parser->analyzeTag('<basic_tag>');
-        $this->assertSame(0, $result->getParam('num'));
+        $this->assertSame(0, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('<table>');
-        $this->assertSame(1, $result->getParam('num'));
+        $this->assertSame(1, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('<ol>');
-        $this->assertSame(2, $result->getParam('num'));
+        $this->assertSame(2, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('<ul>');
-        $this->assertSame(3, $result->getParam('num'));
+        $this->assertSame(3, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('</ul>');
         $this->assertSame('ul', $result->getName());
-        $this->assertSame(3, $result->getParam('num'));
+        $this->assertSame(3, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('</ol>');
-        $this->assertSame(2, $result->getParam('num'));
+        $this->assertSame(2, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('</table>');
-        $this->assertSame(1, $result->getParam('num'));
+        $this->assertSame(1, $result->getParam('#num'));
 
         $result = $this->parser->analyzeTag('<basic_tag>');
-        $this->assertSame(0, $result->getParam('num'));
+        $this->assertSame(0, $result->getParam('#num'));
     }
 }

@@ -94,7 +94,7 @@ class ImageRenderer
 
         $posX = $this->pdf->GetX();
         $posY = $this->pdf->GetY();
-        if (isset($properties['sub_li'])) {
+        if (isset($properties['#sub_li'])) {
             // put the small bullets at the bottom of the text
             $posY += max(0., 0.80 * $this->parsingCss->value['font-size'] - $height);
         }

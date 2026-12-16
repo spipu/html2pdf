@@ -169,9 +169,7 @@ class TagParser
         }
 
         // get the level of the table containing the element
-        if (!isset($param['num'])) {
-            $param['num'] = end($this->level);
-        }
+        $param['#num'] = end($this->level);
 
         // for closures table: remove a level
         if (in_array($name, ['ul', 'ol', 'table']) && $close) {

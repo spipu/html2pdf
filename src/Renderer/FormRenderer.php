@@ -128,7 +128,7 @@ class FormRenderer
             return '';
         }
 
-        return $codes[0]->getParam('txt', '');
+        return $codes[0]->getParam('#txt', '');
     }
 
     /**

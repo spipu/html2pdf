@@ -81,7 +81,7 @@ class ListRenderer
         }
 
         if (!isset($properties['style']['width'])) {
-            $properties['allwidth'] = true;
+            $properties['#allwidth'] = true;
         }
         $properties['cellspacing'] = 0.;
 
@@ -205,7 +205,7 @@ class ListRenderer
                 'tag'        => 'img',
                 'small'      => false,
                 'style'      => [],
-                'properties' => ['src' => $level['image'], 'sub_li' => true],
+                'properties' => ['src' => $level['image'], '#sub_li' => true],
             ];
         }
 
@@ -216,7 +216,7 @@ class ListRenderer
                 'small'      => true,
                 // the case of the letter gives the symbol: it must not be changed by the css rules of the document
                 'style'      => ['text-transform' => 'lowercase', 'font-family' => 'zapfdingbats'],
-                'properties' => ['txt' => chr($symbols[$level['style']])],
+                'properties' => ['#txt' => chr($symbols[$level['style']])],
             ];
         }
 
@@ -224,7 +224,7 @@ class ListRenderer
             'tag'        => Node::TEXT,
             'small'      => ($level['style'] === 'none'),
             'style'      => ['font-family' => 'helvetica'],
-            'properties' => ['txt' => $this->getNumber($level['style'], $level['index'])],
+            'properties' => ['#txt' => $this->getNumber($level['style'], $level['index'])],
         ];
     }
 

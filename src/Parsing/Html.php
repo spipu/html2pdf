@@ -112,23 +112,23 @@ class Html
             // if the tag before the text is a tag to clean => ltrim on the text
             if ($k>0) {
                 if (in_array($actions[$k - 1]->getName(), $tagsToClean)) {
-                    $actions[$k]->setParam('txt', ltrim($actions[$k]->getParam('txt')));
+                    $actions[$k]->setParam('#txt', ltrim($actions[$k]->getParam('#txt')));
                 }
             }
 
             if ($k < $nb - 1) {
                 // if the tag after the text is a tag to clean => rtrim on the text
                 if (in_array($actions[$k + 1]->getName(), $tagsToClean)) {
-                    $actions[$k]->setParam('txt', rtrim($actions[$k]->getParam('txt')));
+                    $actions[$k]->setParam('#txt', rtrim($actions[$k]->getParam('#txt')));
                 }
 
                 // if the tag after the text is a tag with space to move => move the space to the next text
                 if (in_array($actions[$k + 1]->getName(), $tagsToSpace)) {
-                    if (substr($actions[$k]->getParam('txt'), -1) === ' ') {
-                        $actions[$k]->setParam('txt', rtrim($actions[$k]->getParam('txt')));
+                    if (substr($actions[$k]->getParam('#txt'), -1) === ' ') {
+                        $actions[$k]->setParam('#txt', rtrim($actions[$k]->getParam('#txt')));
                         for ($subK = $k+2; $subK < $nb; $subK++) {
                             if ($actions[$subK]->isText()) {
-                                $actions[$subK]->setParam('txt', ' '.ltrim($actions[$subK]->getParam('txt')));
+                                $actions[$subK]->setParam('#txt', ' '.ltrim($actions[$subK]->getParam('#txt')));
                                 break;
                             }
                         }
@@ -137,7 +137,7 @@ class Html
             }
 
             // if the text is empty => remove the action
-            if (!strlen($actions[$k]->getParam('txt'))) {
+            if (!strlen($actions[$k]->getParam('#txt'))) {
                 unset($actions[$k]);
             }
         }
@@ -270,12 +270,12 @@ class Html
     protected function getTextAction(Token $token): array
     {
         // action to use for each line of the content of a <pre> Tag
-        $tagPreBr = new Node('br', ['style' => [], 'num' => 0], false);
+        $tagPreBr = new Node('br', ['style' => [], '#num' => 0], false);
 
         $actions = [];
 
         if (!$this->tagPreIn) {
-            $actions[] = new Node(Node::TEXT, ['txt' => $this->textParser->prepareTxt($token->getData())], false);
+            $actions[] = new Node(Node::TEXT, ['#txt' => $this->textParser->prepareTxt($token->getData())], false);
         } else {
             // prepare the text
             $data = str_replace("\r", '', $token->getData());
@@ -289,7 +289,7 @@ class Html
                     $actions[] = clone $tagPreBr;
                 }
 
-                $actions[] = new Node(Node::TEXT, ['txt' => $this->textParser->prepareTxt($txt, false)], false);
+                $actions[] = new Node(Node::TEXT, ['#txt' => $this->textParser->prepareTxt($txt, false)], false);
             }
         }
         return $actions;

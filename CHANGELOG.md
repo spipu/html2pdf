@@ -47,6 +47,7 @@ All notable changes to this project will be documented in this file.
   * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`
   * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
   * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
+  * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
   * a relative file name given to the `output` method is saved in the current folder, instead of raising an error
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
@@ -72,6 +73,7 @@ All notable changes to this project will be documented in this file.
   * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
   * an unknown `$encoding` now throws an `Html2PdfException`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
+  * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13

@@ -595,7 +595,7 @@ class Css
 
         // merge with the css styles from tag
         $styles = array_merge($styles, $param['style']);
-        if (isset($param['allwidth']) && !isset($styles['width'])) {
+        if (isset($param['#allwidth']) && !isset($styles['width'])) {
             $styles['width'] = '100%';
         }
 

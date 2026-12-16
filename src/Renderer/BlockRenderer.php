@@ -68,9 +68,9 @@ class BlockRenderer
         $this->parsingCss->fontSet();
 
         // corrections calculated by openFieldset
-        $this->parsingCss->value['margin']['t'] += $properties['moveTop'] ?? 0;
-        $this->parsingCss->value['margin']['l'] += $properties['moveLeft'] ?? 0;
-        $this->parsingCss->value['margin']['b'] += $properties['moveDown'] ?? 0;
+        $this->parsingCss->value['margin']['t'] += $properties['#moveTop'] ?? 0;
+        $this->parsingCss->value['margin']['l'] += $properties['#moveLeft'] ?? 0;
+        $this->parsingCss->value['margin']['b'] += $properties['#moveDown'] ?? 0;
 
         $contentWidth = 0.;
         $contentHeight = 0.;
@@ -154,12 +154,12 @@ class BlockRenderer
             $value = $this->parsingCss->value;
             $move = $value['padding']['t'] + $value['border']['t']['width'] + 0.03;
 
-            $properties['moveTop'] = $height / 2;
+            $properties['#moveTop'] = $height / 2;
 
             $legend = $this->parsingHtml->code[$position];
-            $legend->setParam('moveTop', - ($height / 2 + $move));
-            $legend->setParam('moveLeft', 2 - $value['border']['l']['width'] - $value['padding']['l']);
-            $legend->setParam('moveDown', $move);
+            $legend->setParam('#moveTop', - ($height / 2 + $move));
+            $legend->setParam('#moveLeft', 2 - $value['border']['l']['width'] - $value['padding']['l']);
+            $legend->setParam('#moveDown', $move);
         }
 
         $this->parsingCss->load();

@@ -20,7 +20,8 @@ namespace Spipu\Html2Pdf\Parsing;
 class Node
 {
     /**
-     * Name of the texts. The names that start with # are internal: they can not be used as a tag in the HTML
+     * Name of the texts. The names that start with # are internal: they can not be used in the HTML,
+     * as a tag (#text, #thead...) or as an attribute (#txt, #num...)
      */
     public const string TEXT = '#text';
 

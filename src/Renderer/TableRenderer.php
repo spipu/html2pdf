@@ -128,7 +128,7 @@ class TableRenderer
             return true;
         }
 
-        $this->startTableDrawing($this->tables[$properties['num']]);
+        $this->startTableDrawing($this->tables[$properties['#num']]);
 
         return true;
     }
@@ -141,7 +141,7 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $this->stopTableMeasure($table);
         }
@@ -166,7 +166,7 @@ class TableRenderer
 
         $this->openStyle($group, $properties);
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $table[$group]['tr'][0] = $table['tr_curr'];
             $table[$group]['code'] = $this->getGroupCodes($group);
@@ -192,7 +192,7 @@ class TableRenderer
         $this->closeStyle();
 
         if ($this->layout->isTableMeasure) {
-            $table = &$this->tables[$properties['num']];
+            $table = &$this->tables[$properties['#num']];
             $table[$group]['tr'] = range($table[$group]['tr'][0], $table['tr_curr'] - 1);
         }
 
@@ -228,7 +228,7 @@ class TableRenderer
     {
         $span = max(1, (int) ($properties['span'] ?? 1));
         for ($index = 0; $index < $span; $index++) {
-            $this->tables[$properties['num']]['cols'][] = $properties;
+            $this->tables[$properties['#num']]['cols'][] = $properties;
         }
     }
 
@@ -245,7 +245,7 @@ class TableRenderer
 
         $this->openStyle($tagName, $properties);
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         $table['tr_curr']++;
         $table['td_curr'] = 0;
 
@@ -288,7 +288,7 @@ class TableRenderer
 
         $this->closeStyle();
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $table['corr_y']++;
             return true;
@@ -321,7 +321,7 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         $properties['cellpadding'] = $table['cellpadding'].'mm';
         $properties['cellspacing'] = $table['cellspacing'].'mm';
 
@@ -372,7 +372,7 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['num']];
+        $table = &$this->tables[$properties['#num']];
         $cell = &$table['cases'][$table['tr_curr'] - 1][$table['td_curr'] - 1];
 
         if ($this->layout->isTableMeasure) {
@@ -437,7 +437,7 @@ class TableRenderer
             $margins[$side] = $value['padding'][$side] + $value['border'][$side]['width'] + $cellSpacing * 0.5;
         }
 
-        $this->tables[$properties['num']] = [
+        $this->tables[$properties['#num']] = [
             'border'      => (isset($properties['border']) ? $this->parsingCss->readBorder($properties['border']) : null),
             'cellpadding' => $this->cssConverter->convertToMM($properties['cellpadding'] ?? '1px'),
             'cellspacing' => $cellSpacing,
@@ -877,7 +877,7 @@ class TableRenderer
     private function addDebugStep(array $properties, bool $level): void
     {
         if ($this->debug !== null) {
-            $this->debug->addStep('Table '.$properties['num'], $level);
+            $this->debug->addStep('Table '.$properties['#num'], $level);
         }
     }
 }
