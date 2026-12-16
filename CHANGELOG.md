@@ -53,9 +53,11 @@ All notable changes to this project will be documented in this file.
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * a block (`div`, `blockquote`, `fieldset`, `pre`...) in a cell or in a block with `text-align: right` or `center` stays in its parent, instead of being moved out of it
 
 ### Breaking changes
 
+  * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
   * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)

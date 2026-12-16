@@ -364,6 +364,7 @@ class PageRenderer
         $this->layout->newPageIfNeeded($height);
         $this->openStyle('end_last_page', $properties);
         $this->pdf->SetY($this->pdf->getH() - $this->pdf->getbMargin() - $height);
+        $this->layout->maxH = 0.;
 
         return true;
     }

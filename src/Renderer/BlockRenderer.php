@@ -108,7 +108,7 @@ class BlockRenderer
             }
         }
 
-        $this->moveToBlock($properties, $width, $height);
+        $this->moveToBlock($properties, $tagName, $width, $height);
         $this->startRotation($width, $height);
         $this->drawBackground();
 
@@ -273,9 +273,20 @@ class BlockRenderer
     /**
      * Move to the position of the block, on a new line or on a new page if it does not fit
      */
-    private function moveToBlock(array $properties, ?float $width, ?float $height): void
+    private function moveToBlock(array $properties, string $tagName, ?float $width, ?float $height): void
     {
-        // calculated before the page break
+        if ($this->parsingCss->value['page-break-before'] === 'always') {
+            $this->layout->newPage();
+        }
+
+        $startsLine = $this->startsLine($tagName);
+        if ($startsLine) {
+            if ($this->layout->maxH) {
+                $this->layout->finishLine();
+            }
+            $this->moveToLineStart();
+        }
+
         $endX = round($this->pdf->GetX() + $width, 6);
         $endY = round($this->pdf->GetY() + $height, 6);
         $width = round((float) $width, 6);
@@ -285,10 +296,6 @@ class BlockRenderer
         $maxHeight = round($this->pdf->getH() - $this->pdf->gettMargin() - $this->pdf->getbMargin(), 6);
         $maxX = round($this->pdf->getW() - $this->pdf->getrMargin(), 6);
         $maxY = round($this->pdf->getH() - $this->pdf->getbMargin(), 6);
-
-        if ($this->parsingCss->value['page-break-before'] === 'always') {
-            $this->layout->newPage();
-        }
 
         $isInFlow = !$this->parsingCss->value['position'];
         if ($isInFlow) {
@@ -302,6 +309,10 @@ class BlockRenderer
             }
         }
 
+        if ($startsLine) {
+            $this->moveToLineStart();
+        }
+
         $this->layout->centerElement($width);
         $this->parsingCss->setPosition();
 
@@ -309,6 +320,27 @@ class BlockRenderer
             $this->layout->saveMax();
             $this->layout->resetMax();
         }
+    }
+
+    /**
+     * A block starts a new line, except if it is displayed inline or if it has an absolute position.
+     * A legend after a text stays on the first line: it is displayed on the top border of its fieldset
+     */
+    private function startsLine(string $tagName): bool
+    {
+        if (($this->parsingCss->value['display'] === 'inline') || ($this->parsingCss->value['position'] === 'absolute')) {
+            return false;
+        }
+
+        return ($tagName !== 'legend') || !$this->layout->maxH;
+    }
+
+    /**
+     * The start of a line depends on the text-align of the parent: it is for its texts, not for its blocks
+     */
+    private function moveToLineStart(): void
+    {
+        $this->pdf->SetX($this->layout->getLineMargins($this->pdf->GetY())[0]);
     }
 
     /**
