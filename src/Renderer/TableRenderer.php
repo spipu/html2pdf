@@ -736,8 +736,8 @@ class TableRenderer
     {
         $legacy = [];
 
-        $background = $this->parsingCss->getLastValue('background');
-        if ($background && ($background['color'] || $background['image'])) {
+        $background = $this->parsingCss->getLastBackground();
+        if (($background !== null) && ($background['color'] || $background['image'])) {
             $legacy['background'] = $background;
         }
 

@@ -1309,14 +1309,19 @@ class Css
         return null;
     }
 
-    public function getLastValue(string $key): mixed
+    /**
+     * Get the background of the parent, null if there is no parent
+     *
+     * @return array{color: array|null, image: string|null, position: array|null, repeat: bool[]|null}|null
+     */
+    public function getLastBackground(): ?array
     {
-        $nb = count($this->table);
-        if ($nb>0) {
-            return $this->table[$nb-1][$key];
-        } else {
+        $level = array_key_last($this->table);
+        if ($level === null) {
             return null;
         }
+
+        return $this->table[$level]['background'];
     }
 
     protected function getLastAbsoluteX(): float

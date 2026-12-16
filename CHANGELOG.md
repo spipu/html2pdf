@@ -64,6 +64,7 @@ All notable changes to this project will be documented in this file.
   * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
   * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
+  * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13

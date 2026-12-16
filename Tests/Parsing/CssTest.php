@@ -52,6 +52,40 @@ class CssTest extends AbstractTest
         return [['top'], ['right'], ['bottom'], ['left']];
     }
 
+    public function testLastBackground(): void
+    {
+        $object = $this->getObject();
+        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
+        $this->assertNull($css->getLastBackground());
+
+        $css->value['background']['color'] = [255., 0., 0.];
+        $css->save();
+        $css->value['background']['color'] = [0., 0., 255.];
+
+        $this->assertSame(['color' => [255., 0., 0.], 'image' => null, 'position' => null, 'repeat' => null], $css->getLastBackground());
+    }
+
+    /**
+     * The cells have the background of their row, except if they have their own one
+     */
+    #[DataProvider('rowBackgroundProvider')]
+    public function testRowBackground(string $cellStyle, string $expected): void
+    {
+        $result = $this->getPdf('<table><tr style="background: #FF0000"><td style="'.$cellStyle.'">a</td></tr></table>');
+
+        // the fill color used just before the clipping path and the rectangle of the cell
+        $this->assertSame(1, preg_match_all('/([0-9. ]+) rg\nq [^\n]+\n[^\n]+ re f/', $result, $match));
+        $this->assertSame($expected, $match[1][0]);
+    }
+
+    public static function rowBackgroundProvider(): array
+    {
+        return [
+            'row'  => ['', '1.000000 0.000000 0.000000'],
+            'cell' => ['background: #0000FF', '0.000000 0.000000 1.000000'],
+        ];
+    }
+
     #[DataProvider('invalidNumberProvider')]
     public function testInvalidNumber(string $html): void
     {
