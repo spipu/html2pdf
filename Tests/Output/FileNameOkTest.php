@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Output;
 
 use Spipu\Html2Pdf\Exception\Html2PdfException;
@@ -42,6 +44,29 @@ class FileNameOkTest extends AbstractTest
         $result = $object->output('test.bad', 'S');
 
         $this->assertStringContainsString('PhpUnit Test', $result);
+    }
+
+    /**
+     * test: a relative name is saved in the current folder
+     */
+    public function testRelativeName(): void
+    {
+        $currentFolder = (string) getcwd();
+        $folder = sys_get_temp_dir().'/html2pdf_test_'.bin2hex(random_bytes(4));
+        mkdir($folder);
+        chdir($folder);
+
+        try {
+            $object = $this->getObject();
+            $object->writeHTML('Hello World');
+            $object->output('test.pdf', 'F');
+
+            $this->assertFileExists($folder.'/test.pdf');
+        } finally {
+            chdir($currentFolder);
+            array_map('unlink', (array) glob($folder.'/*.pdf'));
+            rmdir($folder);
+        }
     }
 
     /**

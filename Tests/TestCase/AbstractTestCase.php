@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use DateTimeImmutable;
@@ -11,9 +13,9 @@ abstract class AbstractTestCase extends TestCase
     /**
      * Fixed generation date and time of the documents built by the tests: the same PDF at each run
      */
-    public const GENERATION_DATE_TIME = '2027-07-14 12:45:30';
+    public const string GENERATION_DATE_TIME = '2027-07-14 12:45:30';
 
-    protected ?Html2Pdf $html2pdf = null;
+    protected Html2Pdf $html2pdf;
 
     /**
      * Executed before each test
@@ -31,6 +33,6 @@ abstract class AbstractTestCase extends TestCase
     protected function tearDown(): void
     {
         $this->html2pdf->clean();
-        $this->html2pdf = null;
+        unset($this->html2pdf);
     }
 }

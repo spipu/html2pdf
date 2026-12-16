@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
@@ -27,6 +30,11 @@ class SvgRenderer
     private RectangleRenderer $rectangleRenderer;
     private ?DebugInterface $debug = null;
 
+    /**
+     * Position and size of the current draw tag, in mm, null outside of a draw tag
+     *
+     * @var array{x: float, y: float, w: float, h: float}|null
+     */
     private ?array $properties = null;
 
     public function __construct(
@@ -142,6 +150,8 @@ class SvgRenderer
     }
 
     /**
+     * @param array{x: float, y: float, w: float, h: float} $properties
+     *
      * @throws HtmlParsingException
      */
     public function startDrawing(array $properties): void
@@ -155,7 +165,7 @@ class SvgRenderer
         $this->properties = $properties;
 
         // init the translate matrix : (0,0) => (x, y)
-        $this->pdf->doTransform(array(1,0,0,1,$this->getProperty('x'),$this->getProperty('y')));
+        $this->pdf->doTransform([1,0,0,1,$this->getProperty('x'),$this->getProperty('y')]);
         $this->pdf->setAlpha(1.);
     }
 
@@ -182,11 +192,17 @@ class SvgRenderer
         return is_array($this->properties);
     }
 
-    public function getProperty(string $key): mixed
+    /**
+     * $key x, y, w or h
+     */
+    public function getProperty(string $key): float
     {
         return $this->properties[$key];
     }
 
+    /**
+     * @return float[]|null matrix of the transformation, null if there is none
+     */
     public function prepareTransform(string $transform): ?array
     {
         if (!$transform) {
@@ -198,7 +214,7 @@ class SvgRenderer
             return null;
         }
 
-        $actions = array();
+        $actions = [];
 
         $amountMatches = count($match[0]);
         for ($k=0; $k < $amountMatches; $k++) {
@@ -233,7 +249,7 @@ class SvgRenderer
                     $values[0] = floatval($values[0]);
                     $values[1] = floatval($values[1]);
 
-                    $actions[] = array($values[0],0.,0.,$values[1],0.,0.);
+                    $actions[] = [$values[0],0.,0.,$values[1],0.,0.];
                     break;
 
                 case 'translate':
@@ -248,7 +264,7 @@ class SvgRenderer
                     $values[0] = $this->cssConverter->convertToMM($values[0], $this->getProperty('w'));
                     $values[1] = $this->cssConverter->convertToMM($values[1], $this->getProperty('h'));
 
-                    $actions[] = array(1.,0.,0.,1.,$values[0],$values[1]);
+                    $actions[] = [1.,0.,0.,1.,$values[0],$values[1]];
                     break;
 
                 case 'rotate':
@@ -262,18 +278,18 @@ class SvgRenderer
                         $values[2] = 0.;
                     }
 
-                    $values[0] = $values[0]*M_PI/180.;
+                    $values[0] = floatval($values[0])*M_PI/180.;
                     $values[1] = $this->cssConverter->convertToMM($values[1], $this->getProperty('w'));
                     $values[2] = $this->cssConverter->convertToMM($values[2], $this->getProperty('h'));
 
                     if ($values[1] || $values[2]) {
-                        $actions[] = array(1.,0.,0.,1.,-$values[1],-$values[2]);
+                        $actions[] = [1.,0.,0.,1.,-$values[1],-$values[2]];
                     }
 
-                    $actions[] = array(cos($values[0]),sin($values[0]),-sin($values[0]),cos($values[0]),0.,0.);
+                    $actions[] = [cos($values[0]),sin($values[0]),-sin($values[0]),cos($values[0]),0.,0.];
 
                     if ($values[1] || $values[2]) {
-                        $actions[] = array(1.,0.,0.,1.,$values[1],$values[2]);
+                        $actions[] = [1.,0.,0.,1.,$values[1],$values[2]];
                     }
                     break;
 
@@ -282,9 +298,9 @@ class SvgRenderer
                         $values[0] = 0.;
                     }
 
-                    $values[0] = $values[0]*M_PI/180.;
+                    $values[0] = floatval($values[0])*M_PI/180.;
 
-                    $actions[] = array(1.,0.,tan($values[0]),1.,0.,0.);
+                    $actions[] = [1.,0.,tan($values[0]),1.,0.,0.];
                     break;
 
                 case 'skewy':
@@ -292,9 +308,9 @@ class SvgRenderer
                         $values[0] = 0.;
                     }
 
-                    $values[0] = $values[0]*M_PI/180.;
+                    $values[0] = floatval($values[0])*M_PI/180.;
 
-                    $actions[] = array(1.,tan($values[0]),0.,1.,0.,0.);
+                    $actions[] = [1.,tan($values[0]),0.,1.,0.,0.];
                     break;
 
                 case 'matrix':
@@ -343,14 +359,14 @@ class SvgRenderer
 
         // foreach matrix => multiply to the last matrix
         foreach ($actions as $n) {
-            $m = array(
+            $m = [
                 $m[0]*$n[0]+$m[2]*$n[1],
                 $m[1]*$n[0]+$m[3]*$n[1],
                 $m[0]*$n[2]+$m[2]*$n[3],
                 $m[1]*$n[2]+$m[3]*$n[3],
                 $m[0]*$n[4]+$m[2]*$n[5]+$m[4],
                 $m[1]*$n[4]+$m[3]*$n[5]+$m[5]
-            );
+            ];
         }
 
         return $m;

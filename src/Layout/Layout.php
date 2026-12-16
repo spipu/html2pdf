@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Layout;
 
 use Closure;
@@ -29,26 +32,37 @@ class Layout
     public bool $isInOverflow = false;
     public bool $isInFooter = false;
     public bool $isAfterFloat = false;       // we are just after a float
-    public ?array $paragraphMargins = null;  // left and right margins of the current paragraph
+    /**
+     * Left and right margins of the current paragraph
+     *
+     * @var array{0: float, 1: float}|null
+     */
+    public ?array $paragraphMargins = null;
 
     public ?string $previousClosedTag = null; // name of the previous tag, if it was a closing one
 
-    public float $maxX = 0;     // maximum X of the current zone
-    public float $maxY = 0;     // maximum Y of the current zone
-    public int $maxE = 0;       // number of elements in the current zone
-    public float $maxH = 0;     // maximum height of the line in the current zone
-    public float $currentH = 0; // height of the current line
+    public float $maxX = 0.;     // maximum X of the current zone
+    public float $maxY = 0.;     // maximum Y of the current zone
+    public int $maxE = 0;        // number of elements in the current zone
+    public float $maxH = 0.;     // maximum height of the line in the current zone
+    public float $currentH = 0.; // height of the current line
 
     public float $defaultLeft = 0.;
     public float $defaultTop = 0.;
     public float $defaultRight = 0.;
     public float $defaultBottom = 0.;
 
-    public ?float $marginLeft = 0; // margins of the current page
-    public ?float $marginTop = 0;
-    public ?float $marginRight = 0;
-    public ?float $marginBottom = 0;
-    public array $pageMargins = []; // margins of the current page, for each Y, changed by the floats
+    public float $marginLeft = 0.; // margins of the current page
+    public float $marginTop = 0.;
+    public float $marginRight = 0.;
+    public float $marginBottom = 0.;
+
+    /**
+     * Min and max X of the current page, changed by the floats, for each Y (see getMarginKey)
+     *
+     * @var array<int, array{0: float, 1: float}>
+     */
+    public array $pageMargins = [];
 
     private array $savedMax = [];
     private array $savedMargins = [];
@@ -133,9 +147,9 @@ class Layout
 
     public function resetMax(): void
     {
-        $this->maxX = 0;
-        $this->maxY = 0;
-        $this->maxH = 0;
+        $this->maxX = 0.;
+        $this->maxY = 0.;
+        $this->maxH = 0.;
         $this->maxE = 0;
     }
 
@@ -192,7 +206,7 @@ class Layout
 
         $height = max($this->maxH, $this->parsingCss->getLineHeight());
 
-        if ($this->maxH == 0) {
+        if ($this->maxH === 0.) {
             $this->maxY = max($this->maxY, $this->pdf->GetY() + $height);
         }
 
@@ -230,32 +244,40 @@ class Layout
      */
     public function setPageMargins(array $background): void
     {
-        $this->marginLeft   = $this->defaultLeft   + (isset($background['left'])   ? $background['left']   : 0);
-        $this->marginRight  = $this->defaultRight  + (isset($background['right'])  ? $background['right']  : 0);
-        $this->marginTop    = $this->defaultTop    + (isset($background['top'])    ? $background['top']    : 0);
-        $this->marginBottom = $this->defaultBottom + (isset($background['bottom']) ? $background['bottom'] : 0);
+        $this->marginLeft   = $this->defaultLeft   + ($background['left'] ?? 0.);
+        $this->marginRight  = $this->defaultRight  + ($background['right'] ?? 0.);
+        $this->marginTop    = $this->defaultTop    + ($background['top'] ?? 0.);
+        $this->marginBottom = $this->defaultBottom + ($background['bottom'] ?? 0.);
 
         $this->pdf->SetMargins($this->marginLeft, $this->marginTop, $this->marginRight);
         $this->pdf->SetAutoPageBreak(false, $this->marginBottom);
 
         // set the float Margins
-        $this->pageMargins = array();
+        $this->pageMargins = [];
         if ($this->paragraphMargins !== null) {
-            $this->pageMargins[floor($this->marginTop*100)] = array($this->paragraphMargins[0], $this->pdf->getW()-$this->paragraphMargins[1]);
+            $this->pageMargins[$this->getMarginKey($this->marginTop)] = [$this->paragraphMargins[0], $this->pdf->getW()-$this->paragraphMargins[1]];
         } else {
-            $this->pageMargins[floor($this->marginTop*100)] = array($this->marginLeft, $this->pdf->getW()-$this->marginRight);
+            $this->pageMargins[$this->getMarginKey($this->marginTop)] = [$this->marginLeft, $this->pdf->getW()-$this->marginRight];
         }
+    }
+
+    /**
+     * Key of $pageMargins for a position Y: a precision of 0.01 mm
+     */
+    public function getMarginKey(float $posY): int
+    {
+        return (int) floor($posY * 100);
     }
 
     /**
      * get the Min and Max X, for Y (use the float margins)
      *
-     * @return array(float, float)
+     * @return array{0: float, 1: float}
      */
-    public function getLineMargins(?float $y): array
+    public function getLineMargins(float $y): array
     {
-        $y = floor($y*100);
-        $x = array($this->pdf->getlMargin(), $this->pdf->getW()-$this->pdf->getrMargin());
+        $y = $this->getMarginKey($y);
+        $x = [$this->pdf->getlMargin(), $this->pdf->getW()-$this->pdf->getrMargin()];
 
         foreach ($this->pageMargins as $mY => $mX) {
             if ($mY<=$y) {
@@ -285,8 +307,8 @@ class Layout
             $oldTop[1] = $xLeft;
         }
 
-        $yTop = floor($yTop*100);
-        $yBottom = floor($yBottom*100);
+        $yTop = $this->getMarginKey($yTop);
+        $yBottom = $this->getMarginKey($yBottom);
 
         // erase all the float margins that are smaller than the new one
         foreach ($this->pageMargins as $mY => $mX) {
@@ -322,18 +344,18 @@ class Layout
      */
     public function saveMargins(float $ml, float $mt, float $mr): void
     {
-        $this->savedMargins[] = array(
+        $this->savedMargins[] = [
             'l' => $this->pdf->getlMargin(),
             't' => $this->pdf->gettMargin(),
             'r' => $this->pdf->getrMargin(),
             'page' => $this->pageMargins
-        );
+        ];
 
         $this->pdf->SetMargins($ml, $mt, $mr);
 
         // prepare for float margins
-        $this->pageMargins = array();
-        $this->pageMargins[floor($mt*100)] = array($ml, $this->pdf->getW()-$mr);
+        $this->pageMargins = [];
+        $this->pageMargins[$this->getMarginKey($mt)] = [$ml, $this->pdf->getW()-$mr];
     }
 
     /**
@@ -349,9 +371,9 @@ class Layout
             $mP = $old['page'];
         } else {
             $ml = $this->marginLeft;
-            $mt = 0;
+            $mt = 0.;
             $mr = $this->marginRight;
-            $mP = array($mt => array($ml, $this->pdf->getW()-$mr));
+            $mP = [$this->getMarginKey($mt) => [$ml, $this->pdf->getW()-$mr]];
         }
 
         $this->pdf->SetMargins($ml, $mt, $mr);
@@ -363,7 +385,7 @@ class Layout
      */
     public function saveMax(): void
     {
-        $this->savedMax[] = array($this->maxX, $this->maxY, $this->maxH, $this->maxE);
+        $this->savedMax[] = [$this->maxX, $this->maxY, $this->maxH, $this->maxE];
     }
 
     /**
@@ -379,9 +401,9 @@ class Layout
             $this->maxH = $old[2];
             $this->maxE = $old[3];
         } else {
-            $this->maxX = 0;
-            $this->maxY = 0;
-            $this->maxH = 0;
+            $this->maxX = 0.;
+            $this->maxY = 0.;
+            $this->maxH = 0.;
             $this->maxE = 0;
         }
     }
@@ -427,7 +449,7 @@ class Layout
             $this->startLine($curr);
         }
 
-        $this->maxH = 0;
+        $this->maxH = 0.;
         $this->maxE = 0;
     }
 }

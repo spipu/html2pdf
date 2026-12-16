@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\ContentSize;
@@ -18,6 +21,7 @@ use Spipu\Html2Pdf\Exception\TableException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -36,7 +40,13 @@ class TableRenderer
     private TableCellSizeCalculator $cellSizeCalculator;
     private ?DebugInterface $debug = null;
 
+    /**
+     * State of each table of the document, by number (see startTableMeasure)
+     *
+     * @var array<int|string, array<string, mixed>>
+     */
     private array $tables = [];
+
     private ?ContentSize $cellContentSize = null;
     private ?string $drawnGroup = null;
     private bool $testTdInOnePage = true;
@@ -90,7 +100,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $align = strtolower($properties['align'] ?? 'left');
         unset($properties['align']);
@@ -129,7 +139,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $table = &$this->tables[$properties['num']];
         if ($this->layout->isTableMeasure) {
@@ -216,7 +226,7 @@ class TableRenderer
 
     public function addColumn(array $properties): void
     {
-        $span = $properties['span'] ?? 1;
+        $span = max(1, (int) ($properties['span'] ?? 1));
         for ($index = 0; $index < $span; $index++) {
             $this->tables[$properties['num']]['cols'][] = $properties;
         }
@@ -231,7 +241,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $this->openStyle($tagName, $properties);
 
@@ -274,7 +284,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $this->closeStyle();
 
@@ -309,7 +319,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $table = &$this->tables[$properties['num']];
         $properties['cellpadding'] = $table['cellpadding'].'mm';
@@ -360,7 +370,7 @@ class TableRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $table = &$this->tables[$properties['num']];
         $cell = &$table['cases'][$table['tr_curr'] - 1][$table['td_curr'] - 1];
@@ -500,6 +510,8 @@ class TableRenderer
 
     /**
      * Height of the table on each page, null if there is no row on the page
+     *
+     * @return array<int, float|null>
      */
     private function getPageHeights(array $table): array
     {
@@ -517,7 +529,7 @@ class TableRenderer
                 continue;
             }
 
-            $fullHeight = 0;
+            $fullHeight = 0.;
             foreach ($cells as $cell) {
                 $fullHeight = max($fullHeight, $cell['h']);
             }
@@ -631,6 +643,8 @@ class TableRenderer
 
     /**
      * Get the codes of the current thead or tfoot. It is renamed, to be executed only by drawGroup
+     *
+     * @return Node[]
      */
     private function getGroupCodes(string $group): array
     {
@@ -841,7 +855,7 @@ class TableRenderer
         $margins = $this->getCellMargins($table);
         $this->parsingCss->value['width'] = $cell['w'] - $margins['l'] - $margins['r'];
 
-        $correction = 0;
+        $correction = 0.;
         switch ($this->parsingCss->value['vertical-align']) {
             case 'bottom':
                 $correction = $cell['h'] - $cell['real_h'];

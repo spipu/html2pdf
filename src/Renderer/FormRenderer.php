@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
@@ -25,7 +28,11 @@ class FormRenderer
     private Layout $layout;
 
     private ?string $action = null;
+    /**
+     * @var array<string, bool>
+     */
     private array $fieldNames = [];
+
     private ?array $select = null;
 
     public function __construct(TcpdfProxy $pdf, ParsingHtml $parsingHtml, Layout $layout)
@@ -68,7 +75,10 @@ class FormRenderer
         return $name;
     }
 
-    public function startSelect(string $name, bool $multiple, int|float|string $size): void
+    /**
+     * $size number of visible options
+     */
+    public function startSelect(string $name, bool $multiple, int $size): void
     {
         if ($multiple && ($size < 3)) {
             $size = 3;

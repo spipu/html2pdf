@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tag\Html;
 
 use Spipu\Html2Pdf\Tag\AbstractTag;
@@ -22,12 +25,9 @@ class Bookmark extends AbstractTag
 
     public function open(array $properties): bool
     {
-        $titre = isset($properties['title']) ? trim($properties['title']) : '';
-        $level = isset($properties['level']) ? floor($properties['level']) : 0;
+        $titre = trim($properties['title'] ?? '');
+        $level = max(0, (int) ($properties['level'] ?? 0));
 
-        if ($level < 0) {
-            $level = 0;
-        }
         if ($titre) {
             $this->pdf->Bookmark($titre, $level, -1);
         }

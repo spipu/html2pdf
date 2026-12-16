@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf;
 
 use DateTimeImmutable;
@@ -393,7 +395,7 @@ class Html2Pdf
         }
 
         $dest = strtoupper($dest);
-        if (!in_array($dest, array('I', 'D', 'F', 'S', 'FI','FD', 'E'))) {
+        if (!in_array($dest, ['I', 'D', 'F', 'S', 'FI','FD', 'E'])) {
             throw new Html2PdfException('The output destination mode ['.$dest.'] is invalid');
         }
 
@@ -406,9 +408,10 @@ class Html2Pdf
 
         // if save on server: it must be an absolute path
         if ($dest[0] === 'F') {
-            $isWindowsPath = preg_match("/^[A-Z]:\\\\/", $name);
+            $isWindowsPath = (preg_match('/^[A-Z]:\\\\/', $name) === 1);
+            $hasScheme = str_contains($name, '://');
             // If windows is not saving on a remote file server
-            if($name[0] !== DIRECTORY_SEPARATOR &&  $isWindowsPath === false ){
+            if (($name[0] !== DIRECTORY_SEPARATOR) && !$isWindowsPath && !$hasScheme) {
                 $name = getcwd() . DIRECTORY_SEPARATOR . $name;
             }
         }
@@ -498,10 +501,10 @@ class Html2Pdf
      */
     protected function _setNewPositionForNewLine(?int $curr = null): void
     {
-        list($lx, $rx) = $this->layout->getLineMargins($this->pdf->GetY());
+        [$lx, $rx] = $this->layout->getLineMargins($this->pdf->GetY());
         $this->pdf->SetX($lx);
         $wMax = $rx-$lx;
-        $this->layout->currentH = 0;
+        $this->layout->currentH = 0.;
 
         // nothing is drawn: the line can stay on the left
         if ($this->layout->isMeasuring() || $this->layout->isForOneLine) {
@@ -518,7 +521,7 @@ class Html2Pdf
         // if $curr => adapt the current position of the parsing
         if ($curr !== null && $sub->parsingHtml->code[$this->parsingHtml->position]->isText()) {
             $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('txt');
-            $txt = str_replace('[[page_cu]]', $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
+            $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
             $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('txt', substr($txt, $curr + 1));
         } else {
             $sub->parsingHtml->position++;
@@ -552,7 +555,7 @@ class Html2Pdf
 
         // if justify => set the word spacing
         if ($this->parsingCss->value['text-align'] === 'justify' && $e>1) {
-            $this->pdf->setWordSpacing((float) ($wMax - $w) / (float) ($e - 1.));
+            $this->pdf->setWordSpacing(($wMax - $w) / ($e - 1));
         } else {
             $this->pdf->setWordSpacing(0.);
         }
@@ -623,7 +626,7 @@ class Html2Pdf
             $marge+= $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
             $marge = $this->pdf->getW() - $this->parsingCss->value['width'] + $marge;
         } else {
-            $marge = (float) ($this->layout->marginLeft + $this->layout->marginRight);
+            $marge = $this->layout->marginLeft + $this->layout->marginRight;
         }
 
         // clone the sub object
@@ -731,7 +734,7 @@ class Html2Pdf
             $action = $this->parsingHtml->code[$this->parsingHtml->position];
 
             // if it is a opening of table / ul / ol
-            if (in_array($action->getName(), array('table', 'ul', 'ol')) && !$action->isClose()) {
+            if (in_array($action->getName(), ['table', 'ul', 'ol']) && !$action->isClose()) {
                 // the tags are executed twice: to measure the cells, then to draw them
                 $this->layout->isTableMeasure = true;
 
@@ -741,7 +744,7 @@ class Html2Pdf
                 $this->parsingHtml->measurePosition = $this->parsingHtml->position;
 
                 // foreach elements, while we are in the opened tag
-                while (isset($this->parsingHtml->code[$this->parsingHtml->measurePosition]) && !($this->parsingHtml->code[$this->parsingHtml->measurePosition]->getName() == $tagOpen && $this->parsingHtml->code[$this->parsingHtml->measurePosition]->isClose())) {
+                while (isset($this->parsingHtml->code[$this->parsingHtml->measurePosition]) && !($this->parsingHtml->code[$this->parsingHtml->measurePosition]->getName() === $tagOpen && $this->parsingHtml->code[$this->parsingHtml->measurePosition]->isClose())) {
                     $this->_executeAction($this->parsingHtml->code[$this->parsingHtml->measurePosition]);
                     $this->parsingHtml->measurePosition++;
                 }

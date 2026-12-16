@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
@@ -471,7 +473,7 @@ class Css
             $name = null;
         }
 
-        $class = array();
+        $class = [];
         $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
         $tmp = explode(' ', $tmp);
         foreach ($tmp as $v) {
@@ -486,16 +488,16 @@ class Css
         $this->value['id_name']   = $name;
         $this->value['id_id']     = $id;
         $this->value['id_class']  = $class;
-        $this->value['id_lst']    = array();
+        $this->value['id_lst']    = [];
         $this->value['id_lst'][] = '*';
         $this->value['id_lst'][] = $tagName;
         if (!isset($this->value['svg'])) {
-            $this->value['svg'] = array(
+            $this->value['svg'] = [
                 'stroke'         => null,
                 'stroke-width'   => $this->cssConverter->convertToMM('1pt'),
                 'fill'           => null,
                 'fill-opacity'   => null,
-            );
+            ];
         }
 
         if (count($class)) {
@@ -526,8 +528,8 @@ class Css
         if (isset($styles['fill'])) {
             $this->value['svg']['fill']         = $this->cssConverter->convertToColor($styles['fill'], $res);
         }
-        if (isset($styles['fill-opacity'])) {
-            $this->value['svg']['fill-opacity'] = 1.*$styles['fill-opacity'];
+        if (isset($styles['fill-opacity']) && is_numeric($styles['fill-opacity'])) {
+            $this->value['svg']['fill-opacity'] = (float) $styles['fill-opacity'];
         }
 
         return $this->value['svg'];
@@ -548,14 +550,14 @@ class Css
             $name = null;
         }
 
-        $class = array();
+        $class = [];
         $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
         $tmp = explode(' ', $tmp);
         
         // replace some values
-        $toReplace = array(
+        $toReplace = [
             '[[page_cu]]' => $this->pdf->getMyNumPage()
-        );
+        ];
         
         foreach ($tmp as $v) {
             $v = trim($v);
@@ -572,7 +574,7 @@ class Css
         $this->value['id_name']  = $name;
         $this->value['id_id']    = $id;
         $this->value['id_class'] = $class;
-        $this->value['id_lst']   = array();
+        $this->value['id_lst']   = [];
         $this->value['id_lst'][] = '*';
         $this->value['id_lst'][] = $tagName;
         if (count($class)) {
@@ -649,7 +651,7 @@ class Css
                     break;
 
                 case 'text-transform':
-                    if (!in_array($val, array('none', 'capitalize', 'uppercase', 'lowercase'))) {
+                    if (!in_array($val, ['none', 'capitalize', 'uppercase', 'lowercase'])) {
                         $val = 'none';
                     }
                     $this->value['text-transform']  = $val;
@@ -675,7 +677,7 @@ class Css
 
                 case 'text-align':
                     $val = strtolower($val);
-                    if (!in_array($val, array('left', 'right', 'center', 'justify', 'li_right'))) {
+                    if (!in_array($val, ['left', 'right', 'center', 'justify', 'li_right'])) {
                         $val = 'left';
                     }
                     $this->value['text-align'] = $val;
@@ -703,24 +705,21 @@ class Css
                     break;
 
                 case 'line-height':
-                    if (preg_match('/^[0-9\.]+$/isU', $val)) {
+                    if (preg_match('/^[0-9\.]+$/isU', $val) && is_numeric($val)) {
                         $val = floor($val*100).'%';
                     }
                     $this->value['line-height'] = $val;
                     break;
 
                 case 'rotate':
-                    if (!in_array($val, array(0, -90, 90, 180, 270, -180, -270))) {
-                        $val = null;
+                    $this->value['rotate'] = null;
+                    if (in_array($val, [0, -90, 90, 180, 270, -180, -270])) {
+                        $this->value['rotate'] = ((int) $val + 360) % 360;
                     }
-                    if ($val<0) {
-                        $val+= 360;
-                    }
-                    $this->value['rotate'] = $val;
                     break;
 
                 case 'overflow':
-                    if (!in_array($val, array('visible', 'hidden'))) {
+                    if (!in_array($val, ['visible', 'hidden'])) {
                         $val = 'visible';
                     }
                     $this->value['overflow'] = $val;
@@ -815,7 +814,7 @@ class Css
                 case 'border-style':
                     $val = explode(' ', $val);
                     foreach ($val as $valK => $valV) {
-                        if (!in_array($valV, array('solid', 'dotted', 'dashed'))) {
+                        if (!in_array($valV, ['solid', 'dotted', 'dashed'])) {
                             $val[$valK] = null;
                         }
                     }
@@ -835,25 +834,25 @@ class Css
                     break;
 
                 case 'border-top-style':
-                    if (in_array($val, array('solid', 'dotted', 'dashed'))) {
+                    if (in_array($val, ['solid', 'dotted', 'dashed'])) {
                         $this->value['border']['t']['type'] = $val;
                     }
                     break;
 
                 case 'border-right-style':
-                    if (in_array($val, array('solid', 'dotted', 'dashed'))) {
+                    if (in_array($val, ['solid', 'dotted', 'dashed'])) {
                         $this->value['border']['r']['type'] = $val;
                     }
                     break;
 
                 case 'border-bottom-style':
-                    if (in_array($val, array('solid', 'dotted', 'dashed'))) {
+                    if (in_array($val, ['solid', 'dotted', 'dashed'])) {
                         $this->value['border']['b']['type'] = $val;
                     }
                     break;
 
                 case 'border-left-style':
-                    if (in_array($val, array('solid', 'dotted', 'dashed'))) {
+                    if (in_array($val, ['solid', 'dotted', 'dashed'])) {
                         $this->value['border']['l']['type'] = $val;
                     }
                     break;
@@ -983,7 +982,7 @@ class Css
                         $valH[1] = $valH[0];
                     }
                     if (!isset($valH[2])) {
-                        $valH = array($valH[0], $valH[0], $valH[1], $valH[1]);
+                        $valH = [$valH[0], $valH[0], $valH[1], $valH[1]];
                     }
                     if (!isset($valH[3])) {
                         $valH[3] = $valH[1];
@@ -997,7 +996,7 @@ class Css
                             $valV[1] = $valV[0];
                         }
                         if (!isset($valV[2])) {
-                            $valV = array($valV[0], $valV[0], $valV[1], $valV[1]);
+                            $valV = [$valV[0], $valV[0], $valV[1], $valV[1]];
                         }
                         if (!isset($valV[3])) {
                             $valV[3] = $valV[1];
@@ -1005,12 +1004,12 @@ class Css
                     } else {
                         $valV = $valH;
                     }
-                    $this->value['border']['radius'] = array(
-                                'tl' => array($valH[0], $valV[0]),
-                                'tr' => array($valH[1], $valV[1]),
-                                'br' => array($valH[2], $valV[2]),
-                                'bl' => array($valH[3], $valV[3])
-                            );
+                    $this->value['border']['radius'] = [
+                                'tl' => [$valH[0], $valV[0]],
+                                'tr' => [$valH[1], $valV[1]],
+                                'br' => [$valH[2], $valV[2]],
+                                'bl' => [$valH[3], $valV[3]]
+                            ];
                     break;
 
                 case 'border-top-left-radius':
@@ -1018,7 +1017,7 @@ class Css
                     if (count($val)<1 || count($val)>2) {
                         break;
                     }
-                    $this->value['border']['radius']['tl'] = array($val[0], isset($val[1]) ? $val[1] : $val[0]);
+                    $this->value['border']['radius']['tl'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
                     break;
 
                 case 'border-top-right-radius':
@@ -1026,7 +1025,7 @@ class Css
                     if (count($val)<1 || count($val)>2) {
                         break;
                     }
-                    $this->value['border']['radius']['tr'] = array($val[0], isset($val[1]) ? $val[1] : $val[0]);
+                    $this->value['border']['radius']['tr'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
                     break;
 
                 case 'border-bottom-right-radius':
@@ -1034,7 +1033,7 @@ class Css
                     if (count($val)<1 || count($val)>2) {
                         break;
                     }
-                    $this->value['border']['radius']['br'] = array($val[0], isset($val[1]) ? $val[1] : $val[0]);
+                    $this->value['border']['radius']['br'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
                     break;
 
                 case 'border-bottom-left-radius':
@@ -1042,7 +1041,7 @@ class Css
                     if (count($val)<1 || count($val)>2) {
                         break;
                     }
-                    $this->value['border']['radius']['bl'] = array($val[0], isset($val[1]) ? $val[1] : $val[0]);
+                    $this->value['border']['radius']['bl'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
                     break;
 
                 case 'border-top':
@@ -1161,18 +1160,18 @@ class Css
 
         // correction on the width (quick box)
         if ($noWidth
-            && in_array($tagName, array('div', 'blockquote', 'fieldset'))
+            && in_array($tagName, ['div', 'blockquote', 'fieldset'])
             && $this->value['position'] !== 'absolute'
         ) {
             $this->value['width'] = $this->getLastWidth();
             $this->value['width']-= $this->value['margin']['l'] + $this->value['margin']['r'];
         } else {
             if ($correctWidth) {
-                if (!in_array($tagName, array('table', 'div', 'blockquote', 'fieldset', 'hr'))) {
+                if (!in_array($tagName, ['table', 'div', 'blockquote', 'fieldset', 'hr'])) {
                     $this->value['width']-= $this->value['padding']['l'] + $this->value['padding']['r'];
                     $this->value['width']-= $this->value['border']['l']['width'] + $this->value['border']['r']['width'];
                 }
-                if (in_array($tagName, array('th', 'td'))) {
+                if (in_array($tagName, ['th', 'td'])) {
                     $this->value['width']-= $this->cssConverter->convertToMM(isset($param['cellspacing']) ? $param['cellspacing'] : '2px');
                     $return = false;
                 }
@@ -1211,16 +1210,16 @@ class Css
             }
         }
 
-        if ($this->value['top'] != null) {
+        if ($this->value['top'] !== null) {
             $this->value['top']     = $this->cssConverter->convertToMM($this->value['top'], $this->getLastHeight(true));
         }
-        if ($this->value['bottom'] != null) {
+        if ($this->value['bottom'] !== null) {
             $this->value['bottom']  = $this->cssConverter->convertToMM($this->value['bottom'], $this->getLastHeight(true));
         }
-        if ($this->value['left'] != null) {
+        if ($this->value['left'] !== null) {
             $this->value['left']    = $this->cssConverter->convertToMM($this->value['left'], $this->getLastWidth(true));
         }
-        if ($this->value['right'] != null) {
+        if ($this->value['right'] !== null) {
             $this->value['right']   = $this->cssConverter->convertToMM($this->value['right'], $this->getLastWidth(true));
         }
 
@@ -1345,13 +1344,13 @@ class Css
      */
     protected function getFromCSS(): array
     {
-        $styles = array();
+        $styles = [];
 
         // list of the selectors to get in the CSS files
-        $getit  = array();
+        $getit  = [];
 
         // get the list of the selectors of each tags
-        $lst = array();
+        $lst = [];
         $lst[] = $this->value['id_lst'];
         for ($i=count($this->table)-1; $i>=0; $i--) {
             $lst[] = $this->table[$i]['id_lst'];
@@ -1359,7 +1358,8 @@ class Css
 
         // foreach selectors in the CSS files, verify if it match with the list of selectors
         foreach ($this->cssKeys as $key => $num) {
-            if ($this->getReccursiveStyle($key, $lst)) {
+            // PHP converts the numeric keys of an array into integers
+            if ($this->getReccursiveStyle((string) $key, $lst)) {
                 $getit[$key] = $num;
             }
         }
@@ -1401,7 +1401,7 @@ class Css
         // for each selector of the current step
         foreach ($lst[0] as $name) {
             // if selector = key => ok
-            if ($key == $name) {
+            if ($key === $name) {
                 return true;
             }
 
@@ -1493,11 +1493,20 @@ class Css
         }
     }
 
+    /**
+     * @throws HtmlParsingException
+     */
     protected function analyseStyle(string $code): void
     {
         $code = preg_replace('/[\s]+/', ' ', $code);
+        if ($code === null) {
+            $this->throwRegexErrorException();
+        }
 
         $code = preg_replace('/\/\*.*?\*\//s', '', $code);
+        if ($code === null) {
+            $this->throwRegexErrorException();
+        }
 
         // split each CSS code "selector { value }"
         preg_match_all('/([^{}]+){([^}]*)}/isU', $code, $match);
@@ -1510,7 +1519,7 @@ class Css
 
             $styles = explode(';', $styles);
 
-            $css = array();
+            $css = [];
             foreach ($styles as $style) {
                 $tmp = explode(':', $style);
                 if (count($tmp) > 1) {
@@ -1568,7 +1577,7 @@ class Css
 
             // if type text/css => we keep it
             if (isset($tmp['type']) && strtolower($tmp['type']) === 'text/css' && isset($tmp['href'])) {
-                $url = (string) $tmp['href'];
+                $url = $tmp['href'];
 
                 $content = (string) $this->fileLoader->getContent($url);
 

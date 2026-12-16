@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\ImageException;
@@ -133,8 +136,8 @@ class RectangleRenderer
         // prepare the background image
         if ($background['image']) {
             $iName      = $background['image'];
-            $iPosition  = $background['position'] !== null ? $background['position'] : array(0, 0);
-            $iRepeat    = $background['repeat'] !== null   ? $background['repeat']   : array(true, true);
+            $iPosition  = $background['position'] ?? [0., 0.];
+            $iRepeat    = $background['repeat'] ?? [true, true];
 
             // size of the background without the borders
             $bX = $x;
@@ -158,10 +161,10 @@ class RectangleRenderer
             }
 
             // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
-            $imageInfos = $this->fileLoader->getImageSize((string) $iName);
+            $imageInfos = $this->fileLoader->getImageSize($iName);
             $iFile = null;
             if ($imageInfos !== null) {
-                $iFile = $this->fileLoader->getImageFile((string) $iName);
+                $iFile = $this->fileLoader->getImageFile($iName);
             }
 
             // if the image can not be loaded
@@ -179,7 +182,7 @@ class RectangleRenderer
                 // prepare the position of the backgroung
                 if ($iRepeat[0]) {
                     $iPosition[0] = $bX;
-                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', $iPosition[0], $match)) {
+                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', (string) $iPosition[0], $match)) {
                     $iPosition[0] = $bX + $match[1]*($bW-$imageWidth)/100;
                 } else {
                     $iPosition[0] = $bX+$iPosition[0];
@@ -187,7 +190,7 @@ class RectangleRenderer
 
                 if ($iRepeat[1]) {
                     $iPosition[1] = $bY;
-                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', $iPosition[1], $match)) {
+                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', (string) $iPosition[1], $match)) {
                     $iPosition[1] = $bY + $match[1]*($bH-$imageHeight)/100;
                 } else {
                     $iPosition[1] = $bY+$iPosition[1];
@@ -269,7 +272,7 @@ class RectangleRenderer
         // draw the radius bottom-left
         if (is_array($outBL) && ($testBb || $testBl)) {
             if ($inBL) {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$outBL[0];
                 $courbe[] = $y+$h;
                 $courbe[] = $x;
@@ -281,7 +284,7 @@ class RectangleRenderer
                 $courbe[] = $x+$outBL[0];
                 $courbe[] = $y+$h-$outBL[1];
             } else {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$outBL[0];
                 $courbe[] = $y+$h;
                 $courbe[] = $x;
@@ -297,7 +300,7 @@ class RectangleRenderer
         // draw the radius left-top
         if (is_array($outTL) && ($testBt || $testBl)) {
             if ($inTL) {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x;
                 $courbe[] = $y+$outTL[1];
                 $courbe[] = $x+$outTL[0];
@@ -309,7 +312,7 @@ class RectangleRenderer
                 $courbe[] = $x+$outTL[0];
                 $courbe[] = $y+$outTL[1];
             } else {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x;
                 $courbe[] = $y+$outTL[1];
                 $courbe[] = $x+$outTL[0];
@@ -325,7 +328,7 @@ class RectangleRenderer
         // draw the radius top-right
         if (is_array($outTR) && ($testBt || $testBr)) {
             if ($inTR) {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$w-$outTR[0];
                 $courbe[] = $y;
                 $courbe[] = $x+$w;
@@ -337,7 +340,7 @@ class RectangleRenderer
                 $courbe[] = $x+$w-$outTR[0];
                 $courbe[] = $y+$outTR[1];
             } else {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$w-$outTR[0];
                 $courbe[] = $y;
                 $courbe[] = $x+$w;
@@ -353,7 +356,7 @@ class RectangleRenderer
         // draw the radius right-bottom
         if (is_array($outBR) && ($testBb || $testBr)) {
             if ($inBR) {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$w;
                 $courbe[] = $y+$h-$outBR[1];
                 $courbe[] = $x+$w-$outBR[0];
@@ -365,7 +368,7 @@ class RectangleRenderer
                 $courbe[] = $x+$w-$outBR[0];
                 $courbe[] = $y+$h-$outBR[1];
             } else {
-                $courbe = array();
+                $courbe = [];
                 $courbe[] = $x+$w;
                 $courbe[] = $y+$h-$outBR[1];
                 $courbe[] = $x+$w-$outBR[0];
@@ -380,7 +383,7 @@ class RectangleRenderer
 
         // draw the left border
         if ($testBl) {
-            $pt = array();
+            $pt = [];
             $pt[] = $x;
             $pt[] = $y+$h;
             $pt[] = $x;
@@ -420,7 +423,7 @@ class RectangleRenderer
 
         // draw the top border
         if ($testBt) {
-            $pt = array();
+            $pt = [];
             $pt[] = $x;
             $pt[] = $y;
             $pt[] = $x+$border['l']['width'];
@@ -460,7 +463,7 @@ class RectangleRenderer
 
         // draw the right border
         if ($testBr) {
-            $pt = array();
+            $pt = [];
             $pt[] = $x+$w;
             $pt[] = $y;
             $pt[] = $x+$w;
@@ -500,7 +503,7 @@ class RectangleRenderer
 
         // draw the bottom border
         if ($testBb) {
-            $pt = array();
+            $pt = [];
             $pt[] = $x+$w;
             $pt[] = $y+$h;
             $pt[] = $x+$w-$border['r']['width'];
@@ -551,7 +554,7 @@ class RectangleRenderer
     {
         $this->pdf->SetFillColorArray($color);
 
-        if (count($pt) == 10) {
+        if (count($pt) === 10) {
             $this->pdf->drawCurve($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7], $pt[8], $pt[9]);
         } else {
             $this->pdf->drawCorner($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7]);
@@ -571,8 +574,8 @@ class RectangleRenderer
         // if dashed or dotted
         if ($type === 'dashed' || $type === 'dotted') {
             // clean the end of the line, if radius
-            if ($radius == 1) {
-                $tmp = array();
+            if ($radius === 1) {
+                $tmp = [];
                 $tmp[]=$pt[0];
                 $tmp[]=$pt[1];
                 $tmp[]=$pt[2];
@@ -581,7 +584,7 @@ class RectangleRenderer
                 $tmp[]=$pt[9];
                 $this->pdf->Polygon($tmp, 'F');
 
-                $tmp = array();
+                $tmp = [];
                 $tmp[]=$pt[2];
                 $tmp[]=$pt[3];
                 $tmp[]=$pt[4];
@@ -591,8 +594,8 @@ class RectangleRenderer
                 $tmp[]=$pt[8];
                 $tmp[]=$pt[9];
                 $pt = $tmp;
-            } elseif ($radius == 2) {
-                $tmp = array();
+            } elseif ($radius === 2) {
+                $tmp = [];
                 $tmp[]=$pt[2];
                 $tmp[]=$pt[3];
                 $tmp[]=$pt[4];
@@ -601,7 +604,7 @@ class RectangleRenderer
                 $tmp[]=$pt[7];
                 $this->pdf->Polygon($tmp, 'F');
 
-                $tmp = array();
+                $tmp = [];
                 $tmp[]=$pt[0];
                 $tmp[]=$pt[1];
                 $tmp[]=$pt[2];
@@ -611,8 +614,8 @@ class RectangleRenderer
                 $tmp[]=$pt[8];
                 $tmp[]=$pt[9];
                 $pt = $tmp;
-            } elseif ($radius == 3) {
-                $tmp = array();
+            } elseif ($radius === 3) {
+                $tmp = [];
                 $tmp[]=$pt[0];
                 $tmp[]=$pt[1];
                 $tmp[]=$pt[2];
@@ -621,7 +624,7 @@ class RectangleRenderer
                 $tmp[]=$pt[11];
                 $this->pdf->Polygon($tmp, 'F');
 
-                $tmp = array();
+                $tmp = [];
                 $tmp[]=$pt[4];
                 $tmp[]=$pt[5];
                 $tmp[]=$pt[6];
@@ -630,7 +633,7 @@ class RectangleRenderer
                 $tmp[]=$pt[9];
                 $this->pdf->Polygon($tmp, 'F');
 
-                $tmp = array();
+                $tmp = [];
                 $tmp[]=$pt[2];
                 $tmp[]=$pt[3];
                 $tmp[]=$pt[4];
@@ -645,7 +648,7 @@ class RectangleRenderer
             // horisontal or vertical line
             if ($pt[2] == $pt[0]) {
                 $l = abs(($pt[3]-$pt[1])*0.5);
-                $px = 0;
+                $px = 0.;
                 $py = $width;
                 $x1 = $pt[0];
                 $y1 = ($pt[3]+$pt[1])*0.5;
@@ -654,7 +657,7 @@ class RectangleRenderer
             } else {
                 $l = abs(($pt[2]-$pt[0])*0.5);
                 $px = $width;
-                $py = 0;
+                $py = 0.;
                 $x1 = ($pt[2]+$pt[0])*0.5;
                 $y1 = $pt[1];
                 $x2 = ($pt[6]+$pt[4])*0.5;
@@ -670,7 +673,7 @@ class RectangleRenderer
 
             // display the dotted/dashed line
             for ($i=0; $l-($px+$py)*($i-0.5)>0; $i++) {
-                if (($i%2) == $mode) {
+                if (($i%2 === 1) === $mode) {
                     $j = $i-0.5;
                     $lx1 = $px*$j;
                     if ($lx1<-$l) {
@@ -689,7 +692,7 @@ class RectangleRenderer
                         $ly2 = $l;
                     }
 
-                    $tmp = array();
+                    $tmp = [];
                     $tmp[] = $x1+$lx1;
                     $tmp[] = $y1+$ly1;
                     $tmp[] = $x1+$lx2;
@@ -701,7 +704,7 @@ class RectangleRenderer
                     $this->pdf->Polygon($tmp, 'F');
 
                     if ($j>0) {
-                        $tmp = array();
+                        $tmp = [];
                         $tmp[] = $x1-$lx1;
                         $tmp[] = $y1-$ly1;
                         $tmp[] = $x1-$lx2;
@@ -719,7 +722,7 @@ class RectangleRenderer
             $pt1 = $pt;
             $pt2 = $pt;
 
-            if (count($pt) == 12) {
+            if (count($pt) === 12) {
                 // line 1
                 $pt1[0] = ($pt[0]-$pt[10])*0.33 + $pt[10];
                 $pt1[1] = ($pt[1]-$pt[11])*0.33 + $pt[11];

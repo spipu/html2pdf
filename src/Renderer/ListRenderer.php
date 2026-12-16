@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
@@ -21,14 +24,17 @@ use Spipu\Html2Pdf\Parsing\Node;
  */
 class ListRenderer
 {
-    private const BULLET_WIDTH = '7mm';
-    private const BULLET_PADDING = '1mm';
+    private const string BULLET_WIDTH = '7mm';
+    private const string BULLET_PADDING = '1mm';
 
     private ParsingCss $parsingCss;
     private CssConverter $cssConverter;
     private Layout $layout;
     private TableRenderer $tableRenderer;
 
+    /**
+     * @var array<int, array{style: string, image: string|null, index: int}>
+     */
     private array $levels = [];
 
     public function __construct(
@@ -187,6 +193,10 @@ class ListRenderer
 
     /**
      * Get the tag to draw as bullet, with its properties and its style
+     *
+     * @param array{style: string, image: string|null, index: int} $level
+     *
+     * @return array{tag: string, small: bool, style: array<string, string>, properties: array<string, mixed>}
      */
     private function getBullet(array $level): array
     {

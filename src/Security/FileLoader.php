@@ -27,14 +27,14 @@ use Spipu\Html2Pdf\Security\SecurityInterface;
  */
 class FileLoader
 {
-    private const REMOTE_SCHEMES = ['http', 'https'];
-    private const DATA_URI_PREFIX = '#^data:image/[^;]+;base64,#';
-    private const TEMPORARY_FILE_PREFIX = 'html2pdf_';
+    private const array REMOTE_SCHEMES = ['http', 'https'];
+    private const string DATA_URI_PREFIX = '#^data:image/[^;]+;base64,#';
+    private const string TEMPORARY_FILE_PREFIX = 'html2pdf_';
 
     /**
      * Maximum time in seconds to wait for data from a remote server
      */
-    private const DOWNLOAD_TIMEOUT = 30.0;
+    private const float DOWNLOAD_TIMEOUT = 30.0;
 
     private SecurityInterface $security;
 

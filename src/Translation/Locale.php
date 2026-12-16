@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Translation;
 
 use Spipu\Html2Pdf\Exception\LocaleException;
@@ -18,6 +20,9 @@ class Locale
 {
     static protected ?string $code = null;
 
+    /**
+     * @var array<string, string>
+     */
     static protected array $list = [];
 
     static protected ?string $directory = null;
@@ -61,11 +66,11 @@ class Locale
         }
 
         // load the file
-        self::$list = array();
+        self::$list = [];
         $handle = fopen($file, 'r');
         while (!feof($handle)) {
             $line = fgetcsv($handle, null, ',', '"', '');
-            if (!is_array($line) || count($line) !=2) {
+            if (!is_array($line) || count($line) !== 2) {
                 continue;
             }
             self::$list[trim($line[0])] = trim($line[1]);

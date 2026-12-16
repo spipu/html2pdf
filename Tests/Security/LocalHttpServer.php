@@ -21,8 +21,8 @@ use RuntimeException;
  */
 class LocalHttpServer
 {
-    private const HOST = '127.0.0.1';
-    private const START_TIMEOUT = 5.0;
+    private const string HOST = '127.0.0.1';
+    private const float START_TIMEOUT = 5.0;
 
     /**
      * @var resource|null

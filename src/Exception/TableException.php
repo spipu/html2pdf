@@ -10,9 +10,11 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Exception;
 
 class TableException extends Html2PdfException
 {
-    const ERROR_CODE = 4;
+    const int ERROR_CODE = 4;
 }

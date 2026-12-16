@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Security;
 
 use Spipu\Html2Pdf\Exception\Html2PdfException;
@@ -20,12 +22,12 @@ class Security implements SecurityInterface
     /**
      * Port used when the URL does not give one, by scheme
      */
-    protected const DEFAULT_PORTS = ['http' => 80, 'https' => 443];
+    protected const array DEFAULT_PORTS = ['http' => 80, 'https' => 443];
 
     /**
      * First characters with a special meaning for TCPDF: "@" image data, "*" external stream loaded by TCPDF itself
      */
-    protected const TCPDF_PREFIXES = ['@', '*'];
+    protected const array TCPDF_PREFIXES = ['@', '*'];
 
     /**
      * @var string[]
@@ -91,12 +93,17 @@ class Security implements SecurityInterface
             return true;
         }
 
-        if (in_array($scheme, $this->allowedSchemes)) {
+        // invalid URL
+        if ($scheme === false) {
+            return false;
+        }
+
+        if (in_array($scheme, $this->allowedSchemes, true)) {
             return true;
         }
 
         // for local file on windows
-        if (strlen($scheme) === 1 && preg_match('/^[a-z]$/i', $scheme)) {
+        if (strlen($scheme) === 1 && preg_match('/^[a-z]$/i', $scheme) === 1) {
             return true;
         }
 
@@ -184,7 +191,7 @@ class Security implements SecurityInterface
 
         return $scheme === null
             || $scheme === 'file'
-            || (strlen($scheme) === 1 && preg_match('/^[a-z]$/i', $scheme));
+            || (is_string($scheme) && strlen($scheme) === 1 && preg_match('/^[a-z]$/i', $scheme) === 1);
     }
 
     /**

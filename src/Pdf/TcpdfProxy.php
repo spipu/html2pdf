@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Pdf;
 
 use DateTimeImmutable;
@@ -21,10 +23,10 @@ use TCPDF;
 class TcpdfProxy extends TCPDF
 {
     // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
-    protected const MY_ARC = 0.5522847498;
+    protected const float MY_ARC = 0.5522847498;
 
     // nb of segment to build an arc with bezier curv
-    protected const ARC_NB_SEGMENT = 8;
+    protected const int ARC_NB_SEGMENT = 8;
 
     protected Marker $marker;
 
@@ -626,11 +628,11 @@ class TcpdfProxy extends TCPDF
     {
         return $this->tMargin;
     }
-    public function getbMargin(): ?float
+    public function getbMargin(): float
     {
         return $this->bMargin;
     }
-    public function setbMargin(?float $v): void
+    public function setbMargin(float $v): void
     {
         $this->bMargin=$v;
     }
@@ -1157,26 +1159,24 @@ class TcpdfProxy extends TCPDF
      *
      * $trans true => convert into PDF unit
      */
-    public function ptTransform(float &$x, float &$y, bool $trans = true): bool
+    public function ptTransform(float &$x, float &$y, bool $trans = true): void
     {
         // load the last Transfomation Matrix
         $nb = count($this->_transf);
         if ($nb) {
             $m = $this->_transf[$nb-1];
         } else {
-            $m = array(1,0,0,1,0,0);
+            $m = [1,0,0,1,0,0];
         }
 
         // apply the Transformation Matrix
-        list($x, $y) = array(($x*$m[0]+$y*$m[2]+$m[4]),($x*$m[1]+$y*$m[3]+$m[5]));
+        [$x, $y] = [($x*$m[0]+$y*$m[2]+$m[4]), ($x*$m[1]+$y*$m[3]+$m[5])];
 
         // if true => convert into PDF unit
         if ($trans) {
             $x = $x*$this->k;
             $y = ($this->h-$y)*$this->k;
         }
-
-        return true;
     }
 
     /**
@@ -1239,12 +1239,12 @@ class TcpdfProxy extends TCPDF
         array $color,
         string $dimension = '1D'
     ): array {
-        $style = array(
+        $style = [
             'position' => 'S',
-            'text' => ($labelFontsize ? true : false),
+            'text' => (bool) $labelFontsize,
             'fgcolor' => $color,
             'bgcolor' => false,
-        );
+        ];
 
         // build the barcode
         if ($dimension === '2D') {
@@ -1259,7 +1259,7 @@ class TcpdfProxy extends TCPDF
             $h+= $labelFontsize;
         }
 
-        return array($w, $h);
+        return [$w, $h];
     }
 
     /**
@@ -1277,7 +1277,7 @@ class TcpdfProxy extends TCPDF
      */
     public function getMyAliasNbPages(): string
     {
-        if ($this->_myLastPageGroupNb == 0) {
+        if ($this->_myLastPageGroupNb === 0) {
             return $this->getAliasNbPages();
         } else {
             $old = $this->currpagegroup;
@@ -1298,7 +1298,7 @@ class TcpdfProxy extends TCPDF
             $page = $this->page;
         }
 
-        if ($this->_myLastPageGroupNb == 0) {
+        if ($this->_myLastPageGroupNb === 0) {
             return $page;
         } else {
             return $page-$this->_myLastPageGroup;

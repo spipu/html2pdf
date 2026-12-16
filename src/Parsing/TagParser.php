@@ -9,12 +9,18 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 
 class TagParser
 {
+    // attributes that can be used without value: <input checked> is the same as <input checked="checked">
+    protected const array BOOLEAN_ATTRIBUTES = ['checked', 'multiple', 'readonly'];
+
     protected TextParser $textParser;
 
     protected array $level; // table level
@@ -38,12 +44,12 @@ class TagParser
             $e->setInvalidTag($code);
             throw $e;
         }
-        $close     = ($match[1] === '/' ? true : false);
-        $autoclose = preg_match('/\/>$/isU', $code);
+        $close     = ($match[1] === '/');
+        $autoclose = (preg_match('/\/>$/isU', $code) === 1);
         $name      = strtolower($match[2]);
 
         // required parameters (depends on the tag name)
-        $defaultParams = array();
+        $defaultParams = [];
         $defaultParams['style'] = '';
         if ($name === 'img') {
             $defaultParams['alt'] = '';
@@ -145,7 +151,7 @@ class TagParser
 
         // reading styles: decomposition and standardization
         $styles = explode(';', $param['style']);
-        $param['style'] = array();
+        $param['style'] = [];
         foreach ($styles as $style) {
             $tmp = explode(':', $style);
             if (count($tmp) > 1) {
@@ -157,7 +163,7 @@ class TagParser
         }
 
         // determining the level of table opening, with an added level
-        if (in_array($name, array('ul', 'ol', 'table')) && !$close) {
+        if (in_array($name, ['ul', 'ol', 'table']) && !$close) {
             $this->num++;
             array_push($this->level, $this->num);
         }
@@ -168,12 +174,12 @@ class TagParser
         }
 
         // for closures table: remove a level
-        if (in_array($name, array('ul', 'ol', 'table')) && $close) {
+        if (in_array($name, ['ul', 'ol', 'table']) && $close) {
             array_pop($this->level);
         }
 
         if (isset($param['value'])) {
-            $keepSpaces = in_array($name, array('qrcode', 'barcode'));
+            $keepSpaces = in_array($name, ['qrcode', 'barcode']);
             $param['value']  = $this->textParser->prepareTxt($param['value'], !$keepSpaces);
         }
         if (isset($param['alt'])) {
@@ -194,12 +200,12 @@ class TagParser
      */
     public function extractTagAttributes(string $code): array
     {
-        $param = array();
-        $regexes = array(
+        $param = [];
+        $regexes = [
             '([a-zA-Z0-9_]+)=([^"\'\s>]+)',  // read the parameters : name=value
             '([a-zA-Z0-9_]+)=\s*["]([^"]*)["]', // read the parameters : name="value"
             "([a-zA-Z0-9_]+)=\s*[']([^']*)[']"  // read the parameters : name='value'
-        );
+        ];
 
         foreach ($regexes as $regex) {
             preg_match_all('/'.$regex.'/is', $code, $match);
@@ -209,6 +215,25 @@ class TagParser
             }
         }
 
+        foreach ($this->extractBooleanAttributes($code) as $name) {
+            $param[$name] = $param[$name] ?? $name;
+        }
+
         return $param;
+    }
+
+    /**
+     * Find the boolean attributes given without value
+     *
+     * @return string[]
+     */
+    protected function extractBooleanAttributes(string $code): array
+    {
+        // remove the attributes with a value: it can contain the name of a boolean attribute
+        $code = (string) preg_replace('/[^\s=]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]*)/', ' ', $code);
+
+        preg_match_all('/\s('.implode('|', self::BOOLEAN_ATTRIBUTES).')(?=[\s\/>]|$)/i', $code, $match);
+
+        return array_map('strtolower', $match[1]);
     }
 }

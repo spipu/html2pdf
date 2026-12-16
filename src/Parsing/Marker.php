@@ -24,7 +24,7 @@ class Marker
     /**
      * Date marker codes, with their DateTimeInterface::format() format
      */
-    private const DATE_FORMATS = [
+    private const array DATE_FORMATS = [
         'date_y' => 'Y',
         'date_m' => 'm',
         'date_d' => 'd',

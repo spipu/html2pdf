@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Parsing;
 
 class CssConverter
@@ -295,8 +298,8 @@ class CssConverter
             return null;
         }
 
-        $x = 0;
-        $y = 0;
+        $x = 0.;
+        $y = 0.;
         $res = true;
 
         if ($css[0] === 'left') {
@@ -335,7 +338,7 @@ class CssConverter
             $res = false;
         }
 
-        return array($x, $y);
+        return [$x, $y];
     }
 
     public function convertBackgroundRepeat(string $css): ?array

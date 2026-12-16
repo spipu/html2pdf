@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,6 +48,40 @@ class TagParserTest extends TagParserTestCase
             array('my attr="value"', array('attr' => 'value')),
             array('attr1=val1 attr2="value2"', array('attr1' => 'val1', 'attr2' => 'value2')),
         );
+    }
+
+    #[DataProvider('booleanAttributesProvider')]
+    public function testBooleanAttributes(string $code, array $expected): void
+    {
+        $this->assertSame($expected, $this->parser->extractTagAttributes($code));
+    }
+
+    public static function booleanAttributesProvider(): array
+    {
+        return [
+            'checked'            => ['<input checked>', ['checked' => 'checked']],
+            'multiple'           => ['<select multiple>', ['multiple' => 'multiple']],
+            'readonly'           => ['<input readonly>', ['readonly' => 'readonly']],
+            'upper case'         => ['<INPUT READONLY>', ['readonly' => 'readonly']],
+            'auto closed'        => ['<input checked/>', ['checked' => 'checked']],
+            'auto closed, space' => ['<input checked />', ['checked' => 'checked']],
+            'new line'           => ["<input\nchecked\n>", ['checked' => 'checked']],
+            'two attributes'     => ['<input checked readonly>', ['checked' => 'checked', 'readonly' => 'readonly']],
+            'before a value'     => ['<input checked name="a">', ['name' => 'a', 'checked' => 'checked']],
+            'after a value'      => ['<input name="a" checked>', ['name' => 'a', 'checked' => 'checked']],
+            'after single quote' => ["<input name='a' checked>", ['name' => 'a', 'checked' => 'checked']],
+            'after no quote'     => ['<input name=a checked>', ['name' => 'a', 'checked' => 'checked']],
+            'without space'      => ['<input name="a"checked>', ['name' => 'a', 'checked' => 'checked']],
+            'with a value'       => ['<input readonly="false">', ['readonly' => 'false']],
+            'value and alone'    => ['<input readonly="false" readonly>', ['readonly' => 'false']],
+            'in a value'         => ['<input value="not readonly or checked">', ['value' => 'not readonly or checked']],
+            'in a single quote'  => ["<input value='a \"readonly b'>", ['value' => 'a "readonly b']],
+            'is the value'       => ['<input name=checked>', ['name' => 'checked']],
+            'spaces around ='    => ['<input value = "a readonly b">', []],
+            'in another name'    => ['<input data-checked checkeds>', []],
+            'tag name'           => ['<checked>', []],
+            'other attribute'    => ['<a href>', []],
+        ];
     }
 
     /**

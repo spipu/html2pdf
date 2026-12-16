@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use PHPUnit\Framework\TestCase;

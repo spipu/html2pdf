@@ -10,11 +10,13 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Exception;
 
 class ImageException extends Html2PdfException
 {
-    const ERROR_CODE = 2;
+    const int ERROR_CODE = 2;
 
     protected ?string $image = null;
 

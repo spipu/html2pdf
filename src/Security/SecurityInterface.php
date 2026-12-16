@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Security;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;

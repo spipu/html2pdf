@@ -10,11 +10,13 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Exception;
 
 class LocaleException extends Html2PdfException
 {
-    const ERROR_CODE = 5;
+    const int ERROR_CODE = 5;
 
     protected ?string $localCode = null;
 

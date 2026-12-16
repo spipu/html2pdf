@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
@@ -19,7 +22,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class IndexRenderer
 {
-    private const LEVEL_INDENT = 8; // in mm
+    private const int LEVEL_INDENT = 8; // in mm
 
     private TcpdfProxy $pdf;
     private Layout $layout;
@@ -87,7 +90,7 @@ class IndexRenderer
 
         $this->pdf->setPage($this->nextPage);
         $this->pdf->SetXY($this->layout->marginLeft, $this->layout->marginTop);
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
         $this->nextPage++;
     }
 
@@ -120,7 +123,7 @@ class IndexRenderer
 
         $height = $this->pdf->getFontSize() + 2;
         $availableWidth = $this->layout->getAvailableWidth() - $pageCellWidth - $indent;
-        $title = $this->cutTitle($bookmark['t'], $availableWidth - 4);
+        $title = $this->cutTitle((string) $bookmark['t'], $availableWidth - 4);
         $titleWidth = $this->pdf->GetStringWidth($title) + 2;
 
         if (!$displayPage) {

@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tag\Form;
 
 use Spipu\Html2Pdf\Tag\AbstractFormTag;
@@ -25,7 +28,8 @@ class Select extends AbstractFormTag
         $properties['name'] = $this->renderers->getForm()->registerField($properties['name'] ?? null);
 
         $this->openStyle($properties);
-        $this->renderers->getForm()->startSelect($properties['name'], isset($properties['multiple']), $properties['size'] ?? 1);
+        $size = max(1, (int) ($properties['size'] ?? 1));
+        $this->renderers->getForm()->startSelect($properties['name'], isset($properties['multiple']), $size);
 
         return true;
     }

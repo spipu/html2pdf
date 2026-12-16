@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Security;
 
 use Spipu\Html2Pdf\Exception\Html2PdfException;
@@ -37,6 +39,29 @@ class SecurityTest extends AbstractTest
 
         $security = new Security();
         $security->checkValidPath('phar://test.com/php.phar');
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function providerInvalidUrl(): array
+    {
+        return [
+            'no host'         => ['http:///logo.gif'],
+            'port too big'    => ['http://www.html2pdf.fr:99999999/logo.gif'],
+            'port not number' => ['http://www.html2pdf.fr:abc/logo.gif'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('providerInvalidUrl')]
+    public function testInvalidUrl(string $url): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized path scheme');
+
+        $security = new Security();
+        $security->addAllowedHost('www.html2pdf.fr');
+        $security->checkValidPath($url);
     }
 
     public function testBadHost(): void

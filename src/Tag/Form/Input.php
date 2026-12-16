@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tag\Form;
 
 use Spipu\Html2Pdf\Tag\AbstractFormTag;
@@ -111,7 +114,7 @@ class Input extends AbstractFormTag
 
         $style = $this->parsingCss->getFormStyle();
         $style['value'] = $properties['value'];
-        $style['readonly'] = $properties['readonly'] ?? false;
+        $style['readonly'] = $this->isReadOnly($properties);
 
         $this->pdf->TextField($properties['name'], $width, $height, $style, [], $posX, $posY);
 

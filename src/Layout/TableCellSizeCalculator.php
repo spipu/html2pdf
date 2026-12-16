@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Layout;
 
 /**
@@ -30,12 +33,12 @@ class TableCellSizeCalculator
         $amountCorr0 = count($corr[0]);
 
         // for each cell without colspan, we get the max width for each column
-        $sw = array();
+        $sw = [];
         for ($x=0; $x<$amountCorr0; $x++) {
-            $m=0;
+            $m = 0.;
             $found = false;
             for ($y=0; $y<$amountCorr; $y++) {
-                if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][2] == 1) {
+                if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][2] === 1) {
                     $found = true;
                     $m = max($m, $cases[$corr[$y][$x][1]][$corr[$y][$x][0]]['w']);
                 }
@@ -60,7 +63,7 @@ class TableCellSizeCalculator
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][2]>1) {
                     // sum the max width of each column in colspan
                     // if  you have an error here, it is because you have not the same number of columns on each row...
-                    $s = 0;
+                    $s = 0.;
                     for ($i=0; $i<$corr[$y][$x][2]; $i++) {
                         $s+= $sw[$x+$i];
                     }
@@ -80,11 +83,11 @@ class TableCellSizeCalculator
             for ($y=0; $y<$amountCorr; $y++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x])) {
                     // without colspan
-                    if ($corr[$y][$x][2] == 1) {
+                    if ($corr[$y][$x][2] === 1) {
                         $cases[$corr[$y][$x][1]][$corr[$y][$x][0]]['w'] = $sw[$x];
                     // with colspan
                     } else {
-                        $s = 0;
+                        $s = 0.;
                         for ($i=0; $i<$corr[$y][$x][2]; $i++) {
                             $s+= $sw[$x+$i];
                         }
@@ -95,11 +98,11 @@ class TableCellSizeCalculator
         }
 
         // for each cell without rowspan, we get the max height for each line
-        $sh = array();
+        $sh = [];
         for ($y=0; $y<$amountCorr; $y++) {
-            $m=0;
+            $m = 0.;
             for ($x=0; $x<$amountCorr0; $x++) {
-                if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][3] == 1) {
+                if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][3] === 1) {
                     $m = max($m, $cases[$corr[$y][$x][1]][$corr[$y][$x][0]]['h']);
                 }
             }
@@ -111,9 +114,9 @@ class TableCellSizeCalculator
             for ($x=0; $x<$amountCorr0; $x++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][3]>1) {
                     // sum the max height of each line in rowspan
-                    $s = 0;
+                    $s = 0.;
                     for ($i=0; $i<$corr[$y][$x][3]; $i++) {
-                        $s+= isset($sh[$y+$i]) ? $sh[$y+$i] : 0;
+                        $s+= $sh[$y+$i] ?? 0.;
                     }
 
                     // if the max height is < the height of the cell with rowspan => we adapt the height of each max height
@@ -131,11 +134,11 @@ class TableCellSizeCalculator
             for ($x=0; $x<$amountCorr0; $x++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x])) {
                     // without rowspan
-                    if ($corr[$y][$x][3] == 1) {
+                    if ($corr[$y][$x][3] === 1) {
                         $cases[$corr[$y][$x][1]][$corr[$y][$x][0]]['h'] = $sh[$y];
                     // with rowspan
                     } else {
-                        $s = 0;
+                        $s = 0.;
                         for ($i=0; $i<$corr[$y][$x][3]; $i++) {
                             $s+= $sh[$y+$i];
                         }

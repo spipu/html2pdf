@@ -9,12 +9,16 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -68,8 +72,8 @@ class BlockRenderer
         $this->parsingCss->value['margin']['l'] += $properties['moveLeft'] ?? 0;
         $this->parsingCss->value['margin']['b'] += $properties['moveDown'] ?? 0;
 
-        $contentWidth = 0;
-        $contentHeight = 0;
+        $contentWidth = 0.;
+        $contentHeight = 0.;
         $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
         if (count($codes) > 0) {
             $size = $this->layout->measure($codes);
@@ -245,7 +249,7 @@ class BlockRenderer
 
     private function isQuarterTurn(): bool
     {
-        return in_array($this->parsingCss->value['rotate'], [90, 270]);
+        return in_array($this->parsingCss->value['rotate'], [90, 270], true);
     }
 
     private function startOverflow(): void
@@ -337,8 +341,8 @@ class BlockRenderer
             return;
         }
 
-        $moveX = 0;
-        $moveY = 0;
+        $moveX = 0.;
+        $moveY = 0.;
         switch ($angle) {
             case 90:
                 $moveX = -$height;
@@ -355,7 +359,7 @@ class BlockRenderer
         }
 
         $this->pdf->startTransform();
-        $this->pdf->setRotation((float) $angle);
+        $this->pdf->setRotation($angle);
         $this->pdf->setTranslate($moveX, $moveY);
     }
 
@@ -438,6 +442,8 @@ class BlockRenderer
 
     /**
      * Get the codes to execute to measure a legend, until its end
+     *
+     * @return Node[]
      */
     private function getLegendCodes(int $position): array
     {

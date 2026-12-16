@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tag\Svg;
 
 use Spipu\Html2Pdf\Tag\AbstractSvgTag;
@@ -16,7 +19,7 @@ use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 class Path extends AbstractSvgTag
 {
     // number of values read by each action
-    protected const NB_VALUES = [
+    protected const array NB_VALUES = [
         'A' => 7,
         'C' => 6,
         'H' => 1,
@@ -38,7 +41,7 @@ class Path extends AbstractSvgTag
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
 
-        $path = isset($properties['d']) ? $properties['d'] : null;
+        $path = $properties['d'] ?? null;
 
         if ($path) {
             $path = str_replace(',', ' ', $path);
@@ -60,11 +63,11 @@ class Path extends AbstractSvgTag
             $amountPath = count($path);
 
             // read each actions in the path
-            $actions = array();
+            $actions = [];
             $lastAction = null; // last action found
             for ($k=0; $k<$amountPath; true) {
                 // for this actions, we can not have multi coordinate
-                if (in_array($lastAction, array('z', 'Z'))) {
+                if (in_array($lastAction, ['z', 'Z'])) {
                     $lastAction = null;
                 }
 
@@ -80,7 +83,7 @@ class Path extends AbstractSvgTag
                     break;
                 }
 
-                $action = array();
+                $action = [];
                 $action[] = $lastAction;
                 switch ($lastAction) {
                     case 'C':
@@ -112,9 +115,9 @@ class Path extends AbstractSvgTag
                         // rx ry (angle de deviation de l'axe X) (large-arc-flag) (sweep-flag) x y
                         $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
                         $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
-                        $action[] = 1.*$path[$k+2];
-                        $action[] = ($path[$k+3] === '1') ? 1 : 0;
-                        $action[] = ($path[$k+4] === '1') ? 1 : 0;
+                        $action[] = (float) $path[$k+2];
+                        $action[] = (int) ($path[$k+3] === '1');
+                        $action[] = (int) ($path[$k+4] === '1');
                         $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->renderers->getSvg()->getProperty('w'));
                         $action[] = $this->cssConverter->convertToMM($path[$k+6], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 7;

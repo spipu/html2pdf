@@ -10,11 +10,13 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Exception;
 
 class Html2PdfException extends \Exception
 {
-    const ERROR_CODE = 0;
+    const int ERROR_CODE = 0;
 
     public function __construct(string $message)
     {

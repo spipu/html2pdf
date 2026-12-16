@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Parsing;
 
 /**
@@ -19,7 +22,7 @@ class Node
     /**
      * Name of the texts. The names that start with # are internal: they can not be used as a tag in the HTML
      */
-    public const TEXT = '#text';
+    public const string TEXT = '#text';
 
     private string $name;
     private array $params;
@@ -92,6 +95,7 @@ class Node
     {
         $this->close = $close;
     }
+
     public function isAutoClose(): bool
     {
         return $this->autoClose;

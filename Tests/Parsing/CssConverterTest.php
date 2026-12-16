@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,7 +14,7 @@ class CssConverterTest extends CssConverterTestCase
     {
         $result = $this->cssConverter->convertToMM($css, $old);
 
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public static function convertToMMProvider(): array

@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
@@ -122,6 +125,8 @@ class ImageRenderer
     /**
      * Get the source and the size in pixels of the image to draw. The source is null if a gray area must be drawn
      *
+     * @return array{src: string|null, width: int, height: int}
+     *
      * @throws ImageException
      * @throws HtmlParsingException
      */
@@ -158,6 +163,8 @@ class ImageRenderer
 
     /**
      * Get the width and the height to use in mm, from the size of the image in pixels and from the CSS style
+     *
+     * @return array{0: float, 1: float}
      */
     private function getSize(int $imageWidth, int $imageHeight): array
     {

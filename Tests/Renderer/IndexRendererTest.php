@@ -10,6 +10,8 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use Spipu\Html2Pdf\Tests\AbstractTest;
@@ -50,6 +52,20 @@ class IndexRendererTest extends AbstractTest
         $this->assertStringContainsString('[(Summary)]', $result);
         $this->assertStringContainsString('[(chapter 2)]', $result);
         $this->assertStringContainsString('[(p. 2)]', $result);
+    }
+
+    /**
+     * TCPDF does not check the type of the titles given to its Bookmark method
+     */
+    public function testBookmarkWithNumber(): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page>content</page>');
+        $object->getTcpdf()->Bookmark(2027);
+        $object->createIndex('Summary');
+
+        $this->assertStringContainsString('[(2027)]', $object->output('test.pdf', 'S'));
     }
 
     /**

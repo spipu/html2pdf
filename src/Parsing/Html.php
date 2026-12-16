@@ -9,13 +9,16 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 
 class Html
 {
-    const HTML_TAB = '        ';
+    const string HTML_TAB = '        ';
 
     protected Marker $marker;
     protected TagParser $tagParser;
@@ -39,9 +42,12 @@ class Html
         $this->code  = [];
     }
 
+    /**
+     * @return Node[]
+     */
     public function getCloneCodes(): array
     {
-        $codes = array();
+        $codes = [];
         foreach ($this->code as $key => $code) {
             $codes[$key] = clone $code;
         }
@@ -55,7 +61,7 @@ class Html
      */
     public function parse(array $tokens): void
     {
-        $parents = array();
+        $parents = [];
 
         // flag : are we in a <pre> Tag ?
         $this->tagPreIn = false;
@@ -63,7 +69,7 @@ class Html
         /**
          * @var Node[] $actions
          */
-        $actions = array();
+        $actions = [];
 
         foreach ($tokens as $token) {
             if ($token->getType() === 'code') {
@@ -77,7 +83,7 @@ class Html
         // based on tags that surround it
 
         // list of the tags to clean
-        $tagsToClean = array(
+        $tagsToClean = [
             'page', 'page_header', 'page_footer', 'form',
             'table', 'thead', 'tfoot', 'tr', 'td', 'th', 'br',
             'div', 'hr', 'p', 'ul', 'ol', 'li',
@@ -85,17 +91,17 @@ class Html
             'bookmark', 'fieldset', 'legend',
             'draw', 'circle', 'ellipse', 'path', 'rect', 'line', 'g', 'polygon', 'polyline',
             'option'
-        );
+        ];
 
         // list of the tags to move space
-        $tagsToSpace = array(
+        $tagsToSpace = [
             'span', 'font', 'label',
             'strong', 'b',
             'address', 'cite', 'em', 'i', 'samp',
             'cite', 's',
             'ins', 'u',
             'big', 'small', 'sub', 'sup'
-        );
+        ];
 
         $nb = count($actions);
         for ($k = 0; $k < $nb; $k++) {
@@ -118,7 +124,7 @@ class Html
 
                 // if the tag after the text is a tag with space to move => move the space to the next text
                 if (in_array($actions[$k + 1]->getName(), $tagsToSpace)) {
-                    if (substr($actions[$k]->getParam('txt'), -1) == ' ') {
+                    if (substr($actions[$k]->getParam('txt'), -1) === ' ') {
                         $actions[$k]->setParam('txt', rtrim($actions[$k]->getParam('txt')));
                         for ($subK = $k+2; $subK < $nb; $subK++) {
                             if ($actions[$subK]->isText()) {
@@ -168,16 +174,16 @@ class Html
         $foundMustTag = false;
 
         foreach ($actions as $action) {
-            if ($action->getName() == $mainTag && !$action->isClose()) {
+            if ($action->getName() === $mainTag && !$action->isClose()) {
                 $inMainTag++;
                 $foundMustTag = false;
             }
 
-            if ($action->getName() == $mustTag && $inMainTag > 0) {
+            if ($action->getName() === $mustTag && $inMainTag > 0) {
                 $foundMustTag = true;
             }
 
-            if ($action->getName() == $mainTag && $action->isClose()) {
+            if ($action->getName() === $mainTag && $action->isClose()) {
                 if (!$foundMustTag) {
                     $exception = new HtmlParsingException(
                         "The tag [$mainTag] must contain at least one tag [$mustTag]"
@@ -194,23 +200,27 @@ class Html
     /**
      * TODO remove the reference on the $parents variable
      *
+     * @param Token $token
+     * @param string[] $parents
+     *
+     * @return Node[]
      * @throws HtmlParsingException
      */
     protected function getTagAction(Token $token, array &$parents): array
     {
         // tag that can be not closed
-        $tagsNotClosed = array(
+        $tagsNotClosed = [
             'br', 'hr', 'img', 'col',
             'input', 'link', 'option',
             'circle', 'ellipse', 'path', 'rect', 'line', 'polygon', 'polyline'
-        );
+        ];
 
         $node = $this->tagParser->analyzeTag($token->getData());
 
         // save the current position in the HTML code
         $node->setLine($token->getLine());
 
-        $actions = array();
+        $actions = [];
         // if the tag must be closed
         if (!in_array($node->getName(), $tagsNotClosed)) {
             if ($node->isClose()) {
@@ -220,7 +230,7 @@ class Html
                     $e->setInvalidTag($node->getName());
                     $e->setHtmlLine($token->getLine());
                     throw $e;
-                } elseif (end($parents) != $node->getName()) {
+                } elseif (end($parents) !== $node->getName()) {
                     $e = new HtmlParsingException('Tags are closed in a wrong order for ['.$node->getName().']');
                     $e->setInvalidTag($node->getName());
                     $e->setHtmlLine($token->getLine());
@@ -235,7 +245,7 @@ class Html
 
                     // prepare the closed tag
                     $node = clone $node;
-                    $node->setParams(array());
+                    $node->setParams([]);
                     $node->setClose(true);
                 } else {
                     // else: add a child for validation
@@ -254,15 +264,18 @@ class Html
         return $actions;
     }
 
+    /**
+     * @return Node[]
+     */
     protected function getTextAction(Token $token): array
     {
         // action to use for each line of the content of a <pre> Tag
-        $tagPreBr = new Node('br', array('style' => array(), 'num' => 0), false);
+        $tagPreBr = new Node('br', ['style' => [], 'num' => 0], false);
 
-        $actions = array();
+        $actions = [];
 
         if (!$this->tagPreIn) {
-            $actions[] = new Node(Node::TEXT, array('txt' => $this->textParser->prepareTxt($token->getData())), false);
+            $actions[] = new Node(Node::TEXT, ['txt' => $this->textParser->prepareTxt($token->getData())], false);
         } else {
             // prepare the text
             $data = str_replace("\r", '', $token->getData());
@@ -276,7 +289,7 @@ class Html
                     $actions[] = clone $tagPreBr;
                 }
 
-                $actions[] = new Node(Node::TEXT, array('txt' => $this->textParser->prepareTxt($txt, false)), false);
+                $actions[] = new Node(Node::TEXT, ['txt' => $this->textParser->prepareTxt($txt, false)], false);
             }
         }
         return $actions;
@@ -284,22 +297,24 @@ class Html
 
     /**
      * get a full level of HTML, between an opening and closing corresponding
+     *
+     * @return Node[]
      */
     public function getLevel(int $k): array
     {
         if (!isset($this->code[$k])) {
-            return array();
+            return [];
         }
 
         if ($this->code[$k]->isText()) {
-            return array($this->code[$k]);
+            return [$this->code[$k]];
         }
 
         $detect = $this->code[$k]->getName();
 
         $level = 0;      // depth level
         $end = false;    // end of the search
-        $code = array(); // extract code
+        $code = []; // extract code
 
         while (!$end) {
             /** @var Node $node */
@@ -311,16 +326,16 @@ class Html
                 $not = false; // flag for not taking into account the current tag
 
                 // if it is the searched tag
-                if ($node->getName() == $detect) {
+                if ($node->getName() === $detect) {
                     // if we are just at the root level => dont take it
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $not = true;
                     }
 
                     $level += ($node->isClose() ? -1 : 1);
 
                     // if we are now at the root level => it is the end, and dont take it
-                    if ($level == 0) {
+                    if ($level === 0) {
                         $not = true;
                         $end = true;
                     }

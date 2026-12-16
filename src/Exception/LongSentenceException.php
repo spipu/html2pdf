@@ -10,11 +10,13 @@
  * @copyright 2008-2026 Laurent MINGUET
  */
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Exception;
 
 class LongSentenceException extends Html2PdfException
 {
-    const ERROR_CODE = 3;
+    const int ERROR_CODE = 3;
 
     protected ?string $sentence = null;
 

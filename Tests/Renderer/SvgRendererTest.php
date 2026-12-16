@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,10 +17,10 @@ class SvgRendererTest extends SvgRendererTestCase
     {
         $this->expectException(HtmlParsingException::class);
         $properties = [
-            'x' => 0,
-            'y' => 0,
-            'w' => '100mm',
-            'h' => '100mm',
+            'x' => 0.,
+            'y' => 0.,
+            'w' => 100.,
+            'h' => 100.,
         ];
 
         $this->svgRenderer->startDrawing($properties);
@@ -31,10 +33,10 @@ class SvgRendererTest extends SvgRendererTestCase
     public function testIsDrawingOk(): void
     {
         $properties = [
-            'x' => 0,
-            'y' => 0,
-            'w' => 100,
-            'h' => 100,
+            'x' => 0.,
+            'y' => 0.,
+            'w' => 100.,
+            'h' => 100.,
         ];
 
         $this->assertFalse($this->svgRenderer->isDrawing());
@@ -50,18 +52,18 @@ class SvgRendererTest extends SvgRendererTestCase
     public function testProperties(): void
     {
         $properties = [
-            'x' => 1,
-            'y' => 2,
-            'w' => 3,
-            'h' => 4,
+            'x' => 1.,
+            'y' => 2.,
+            'w' => 3.,
+            'h' => 4.,
         ];
 
         $this->svgRenderer->startDrawing($properties);
 
-        $this->assertSame(1, $this->svgRenderer->getProperty('x'));
-        $this->assertSame(2, $this->svgRenderer->getProperty('y'));
-        $this->assertSame(3, $this->svgRenderer->getProperty('w'));
-        $this->assertSame(4, $this->svgRenderer->getProperty('h'));
+        $this->assertSame(1., $this->svgRenderer->getProperty('x'));
+        $this->assertSame(2., $this->svgRenderer->getProperty('y'));
+        $this->assertSame(3., $this->svgRenderer->getProperty('w'));
+        $this->assertSame(4., $this->svgRenderer->getProperty('h'));
     }
 
     /**
@@ -71,10 +73,10 @@ class SvgRendererTest extends SvgRendererTestCase
     public function testTransform(string $transform, ?array $expected): void
     {
         $properties = [
-            'x' => 0,
-            'y' => 0,
-            'w' => 100,
-            'h' => 100,
+            'x' => 0.,
+            'y' => 0.,
+            'w' => 100.,
+            'h' => 100.,
         ];
 
         $this->svgRenderer->startDrawing($properties);

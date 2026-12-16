@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tests;
 
 use Spipu\Html2Pdf\Html2Pdf;
@@ -10,7 +12,7 @@ abstract class AbstractTest extends AbstractTestCase
     /**
      * Get the object to test
      */
-    protected function getObject(): ?Html2Pdf
+    protected function getObject(): Html2Pdf
     {
         return $this->html2pdf;
     }

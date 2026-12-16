@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
@@ -35,9 +38,15 @@ class PageRenderer
 
     private int $number = 0;
     private bool $isStarted = false;
-    private string|array $format = 'A4'; // A4, A3, ... or [width, height] in mm
+
+    /**
+     * A4, A3, ... or [width, height] in mm
+     *
+     * @var string|array{0: float, 1: float}
+     */
+    private string|array $format = 'A4';
     private string $orientation = 'P';
-    private array $background = [];      // background and margins of the page
+    private array $background = []; // background and margins of the page
 
     /**
      * @var Node[]
@@ -49,9 +58,21 @@ class PageRenderer
      */
     private array $footerCodes = [];
 
-    private array $hiddenHeaders = []; // numbers of the pages without header
-    private array $hiddenFooters = []; // numbers of the pages without footer
-    private array $savedState = [];    // state of the document, while the header or the footer is drawn
+    /**
+     * Numbers of the pages without header
+     *
+     * @var int[]
+     */
+    private array $hiddenHeaders = [];
+
+    /**
+     * Numbers of the pages without footer
+     *
+     * @var int[]
+     */
+    private array $hiddenFooters = [];
+
+    private array $savedState = []; // state of the document, while the header or the footer is drawn
 
     public function __construct(
         TcpdfProxy $pdf,
@@ -159,7 +180,7 @@ class PageRenderer
         $this->pdf->SetY($this->layout->marginTop);
 
         $this->layout->startLine($curr);
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
     }
 
     public function openPage(array $properties): bool
@@ -173,7 +194,7 @@ class PageRenderer
         $this->hiddenHeaders = array_merge($this->hiddenHeaders, $this->getPageNumbers($properties['hideheader'] ?? ''));
         $this->hiddenFooters = array_merge($this->hiddenFooters, $this->getPageNumbers($properties['hidefooter'] ?? ''));
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $resetPageNumber = (($properties['pagegroup'] ?? '') === 'new');
 
@@ -211,7 +232,7 @@ class PageRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
         $this->closeStyle();
         $this->addDebugStep($this->number, false);
 
@@ -309,7 +330,7 @@ class PageRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         $size = $this->layout->measure($this->parsingHtml->getLevel($this->parsingHtml->position));
         $this->layout->newPageIfNeeded($size->height);
@@ -323,7 +344,7 @@ class PageRenderer
             return false;
         }
 
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
 
         return true;
     }
@@ -400,7 +421,7 @@ class PageRenderer
 
     private function drawHeader(): void
     {
-        if ((count($this->headerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenHeaders)) {
+        if ((count($this->headerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenHeaders, true)) {
             return;
         }
 
@@ -409,7 +430,7 @@ class PageRenderer
 
     private function drawFooter(): void
     {
-        if ((count($this->footerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenFooters)) {
+        if ((count($this->footerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenFooters, true)) {
             return;
         }
 
@@ -421,6 +442,8 @@ class PageRenderer
     /**
      * Get the codes of the current header or footer, and move the parsing after them.
      * The tag is renamed, to be executed only by drawHeader and drawFooter
+     *
+     * @return Node[]
      */
     private function extractCodes(string $tagName): array
     {
@@ -488,10 +511,10 @@ class PageRenderer
         $this->pdf->SetXY($this->savedState['x'], $this->savedState['y']);
 
         $this->parsingCss->fontSet();
-        $this->layout->maxH = 0;
+        $this->layout->maxH = 0.;
     }
 
-    private function setMargins(?float $left, ?float $top, ?float $right, ?float $bottom, array $pageMargins): void
+    private function setMargins(float $left, float $top, float $right, float $bottom, array $pageMargins): void
     {
         $this->layout->marginLeft = $left;
         $this->layout->marginTop = $top;
@@ -505,6 +528,8 @@ class PageRenderer
 
     /**
      * Convert a list of page numbers, like "1,3"
+     *
+     * @return int[]
      */
     private function getPageNumbers(string $numbers): array
     {
@@ -512,7 +537,7 @@ class PageRenderer
             return [];
         }
 
-        return explode(',', $numbers);
+        return array_map('intval', explode(',', $numbers));
     }
 
     /**

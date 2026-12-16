@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
@@ -21,7 +24,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class ParagraphRenderer
 {
-    private const HEADING_SIZES = [
+    private const array HEADING_SIZES = [
         'h1' => '28px',
         'h2' => '24px',
         'h3' => '20px',
@@ -240,7 +243,7 @@ class ParagraphRenderer
         $firstY = $this->pdf->GetY() + $this->parsingCss->value['margin']['t'] + $this->parsingCss->value['padding']['t'];
         $nextY = $firstY + $this->parsingCss->getLineHeight() * 0.1;
 
-        $this->layout->pageMargins[floor($firstY * 100)] = [$left + $indent, $maxX];
-        $this->layout->pageMargins[floor($nextY * 100)] = [$left, $maxX];
+        $this->layout->pageMargins[$this->layout->getMarginKey($firstY)] = [$left + $indent, $maxX];
+        $this->layout->pageMargins[$this->layout->getMarginKey($nextY)] = [$left, $maxX];
     }
 }

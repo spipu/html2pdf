@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\LongSentenceException;
@@ -131,7 +134,7 @@ class TextRenderer
         }
 
         $text = str_replace('[[page_nb]]', $this->pdf->getMyAliasNbPages(), $text);
-        $text = str_replace('[[page_cu]]', $this->pdf->getMyNumPage($this->pageRenderer->getNumber()), $text);
+        $text = str_replace('[[page_cu]]', (string) $this->pdf->getMyNumPage($this->pageRenderer->getNumber()), $text);
 
         switch ($this->parsingCss->value['text-transform']) {
             case 'capitalize':
@@ -149,6 +152,8 @@ class TextRenderer
 
     /**
      * Split a text into words, with their width
+     *
+     * @return array<int, array{text: string, width: float}>
      */
     private function getWords(string $text): array
     {
@@ -174,12 +179,14 @@ class TextRenderer
 
     /**
      * Remove from the words the ones that fit on the current line
+     *
+     * @return array{text: string, width: float, nbWords: int}
      */
     private function extractLine(array &$words, float $space, float $left, float $right): array
     {
         $posX = $this->pdf->GetX();
         $text = '';
-        $width = 0;
+        $width = 0.;
         $nbWords = 0;
 
         while (count($words) > 0) {

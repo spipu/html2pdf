@@ -9,6 +9,9 @@
  * @author    Laurent MINGUET <webmaster@html2pdf.fr>
  * @copyright 2008-2026 Laurent MINGUET
  */
+
+declare(strict_types=1);
+
 namespace Spipu\Html2Pdf\Tag;
 
 /**
@@ -33,5 +36,17 @@ abstract class AbstractFormTag extends AbstractRendererTag
     {
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
+    }
+
+    /**
+     * Any value of the attribute is true, like in HTML, except "false" and "0"
+     */
+    protected function isReadOnly(array $properties): bool
+    {
+        if (!isset($properties['readonly'])) {
+            return false;
+        }
+
+        return !in_array(strtolower($properties['readonly']), ['false', '0'], true);
     }
 }
