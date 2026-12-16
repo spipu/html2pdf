@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Parsing;
 
+use Spipu\Html2Pdf\Exception\HtmlParsingException;
+
 class TextParser
 {
-    private string $encoding;
-
-    public function __construct(string $encoding = 'UTF-8')
-    {
-        $this->encoding = $encoding;
-    }
-
     /**
      * $spaces true => replace multiple space+\t+\r+\n by a single space
+     *
+     * @throws HtmlParsingException
      */
     public function prepareTxt(string $txt, bool $spaces = true): string
     {
+        if (!mb_check_encoding($txt, 'UTF-8')) {
+            throw new HtmlParsingException('The text ['.mb_substr(mb_scrub($txt, 'UTF-8'), 0, 50, 'UTF-8').'] is not valid in UTF-8');
+        }
+
         if ($spaces) {
-            // null if the text is not valid in UTF-8
-            $txt = preg_replace('/\s+/isu', ' ', $txt) ?? '';
+            $txt = preg_replace('/\s+/isu', ' ', $txt);
         }
         $txt = str_replace('&euro;', '€', $txt);
-        $txt = html_entity_decode($txt, ENT_QUOTES, $this->encoding);
+        $txt = html_entity_decode($txt, ENT_QUOTES, 'UTF-8');
         return $txt;
     }
 }

@@ -130,7 +130,7 @@ Here's a little explanation of different margins:
 ```
 
 ```php
-$pdf = new \Spipu\Html2Pdf\Html2Pdf('P','A4','en', false, 'UTF-8', [mL, mT, mR, mB]); 
+$pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en', 'UTF-8', [mL, mT, mR, mB]); 
 $pdf->writeHTML($htmlContent); 
 $pdf->Output(); 
 ```

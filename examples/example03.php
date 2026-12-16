@@ -20,7 +20,7 @@ try {
     include dirname(__FILE__).'/res/example03.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', [3, 3, 3, 3]);
+    $html2pdf = new Html2Pdf('P', 'A4', 'fr', 'UTF-8', [3, 3, 3, 3]);
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
     $html2pdf->writeHTML($content);
     $html2pdf->output('example03.pdf');

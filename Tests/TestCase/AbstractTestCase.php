@@ -22,7 +22,7 @@ abstract class AbstractTestCase extends TestCase
      */
     protected function setUp(): void
     {
-        $this->html2pdf = new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', [0, 0, 0, 0]);
+        $this->html2pdf = new Html2Pdf('P', 'A4', 'fr', 'UTF-8', [0, 0, 0, 0]);
         $this->html2pdf->getTcpdf()->SetTitle('PhpUnit Test');
         $this->html2pdf->setGenerationDateTime(new DateTimeImmutable(self::GENERATION_DATE_TIME));
     }

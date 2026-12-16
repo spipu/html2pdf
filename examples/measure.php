@@ -20,7 +20,7 @@ try {
     include dirname(__FILE__).'/res/measure.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('L', 'A4', 'fr', true, 'UTF-8', [10, 10, 10, 10]);
+    $html2pdf = new Html2Pdf('L', 'A4', 'fr', 'UTF-8', [10, 10, 10, 10]);
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
     $html2pdf->writeHTML($content);
     $html2pdf->output('measure.pdf');

@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
   * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
   * add native return types and parameter types on the methods, when the type is always the same
   * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
+  * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * remove the unused `_isInDraw` property
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
   * add the extension `Core\FormExtension`, for the `form`, `input`, `select`, `option` and `textarea` tags
@@ -45,6 +46,7 @@ All notable changes to this project will be documented in this file.
   * the alphabetic numbers of the lists are right for the multiples of 26, from 52 (`az` instead of `` b` ``)
   * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`
   * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
+  * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
   * a relative file name given to the `output` method is saved in the current folder, instead of raising an error
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
@@ -65,6 +67,11 @@ All notable changes to this project will be documented in this file.
   * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
   * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
   * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
+  * the `$unicode` parameter of the `Html2Pdf` constructor is removed: replace `new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', $margins)` by `new Html2Pdf('P', 'A4', 'fr', 'UTF-8', $margins)`
+  * the `$unit`, `$unicode`, `$encoding` and `$diskcache` parameters of the `TcpdfProxy` constructor are removed
+  * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
+  * an unknown `$encoding` now throws an `Html2PdfException`
+  * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13

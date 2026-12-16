@@ -38,24 +38,18 @@ class TcpdfProxy extends TCPDF
     protected float $ws = 0.;
 
     /**
+     * The sizes are always in mm, and the texts in UTF-8
+     *
      * $orientation page orientation, same as TCPDF
-     * $unit user measure unit, same as TCPDF
      * $format the format used for pages, same as TCPDF
-     * $unicode true means that the input text is unicode
-     * $encoding charset encoding
-     * $diskcache if true, reduce the RAM memory usage by caching temporary data on filesystem (slower)
      * $pdfa PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(
         string $orientation = 'P',
-        string $unit = 'mm',
         string|array $format = 'A4',
-        bool $unicode = true,
-        string $encoding = 'UTF-8',
-        bool $diskcache = false,
         ?int $pdfa = null
     ) {
-        parent::__construct($orientation, $unit, $format, $unicode, $encoding, $diskcache, $pdfa);
+        parent::__construct($orientation, 'mm', $format, true, 'UTF-8', false, $pdfa);
 
         // init the specific parameters used by Html2Pdf
         $this->SetCreator(PDF_CREATOR);

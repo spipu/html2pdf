@@ -49,12 +49,11 @@ class Renderers
         ParsingHtml $parsingHtml,
         CssConverter $cssConverter,
         Layout $layout,
-        FileLoader $fileLoader,
-        string $encoding
+        FileLoader $fileLoader
     ) {
         $this->page = new PageRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $fileLoader);
         $this->link = new LinkRenderer($pdf, $parsingCss);
-        $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link, $encoding);
+        $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
         $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $fileLoader);
         $this->index = new IndexRenderer($pdf, $layout);

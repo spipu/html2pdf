@@ -29,7 +29,6 @@ class TextRenderer
     private Layout $layout;
     private PageRenderer $pageRenderer;
     private LinkRenderer $linkRenderer;
-    private string $encoding;
     private int $sentenceMaxLines = 1000;
 
     public function __construct(
@@ -37,15 +36,13 @@ class TextRenderer
         ParsingCss $parsingCss,
         Layout $layout,
         PageRenderer $pageRenderer,
-        LinkRenderer $linkRenderer,
-        string $encoding
+        LinkRenderer $linkRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->layout = $layout;
         $this->pageRenderer = $pageRenderer;
         $this->linkRenderer = $linkRenderer;
-        $this->encoding = $encoding;
     }
 
     public function setSentenceMaxLines(int $sentenceMaxLines): void
@@ -138,13 +135,13 @@ class TextRenderer
 
         switch ($this->parsingCss->value['text-transform']) {
             case 'capitalize':
-                return mb_convert_case($text, MB_CASE_TITLE, $this->encoding);
+                return mb_convert_case($text, MB_CASE_TITLE, 'UTF-8');
 
             case 'uppercase':
-                return mb_convert_case($text, MB_CASE_UPPER, $this->encoding);
+                return mb_convert_case($text, MB_CASE_UPPER, 'UTF-8');
 
             case 'lowercase':
-                return mb_convert_case($text, MB_CASE_LOWER, $this->encoding);
+                return mb_convert_case($text, MB_CASE_LOWER, 'UTF-8');
         }
 
         return $text;

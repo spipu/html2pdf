@@ -13,8 +13,7 @@ Variable | Default value |Description
 $orientation | P | The default page orientation, can be P (portrait) or L (landscape)
 $format | A4 | The default page format used for pages. The list of the available value are [here](https://github.com/tecnickcom/TCPDF/blob/485956db63b5a225760e80fa2278bdb22eca4650/include/tcpdf_static.php#L2129). You can also give a array with 2 values the width and the height in mm.
 $lang | fr | Language to use, for some minor translations. The list of the available languages are [here](https://github.com/spipu/html2pdf/tree/master/src/Translation/locale)
-$unicode | true | means that the input HTML string is unicode
-$encoding |UTF-8 | charset encoding of the input HTML string
+$encoding |UTF-8 | Charset encoding of the input HTML string, for example `ISO-8859-15`. It is converted into UTF-8. The other texts (markers, TCPDF methods) must be in UTF-8
 $margins | [5, 5, 5, 8] | Main margins of the page: exactly 4 numbers (int or float) in mm, in this order: left, top, right, bottom
 $pdfa | null | PDF/A version (1 or 3), null for a standard PDF
 

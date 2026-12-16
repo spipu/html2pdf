@@ -37,6 +37,7 @@ use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Security\SecurityInterface;
 use Spipu\Html2Pdf\Tag\TagProcessor;
 use Spipu\Html2Pdf\Translation\Locale;
+use ValueError;
 use WeakReference;
 
 require_once dirname(__FILE__) . '/config/tcpdf.config.php';
@@ -60,8 +61,7 @@ class Html2Pdf
     static protected ?Html2Pdf $_subobj = null; // cloned for each sub Html2Pdf: faster than creating one
 
     protected string $_langue = 'fr';       // locale of the messages
-    protected string $_encoding = '';       // charset encoding
-    protected bool $_unicode = true;        // means that the input text is unicode (default = true)
+    protected string $_encoding = 'UTF-8';  // charset encoding of the input HTML, everything else is in UTF-8
 
     protected ?int $_pdfa = null;
 
@@ -76,24 +76,23 @@ class Html2Pdf
      * $orientation page orientation, same as TCPDF
      * $format the format used for pages, same as TCPDF
      * $lang lang: fr, en, it...
-     * $unicode true means that the input text is unicode
-     * $encoding charset encoding
+     * $encoding charset encoding of the input HTML, converted into UTF-8
      * $margins default margins in mm (left, top, right, bottom)
      * $pdfa PDF/A version (1 or 3), null for a standard PDF
+     *
+     * @throws Html2PdfException
      */
     public function __construct(
         string $orientation = 'P',
         string|array $format = 'A4',
         string $lang = 'fr',
-        bool $unicode = true,
         string $encoding = 'UTF-8',
         array $margins = [5, 5, 5, 8],
         ?int $pdfa = null
     ) {
         $this->_langue       = strtolower($lang);
-        $this->_unicode      = $unicode;
-        $this->_encoding     = $encoding;
         $this->_pdfa         = $pdfa;
+        $this->setEncoding($encoding);
 
         Locale::load($this->_langue);
 
@@ -104,12 +103,12 @@ class Html2Pdf
         $this->security = new Security();
         $this->fileLoader = new FileLoader($this->security);
         $this->marker = new Marker();
-        $this->pdf = new TcpdfProxy($orientation, 'mm', $format, $unicode, $encoding, false, $pdfa);
+        $this->pdf = new TcpdfProxy($orientation, $format, $pdfa);
         $this->pdf->setMarker($this->marker);
         $this->setGenerationDateTime(new DateTimeImmutable());
 
         $this->cssConverter = new CssConverter();
-        $textParser = new TextParser($encoding);
+        $textParser = new TextParser();
 
         $this->parsingCss = new Parsing\Css(
             $this->pdf,
@@ -345,7 +344,7 @@ class Html2Pdf
         ?string $marginTop = null
     ): void {
         $this->renderers->getIndex()->draw(
-            $titre,
+            $this->convertToUtf8($titre),
             $sizeTitle,
             $sizeBookmark,
             $bookmarkTitle,
@@ -426,7 +425,7 @@ class Html2Pdf
 
     public function writeHTML(string $html): self
     {
-        $html = $this->parsingHtml->prepareHtml($html);
+        $html = $this->parsingHtml->prepareHtml($this->convertToUtf8($html));
         $html = $this->parsingCss->extractStyle($html);
         $this->parsingHtml->parse($this->lexer->tokenize($html));
         $this->_makeHTMLcode();
@@ -436,7 +435,7 @@ class Html2Pdf
 
     public function previewHTML(string $html): void
     {
-        $html = $this->parsingHtml->prepareHtml($html);
+        $html = $this->parsingHtml->prepareHtml($this->convertToUtf8($html));
 
         $html = preg_replace('/<page([^>]*)>/isU', '<hr>Page : $1<hr><div$1>', $html);
         $html = preg_replace('/<page_header([^>]*)>/isU', '<hr>Page Header : $1<hr><div$1>', $html);
@@ -458,12 +457,40 @@ class Html2Pdf
 <html>
     <head>
         <title>HTML View</title>
-        <meta http-equiv="Content-Type" content="text/html; charset='.$this->_encoding.'" >
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" >
     </head>
     <body style="padding: 10px; font-size: 10pt;font-family:    Verdana;">
     '.$html.'
     </body>
 </html>';
+    }
+
+    /**
+     * Set the charset encoding of the input HTML
+     *
+     * @throws Html2PdfException
+     */
+    protected function setEncoding(string $encoding): void
+    {
+        try {
+            mb_check_encoding('', $encoding);
+        } catch (ValueError $exception) {
+            throw new Html2PdfException('The encoding ['.$encoding.'] is not supported');
+        }
+
+        $this->_encoding = $encoding;
+    }
+
+    /**
+     * Convert an input text. A text already in UTF-8 is not changed: its invalid characters must not be hidden
+     */
+    protected function convertToUtf8(string $text): string
+    {
+        if (in_array(strtoupper($this->_encoding), ['UTF-8', 'UTF8'], true)) {
+            return $text;
+        }
+
+        return mb_convert_encoding($text, 'UTF-8', $this->_encoding);
     }
 
     /**
@@ -570,8 +597,7 @@ class Html2Pdf
             $this->renderers->getPage()->getOrientation(),
             $this->renderers->getPage()->getFormat(),
             $this->_langue,
-            $this->_unicode,
-            $this->_encoding,
+            'UTF-8',
             [$this->layout->defaultLeft,$this->layout->defaultTop,$this->layout->defaultRight,$this->layout->defaultBottom],
             $this->_pdfa
         );
@@ -687,8 +713,7 @@ class Html2Pdf
             $this->parsingHtml,
             $this->cssConverter,
             $this->layout,
-            $this->fileLoader,
-            $this->_encoding
+            $this->fileLoader
         );
         $this->renderers->setDebug($this->debug);
         $this->renderers->setTestIsImage($this->_testIsImage);
