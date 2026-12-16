@@ -111,19 +111,19 @@ class Html
 
             // if the tag before the text is a tag to clean => ltrim on the text
             if ($k>0) {
-                if (in_array($actions[$k - 1]->getName(), $tagsToClean)) {
+                if (in_array($actions[$k - 1]->getName(), $tagsToClean, true)) {
                     $actions[$k]->setParam('#txt', ltrim($actions[$k]->getParam('#txt')));
                 }
             }
 
             if ($k < $nb - 1) {
                 // if the tag after the text is a tag to clean => rtrim on the text
-                if (in_array($actions[$k + 1]->getName(), $tagsToClean)) {
+                if (in_array($actions[$k + 1]->getName(), $tagsToClean, true)) {
                     $actions[$k]->setParam('#txt', rtrim($actions[$k]->getParam('#txt')));
                 }
 
                 // if the tag after the text is a tag with space to move => move the space to the next text
-                if (in_array($actions[$k + 1]->getName(), $tagsToSpace)) {
+                if (in_array($actions[$k + 1]->getName(), $tagsToSpace, true)) {
                     if (substr($actions[$k]->getParam('#txt'), -1) === ' ') {
                         $actions[$k]->setParam('#txt', rtrim($actions[$k]->getParam('#txt')));
                         for ($subK = $k+2; $subK < $nb; $subK++) {
@@ -222,7 +222,7 @@ class Html
 
         $actions = [];
         // if the tag must be closed
-        if (!in_array($node->getName(), $tagsNotClosed)) {
+        if (!in_array($node->getName(), $tagsNotClosed, true)) {
             if ($node->isClose()) {
                 // HTML validation
                 if (count($parents) < 1) {

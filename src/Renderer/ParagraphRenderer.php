@@ -110,7 +110,7 @@ class ParagraphRenderer
             return false;
         }
 
-        if ($this->layout->maxH && !in_array($this->layout->previousClosedTag, ['p', 'ul'])) {
+        if ($this->layout->maxH && !in_array($this->layout->previousClosedTag, ['p', 'ul'], true)) {
             $this->layout->finishLine();
         }
 

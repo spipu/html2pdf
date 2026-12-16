@@ -71,7 +71,7 @@ class ListRenderer
             return false;
         }
 
-        if (!in_array($this->layout->previousClosedTag, ['p', 'ul'])) {
+        if (!in_array($this->layout->previousClosedTag, ['p', 'ul'], true)) {
             if ($this->layout->maxH) {
                 $this->layout->finishLine();
             }
@@ -307,7 +307,7 @@ class ListRenderer
             'upper-alpha',
             'upper-roman',
         ];
-        if (in_array($style, $styles)) {
+        if (in_array($style, $styles, true)) {
             return $style;
         }
 

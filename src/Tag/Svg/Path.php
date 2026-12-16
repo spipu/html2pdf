@@ -67,7 +67,7 @@ class Path extends AbstractSvgTag
             $lastAction = null; // last action found
             for ($k=0; $k<$amountPath; true) {
                 // for this actions, we can not have multi coordinate
-                if (in_array($lastAction, ['z', 'Z'])) {
+                if (in_array($lastAction, ['z', 'Z'], true)) {
                     $lastAction = null;
                 }
 

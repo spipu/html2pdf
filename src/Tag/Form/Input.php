@@ -29,7 +29,7 @@ class Input extends AbstractFormTag
         $properties['value'] = $properties['value'] ?? '';
         $properties['type'] = strtolower($properties['type'] ?? 'text');
 
-        if (!in_array($properties['type'], ['button', 'checkbox', 'hidden', 'radio', 'reset', 'submit', 'text'])) {
+        if (!in_array($properties['type'], ['button', 'checkbox', 'hidden', 'radio', 'reset', 'submit', 'text'], true)) {
             $properties['type'] = 'text';
         }
 

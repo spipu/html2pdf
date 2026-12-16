@@ -86,6 +86,35 @@ class CssTest extends AbstractTest
         ];
     }
 
+    /**
+     * The expected value is the rotation matrix written in the PDF, null if there is no rotation
+     */
+    #[DataProvider('rotateProvider')]
+    public function testRotate(string $angle, ?string $expected): void
+    {
+        $result = $this->getPdf('<div style="rotate: '.$angle.'; width: 20mm">a</div>');
+
+        $this->assertSame((int) ($expected !== null), preg_match('/\nq\n(-?[01]\.000 -?[01]\.000 -?[01]\.000 -?[01]\.000) /', $result, $match));
+        $this->assertSame($expected, $match[1] ?? null);
+    }
+
+    public static function rotateProvider(): array
+    {
+        return [
+            ['90', '0.000 1.000 -1.000 0.000'],
+            ['90.0', '0.000 1.000 -1.000 0.000'],
+            ['-270', '0.000 1.000 -1.000 0.000'],
+            ['180', '-1.000 0.000 -0.000 -1.000'],
+            ['-180', '-1.000 0.000 -0.000 -1.000'],
+            ['270', '-0.000 -1.000 1.000 -0.000'],
+            ['-90', '-0.000 -1.000 1.000 -0.000'],
+            ['0', null],
+            ['45', null],
+            ['abc', null],
+            ['', null],
+        ];
+    }
+
     #[DataProvider('invalidNumberProvider')]
     public function testInvalidNumber(string $html): void
     {

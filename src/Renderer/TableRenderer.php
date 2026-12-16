@@ -104,7 +104,7 @@ class TableRenderer
 
         $align = strtolower($properties['align'] ?? 'left');
         unset($properties['align']);
-        if (!in_array($align, ['left', 'center', 'right'])) {
+        if (!in_array($align, ['left', 'center', 'right'], true)) {
             $align = 'left';
         }
 
@@ -296,7 +296,7 @@ class TableRenderer
 
         $height = null;
         foreach ($table['cases'][$table['tr_curr'] - 1] as $cell) {
-            if ($cell['rowspan'] == 1) {
+            if ($cell['rowspan'] === 1) {
                 $height = $cell['h'];
             }
         }
@@ -325,7 +325,7 @@ class TableRenderer
         $properties['cellpadding'] = $table['cellpadding'].'mm';
         $properties['cellspacing'] = $table['cellspacing'].'mm';
 
-        $isTableCell = in_array($tagName, ['td', 'th']);
+        $isTableCell = in_array($tagName, ['td', 'th'], true);
         $collapse = false;
         $legacy = null;
         if ($isTableCell) {
@@ -500,7 +500,7 @@ class TableRenderer
     {
         $height = 0.;
         foreach ($cells as $cell) {
-            if ($cell['rowspan'] == 1) {
+            if ($cell['rowspan'] === 1) {
                 $height = max($height, $cell['h']);
             }
         }
@@ -525,7 +525,7 @@ class TableRenderer
         $nbRows = count($table['cases']);
 
         foreach ($table['cases'] as $rowIndex => $cells) {
-            if (in_array($rowIndex, $table['thead']['tr']) || in_array($rowIndex, $table['tfoot']['tr'])) {
+            if (in_array($rowIndex, $table['thead']['tr'], true) || in_array($rowIndex, $table['tfoot']['tr'], true)) {
                 continue;
             }
 
@@ -535,14 +535,14 @@ class TableRenderer
             }
 
             if ($posY + $fullHeight + $height > $maxY) {
-                $heights[] = (($height == $minHeight) ? null : $height);
+                $heights[] = (($height === $minHeight) ? null : $height);
                 $height = $minHeight;
                 $posY = $this->layout->marginTop;
             }
             $height += $this->getRowHeight($cells);
         }
 
-        if (($height != $minHeight) || ($nbRows === 0)) {
+        if (($height !== $minHeight) || ($nbRows === 0)) {
             $heights[] = $height;
         }
 

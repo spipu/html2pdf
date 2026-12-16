@@ -163,7 +163,7 @@ class TagParser
         }
 
         // determining the level of table opening, with an added level
-        if (in_array($name, ['ul', 'ol', 'table']) && !$close) {
+        if (in_array($name, ['ul', 'ol', 'table'], true) && !$close) {
             $this->num++;
             array_push($this->level, $this->num);
         }
@@ -172,12 +172,12 @@ class TagParser
         $param['#num'] = end($this->level);
 
         // for closures table: remove a level
-        if (in_array($name, ['ul', 'ol', 'table']) && $close) {
+        if (in_array($name, ['ul', 'ol', 'table'], true) && $close) {
             array_pop($this->level);
         }
 
         if (isset($param['value'])) {
-            $keepSpaces = in_array($name, ['qrcode', 'barcode']);
+            $keepSpaces = in_array($name, ['qrcode', 'barcode'], true);
             $param['value']  = $this->textParser->prepareTxt($param['value'], !$keepSpaces);
         }
         if (isset($param['alt'])) {

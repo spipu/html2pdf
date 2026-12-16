@@ -398,7 +398,7 @@ class TcpdfProxy extends TCPDF
 
         $path = '';
 
-        if ($ext1X-$cenX !=0) {
+        if ($ext1X-$cenX !== 0.) {
             $xt1 = $cenX+($ext1X-$cenX);
             $yt1 = $cenY+($ext2Y-$cenY)*self::MY_ARC;
             $xt2 = $cenX+($ext1X-$cenX)*self::MY_ARC;
@@ -412,7 +412,7 @@ class TcpdfProxy extends TCPDF
         $path.= sprintf('%.2F %.2F m ', $ext1X, $ext1Y);
         $path.= sprintf('%.2F %.2F %.2F %.2F %.2F %.2F c ', $xt1, $yt1, $xt2, $yt2, $ext2X, $ext2Y);
 
-        if ($int1X-$cenX !=0) {
+        if ($int1X-$cenX !== 0.) {
             $xt1 = $cenX+($int1X-$cenX)*self::MY_ARC;
             $yt1 = $cenY+($int2Y-$cenY);
             $xt2 = $cenX+($int1X-$cenX);
@@ -464,7 +464,7 @@ class TcpdfProxy extends TCPDF
 
         $path = '';
 
-        if ($ext1X-$cenX !=0) {
+        if ($ext1X-$cenX !== 0.) {
             $xt1 = $cenX+($ext1X-$cenX);
             $yt1 = $cenY+($ext2Y-$cenY)*self::MY_ARC;
             $xt2 = $cenX+($ext1X-$cenX)*self::MY_ARC;
@@ -1083,7 +1083,7 @@ class TcpdfProxy extends TCPDF
         $v['D'] = $v['dXr']*$v['dXr'] + $v['dYr']*$v['dYr'];
 
         // if |vector| is Null, or if |vector| > 2 : impossible to make a arc => Line
-        if ($v['D'] == 0 || $v['D']>4) {
+        if ($v['D'] === 0. || $v['D']>4) {
             $this->_Line($x2, $y2, $trans);
             return;
         }

@@ -394,7 +394,7 @@ class Html2Pdf
         }
 
         $dest = strtoupper($dest);
-        if (!in_array($dest, ['I', 'D', 'F', 'S', 'FI','FD', 'E'])) {
+        if (!in_array($dest, ['I', 'D', 'F', 'S', 'FI','FD', 'E'], true)) {
             throw new Html2PdfException('The output destination mode ['.$dest.'] is invalid');
         }
 
@@ -759,7 +759,7 @@ class Html2Pdf
             $action = $this->parsingHtml->code[$this->parsingHtml->position];
 
             // if it is a opening of table / ul / ol
-            if (in_array($action->getName(), ['table', 'ul', 'ol']) && !$action->isClose()) {
+            if (in_array($action->getName(), ['table', 'ul', 'ol'], true) && !$action->isClose()) {
                 // the tags are executed twice: to measure the cells, then to draw them
                 $this->layout->isTableMeasure = true;
 

@@ -217,10 +217,10 @@ class PageRenderer
 
         $footer = array_map('trim', explode(';', strtolower($properties['footer'] ?? '')));
         $this->pdf->SetMyFooter(
-            in_array('page', $footer),
-            in_array('date', $footer),
-            in_array('time', $footer),
-            in_array('form', $footer)
+            in_array('page', $footer, true),
+            in_array('date', $footer, true),
+            in_array('time', $footer, true),
+            in_array('form', $footer, true)
         );
 
         return true;

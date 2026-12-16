@@ -82,7 +82,7 @@ class BarcodeRenderer
         }
 
         $level = $properties['ec'] ?? 'H';
-        if (!in_array($level, ['L', 'M', 'Q', 'H'])) {
+        if (!in_array($level, ['L', 'M', 'Q', 'H'], true)) {
             $level = 'H';
         }
 

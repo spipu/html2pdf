@@ -257,7 +257,7 @@ class TextRenderer
     private function hasBackground(): bool
     {
         $blocks = ['div', 'fieldset', 'legend', 'table', 'td', 'th', 'tr'];
-        if (in_array($this->parsingCss->value['id_tag'], $blocks)) {
+        if (in_array($this->parsingCss->value['id_tag'], $blocks, true)) {
             return false;
         }
 

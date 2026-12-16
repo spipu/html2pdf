@@ -646,7 +646,7 @@ class RectangleRenderer
             }
 
             // horisontal or vertical line
-            if ($pt[2] == $pt[0]) {
+            if ($pt[2] === $pt[0]) {
                 $l = abs(($pt[3]-$pt[1])*0.5);
                 $px = 0.;
                 $py = $width;
