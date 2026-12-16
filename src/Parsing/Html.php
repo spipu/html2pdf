@@ -296,6 +296,14 @@ class Html
     }
 
     /**
+     * Go to the closing tag of the current tag, without executing its content
+     */
+    public function moveToClosingTag(): void
+    {
+        $this->position += count($this->getLevel($this->position)) + 1;
+    }
+
+    /**
      * get a full level of HTML, between an opening and closing corresponding
      *
      * @return Node[]

@@ -525,8 +525,9 @@ class Html2Pdf
      * calculate the start position of the next line,  depending on the text-align
      *
      * $curr real current position in the text, if new line in the write of a text
+     * $fromCurrentTag the line starts with the current tag, and not after it
      */
-    protected function _setNewPositionForNewLine(?int $curr = null): void
+    protected function _setNewPositionForNewLine(?int $curr = null, bool $fromCurrentTag = false): void
     {
         [$lx, $rx] = $this->layout->getLineMargins($this->pdf->GetY());
         $this->pdf->SetX($lx);
@@ -550,7 +551,7 @@ class Html2Pdf
             $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('#txt');
             $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
             $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr + 1));
-        } else {
+        } elseif (!$fromCurrentTag) {
             $sub->parsingHtml->position++;
         }
 
@@ -738,8 +739,8 @@ class Html2Pdf
             static function (?int $curr) use ($self): void {
                 $self->get()->renderers->getPage()->addPage(null, null, null, $curr);
             },
-            static function (?int $curr) use ($self): void {
-                $self->get()->_setNewPositionForNewLine($curr);
+            static function (?int $curr, bool $fromCurrentTag = false) use ($self): void {
+                $self->get()->_setNewPositionForNewLine($curr, $fromCurrentTag);
             },
             static fn (array $codes): ContentSize => $self->get()->measureContent($codes),
             static function (array $codes) use ($self): void {

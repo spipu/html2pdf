@@ -57,15 +57,17 @@ class BlockRenderer
      */
     public function open(array $properties, string $tagName = 'div'): bool
     {
-        if ($this->layout->isForOneLine) {
+        $this->parsingCss->save();
+        $this->parsingCss->analyse($tagName, $properties);
+        $this->parsingCss->fontSet();
+
+        // only the line is measured: an inline block is one of its elements, the other ones end it
+        if ($this->layout->isForOneLine && !$this->isInline()) {
+            $this->cancelOpen();
             return false;
         }
 
         $this->addDebugStep($tagName, true);
-
-        $this->parsingCss->save();
-        $this->parsingCss->analyse($tagName, $properties);
-        $this->parsingCss->fontSet();
 
         // corrections calculated by openFieldset
         $this->parsingCss->value['margin']['t'] += $properties['#moveTop'] ?? 0;
@@ -90,7 +92,6 @@ class BlockRenderer
         if ($overflow) {
             $overflowWidth = max($width, $this->parsingCss->value['width']);
             $overflowHeight = max($height, $this->parsingCss->value['height']);
-            $this->startOverflow();
         }
         if (!$overflow) {
             $this->parsingCss->value['width'] = max($width, $this->parsingCss->value['width']);
@@ -106,6 +107,14 @@ class BlockRenderer
             if ($overflow) {
                 $overflowWidth = $overflowHeight;
             }
+        }
+
+        if ($this->layout->isForOneLine) {
+            return $this->addBlockToLine($width);
+        }
+
+        if ($overflow) {
+            $this->startOverflow();
         }
 
         $this->moveToBlock($properties, $tagName, $width, $height);
@@ -208,6 +217,10 @@ class BlockRenderer
      */
     public function openPre(array $properties): bool
     {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
         if ($this->layout->maxH) {
             $this->layout->finishLine();
         }
@@ -298,15 +311,22 @@ class BlockRenderer
         $maxY = round($this->pdf->getH() - $this->pdf->getbMargin(), 6);
 
         $isInFlow = !$this->parsingCss->value['position'];
+        $isNewLine = false;
         if ($isInFlow) {
             if (($width < $maxWidth) && ($endX >= $maxX)) {
                 $this->layout->finishLine();
+                $isNewLine = true;
             }
 
             $samePage = str_contains($properties['class'] ?? '', 'html2pdf-same-page');
             if (($height < $maxHeight) && ($endY >= $maxY) && !$this->layout->isInOverflow && !$samePage) {
                 $this->layout->newPage();
+                $isNewLine = true;
             }
+        }
+
+        if ($isNewLine && $this->isInline()) {
+            $this->layout->startLineWithCurrentTag();
         }
 
         if ($startsLine) {
@@ -328,11 +348,41 @@ class BlockRenderer
      */
     private function startsLine(string $tagName): bool
     {
-        if (($this->parsingCss->value['display'] === 'inline') || ($this->parsingCss->value['position'] === 'absolute')) {
+        if ($this->isInline() || ($this->parsingCss->value['position'] === 'absolute')) {
             return false;
         }
 
         return ($tagName !== 'legend') || !$this->layout->maxH;
+    }
+
+    private function isInline(): bool
+    {
+        return ($this->parsingCss->value['display'] === 'inline') && ($this->parsingCss->value['position'] !== 'absolute');
+    }
+
+    /**
+     * Only the line is measured: the block is one of its elements, without its content
+     *
+     * @return bool false if the block ends the line
+     */
+    private function addBlockToLine(?float $width): bool
+    {
+        $margin = $this->parsingCss->value['margin'];
+        $this->cancelOpen();
+
+        if (!$this->layout->addInlineTag((float) $width, $margin['l'] + $margin['r'])) {
+            return false;
+        }
+
+        $this->parsingHtml->moveToClosingTag();
+
+        return true;
+    }
+
+    private function cancelOpen(): void
+    {
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
     }
 
     /**

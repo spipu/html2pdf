@@ -78,7 +78,8 @@ class Layout
      * Link the layout to its Html2Pdf object
      *
      * $newPage   function (?int $curr): void             create a new page, with its background, header and footer
-     * $startLine function (?int $curr): void             move to the start of the line, depending on the text-align
+     * $startLine function (?int $curr, bool $fromCurrentTag): void
+     *                                                    move to the start of the line, depending on the text-align
      * $measure   function (Node[] $codes): ContentSize  measure a content, without drawing it
      * $execute   function (Node[] $codes): void         draw a content, outside of the current parsing
      */
@@ -113,20 +114,43 @@ class Layout
 
     /**
      * create a new page if an element does not fit on the current one, and if it fits on an empty one
+     *
+     * @return bool true if a new page is created
      */
-    public function newPageIfNeeded(float $height): void
+    public function newPageIfNeeded(float $height): bool
     {
         $maxHeight = $this->pdf->getH() - $this->pdf->gettMargin() - $this->pdf->getbMargin();
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
 
         if (($height < $maxHeight) && ($this->pdf->GetY() + $height >= $maxY)) {
             $this->newPage();
+
+            return true;
         }
+
+        return false;
     }
 
     public function startLine(?int $curr = null): void
     {
         ($this->startLine)($curr);
+    }
+
+    /**
+     * Move to the start of the line for an inline tag that did not fit on the previous one: it is the first element of this line.
+     * The line depends on the style of the parent of the tag
+     */
+    public function startLineWithCurrentTag(): void
+    {
+        $value = $this->parsingCss->value;
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
+
+        ($this->startLine)(null, true);
+
+        $this->parsingCss->save();
+        $this->parsingCss->value = $value;
+        $this->parsingCss->fontSet();
     }
 
     /**
@@ -170,6 +194,27 @@ class Layout
     {
         $this->addArea($posX, $posY, $width, $height);
         $this->maxE++;
+    }
+
+    /**
+     * Add an inline tag to the line, when only this line is measured (see $isForOneLine)
+     *
+     * $margins left and right margins of the tag: they are not used to know if it fits on the line
+     *
+     * @return bool false if the tag does not fit: it ends the line
+     */
+    public function addInlineTag(float $width, float $margins): bool
+    {
+        $available = $this->pdf->getW() - $this->pdf->getrMargin() - $this->pdf->GetX();
+        if (($width >= $available) && ($this->maxE > 0)) {
+            return false;
+        }
+
+        $this->pdf->SetX($this->pdf->GetX() + min($width, $available) + $margins);
+        $this->maxX = max($this->maxX, $this->pdf->GetX());
+        $this->maxE++;
+
+        return true;
     }
 
     /**

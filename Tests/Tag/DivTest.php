@@ -145,6 +145,46 @@ class DivTest extends AbstractTest
         $this->assertGreaterThan((float) $positions[0][0], (float) $positions[1][0]);
     }
 
+    /**
+     * The inline tags are 10 mm wide (28.35 in the PDF unit): the text before them is moved to keep the line aligned
+     */
+    #[DataProvider('inlineTagProvider')]
+    public function testInlineTagInAnAlignedText(string $tag): void
+    {
+        $format = '<div style="text-align:%s">abc%sdef</div>';
+
+        foreach (['left' => 0., 'center' => 14.17, 'right' => 28.35] as $align => $expectedMove) {
+            $positions = $this->getPositions(sprintf($format, $align, $tag));
+            $positionsWithoutTag = $this->getPositions(sprintf($format, $align, ''));
+
+            $this->assertEqualsWithDelta($expectedMove, (float) $positionsWithoutTag[0][0] - (float) $positions[0][0], 0.1);
+            $this->assertEqualsWithDelta((float) $positions[0][1], (float) $positions[1][1], 0.1);
+        }
+    }
+
+    #[DataProvider('inlineTagProvider')]
+    public function testInlineTagThatStartsALine(string $tag): void
+    {
+        $format = '<div style="text-align:right;width:30mm">abcdefgh abc%sdef ghi jkl mno</div>';
+
+        $this->assertSame(
+            $this->getPositions(sprintf($format, '<br>' . $tag)),
+            $this->getPositions(sprintf($format, $tag))
+        );
+    }
+
+    public static function inlineTagProvider(): array
+    {
+        return [
+            'div' => [
+                '<div style="display:inline;width:10mm">i</div>',
+            ],
+            'draw' => [
+                '<draw style="display:inline;width:10mm;height:3mm"><rect x="1mm" y="1mm" w="1mm" h="1mm"></rect></draw>',
+            ],
+        ];
+    }
+
     public function testBlockAtTheEndOfTheLastPage(): void
     {
         $object = $this->getObject();

@@ -61,7 +61,7 @@ class Renderers
         $this->rectangle = new RectangleRenderer($pdf, $layout, $fileLoader);
         $this->block = new BlockRenderer($pdf, $parsingCss, $parsingHtml, $layout, $this->rectangle);
         $this->paragraph = new ParagraphRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
-        $this->svg = new SvgRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
+        $this->svg = new SvgRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $this->rectangle);
         $this->cert = new CertRenderer($pdf, $parsingCss, $layout, $this->block, $fileLoader);
         $this->table = new TableRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $this->rectangle);
         $this->list = new ListRenderer($parsingCss, $cssConverter, $layout, $this->table);

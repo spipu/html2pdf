@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Layout\Layout;
@@ -25,6 +26,7 @@ class SvgRenderer
 {
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
+    private ParsingHtml $parsingHtml;
     private CssConverter $cssConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
@@ -40,12 +42,14 @@ class SvgRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
+        ParsingHtml $parsingHtml,
         CssConverter $cssConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
+        $this->parsingHtml = $parsingHtml;
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
@@ -64,7 +68,7 @@ class SvgRenderer
     public function openDraw(array $properties): bool
     {
         if ($this->layout->isForOneLine) {
-            return false;
+            return $this->addDrawToLine($properties);
         }
 
         $this->addDebugStep(true);
@@ -373,6 +377,31 @@ class SvgRenderer
     }
 
     /**
+     * Only the line is measured: an inline draw tag is one of its elements, without its content
+     *
+     * @return bool false if the tag ends the line
+     */
+    private function addDrawToLine(array $properties): bool
+    {
+        $this->parsingCss->save();
+        $this->parsingCss->analyse('draw', $properties);
+        $value = $this->parsingCss->value;
+        $this->parsingCss->load();
+
+        if (($value['display'] !== 'inline') || ($value['position'] === 'absolute')) {
+            return false;
+        }
+
+        if (!$this->layout->addInlineTag((float) $value['width'], (float) $value['margin']['l'])) {
+            return false;
+        }
+
+        $this->parsingHtml->moveToClosingTag();
+
+        return true;
+    }
+
+    /**
      * Move to the position of the draw tag, on a new line or on a new page if it does not fit
      */
     private function moveToDraw(): void
@@ -380,15 +409,21 @@ class SvgRenderer
         $width = $this->parsingCss->value['width'];
         $height = $this->parsingCss->value['height'];
         $isInFlow = !$this->parsingCss->value['position'];
+        $isNewLine = false;
 
         if ($isInFlow) {
             $maxX = $this->pdf->getW() - $this->pdf->getrMargin();
             if (($width < $this->layout->getAvailableWidth()) && ($this->pdf->GetX() + $width >= $maxX)) {
                 $this->layout->finishLine();
+                $isNewLine = true;
             }
-            if (!$this->layout->isInOverflow) {
-                $this->layout->newPageIfNeeded((float) $height);
+            if (!$this->layout->isInOverflow && $this->layout->newPageIfNeeded((float) $height)) {
+                $isNewLine = true;
             }
+        }
+
+        if ($isNewLine && ($this->parsingCss->value['display'] === 'inline')) {
+            $this->layout->startLineWithCurrentTag();
         }
 
         $this->layout->centerElement($width);
