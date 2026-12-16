@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Del
- */
 class Del extends S
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'del';

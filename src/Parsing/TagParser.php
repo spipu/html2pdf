@@ -13,9 +13,6 @@ namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 
-/**
- * Class TagParser
- */
 class TagParser
 {
     protected TextParser $textParser;
@@ -30,12 +27,7 @@ class TagParser
     }
 
     /**
-     * analyze a HTML tag
-     *
-     * @return Node corresponding action
      * @throws HtmlParsingException
-     *
-     * $code HTML code to analyze
      */
     public function analyzeTag(string $code): Node
     {
@@ -180,7 +172,6 @@ class TagParser
             array_pop($this->level);
         }
 
-        // prepare the parameters
         if (isset($param['value'])) {
             $keepSpaces = in_array($name, array('qrcode', 'barcode'));
             $param['value']  = $this->textParser->prepareTxt($param['value'], !$keepSpaces);
@@ -195,14 +186,11 @@ class TagParser
             $param['class']  = $this->textParser->prepareTxt($param['class']);
         }
 
-        // return the new action to do
         return new Node($name, $param, $close, $autoclose);
     }
 
     /**
      * Extract the list of attribute => value inside an HTML tag
-     *
-     * $code The full HTML tag to parse
      */
     public function extractTagAttributes(string $code): array
     {

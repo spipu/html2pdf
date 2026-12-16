@@ -12,28 +12,12 @@
 
 namespace Spipu\Html2Pdf\Exception;
 
-/**
- * Exception Formatter
- */
 class ExceptionFormatter
 {
-    /**
-     * the text message
-     */
     protected string $message;
 
-    /**
-     * the html message
-     */
     protected string $htmlMessage;
 
-    /**
-     * PHP Constructor
-     *
-     * @param Html2PdfException $e the exception to format
-     *
-     * @return ExceptionFormatter
-     */
     public function __construct(Html2PdfException $e)
     {
         $data = $this->getAdditionalData($e);
@@ -42,30 +26,20 @@ class ExceptionFormatter
         $this->buildHtmlMessage($e, $data);
     }
 
-    /**
-     * get the txt message
-     */
     public function getMessage(): string
     {
         return $this->message;
     }
 
-    /**
-     * get tht HTML message
-     */
     public function getHtmlMessage(): string
     {
         return $this->htmlMessage;
     }
 
-    /**
-     * get the additional data from the exception
-     */
     protected function getAdditionalData(Html2PdfException $e): array
     {
         $data = array();
 
-        // read the error
         switch ($e->getCode()) {
             case HtmlParsingException::ERROR_CODE:
                 /** @var HtmlParsingException $e */

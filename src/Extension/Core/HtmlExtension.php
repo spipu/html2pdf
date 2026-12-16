@@ -14,30 +14,23 @@ namespace Spipu\Html2Pdf\Extension\Core;
 use Spipu\Html2Pdf\Extension\AbstractExtension;
 use Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Class HtmlExtension
- */
 class HtmlExtension extends AbstractExtension
 {
-    /**
-     * {@inheritDoc}
-     */
     public function getName(): string
     {
         return 'core_html';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function initTags(): array
     {
         return array(
+            new Html\A(),
             new Html\Address(),
             new Html\B(),
             new Html\Big(),
             new Html\Bookmark(),
             new Html\Cite(),
+            new Html\Code(),
             new Html\Del(),
             new Html\Em(),
             new Html\Figure(),

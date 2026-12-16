@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Html;
 
 use Spipu\Html2Pdf\Tag\AbstractHtmlTag;
 
-/**
- * Tag Strike
- */
 class Strike extends AbstractHtmlTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'strike';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function overrideStyles(): self
     {
         $this->parsingCss->value['font-linethrough'] = true;

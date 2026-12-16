@@ -12,14 +12,10 @@
 namespace Spipu\Html2Pdf\Tag;
 
 /**
- * Abstract Default Tag
  * used by all the simple tags like b, u, i, ...
  */
 abstract class AbstractHtmlTag extends AbstractTag
 {
-    /**
-     * Open the HTML tag
-     */
     public function open(array $properties): bool
     {
         $this->parsingCss->save();
@@ -31,17 +27,11 @@ abstract class AbstractHtmlTag extends AbstractTag
         return true;
     }
 
-    /**
-     * override some styles
-     */
     protected function overrideStyles(): self
     {
         return $this;
     }
 
-    /**
-     * Close the HTML tag
-     */
     public function close(array $properties): bool
     {
         $this->parsingCss->load();

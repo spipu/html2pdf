@@ -1,0 +1,246 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Renderer;
+
+use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+
+/**
+ * Draw the headings, the paragraphs, the line breaks and the horizontal lines
+ */
+class ParagraphRenderer
+{
+    private const HEADING_SIZES = [
+        'h1' => '28px',
+        'h2' => '24px',
+        'h3' => '20px',
+        'h4' => '16px',
+        'h5' => '12px',
+        'h6' => '9px',
+    ];
+
+    private TcpdfProxy $pdf;
+    private ParsingCss $parsingCss;
+    private CssConverter $cssConverter;
+    private Layout $layout;
+    private RectangleRenderer $rectangleRenderer;
+
+    public function __construct(
+        TcpdfProxy $pdf,
+        ParsingCss $parsingCss,
+        CssConverter $cssConverter,
+        Layout $layout,
+        RectangleRenderer $rectangleRenderer
+    ) {
+        $this->pdf = $pdf;
+        $this->parsingCss = $parsingCss;
+        $this->cssConverter = $cssConverter;
+        $this->layout = $layout;
+        $this->rectangleRenderer = $rectangleRenderer;
+    }
+
+    /**
+     * $tagName h1 to h6
+     */
+    public function openHeading(array $properties, string $tagName): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        if ($this->layout->maxH) {
+            $this->layout->finishLine();
+        }
+
+        $margin = $this->cssConverter->convertToMM('16px');
+
+        $this->parsingCss->save();
+        $this->parsingCss->value['font-bold'] = true;
+        $this->parsingCss->value['font-size'] = $this->cssConverter->convertFontSize(self::HEADING_SIZES[$tagName]);
+        $this->parsingCss->value['margin'] = array_merge(
+            $this->parsingCss->value['margin'],
+            ['l' => 0, 'r' => 0, 't' => $margin, 'b' => $margin]
+        );
+        $this->parsingCss->analyse($tagName, $properties);
+        $this->parsingCss->setPosition();
+        $this->parsingCss->fontSet();
+
+        $this->layout->startLine();
+
+        return true;
+    }
+
+    public function closeHeading(): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        $height = max(
+            $this->layout->maxH + $this->parsingCss->value['margin']['b'],
+            $this->parsingCss->getLineHeight()
+        );
+
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
+
+        $this->layout->breakLine($height);
+        $this->layout->maxY = max($this->layout->maxY, $this->pdf->GetY());
+
+        return true;
+    }
+
+    public function openParagraph(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        if ($this->layout->maxH && !in_array($this->layout->previousClosedTag, ['p', 'ul'])) {
+            $this->layout->finishLine();
+        }
+
+        $this->parsingCss->save();
+        $this->parsingCss->analyse('p', $properties);
+        $this->parsingCss->setPosition();
+        $this->parsingCss->fontSet();
+
+        $margin = $this->parsingCss->value['margin'];
+        $padding = $this->parsingCss->value['padding'];
+
+        // setPosition has added the margins, but they are already in the margins of the paragraph
+        $this->pdf->SetXY($this->pdf->GetX() - $margin['l'], $this->pdf->GetY() - $margin['t']);
+
+        [$left, $right] = $this->layout->getLineMargins($this->pdf->GetY());
+        $left += $margin['l'] + $padding['l'];
+        $right = $this->pdf->getW() - $right + ($margin['r'] + $padding['r']);
+        $this->layout->saveMargins($left, 0., $right);
+        $this->indentFirstLine($left, $right);
+
+        $this->layout->breakLine((float) ($margin['t'] + $padding['t']));
+        $this->layout->paragraphMargins = [$left, $right];
+
+        return true;
+    }
+
+    public function closeParagraph(): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        if ($this->layout->maxH) {
+            $this->layout->finishLine();
+        }
+
+        $this->layout->paragraphMargins = null;
+        $this->layout->loadMargins();
+
+        $height = (float) ($this->parsingCss->value['margin']['b'] + $this->parsingCss->value['padding']['b']);
+
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
+        $this->layout->breakLine($height);
+
+        return true;
+    }
+
+    public function breakLine(): bool
+    {
+        return $this->layout->finishLine();
+    }
+
+    public function drawLine(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        $fontSize = $this->parsingCss->value['font-size'];
+        $textAlign = $this->parsingCss->value['text-align'];
+        $this->parsingCss->value['text-align'] = 'left';
+
+        if ($this->layout->maxH) {
+            $this->layout->finishLine();
+        }
+        $this->finishLineWithFontSize($fontSize * 0.5);
+        $this->parsingCss->value['font-size'] = $fontSize;
+
+        $properties['style']['width'] = '100%';
+
+        $this->parsingCss->save();
+        $this->parsingCss->value['height'] = $this->cssConverter->convertToMM('1mm');
+        $this->parsingCss->analyse('hr', $properties);
+        $this->parsingCss->setPosition();
+        $this->parsingCss->fontSet();
+
+        // the line has at least the height of its borders
+        $value = $this->parsingCss->value;
+        $borderHeight = $value['border']['t']['width'] + $value['border']['b']['width'];
+        $height = $value['height'] - $borderHeight;
+        if ($height <= 0) {
+            $height = $borderHeight;
+        }
+
+        $this->rectangleRenderer->draw(
+            $this->pdf->GetX(),
+            $this->pdf->GetY(),
+            (float) $value['width'],
+            $height,
+            $value['border'],
+            0.,
+            $value['background']
+        );
+        $this->layout->maxH = $height;
+
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
+
+        $this->finishLineWithFontSize(0.);
+        $this->finishLineWithFontSize($fontSize * 0.5);
+
+        $this->parsingCss->value['font-size'] = $fontSize;
+        $this->parsingCss->value['text-align'] = $textAlign;
+        $this->layout->startLine();
+
+        return true;
+    }
+
+    /**
+     * The height of an empty line depends on the font size
+     */
+    private function finishLineWithFontSize(float $fontSize): void
+    {
+        $this->parsingCss->value['font-size'] = $fontSize;
+        $this->layout->finishLine();
+    }
+
+    /**
+     * Use a bigger left margin, only for the first line of the paragraph
+     */
+    private function indentFirstLine(float $left, float $right): void
+    {
+        $indent = $this->parsingCss->value['text-indent'];
+        if ($indent <= 0) {
+            return;
+        }
+
+        $maxX = $this->pdf->getW() - $right;
+        $firstY = $this->pdf->GetY() + $this->parsingCss->value['margin']['t'] + $this->parsingCss->value['padding']['t'];
+        $nextY = $firstY + $this->parsingCss->getLineHeight() * 0.1;
+
+        $this->layout->pageMargins[floor($firstY * 100)] = [$left + $indent, $maxX];
+        $this->layout->pageMargins[floor($nextY * 100)] = [$left, $maxX];
+    }
+}

@@ -1,0 +1,31 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Extension\Core;
+
+use Spipu\Html2Pdf\Extension\AbstractExtension;
+use Spipu\Html2Pdf\Tag\Barcode;
+
+class BarcodeExtension extends AbstractExtension
+{
+    public function getName(): string
+    {
+        return 'core_barcode';
+    }
+
+    protected function initTags(): array
+    {
+        return [
+            new Barcode\Barcode(),
+            new Barcode\Qrcode(),
+        ];
+    }
+}

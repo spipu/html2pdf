@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Cite
- */
 class Cite extends I
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'cite';

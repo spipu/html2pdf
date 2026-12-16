@@ -1,0 +1,147 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Renderer;
+
+use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+
+/**
+ * Draw the automatic index, from the bookmarks of the document
+ */
+class IndexRenderer
+{
+    private const LEVEL_INDENT = 8; // in mm
+
+    private TcpdfProxy $pdf;
+    private Layout $layout;
+
+    private ?int $nextPage = null;
+
+    public function __construct(TcpdfProxy $pdf, Layout $layout)
+    {
+        $this->pdf = $pdf;
+        $this->layout = $layout;
+    }
+
+    /**
+     * $title title of the index
+     * $titleSize, $bookmarkSize font sizes
+     * $bookmarkTitle add a bookmark on the index
+     * $displayPage display the page number of each bookmark
+     * $onPage number of the existing page to use, null to add a page at the end of the document
+     * $marginTop space above the title, in mm
+     */
+    public function draw(
+        string $title,
+        float $titleSize,
+        float $bookmarkSize,
+        bool $bookmarkTitle,
+        bool $displayPage,
+        ?int $onPage,
+        string $fontName,
+        float $marginTop
+    ): void {
+        $currentPage = $this->pdf->getPage();
+
+        $this->nextPage = ($onPage ?: null);
+        $this->moveToNextPage();
+        if ($marginTop > 0.) {
+            $this->pdf->SetY($this->pdf->GetY() + $marginTop);
+        }
+
+        if ($bookmarkTitle) {
+            $this->pdf->Bookmark($title, 0, -1);
+        }
+
+        $this->pdf->SetFont($fontName, '', $titleSize);
+        $this->pdf->Cell(0, 5, $title, 0, 1, 'C');
+
+        $this->pdf->SetFont($fontName, '', $bookmarkSize);
+        $this->pdf->Ln(10);
+
+        $this->drawBookmarks($this->pdf->getOutlines(), $displayPage, $fontName, $bookmarkSize);
+
+        if ($onPage) {
+            $this->pdf->setPage($currentPage);
+        }
+    }
+
+    /**
+     * Use the next existing page, or add a page at the end of the document
+     */
+    private function moveToNextPage(): void
+    {
+        if ($this->nextPage === null) {
+            $this->layout->newPage();
+            return;
+        }
+
+        $this->pdf->setPage($this->nextPage);
+        $this->pdf->SetXY($this->layout->marginLeft, $this->layout->marginTop);
+        $this->layout->maxH = 0;
+        $this->nextPage++;
+    }
+
+    private function drawBookmarks(array $bookmarks, bool $displayPage, string $fontName, float $fontSize): void
+    {
+        if (count($bookmarks) === 0) {
+            return;
+        }
+
+        // the last bookmark has the biggest page number
+        $lastBookmark = $bookmarks[count($bookmarks) - 1];
+        $pageCellWidth = $this->pdf->GetStringWidth('p. '.$lastBookmark['p']) + 2;
+
+        foreach ($bookmarks as $bookmark) {
+            if ($this->pdf->GetY() + $this->pdf->getFontSize() >= $this->pdf->getH() - $this->pdf->getbMargin()) {
+                $this->moveToNextPage();
+                $this->pdf->SetFont($fontName, '', $fontSize);
+            }
+
+            $this->drawBookmark($bookmark, $displayPage, $pageCellWidth);
+        }
+    }
+
+    private function drawBookmark(array $bookmark, bool $displayPage, float $pageCellWidth): void
+    {
+        $indent = $bookmark['l'] * self::LEVEL_INDENT;
+        if ($indent > 0) {
+            $this->pdf->Cell($indent);
+        }
+
+        $height = $this->pdf->getFontSize() + 2;
+        $availableWidth = $this->layout->getAvailableWidth() - $pageCellWidth - $indent;
+        $title = $this->cutTitle($bookmark['t'], $availableWidth - 4);
+        $titleWidth = $this->pdf->GetStringWidth($title) + 2;
+
+        if (!$displayPage) {
+            $this->pdf->Cell($titleWidth, $height, $title, 0, 1);
+            return;
+        }
+
+        $dotsWidth = $availableWidth - $titleWidth;
+        $dots = str_repeat('.', (int) ($dotsWidth / $this->pdf->GetStringWidth('.')));
+
+        $this->pdf->Cell($titleWidth, $height, $title);
+        $this->pdf->Cell($dotsWidth, $height, $dots, 0, 0, 'R');
+        $this->pdf->Cell($pageCellWidth, $height, 'p. '.$bookmark['p'], 0, 1, 'R');
+    }
+
+    private function cutTitle(string $title, float $maxWidth): string
+    {
+        while (($title !== '') && ($this->pdf->GetStringWidth($title) >= $maxWidth)) {
+            $title = substr($title, 0, -1);
+        }
+
+        return $title;
+    }
+}

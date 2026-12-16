@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Extension;
 
-/**
- * Interface ExtensionInterface
- */
 interface ExtensionInterface
 {
-    /**
-     * Get the extension's name
-     */
     public function getName(): string;
 
     public function getTags(): array;

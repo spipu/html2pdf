@@ -9,6 +9,22 @@ All notable changes to this project will be documented in this file.
   * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
   * add native return types and parameter types on the methods, when the type is always the same
   * remove the unused `_isInDraw` property
+  * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
+  * add the extension `Core\FormExtension`, for the `form`, `input`, `select`, `option` and `textarea` tags
+  * add the extension `Core\BlockExtension`, for the `div`, `blockquote`, `fieldset`, `legend` and `pre` tags
+  * the `a` and `code` tags are in the extension `Core\HtmlExtension`, with the other inline tags
+  * the closing tags `</br>`, `</hr>` and `</img>` are ignored, instead of raising an `HtmlParsingException`
+  * add the extension `Core\CertExtension`, for the `cert` tag
+  * add the extension `Core\BarcodeExtension`, for the `barcode` and `qrcode` tags
+  * add the extension `Core\ImageExtension`, for the `img` tag
+  * add the extension `Core\ParagraphExtension`, for the `h1` to `h6`, `p`, `br` and `hr` tags
+  * add the extension `Core\TableExtension`, for the `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `colgroup` and `col` tags
+  * add the extension `Core\ListExtension`, for the `ul`, `ol` and `li` tags
+  * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
+  * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
+  * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
+  * the `draw` tag is in the extension `Core\SvgExtension`, with the other SVG tags
+  * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
 
 ### Bug fixes
 
@@ -18,16 +34,28 @@ All notable changes to this project will be documented in this file.
   * an empty `margin` or `padding` CSS property is ignored, instead of raising warnings
   * a SVG `polygon` or `polyline` with a lone last coordinate is drawn without it, and a SVG `path` is drawn up to its first incomplete command, instead of raising warnings
   * a `line-height` with a unit that is not supported (like `1.5em` or `inherit`) gives the normal line height (108% of the font size), instead of a null line height
+  * an empty `textarea` or `option` tag no longer raises a fatal error
+  * the `option` tags without `value` are all kept in the `select`, instead of only the last one
+  * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
+  * a `draw` tag in a table, a `div`, a list or a `nobreak` no longer raises an `HtmlParsingException` on its SVG tags
+  * the last line of a justified text is no longer stretched when it is followed by an `end_last_page` tag
+  * the `start` attribute of the `ol` tag is used (only the `start` CSS property was)
+  * the `start` CSS property of a list is no longer inherited by its sub lists
+  * the alphabetic numbers of the lists are right for the multiples of 26, from 52 (`az` instead of `` b` ``)
 
 ### Breaking changes
 
-  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\TcpdfProxy`
+  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
+  * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
   * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
   * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
   * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
   * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
   * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
+  * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
+  * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
+  * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 

@@ -12,20 +12,10 @@
 
 namespace Spipu\Html2Pdf\Exception;
 
-/**
- * Html Parsing Exception
- */
 class HtmlParsingException extends Html2PdfException
 {
-    /**
-     * ERROR CODE 1
-     * @var int
-     */
     const ERROR_CODE = 1;
 
-    /**
-     * invalid tag
-     */
     protected ?string $invalidTag = null;
 
     /**
@@ -33,9 +23,6 @@ class HtmlParsingException extends Html2PdfException
      */
     protected ?int $htmlLine = null;
 
-    /**
-     * set the invalid Tag
-     */
     public function setInvalidTag(string $value): self
     {
         $this->invalidTag = $value;
@@ -43,9 +30,6 @@ class HtmlParsingException extends Html2PdfException
         return $this;
     }
 
-    /**
-     * get the invalid Tag
-     */
     public function getInvalidTag(): ?string
     {
         return $this->invalidTag;

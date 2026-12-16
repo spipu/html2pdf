@@ -15,14 +15,8 @@ namespace Spipu\Html2Pdf\Tests\Tag\Svg;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class PathInvalidTest
- */
 class PathInvalidTest extends AbstractTest
 {
-    /**
-     * test
-     */
     public function testCase(): void
     {
         $this->expectException(HtmlParsingException::class);

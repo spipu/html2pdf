@@ -1,0 +1,762 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Renderer;
+
+use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Security\FileLoader;
+use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+
+/**
+ * Draw the background and the borders of the blocks
+ */
+class RectangleRenderer
+{
+    private TcpdfProxy $pdf;
+    private Layout $layout;
+    private FileLoader $fileLoader;
+    private bool $testIsImage = true;
+
+    public function __construct(TcpdfProxy $pdf, Layout $layout, FileLoader $fileLoader)
+    {
+        $this->pdf = $pdf;
+        $this->layout = $layout;
+        $this->fileLoader = $fileLoader;
+    }
+
+    public function setFileLoader(FileLoader $fileLoader): void
+    {
+        $this->fileLoader = $fileLoader;
+    }
+
+    /**
+     * Test if the background images exist
+     */
+    public function setTestIsImage(bool $mode): void
+    {
+        $this->testIsImage = $mode;
+    }
+
+    /**
+     * $margin external margin of the rectangle
+     */
+    public function draw(
+        float $x,
+        float $y,
+        float $w,
+        float $h,
+        array $border,
+        float $margin,
+        array $background
+    ): void {
+        if ($this->layout->isMeasuring()) {
+            return;
+        }
+
+        // add the margin
+        $x+= $margin;
+        $y+= $margin;
+        $w-= $margin*2;
+        $h-= $margin*2;
+
+        // get the radius of the border
+        $outTL = $border['radius']['tl'];
+        $outTR = $border['radius']['tr'];
+        $outBR = $border['radius']['br'];
+        $outBL = $border['radius']['bl'];
+
+        // prepare the out radius
+        $outTL = ($outTL[0] && $outTL[1]) ? $outTL : null;
+        $outTR = ($outTR[0] && $outTR[1]) ? $outTR : null;
+        $outBR = ($outBR[0] && $outBR[1]) ? $outBR : null;
+        $outBL = ($outBL[0] && $outBL[1]) ? $outBL : null;
+
+        // prepare the in radius
+        $inTL = $outTL;
+        $inTR = $outTR;
+        $inBR = $outBR;
+        $inBL = $outBL;
+
+        if (is_array($inTL)) {
+            $inTL[0]-= $border['l']['width'];
+            $inTL[1]-= $border['t']['width'];
+        }
+        if (is_array($inTR)) {
+            $inTR[0]-= $border['r']['width'];
+            $inTR[1]-= $border['t']['width'];
+        }
+        if (is_array($inBR)) {
+            $inBR[0]-= $border['r']['width'];
+            $inBR[1]-= $border['b']['width'];
+        }
+        if (is_array($inBL)) {
+            $inBL[0]-= $border['l']['width'];
+            $inBL[1]-= $border['b']['width'];
+        }
+
+        if (!is_array($inTL) || $inTL[0]<=0 || $inTL[1]<=0) {
+            $inTL = null;
+        }
+        if (!is_array($inTR) || $inTR[0]<=0 || $inTR[1]<=0) {
+            $inTR = null;
+        }
+        if (!is_array($inBR) || $inBR[0]<=0 || $inBR[1]<=0) {
+            $inBR = null;
+        }
+        if (!is_array($inBL) || $inBL[0]<=0 || $inBL[1]<=0) {
+            $inBL = null;
+        }
+
+        // prepare the background color
+        $pdfStyle = '';
+        if ($background['color']) {
+            $this->pdf->SetFillColorArray($background['color']);
+            $pdfStyle.= 'F';
+        }
+
+        // if we have a background to fill => fill it with a path (because of the radius)
+        if ($pdfStyle) {
+            $this->pdf->clippingPathStart($x, $y, $w, $h, $outTL, $outTR, $outBL, $outBR);
+            $this->pdf->Rect($x, $y, $w, $h, $pdfStyle);
+            $this->pdf->clippingPathStop();
+        }
+
+        // prepare the background image
+        if ($background['image']) {
+            $iName      = $background['image'];
+            $iPosition  = $background['position'] !== null ? $background['position'] : array(0, 0);
+            $iRepeat    = $background['repeat'] !== null   ? $background['repeat']   : array(true, true);
+
+            // size of the background without the borders
+            $bX = $x;
+            $bY = $y;
+            $bW = $w;
+            $bH = $h;
+
+            if ($border['b']['width']) {
+                $bH-= $border['b']['width'];
+            }
+            if ($border['l']['width']) {
+                $bW-= $border['l']['width'];
+                $bX+= $border['l']['width'];
+            }
+            if ($border['t']['width']) {
+                $bH-= $border['t']['width'];
+                $bY+= $border['t']['width'];
+            }
+            if ($border['r']['width']) {
+                $bW-= $border['r']['width'];
+            }
+
+            // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
+            $imageInfos = $this->fileLoader->getImageSize((string) $iName);
+            $iFile = null;
+            if ($imageInfos !== null) {
+                $iFile = $this->fileLoader->getImageFile((string) $iName);
+            }
+
+            // if the image can not be loaded
+            if ($iFile === null) {
+                if ($this->testIsImage) {
+                    $e = new ImageException('Unable to get the size of the image ['.$iName.']');
+                    $e->setImage($iName);
+                    throw $e;
+                }
+            } else {
+                // convert the size of the image from pixel to the unit of the PDF
+                $imageWidth    = 72./96.*$imageInfos[0]/$this->pdf->getK();
+                $imageHeight    = 72./96.*$imageInfos[1]/$this->pdf->getK();
+
+                // prepare the position of the backgroung
+                if ($iRepeat[0]) {
+                    $iPosition[0] = $bX;
+                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', $iPosition[0], $match)) {
+                    $iPosition[0] = $bX + $match[1]*($bW-$imageWidth)/100;
+                } else {
+                    $iPosition[0] = $bX+$iPosition[0];
+                }
+
+                if ($iRepeat[1]) {
+                    $iPosition[1] = $bY;
+                } elseif (preg_match('/^([-]?[0-9\.]+)%/isU', $iPosition[1], $match)) {
+                    $iPosition[1] = $bY + $match[1]*($bH-$imageHeight)/100;
+                } else {
+                    $iPosition[1] = $bY+$iPosition[1];
+                }
+
+                $imageXmin = $bX;
+                $imageXmax = $bX+$bW;
+                $imageYmin = $bY;
+                $imageYmax = $bY+$bH;
+
+                if (!$iRepeat[0] && !$iRepeat[1]) {
+                    $imageXmin =     $iPosition[0];
+                    $imageXmax =     $iPosition[0]+$imageWidth;
+                    $imageYmin =     $iPosition[1];
+                    $imageYmax =     $iPosition[1]+$imageHeight;
+                } elseif ($iRepeat[0] && !$iRepeat[1]) {
+                    $imageYmin =     $iPosition[1];
+                    $imageYmax =     $iPosition[1]+$imageHeight;
+                } elseif (!$iRepeat[0] && $iRepeat[1]) {
+                    $imageXmin =     $iPosition[0];
+                    $imageXmax =     $iPosition[0]+$imageWidth;
+                }
+
+                // build the path to display the image (because of radius)
+                $this->pdf->clippingPathStart($bX, $bY, $bW, $bH, $inTL, $inTR, $inBL, $inBR);
+
+                // repeat the image
+                for ($iY=$imageYmin; $iY<$imageYmax; $iY+=$imageHeight) {
+                    for ($iX=$imageXmin; $iX<$imageXmax; $iX+=$imageWidth) {
+                        $cX = null;
+                        $cY = null;
+                        $cW = $imageWidth;
+                        $cH = $imageHeight;
+                        if ($imageYmax-$iY<$imageHeight) {
+                            $cX = $iX;
+                            $cY = $iY;
+                            $cH = $imageYmax-$iY;
+                        }
+                        if ($imageXmax-$iX<$imageWidth) {
+                            $cX = $iX;
+                            $cY = $iY;
+                            $cW = $imageXmax-$iX;
+                        }
+
+                        $this->pdf->Image($iFile, $iX, $iY, $imageWidth, $imageHeight, '', '');
+                    }
+                }
+
+                // end of the path
+                $this->pdf->clippingPathStop();
+            }
+        }
+
+        // adding some loose (0.01mm)
+        $loose = 0.01;
+        $x-= $loose;
+        $y-= $loose;
+        $w+= 2.*$loose;
+        $h+= 2.*$loose;
+        if ($border['l']['width']) {
+            $border['l']['width']+= 2.*$loose;
+        }
+        if ($border['t']['width']) {
+            $border['t']['width']+= 2.*$loose;
+        }
+        if ($border['r']['width']) {
+            $border['r']['width']+= 2.*$loose;
+        }
+        if ($border['b']['width']) {
+            $border['b']['width']+= 2.*$loose;
+        }
+
+        // prepare the test on borders
+        $testBl = ($border['l']['width'] && $border['l']['color'][0] !== null);
+        $testBt = ($border['t']['width'] && $border['t']['color'][0] !== null);
+        $testBr = ($border['r']['width'] && $border['r']['color'][0] !== null);
+        $testBb = ($border['b']['width'] && $border['b']['color'][0] !== null);
+
+        // draw the radius bottom-left
+        if (is_array($outBL) && ($testBb || $testBl)) {
+            if ($inBL) {
+                $courbe = array();
+                $courbe[] = $x+$outBL[0];
+                $courbe[] = $y+$h;
+                $courbe[] = $x;
+                $courbe[] = $y+$h-$outBL[1];
+                $courbe[] = $x+$outBL[0];
+                $courbe[] = $y+$h-$border['b']['width'];
+                $courbe[] = $x+$border['l']['width'];
+                $courbe[] = $y+$h-$outBL[1];
+                $courbe[] = $x+$outBL[0];
+                $courbe[] = $y+$h-$outBL[1];
+            } else {
+                $courbe = array();
+                $courbe[] = $x+$outBL[0];
+                $courbe[] = $y+$h;
+                $courbe[] = $x;
+                $courbe[] = $y+$h-$outBL[1];
+                $courbe[] = $x+$border['l']['width'];
+                $courbe[] = $y+$h-$border['b']['width'];
+                $courbe[] = $x+$outBL[0];
+                $courbe[] = $y+$h-$outBL[1];
+            }
+            $this->drawCurve($courbe, $border['l']['color']);
+        }
+
+        // draw the radius left-top
+        if (is_array($outTL) && ($testBt || $testBl)) {
+            if ($inTL) {
+                $courbe = array();
+                $courbe[] = $x;
+                $courbe[] = $y+$outTL[1];
+                $courbe[] = $x+$outTL[0];
+                $courbe[] = $y;
+                $courbe[] = $x+$border['l']['width'];
+                $courbe[] = $y+$outTL[1];
+                $courbe[] = $x+$outTL[0];
+                $courbe[] = $y+$border['t']['width'];
+                $courbe[] = $x+$outTL[0];
+                $courbe[] = $y+$outTL[1];
+            } else {
+                $courbe = array();
+                $courbe[] = $x;
+                $courbe[] = $y+$outTL[1];
+                $courbe[] = $x+$outTL[0];
+                $courbe[] = $y;
+                $courbe[] = $x+$border['l']['width'];
+                $courbe[] = $y+$border['t']['width'];
+                $courbe[] = $x+$outTL[0];
+                $courbe[] = $y+$outTL[1];
+            }
+            $this->drawCurve($courbe, $border['t']['color']);
+        }
+
+        // draw the radius top-right
+        if (is_array($outTR) && ($testBt || $testBr)) {
+            if ($inTR) {
+                $courbe = array();
+                $courbe[] = $x+$w-$outTR[0];
+                $courbe[] = $y;
+                $courbe[] = $x+$w;
+                $courbe[] = $y+$outTR[1];
+                $courbe[] = $x+$w-$outTR[0];
+                $courbe[] = $y+$border['t']['width'];
+                $courbe[] = $x+$w-$border['r']['width'];
+                $courbe[] = $y+$outTR[1];
+                $courbe[] = $x+$w-$outTR[0];
+                $courbe[] = $y+$outTR[1];
+            } else {
+                $courbe = array();
+                $courbe[] = $x+$w-$outTR[0];
+                $courbe[] = $y;
+                $courbe[] = $x+$w;
+                $courbe[] = $y+$outTR[1];
+                $courbe[] = $x+$w-$border['r']['width'];
+                $courbe[] = $y+$border['t']['width'];
+                $courbe[] = $x+$w-$outTR[0];
+                $courbe[] = $y+$outTR[1];
+            }
+            $this->drawCurve($courbe, $border['r']['color']);
+        }
+
+        // draw the radius right-bottom
+        if (is_array($outBR) && ($testBb || $testBr)) {
+            if ($inBR) {
+                $courbe = array();
+                $courbe[] = $x+$w;
+                $courbe[] = $y+$h-$outBR[1];
+                $courbe[] = $x+$w-$outBR[0];
+                $courbe[] = $y+$h;
+                $courbe[] = $x+$w-$border['r']['width'];
+                $courbe[] = $y+$h-$outBR[1];
+                $courbe[] = $x+$w-$outBR[0];
+                $courbe[] = $y+$h-$border['b']['width'];
+                $courbe[] = $x+$w-$outBR[0];
+                $courbe[] = $y+$h-$outBR[1];
+            } else {
+                $courbe = array();
+                $courbe[] = $x+$w;
+                $courbe[] = $y+$h-$outBR[1];
+                $courbe[] = $x+$w-$outBR[0];
+                $courbe[] = $y+$h;
+                $courbe[] = $x+$w-$border['r']['width'];
+                $courbe[] = $y+$h-$border['b']['width'];
+                $courbe[] = $x+$w-$outBR[0];
+                $courbe[] = $y+$h-$outBR[1];
+            }
+            $this->drawCurve($courbe, $border['b']['color']);
+        }
+
+        // draw the left border
+        if ($testBl) {
+            $pt = array();
+            $pt[] = $x;
+            $pt[] = $y+$h;
+            $pt[] = $x;
+            $pt[] = $y+$h-$border['b']['width'];
+            $pt[] = $x;
+            $pt[] = $y+$border['t']['width'];
+            $pt[] = $x;
+            $pt[] = $y;
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y+$border['t']['width'];
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y+$h-$border['b']['width'];
+
+            $bord = 3;
+            if (is_array($outBL)) {
+                $bord-=1;
+                $pt[3] -= $outBL[1] - $border['b']['width'];
+                if ($inBL) {
+                    $pt[11]-= $inBL[1];
+                }
+                unset($pt[0]);
+                unset($pt[1]);
+            }
+            if (is_array($outTL)) {
+                $bord-=2;
+                $pt[5] += $outTL[1]-$border['t']['width'];
+                if ($inTL) {
+                    $pt[9] += $inTL[1];
+                }
+                unset($pt[6]);
+                unset($pt[7]);
+            }
+
+            $pt = array_values($pt);
+            $this->drawLine($pt, $border['l']['color'], $border['l']['type'], $border['l']['width'], $bord);
+        }
+
+        // draw the top border
+        if ($testBt) {
+            $pt = array();
+            $pt[] = $x;
+            $pt[] = $y;
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y;
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y;
+            $pt[] = $x+$w;
+            $pt[] = $y;
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y+$border['t']['width'];
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y+$border['t']['width'];
+
+            $bord = 3;
+            if (is_array($outTL)) {
+                $bord-=1;
+                $pt[2] += $outTL[0] - $border['l']['width'];
+                if ($inTL) {
+                    $pt[10]+= $inTL[0];
+                }
+                unset($pt[0]);
+                unset($pt[1]);
+            }
+            if (is_array($outTR)) {
+                $bord-=2;
+                $pt[4] -= $outTR[0] - $border['r']['width'];
+                if ($inTR) {
+                    $pt[8] -= $inTR[0];
+                }
+                unset($pt[6]);
+                unset($pt[7]);
+            }
+
+            $pt = array_values($pt);
+            $this->drawLine($pt, $border['t']['color'], $border['t']['type'], $border['t']['width'], $bord);
+        }
+
+        // draw the right border
+        if ($testBr) {
+            $pt = array();
+            $pt[] = $x+$w;
+            $pt[] = $y;
+            $pt[] = $x+$w;
+            $pt[] = $y+$border['t']['width'];
+            $pt[] = $x+$w;
+            $pt[] = $y+$h-$border['b']['width'];
+            $pt[] = $x+$w;
+            $pt[] = $y+$h;
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y+$h-$border['b']['width'];
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y+$border['t']['width'];
+
+            $bord = 3;
+            if (is_array($outTR)) {
+                $bord-=1;
+                $pt[3] += $outTR[1] - $border['t']['width'];
+                if ($inTR) {
+                    $pt[11]+= $inTR[1];
+                }
+                unset($pt[0]);
+                unset($pt[1]);
+            }
+            if (is_array($outBR)) {
+                $bord-=2;
+                $pt[5] -= $outBR[1] - $border['b']['width'];
+                if ($inBR) {
+                    $pt[9] -= $inBR[1];
+                }
+                unset($pt[6]);
+                unset($pt[7]);
+            }
+
+            $pt = array_values($pt);
+            $this->drawLine($pt, $border['r']['color'], $border['r']['type'], $border['r']['width'], $bord);
+        }
+
+        // draw the bottom border
+        if ($testBb) {
+            $pt = array();
+            $pt[] = $x+$w;
+            $pt[] = $y+$h;
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y+$h;
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y+$h;
+            $pt[] = $x;
+            $pt[] = $y+$h;
+            $pt[] = $x+$border['l']['width'];
+            $pt[] = $y+$h-$border['b']['width'];
+            $pt[] = $x+$w-$border['r']['width'];
+            $pt[] = $y+$h-$border['b']['width'];
+
+            $bord = 3;
+            if (is_array($outBL)) {
+                $bord-=2;
+                $pt[4] += $outBL[0] - $border['l']['width'];
+                if ($inBL) {
+                    $pt[8] += $inBL[0];
+                }
+                unset($pt[6]);
+                unset($pt[7]);
+            }
+            if (is_array($outBR)) {
+                $bord-=1;
+                $pt[2] -= $outBR[0] - $border['r']['width'];
+                if ($inBR) {
+                    $pt[10]-= $inBR[0];
+                }
+                unset($pt[0]);
+                unset($pt[1]);
+
+            }
+
+            $pt = array_values($pt);
+            $this->drawLine($pt, $border['b']['color'], $border['b']['type'], $border['b']['width'], $bord);
+        }
+
+        if ($background['color']) {
+            $this->pdf->SetFillColorArray($background['color']);
+        }
+    }
+
+    /**
+     * draw a curve (for border radius)
+     */
+    protected function drawCurve(array $pt, array $color): void
+    {
+        $this->pdf->SetFillColorArray($color);
+
+        if (count($pt) == 10) {
+            $this->pdf->drawCurve($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7], $pt[8], $pt[9]);
+        } else {
+            $this->pdf->drawCorner($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7]);
+        }
+    }
+
+    /**
+     * draw a line with a specific type, and specific start and end for radius
+     *
+     * $type (dashed, dotted, double, solid)
+     * $radius (binary from 0 to 3 with 1=>start with a radius, 2=>end with a radius)
+     */
+    protected function drawLine(array $pt, array $color, string $type, float $width, int $radius = 3): void
+    {
+        $this->pdf->SetFillColorArray($color);
+
+        // if dashed or dotted
+        if ($type === 'dashed' || $type === 'dotted') {
+            // clean the end of the line, if radius
+            if ($radius == 1) {
+                $tmp = array();
+                $tmp[]=$pt[0];
+                $tmp[]=$pt[1];
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[8];
+                $tmp[]=$pt[9];
+                $this->pdf->Polygon($tmp, 'F');
+
+                $tmp = array();
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[4];
+                $tmp[]=$pt[5];
+                $tmp[]=$pt[6];
+                $tmp[]=$pt[7];
+                $tmp[]=$pt[8];
+                $tmp[]=$pt[9];
+                $pt = $tmp;
+            } elseif ($radius == 2) {
+                $tmp = array();
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[4];
+                $tmp[]=$pt[5];
+                $tmp[]=$pt[6];
+                $tmp[]=$pt[7];
+                $this->pdf->Polygon($tmp, 'F');
+
+                $tmp = array();
+                $tmp[]=$pt[0];
+                $tmp[]=$pt[1];
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[6];
+                $tmp[]=$pt[7];
+                $tmp[]=$pt[8];
+                $tmp[]=$pt[9];
+                $pt = $tmp;
+            } elseif ($radius == 3) {
+                $tmp = array();
+                $tmp[]=$pt[0];
+                $tmp[]=$pt[1];
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[10];
+                $tmp[]=$pt[11];
+                $this->pdf->Polygon($tmp, 'F');
+
+                $tmp = array();
+                $tmp[]=$pt[4];
+                $tmp[]=$pt[5];
+                $tmp[]=$pt[6];
+                $tmp[]=$pt[7];
+                $tmp[]=$pt[8];
+                $tmp[]=$pt[9];
+                $this->pdf->Polygon($tmp, 'F');
+
+                $tmp = array();
+                $tmp[]=$pt[2];
+                $tmp[]=$pt[3];
+                $tmp[]=$pt[4];
+                $tmp[]=$pt[5];
+                $tmp[]=$pt[8];
+                $tmp[]=$pt[9];
+                $tmp[]=$pt[10];
+                $tmp[]=$pt[11];
+                $pt = $tmp;
+            }
+
+            // horisontal or vertical line
+            if ($pt[2] == $pt[0]) {
+                $l = abs(($pt[3]-$pt[1])*0.5);
+                $px = 0;
+                $py = $width;
+                $x1 = $pt[0];
+                $y1 = ($pt[3]+$pt[1])*0.5;
+                $x2 = $pt[6];
+                $y2 = ($pt[7]+$pt[5])*0.5;
+            } else {
+                $l = abs(($pt[2]-$pt[0])*0.5);
+                $px = $width;
+                $py = 0;
+                $x1 = ($pt[2]+$pt[0])*0.5;
+                $y1 = $pt[1];
+                $x2 = ($pt[6]+$pt[4])*0.5;
+                $y2 = $pt[7];
+            }
+
+            // if dashed : 3x bigger than dotted
+            if ($type === 'dashed') {
+                $px = $px*3.;
+                $py = $py*3.;
+            }
+            $mode = ($l/($px+$py)<.5);
+
+            // display the dotted/dashed line
+            for ($i=0; $l-($px+$py)*($i-0.5)>0; $i++) {
+                if (($i%2) == $mode) {
+                    $j = $i-0.5;
+                    $lx1 = $px*$j;
+                    if ($lx1<-$l) {
+                        $lx1 =-$l;
+                    }
+                    $ly1 = $py*$j;
+                    if ($ly1<-$l) {
+                        $ly1 =-$l;
+                    }
+                    $lx2 = $px*($j+1);
+                    if ($lx2>$l) {
+                        $lx2 = $l;
+                    }
+                    $ly2 = $py*($j+1);
+                    if ($ly2>$l) {
+                        $ly2 = $l;
+                    }
+
+                    $tmp = array();
+                    $tmp[] = $x1+$lx1;
+                    $tmp[] = $y1+$ly1;
+                    $tmp[] = $x1+$lx2;
+                    $tmp[] = $y1+$ly2;
+                    $tmp[] = $x2+$lx2;
+                    $tmp[] = $y2+$ly2;
+                    $tmp[] = $x2+$lx1;
+                    $tmp[] = $y2+$ly1;
+                    $this->pdf->Polygon($tmp, 'F');
+
+                    if ($j>0) {
+                        $tmp = array();
+                        $tmp[] = $x1-$lx1;
+                        $tmp[] = $y1-$ly1;
+                        $tmp[] = $x1-$lx2;
+                        $tmp[] = $y1-$ly2;
+                        $tmp[] = $x2-$lx2;
+                        $tmp[] = $y2-$ly2;
+                        $tmp[] = $x2-$lx1;
+                        $tmp[] = $y2-$ly1;
+                        $this->pdf->Polygon($tmp, 'F');
+                    }
+                }
+            }
+        } elseif ($type === 'double') {
+            // if double, 2 lines : 0=>1/3 and 2/3=>1
+            $pt1 = $pt;
+            $pt2 = $pt;
+
+            if (count($pt) == 12) {
+                // line 1
+                $pt1[0] = ($pt[0]-$pt[10])*0.33 + $pt[10];
+                $pt1[1] = ($pt[1]-$pt[11])*0.33 + $pt[11];
+                $pt1[2] = ($pt[2]-$pt[10])*0.33 + $pt[10];
+                $pt1[3] = ($pt[3]-$pt[11])*0.33 + $pt[11];
+                $pt1[4] = ($pt[4]-$pt[8])*0.33 + $pt[8];
+                $pt1[5] = ($pt[5]-$pt[9])*0.33 + $pt[9];
+                $pt1[6] = ($pt[6]-$pt[8])*0.33 + $pt[8];
+                $pt1[7] = ($pt[7]-$pt[9])*0.33 + $pt[9];
+                $pt2[10]= ($pt[10]-$pt[0])*0.33 + $pt[0];
+                $pt2[11]= ($pt[11]-$pt[1])*0.33 + $pt[1];
+
+                // line 2
+                $pt2[2] = ($pt[2] -$pt[0])*0.33 + $pt[0];
+                $pt2[3] = ($pt[3] -$pt[1])*0.33 + $pt[1];
+                $pt2[4] = ($pt[4] -$pt[6])*0.33 + $pt[6];
+                $pt2[5] = ($pt[5] -$pt[7])*0.33 + $pt[7];
+                $pt2[8] = ($pt[8] -$pt[6])*0.33 + $pt[6];
+                $pt2[9] = ($pt[9] -$pt[7])*0.33 + $pt[7];
+            } else {
+                // line 1
+                $pt1[0] = ($pt[0]-$pt[6])*0.33 + $pt[6];
+                $pt1[1] = ($pt[1]-$pt[7])*0.33 + $pt[7];
+                $pt1[2] = ($pt[2]-$pt[4])*0.33 + $pt[4];
+                $pt1[3] = ($pt[3]-$pt[5])*0.33 + $pt[5];
+
+                // line 2
+                $pt2[6] = ($pt[6]-$pt[0])*0.33 + $pt[0];
+                $pt2[7] = ($pt[7]-$pt[1])*0.33 + $pt[1];
+                $pt2[4] = ($pt[4]-$pt[2])*0.33 + $pt[2];
+                $pt2[5] = ($pt[5]-$pt[3])*0.33 + $pt[3];
+            }
+            $this->pdf->Polygon($pt1, 'F');
+            $this->pdf->Polygon($pt2, 'F');
+        } elseif ($type === 'solid') {
+            // solid line : draw directly the polygon
+            $this->pdf->Polygon($pt, 'F');
+        }
+    }
+}

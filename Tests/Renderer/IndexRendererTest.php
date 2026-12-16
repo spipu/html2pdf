@@ -1,0 +1,76 @@
+<?php
+/**
+ * Html2Pdf Library - Tests
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+
+namespace Spipu\Html2Pdf\Tests\Renderer;
+
+use Spipu\Html2Pdf\Tests\AbstractTest;
+
+class IndexRendererTest extends AbstractTest
+{
+    public function testIndexAtTheEnd(): void
+    {
+        $object = $this->getObject();
+        $object->writeHTML($this->getPages(3));
+        $object->createIndex('Summary');
+
+        $this->assertSame(4, $object->getNbPages());
+        $this->assertSame(4, $object->getTcpdf()->getPage());
+    }
+
+    /**
+     * No page is added, and the current page is still the last one
+     */
+    public function testIndexOnPage(): void
+    {
+        $object = $this->getObject();
+        $object->writeHTML('<page></page>'.$this->getPages(3));
+        $object->createIndex('Summary', 20, 12, false, true, 1);
+
+        $this->assertSame(4, $object->getNbPages());
+        $this->assertSame(4, $object->getTcpdf()->getPage());
+    }
+
+    public function testContent(): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML($this->getPages(2));
+        $object->createIndex('Summary', 20, 12, false);
+        $result = $object->output('test.pdf', 'S');
+
+        $this->assertStringContainsString('[(Summary)]', $result);
+        $this->assertStringContainsString('[(chapter 2)]', $result);
+        $this->assertStringContainsString('[(p. 2)]', $result);
+    }
+
+    /**
+     * The index continues on a new page
+     */
+    public function testLongIndex(): void
+    {
+        $object = $this->getObject();
+        $object->writeHTML($this->getPages(60));
+        $object->createIndex('Summary');
+
+        $this->assertSame(62, $object->getNbPages());
+    }
+
+    private function getPages(int $nbPages): string
+    {
+        $html = '';
+        for ($number = 1; $number <= $nbPages; $number++) {
+            $html .= '<page><bookmark title="chapter '.$number.'" level="0"></bookmark>content</page>';
+        }
+
+        return $html;
+    }
+}

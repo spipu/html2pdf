@@ -3,7 +3,7 @@
 namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\CssConverter;
+use Spipu\Html2Pdf\Parsing\CssConverter;
 
 abstract class CssConverterTestCase extends TestCase
 {

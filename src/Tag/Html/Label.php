@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Label
- */
 class Label extends Span
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'label';

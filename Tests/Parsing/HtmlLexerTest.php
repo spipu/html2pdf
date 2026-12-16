@@ -16,9 +16,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 
-/**
- * Class HtmlLexerTest
- */
 class HtmlLexerTest extends TestCase
 {
     /**

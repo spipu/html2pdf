@@ -14,9 +14,6 @@ namespace Spipu\Html2Pdf\Tests\Image;
 
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class BackgroundOkTest
- */
 class BackgroundOkTest extends AbstractTest
 {
     /**

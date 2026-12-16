@@ -11,19 +11,10 @@
  */
 namespace Spipu\Html2Pdf\Parsing;
 
-/**
- * Class HtmlLexer
- */
 class HtmlLexer
 {
-    /**
-     * Tokenize the HTML code
-     *
-     * $html HTML code to tokenize
-     */
     public function tokenize(string $html): array
     {
-        // initialise the array
         $tokens = array();
 
         // regexp to separate the tags from the texts
@@ -46,7 +37,6 @@ class HtmlLexer
                 continue;
             }
             preg_match($reg, $html, $parse, PREG_OFFSET_CAPTURE, $offset);
-            // if it is a tag
             if ($parse[1][0]) {
                 // save the previous text if it exists
                 if ($str !== '') {
@@ -57,10 +47,8 @@ class HtmlLexer
                 $tokens[] = new Token('code', trim($parse[1][0]), $line);
                 $line += substr_count($parse[1][0], "\n");
 
-                // init the current text
                 $str = '';
-            } else { // else (if it is a text)
-                // add the new text to the current text
+            } else {
                 $str .= $parse[2][0];
                 $line += substr_count($parse[2][0], "\n");
             }

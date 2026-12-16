@@ -12,13 +12,12 @@
 
 namespace Spipu\Html2Pdf\Tag;
 
-use Spipu\Html2Pdf\CssConverter;
-use Spipu\Html2Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 
 /**
- * Abstract Tag
  * must be used by all the tags
  */
 abstract class AbstractTag implements TagInterface
@@ -29,12 +28,8 @@ abstract class AbstractTag implements TagInterface
 
     protected ?DebugInterface $debug = null;
 
-    /**
-     * PHP constructor.
-     */
     public function __construct()
     {
-
     }
 
     public function setParsingCssObject(ParsingCss $parsingCss): self

@@ -12,12 +12,15 @@
 namespace Spipu\Html2Pdf\Parsing;
 
 /**
- * Class Node
- *
  * Represent an DOM node in the document
  */
 class Node
 {
+    /**
+     * Name of the texts. The names that start with # are internal: they can not be used as a tag in the HTML
+     */
+    public const TEXT = '#text';
+
     private string $name;
     private array $params;
     private bool $close;
@@ -35,6 +38,11 @@ class Node
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function isText(): bool
+    {
+        return ($this->name === self::TEXT);
     }
 
     public function setName(string $name): void
@@ -55,9 +63,6 @@ class Node
         return $default;
     }
 
-    /**
-     * Get a style
-     */
     public function getStyle(string $key, ?string $default = null): ?string
     {
         $styles = $this->getParam('style', []);

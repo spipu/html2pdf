@@ -13,9 +13,6 @@ namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 
-/**
- * Class Html
- */
 class Html
 {
     const HTML_TAB = '        ';
@@ -24,16 +21,15 @@ class Html
     protected TagParser $tagParser;
     protected TextParser $textParser;
 
-    /**
-     * are we in a pre ?
-     */
     protected bool $tagPreIn = false;
 
     /**
-     * parsed HTML code
      * @var Node[]
      */
     public array $code = [];
+
+    public int $position = 0;        // current position in the code
+    public int $measurePosition = 0; // current position in the code, while the cells of a table are measured
 
     public function __construct(TextParser $textParser, Marker $marker)
     {
@@ -43,9 +39,6 @@ class Html
         $this->code  = [];
     }
 
-    /**
-     * Get the list of the codes, but cloned
-     */
     public function getCloneCodes(): array
     {
         $codes = array();
@@ -56,8 +49,6 @@ class Html
     }
 
     /**
-     * parse the HTML code
-     *
      * @param Token[] $tokens A list of tokens to parse
      *
      * @throws HtmlParsingException
@@ -70,12 +61,10 @@ class Html
         $this->tagPreIn = false;
 
         /**
-         * all the actions to do
          * @var Node[] $actions
          */
         $actions = array();
 
-        // get the actions from the html tokens
         foreach ($tokens as $token) {
             if ($token->getType() === 'code') {
                 $actions = array_merge($actions, $this->getTagAction($token, $parents));
@@ -108,11 +97,9 @@ class Html
             'big', 'small', 'sub', 'sup'
         );
 
-        // foreach action
         $nb = count($actions);
         for ($k = 0; $k < $nb; $k++) {
-            // if it is a Text
-            if ($actions[$k]->getName() !== 'write') {
+            if (!$actions[$k]->isText()) {
                 continue;
             }
 
@@ -129,12 +116,12 @@ class Html
                     $actions[$k]->setParam('txt', rtrim($actions[$k]->getParam('txt')));
                 }
 
-                // if the tag after the text is a tag with space to move => move the space to the next write
+                // if the tag after the text is a tag with space to move => move the space to the next text
                 if (in_array($actions[$k + 1]->getName(), $tagsToSpace)) {
                     if (substr($actions[$k]->getParam('txt'), -1) == ' ') {
                         $actions[$k]->setParam('txt', rtrim($actions[$k]->getParam('txt')));
                         for ($subK = $k+2; $subK < $nb; $subK++) {
-                            if ($actions[$subK]->getName() === 'write') {
+                            if ($actions[$subK]->isText()) {
                                 $actions[$subK]->setParam('txt', ' '.ltrim($actions[$subK]->getParam('txt')));
                                 break;
                             }
@@ -165,7 +152,6 @@ class Html
         $this->verifyMustContain($actions, 'thead', 'tr');
         $this->verifyMustContain($actions, 'tfoot', 'tr');
 
-        // save the actions to do
         $this->code = array_values($actions);
     }
 
@@ -173,12 +159,10 @@ class Html
      * Verify some tags that must contain other tags
      *
      * @param Node[] $actions
-     * @param string $mainTag
-     * @param string $mustTag
      *
      * @throws HtmlParsingException
      */
-    protected function verifyMustContain(array &$actions, string $mainTag, string $mustTag): bool
+    protected function verifyMustContain(array $actions, string $mainTag, string $mustTag): void
     {
         $inMainTag = 0;
         $foundMustTag = false;
@@ -205,8 +189,6 @@ class Html
                 $inMainTag--;
             }
         }
-
-        return true;
     }
 
     /**
@@ -223,7 +205,6 @@ class Html
             'circle', 'ellipse', 'path', 'rect', 'line', 'polygon', 'polyline'
         );
 
-        // analyze the HTML code
         $node = $this->tagParser->analyzeTag($token->getData());
 
         // save the current position in the HTML code
@@ -232,7 +213,6 @@ class Html
         $actions = array();
         // if the tag must be closed
         if (!in_array($node->getName(), $tagsNotClosed)) {
-            // if it is a closure tag
             if ($node->isClose()) {
                 // HTML validation
                 if (count($parents) < 1) {
@@ -249,7 +229,6 @@ class Html
                     array_pop($parents);
                 }
             } else {
-                // if it is an auto-closed tag
                 if ($node->isAutoClose()) {
                     // save the opened tag
                     $actions[] = $node;
@@ -270,15 +249,11 @@ class Html
             }
         }
 
-        // save the actions to convert
         $actions[] = $node;
 
         return $actions;
     }
 
-    /**
-     * get the Text action
-     */
     protected function getTextAction(Token $token): array
     {
         // action to use for each line of the content of a <pre> Tag
@@ -286,28 +261,22 @@ class Html
 
         $actions = array();
 
-        // if we are not in a <pre> tag
         if (!$this->tagPreIn) {
-            // save the action
-            $actions[] = new Node('write', array('txt' => $this->textParser->prepareTxt($token->getData())), false);
-        } else { // else (if we are in a <pre> tag)
+            $actions[] = new Node(Node::TEXT, array('txt' => $this->textParser->prepareTxt($token->getData())), false);
+        } else {
             // prepare the text
             $data = str_replace("\r", '', $token->getData());
             $lines = explode("\n", $data);
 
-            // foreach line of the text
             foreach ($lines as $k => $txt) {
-                // transform the line
                 $txt = str_replace("\t", self::HTML_TAB, $txt);
                 $txt = str_replace(' ', '&nbsp;', $txt);
 
-                // add a break line
                 if ($k > 0) {
                     $actions[] = clone $tagPreBr;
                 }
 
-                // save the action
-                $actions[] = new Node('write', array('txt' => $this->textParser->prepareTxt($txt, false)), false);
+                $actions[] = new Node(Node::TEXT, array('txt' => $this->textParser->prepareTxt($txt, false)), false);
             }
         }
         return $actions;
@@ -318,34 +287,27 @@ class Html
      */
     public function getLevel(int $k): array
     {
-        // if the code does not exist => return empty
         if (!isset($this->code[$k])) {
             return array();
         }
 
-        // the tag to detect
-        $detect = $this->code[$k]->getName();
-
-        // if it is a text => return
-        if ($detect === 'write') {
+        if ($this->code[$k]->isText()) {
             return array($this->code[$k]);
         }
 
-        //
+        $detect = $this->code[$k]->getName();
+
         $level = 0;      // depth level
         $end = false;    // end of the search
         $code = array(); // extract code
 
-        // while it's not ended
         while (!$end) {
-            // current action
             /** @var Node $node */
             $node = $this->code[$k];
 
-            // if 'write' => we add the text
-            if ($node->getName() === 'write') {
+            if ($node->isText()) {
                 $code[] = $node;
-            } else { // else, it is a html tag
+            } else {
                 $not = false; // flag for not taking into account the current tag
 
                 // if it is the searched tag
@@ -355,7 +317,6 @@ class Html
                         $not = true;
                     }
 
-                    // update the level
                     $level += ($node->isClose() ? -1 : 1);
 
                     // if we are now at the root level => it is the end, and dont take it
@@ -379,13 +340,9 @@ class Html
             }
         }
 
-        // return the extract
         return $code;
     }
 
-    /**
-     * prepare the HTML
-     */
     public function prepareHtml(string $html): string
     {
         // if it is a real html page, we have to convert it

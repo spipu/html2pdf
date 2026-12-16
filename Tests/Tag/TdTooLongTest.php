@@ -14,14 +14,8 @@ namespace Spipu\Html2Pdf\Tests\Tag;
 
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class TdTooLongTest
- */
 class TdTooLongTest extends AbstractTest
 {
-    /**
-     * test
-     */
     public function testCase(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\TableException::class);

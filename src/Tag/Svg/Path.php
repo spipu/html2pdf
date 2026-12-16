@@ -13,9 +13,6 @@ namespace Spipu\Html2Pdf\Tag\Svg;
 
 use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 
-/**
- * Tag Path
- */
 class Path extends AbstractSvgTag
 {
     // number of values read by each action
@@ -31,17 +28,11 @@ class Path extends AbstractSvgTag
         'V' => 1,
     ];
 
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'path';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
@@ -50,7 +41,6 @@ class Path extends AbstractSvgTag
         $path = isset($properties['d']) ? $properties['d'] : null;
 
         if ($path) {
-            // prepare the path
             $path = str_replace(',', ' ', $path);
             $path = preg_replace('/([a-df-zA-DF-Z])([0-9\.\-])/', '$1 $2', $path);
             $path = preg_replace('/([0-9\.])([a-df-zA-DF-Z])/', '$1 $2', $path);
@@ -90,19 +80,18 @@ class Path extends AbstractSvgTag
                     break;
                 }
 
-                // current action
                 $action = array();
                 $action[] = $lastAction;
                 switch ($lastAction) {
                     case 'C':
                     case 'c':
                         // x1 y1 x2 y2 x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->svgDrawer->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+4], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->renderers->getSvg()->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+4], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 6;
                         break;
 
@@ -111,23 +100,23 @@ class Path extends AbstractSvgTag
                     case 'q':
                     case 's':
                         // x2 y2 x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 4;
                         break;
 
                     case 'A':
                     case 'a':
                         // rx ry (angle de deviation de l'axe X) (large-arc-flag) (sweep-flag) x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
                         $action[] = 1.*$path[$k+2];
                         $action[] = ($path[$k+3] === '1') ? 1 : 0;
                         $action[] = ($path[$k+4] === '1') ? 1 : 0;
-                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+6], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+6], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 7;
                         break;
 
@@ -138,22 +127,22 @@ class Path extends AbstractSvgTag
                     case 'l':
                     case 't':
                         // x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 2;
                         break;
 
                     case 'H':
                     case 'h':
                         // x
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
                         $k+= 1;
                         break;
 
                     case 'V':
                     case 'v':
                         // y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('h'));
+                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('h'));
                         $k+= 1;
                         break;
 
@@ -174,7 +163,6 @@ class Path extends AbstractSvgTag
                 return;
             }
 
-            // drawing
             $this->pdf->svgPolygone($actions, $style);
         }
     }

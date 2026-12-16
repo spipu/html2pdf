@@ -15,9 +15,6 @@ namespace Spipu\Html2Pdf\Tests\Exception;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class DebugTest
- */
 class LongSentenceExceptionTest extends AbstractTest
 {
     /**

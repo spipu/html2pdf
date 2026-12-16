@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Html;
 
 use Spipu\Html2Pdf\Tag\AbstractTag;
 
-/**
- * Tag Bookmark
- */
 class Bookmark extends AbstractTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'bookmark';
     }
 
-    /**
-     * @inheritdoc
-     */
     public function open(array $properties): bool
     {
         $titre = isset($properties['title']) ? trim($properties['title']) : '';
@@ -44,13 +35,8 @@ class Bookmark extends AbstractTag
         return true;
     }
 
-    /**
-     * @inheritdoc
-     */
     public function close(array $properties): bool
     {
-        // there is nothing to do here
-
         return true;
     }
 }

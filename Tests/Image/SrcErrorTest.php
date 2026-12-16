@@ -15,9 +15,6 @@ namespace Spipu\Html2Pdf\Tests\Image;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class SrcErrorTest
- */
 class SrcErrorTest extends AbstractTest
 {
     /**

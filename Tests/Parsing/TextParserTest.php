@@ -14,9 +14,6 @@ namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use Spipu\Html2Pdf\Tests\TestCase\TextParserTestCase;
 
-/**
- * Class TextParserTest
- */
 class TextParserTest extends TextParserTestCase
 {
     /**

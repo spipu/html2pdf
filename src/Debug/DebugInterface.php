@@ -14,14 +14,8 @@ namespace Spipu\Html2Pdf\Debug;
 
 interface DebugInterface
 {
-    /**
-     * Start the debugger
-     */
     public function start(): self;
 
-    /**
-     * Stop the debugger
-     */
     public function stop(): self;
 
     /**

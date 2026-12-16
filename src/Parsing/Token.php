@@ -12,8 +12,6 @@
 namespace Spipu\Html2Pdf\Parsing;
 
 /**
- * Class Token
- *
  * Represents a token in the HTML flow
  */
 class Token

@@ -11,9 +11,6 @@
  */
 namespace Spipu\Html2Pdf\Parsing;
 
-/**
- * Class TextParser
- */
 class TextParser
 {
     private string $encoding;
@@ -24,10 +21,6 @@ class TextParser
     }
 
     /**
-     * prepare the text
-     *
-     * @return  string txt
-     *
      * $spaces true => replace multiple space+\t+\r+\n by a single space
      */
     public function prepareTxt(string $txt, bool $spaces = true): string

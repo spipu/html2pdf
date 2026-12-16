@@ -12,9 +12,6 @@
 
 namespace Spipu\Html2Pdf\Debug;
 
-/**
- * Class Debug
- */
 class Debug implements DebugInterface
 {
     protected ?float $startTime = null;
@@ -27,9 +24,6 @@ class Debug implements DebugInterface
         $this->htmlOutput = $htmlOutput;
     }
 
-    /**
-     * display a debug line
-     */
     protected function displayLine(
         string $name,
         string $timeTotal,
@@ -51,9 +45,6 @@ class Debug implements DebugInterface
         echo $output."\n";
     }
 
-    /**
-     * Start the debugger
-     */
     public function start(): self
     {
         $time = microtime(true);
@@ -67,21 +58,14 @@ class Debug implements DebugInterface
         return $this;
     }
 
-    /**
-     * stop the debugger
-     */
     public function stop(): self
     {
         $this->addStep('Before output');
         return $this;
     }
 
-    /**
-     * add a debug step, the level goes up (true), down (false) or does not change (null)
-     */
     public function addStep(string $name, ?bool $level = null): self
     {
-        // if true : UP
         if ($level === true) {
             $this->level++;
         }
@@ -101,7 +85,6 @@ class Debug implements DebugInterface
 
         $this->lastTime = $time;
 
-        // it false : DOWN
         if ($level === false) {
             $this->level--;
         }

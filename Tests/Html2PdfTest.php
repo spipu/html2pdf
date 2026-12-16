@@ -5,9 +5,6 @@ namespace Spipu\Html2Pdf\Tests;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Tag\AbstractTag;
 
-/**
- * Class Html2PdfTest
- */
 class Html2PdfTest extends AbstractTest
 {
     public function testExtensionTag(): void

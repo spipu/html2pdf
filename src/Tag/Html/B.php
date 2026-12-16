@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Html;
 
 use Spipu\Html2Pdf\Tag\AbstractHtmlTag;
 
-/**
- * Tag B
- */
 class B extends AbstractHtmlTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'b';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function overrideStyles(): self
     {
         $this->parsingCss->value['font-bold'] = true;

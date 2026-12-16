@@ -18,9 +18,6 @@ use DateTimeImmutable;
 use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class GenerationDateTimeTest
- */
 class GenerationDateTimeTest extends AbstractTest
 {
     public function testDefaultIsTheCreationDateTime(): void

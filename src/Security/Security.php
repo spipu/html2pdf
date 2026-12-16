@@ -52,8 +52,6 @@ class Security implements SecurityInterface
     protected bool $allowLocalFiles = true;
 
     /**
-     * @param string $path
-     * @return void
      * @throws HtmlParsingException
      */
     public function checkValidPath(string $path): void
@@ -86,10 +84,6 @@ class Security implements SecurityInterface
         }
     }
 
-    /**
-     * @param string $path
-     * @return bool
-     */
     protected function checkValidPathScheme(string $path): bool
     {
         $scheme = parse_url($path, PHP_URL_SCHEME);
@@ -109,10 +103,6 @@ class Security implements SecurityInterface
         return false;
     }
 
-    /**
-     * @param string $path
-     * @return bool
-     */
     protected function checkValidPathHost(string $path): bool
     {
         $host = parse_url($path, PHP_URL_HOST);
@@ -120,10 +110,6 @@ class Security implements SecurityInterface
         return is_string($host) && array_key_exists($host, $this->allowedHosts);
     }
 
-    /**
-     * @param string $path
-     * @return bool
-     */
     protected function checkValidPathPort(string $path): bool
     {
         $host = (string) parse_url($path, PHP_URL_HOST);
@@ -135,7 +121,6 @@ class Security implements SecurityInterface
 
     /**
      * @param string $path local path, with its original case
-     * @return void
      * @throws HtmlParsingException
      */
     protected function checkValidLocalPath(string $path): void
@@ -168,7 +153,6 @@ class Security implements SecurityInterface
      * Real path of a local file, its links and "../" resolved.
      * A missing file is resolved from its folder: it can not be read, but its folder must be allowed.
      *
-     * @param string $path
      * @return string|null null if neither the file nor its folder exist
      */
     protected function getLocalRealPath(string $path): ?string
@@ -193,9 +177,6 @@ class Security implements SecurityInterface
 
     /**
      * A local file has no host and no port
-     *
-     * @param string $path
-     * @return bool
      */
     protected function isLocalPath(string $path): bool
     {
@@ -210,9 +191,7 @@ class Security implements SecurityInterface
      * Allow a host for the http/https schemes, on the given ports only.
      * Adding a host again replaces its allowed ports.
      *
-     * @param string $host
      * @param int[] $ports allowed ports, 80 and 443 by default
-     * @return void
      * @throws Html2PdfException
      */
     public function addAllowedHost(string $host, array $ports = [80, 443]): void
@@ -227,17 +206,11 @@ class Security implements SecurityInterface
         $this->allowedHosts[$host] = array_values(array_unique($ports));
     }
 
-    /**
-     * @return void
-     */
     public function resetAllowedHosts(): void
     {
         $this->allowedHosts = [];
     }
 
-    /**
-     * @return void
-     */
     public function disableCheckAllowedHosts(): void
     {
         $this->checkAllowedHosts = false;
@@ -247,8 +220,6 @@ class Security implements SecurityInterface
      * Allow the local files of a folder and of its sub folders only.
      * Without any allowed folder, all the local files are allowed.
      *
-     * @param string $directory
-     * @return void
      * @throws Html2PdfException
      */
     public function addAllowedDirectory(string $directory): void
@@ -264,9 +235,6 @@ class Security implements SecurityInterface
         }
     }
 
-    /**
-     * @return void
-     */
     public function resetAllowedDirectories(): void
     {
         $this->allowedDirectories = [];
@@ -274,8 +242,6 @@ class Security implements SecurityInterface
 
     /**
      * Refuse all the local files
-     *
-     * @return void
      */
     public function disableLocalFiles(): void
     {

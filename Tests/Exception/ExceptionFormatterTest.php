@@ -19,9 +19,6 @@ use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
 use Spipu\Html2Pdf\Tests\TestCase\ExceptionFormatterTestCase;
 
-/**
- * Class ExceptionFormaterTest
- */
 class ExceptionFormatterTest extends ExceptionFormatterTestCase
 {
     /**

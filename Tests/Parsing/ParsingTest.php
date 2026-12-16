@@ -15,9 +15,6 @@ namespace Spipu\Html2Pdf\Tests\Parsing;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class ParsingTest
- */
 class ParsingTest extends AbstractTest
 {
     /**

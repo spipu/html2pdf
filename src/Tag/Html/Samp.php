@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Samp
- */
 class Samp extends I
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'samp';

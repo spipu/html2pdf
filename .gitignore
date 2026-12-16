@@ -13,6 +13,7 @@
 # PhpUnit
 /build/
 /.phpunit.cache
+/.phpunit.result.cache
 
 # Composer
 /bin/

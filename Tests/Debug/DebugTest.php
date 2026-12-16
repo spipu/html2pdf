@@ -15,9 +15,6 @@ namespace Spipu\Html2Pdf\Tests\Debug;
 use Spipu\Html2Pdf\Debug\Debug;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class DebugTest
- */
 class DebugTest extends AbstractTest
 {
     /**

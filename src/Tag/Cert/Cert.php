@@ -1,0 +1,32 @@
+<?php
+/**
+ * Html2Pdf Library - Tag class
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Tag\Cert;
+
+use Spipu\Html2Pdf\Tag\AbstractRendererTag;
+
+class Cert extends AbstractRendererTag
+{
+    public function getName(): string
+    {
+        return 'cert';
+    }
+
+    public function open(array $properties): bool
+    {
+        return $this->renderers->getCert()->open($properties);
+    }
+
+    public function close(array $properties): bool
+    {
+        return $this->renderers->getCert()->close();
+    }
+}

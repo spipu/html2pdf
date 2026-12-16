@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Ins
- */
 class Ins extends U
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'ins';

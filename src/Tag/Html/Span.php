@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Html;
 
 use Spipu\Html2Pdf\Tag\AbstractHtmlTag;
 
-/**
- * Tag Span
- */
 class Span extends AbstractHtmlTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'span';
     }
 
-    /**
-     * @inheritdoc
-     */
     public function close(array $properties): bool
     {
         $this->parsingCss->restorePosition();

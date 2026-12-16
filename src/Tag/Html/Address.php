@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Address
- */
 class Address extends I
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'address';

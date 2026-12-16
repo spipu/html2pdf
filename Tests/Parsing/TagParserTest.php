@@ -17,9 +17,6 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Tests\TestCase\TagParserTestCase;
 
-/**
- * Class TagParserTest
- */
 class TagParserTest extends TagParserTestCase
 {
     /**
@@ -78,7 +75,6 @@ class TagParserTest extends TagParserTestCase
         $result->setParam('attr', 'value');
         $this->assertSame('value', $result->getParam('attr'));
 
-
         $result = $this->parser->analyzeTag('<my_tag>');
 
         $this->assertSame('my_tag', $result->getName());
@@ -107,7 +103,6 @@ class TagParserTest extends TagParserTestCase
         $result = $this->parser->analyzeTag('<a href="my_src" title="my title"/>');
         $this->assertSame('my_src', $result->getParam('href'));
         $this->assertSame('my title', $result->getParam('title'));
-
 
         $result = $this->parser->analyzeTag('<input type="text" value="my value" class="my_class" />');
         $this->assertSame('text', $result->getParam('type'));

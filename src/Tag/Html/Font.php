@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Font
- */
 class Font extends Span
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'font';

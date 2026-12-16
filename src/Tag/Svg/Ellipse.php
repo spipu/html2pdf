@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Svg;
 
 use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 
-/**
- * Tag Ellipse
- */
 class Ellipse extends AbstractSvgTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'ellipse';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
@@ -36,22 +27,22 @@ class Ellipse extends AbstractSvgTag
 
         $cx = 0.;
         if (isset($properties['cx'])) {
-            $cx = $this->cssConverter->convertToMM($properties['cx'], $this->svgDrawer->getProperty('w'));
+            $cx = $this->cssConverter->convertToMM($properties['cx'], $this->renderers->getSvg()->getProperty('w'));
         }
 
         $cy = 0.;
         if (isset($properties['cy'])) {
-            $cy = $this->cssConverter->convertToMM($properties['cy'], $this->svgDrawer->getProperty('h'));
+            $cy = $this->cssConverter->convertToMM($properties['cy'], $this->renderers->getSvg()->getProperty('h'));
         }
 
         $rx = 0.;
         if (isset($properties['rx'])) {
-            $rx = $this->cssConverter->convertToMM($properties['rx'], $this->svgDrawer->getProperty('w'));
+            $rx = $this->cssConverter->convertToMM($properties['rx'], $this->renderers->getSvg()->getProperty('w'));
         }
 
         $ry = 0.;
         if (isset($properties['ry'])) {
-            $ry = $this->cssConverter->convertToMM($properties['ry'], $this->svgDrawer->getProperty('h'));
+            $ry = $this->cssConverter->convertToMM($properties['ry'], $this->renderers->getSvg()->getProperty('h'));
         }
 
         // a value that can not be converted: nothing to draw

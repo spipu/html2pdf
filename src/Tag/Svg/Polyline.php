@@ -13,22 +13,13 @@ namespace Spipu\Html2Pdf\Tag\Svg;
 
 use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 
-/**
- * Tag Polyline
- */
 class Polyline extends AbstractSvgTag
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'polyline';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
@@ -39,7 +30,6 @@ class Polyline extends AbstractSvgTag
             $path = str_replace(',', ' ', $path);
             $path = preg_replace('/[\s]+/', ' ', trim($path));
 
-            // prepare the path
             $path = explode(' ', $path);
             foreach ($path as $k => $v) {
                 $path[$k] = trim($v);
@@ -56,8 +46,8 @@ class Polyline extends AbstractSvgTag
             for ($k=0; $k+1<$amountPath; $k+=2) {
                 $actions[] = array(
                     ($k ? 'L' : 'M') ,
-                    $this->cssConverter->convertToMM($path[$k+0], $this->svgDrawer->getProperty('w')),
-                    $this->cssConverter->convertToMM($path[$k+1], $this->svgDrawer->getProperty('h'))
+                    $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w')),
+                    $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'))
                 );
             }
 
@@ -66,7 +56,6 @@ class Polyline extends AbstractSvgTag
                 return;
             }
 
-            // drawing
             $this->pdf->svgPolygone($actions, $style);
         }
     }

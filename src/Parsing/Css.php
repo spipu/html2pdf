@@ -12,10 +12,9 @@
 
 namespace Spipu\Html2Pdf\Parsing;
 
-use Spipu\Html2Pdf\CssConverter;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\FileLoader;
-use Spipu\Html2Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Security\FileLoader;
 
 class Css
 {
@@ -25,7 +24,7 @@ class Css
 
     protected ?TcpdfProxy $pdf = null;
 
-    protected bool $onlyLeft = false;       // flag if we are in a sub html => only "text-align:left" is used
+    protected bool $onlyLeft = false;       // flag if we are in a sub Html2Pdf => only "text-align:left" is used
     protected ?string $defaultFont = null; // default font to use if the asked font does not exist
 
     public array $value = [];   // current values
@@ -46,26 +45,19 @@ class Css
         $this->tagParser = $tagParser;
     }
 
-    /**
-     * @param FileLoader $fileLoader
-     * @return self
-     */
     public function setFileLoader(FileLoader $fileLoader): self
     {
         $this->fileLoader = $fileLoader;
         return $this;
     }
 
-    /**
-     * Set the $pdf parent object
-     */
     public function setPdfParent(?TcpdfProxy $pdf): void
     {
         $this->pdf = $pdf;
     }
 
     /**
-     * Inform that we want only "test-align:left" because we are in a sub HTML
+     * Use only "text-align:left", because we are in a sub Html2Pdf
      */
     public function setOnlyLeft(): void
     {
@@ -75,8 +67,6 @@ class Css
 
     /**
      * Get the vales of the parent, if exist
-     *
-     * @return array CSS values
      */
     public function getOldValues(): array
     {
@@ -98,23 +88,15 @@ class Css
         return $old;
     }
 
-    /**
-     * Init the object
-     */
     protected function init(): void
     {
-        // init the Style
         $this->table = array();
         $this->value = array();
         $this->initStyle();
 
-        // Init the styles without legacy
         $this->resetStyle();
     }
 
-    /**
-     * Init the CSS Style
-     */
     public function initStyle(): void
     {
         $this->value['id_tag']           = 'body';       // tag name
@@ -178,7 +160,6 @@ class Css
      */
     public function resetStyle(string $tagName = ''): void
     {
-        // prepare some values
         $border = $this->readBorder('solid 1px #000000');
         $units = array(
             '1px' => $this->cssConverter->convertToMM('1px'),
@@ -306,9 +287,6 @@ class Css
         $this->value['yc'] = null;
     }
 
-    /**
-     * Init the PDF Font
-     */
     public function fontSet(): void
     {
         $family = strtolower($this->value['font-family']);
@@ -348,7 +326,6 @@ class Css
         $size = $this->value['font-size'];
         $size = 72 * $size / 25.4;
 
-        // apply the font
         $this->pdf->SetFont($family, $style, $this->value['mini-size']*$size);
         $this->pdf->SetTextColorArray($this->value['color']);
         if ($this->value['background']['color']) {
@@ -391,11 +368,9 @@ class Css
      */
     public function setPosition(): void
     {
-        // get the current position
         $currentX = $this->pdf->GetX();
         $currentY = $this->pdf->GetY();
 
-        // save it
         $this->value['xc'] = $currentX;
         $this->value['yc'] = $currentY;
 
@@ -442,14 +417,11 @@ class Css
             }
         }
 
-        // save the new position
         $this->pdf->SetXY($this->value['x'], $this->value['y']);
     }
 
     /**
      * Analyse the CSS style to convert it into Form style
-     *
-     * @return array styles
      */
     public function getFormStyle(): array
     {
@@ -486,12 +458,9 @@ class Css
 
     /**
      * Analise the CSS style to convert it into SVG style
-     *
-     * @return array svg style
      */
     public function getSvgStyle(string $tagName, array &$param): array
     {
-        // prepare
         $tagName = strtolower($tagName);
         $id   = isset($param['id'])   ? strtolower(trim($param['id']))   : null;
         if (!$id) {
@@ -502,7 +471,6 @@ class Css
             $name = null;
         }
 
-        // read the class attribute
         $class = array();
         $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
         $tmp = explode(' ', $tmp);
@@ -570,7 +538,6 @@ class Css
      */
     public function analyse(string $tagName, array &$param, ?array $legacy = null): bool
     {
-        // prepare the information
         $tagName = strtolower($tagName);
         $id   = isset($param['id'])   ? strtolower(trim($param['id']))    : null;
         if (!$id) {
@@ -581,7 +548,6 @@ class Css
             $name = null;
         }
 
-        // get the class names to use
         $class = array();
         $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
         $tmp = explode(' ', $tmp);
@@ -1331,9 +1297,7 @@ class Css
     }
 
     /**
-     * Get the value of the float property
-     *
-     * @return string left/right
+     * @return string|null left, right, or null if there is no float
      */
     public function getFloat(): ?string
     {
@@ -1346,9 +1310,6 @@ class Css
         return null;
     }
 
-    /**
-     * Get the last value for a specific key
-     */
     public function getLastValue(string $key): mixed
     {
         $nb = count($this->table);
@@ -1359,11 +1320,6 @@ class Css
         }
     }
 
-    /**
-     * Get the last absolute X
-     *
-     * @return float x
-     */
     protected function getLastAbsoluteX(): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
@@ -1374,11 +1330,6 @@ class Css
         return $this->pdf->getlMargin();
     }
 
-    /**
-     * Get the last absolute Y
-     *
-     * @return float y
-     */
     protected function getLastAbsoluteY(): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
@@ -1391,12 +1342,9 @@ class Css
 
     /**
      * Get the CSS properties of the current tag
-     *
-     * @return array styles
      */
     protected function getFromCSS(): array
     {
-        // styles to apply
         $styles = array();
 
         // list of the selectors to get in the CSS files
@@ -1416,7 +1364,6 @@ class Css
             }
         }
 
-        // if we have selectors
         if (count($getit)) {
             // get them, but in the definition order, because of priority
             asort($getit);
@@ -1469,13 +1416,9 @@ class Css
             return true;
         }
 
-        // no corresponding found
         return false;
     }
 
-    /**
-     * Analyse a border
-     */
     public function readBorder(string $css): array
     {
         // border none
@@ -1486,7 +1429,6 @@ class Css
         $width = $this->cssConverter->convertToMM('1pt');
         $color = array(0, 0, 0);
 
-        // clean up the values
         $css = explode(' ', $css);
         foreach ($css as $k => $v) {
             $v = trim($v);
@@ -1498,10 +1440,8 @@ class Css
         }
         $css = array_values($css);
 
-        // read the values
         $res = null;
         foreach ($css as $value) {
-
             // if no border => return none
             if ($value === 'none' || $value === 'hidden') {
                 return $none;
@@ -1530,7 +1470,6 @@ class Css
             return $none;
         }
 
-        // return the border properties
         return array('type' => $type, 'width' => $width, 'color' => $color);
     }
 
@@ -1554,35 +1493,23 @@ class Css
         }
     }
 
-
-    /**
-     * Read a css content
-     */
     protected function analyseStyle(string $code): void
     {
-        // clean the spaces
         $code = preg_replace('/[\s]+/', ' ', $code);
 
-        // remove the comments
         $code = preg_replace('/\/\*.*?\*\//s', '', $code);
 
         // split each CSS code "selector { value }"
         preg_match_all('/([^{}]+){([^}]*)}/isU', $code, $match);
 
-        // for each CSS code
         $amountMatch = count($match[0]);
         for ($k = 0; $k < $amountMatch; $k++) {
-
-            // selectors
             $names = strtolower(trim($match[1][$k]));
 
-            // css style
             $styles = trim($match[2][$k]);
 
-            // explode each value
             $styles = explode(';', $styles);
 
-            // parse each value
             $css = array();
             foreach ($styles as $style) {
                 $tmp = explode(':', $style);
@@ -1594,12 +1521,9 @@ class Css
                 }
             }
 
-            // explode the names
             $names = explode(',', $names);
 
-            // save the values for each names
             foreach ($names as $name) {
-                // clean the name
                 $name = trim($name);
 
                 // if a selector with something like :hover => continue
@@ -1607,7 +1531,6 @@ class Css
                     continue;
                 }
 
-                // save the value
                 if (!isset($this->css[$name])) {
                     $this->css[$name] = $css;
                 } else {
@@ -1617,7 +1540,6 @@ class Css
             }
         }
 
-        // get the list of the keys
         $this->cssKeys = array_flip(array_keys($this->css));
     }
 
@@ -1628,7 +1550,6 @@ class Css
      */
     public function extractStyle(string $html): string
     {
-        // the CSS content
         $style = ' ';
 
         // extract the link tags, and remove them in the html code
@@ -1642,22 +1563,17 @@ class Css
             $this->throwRegexErrorException();
         }
 
-        // analyze each link tag
         foreach ($match[1] as $code) {
             $tmp = $this->tagParser->extractTagAttributes($code);
 
             // if type text/css => we keep it
             if (isset($tmp['type']) && strtolower($tmp['type']) === 'text/css' && isset($tmp['href'])) {
-
-                // get the href
                 $url = (string) $tmp['href'];
 
-                // get the content of the css file
                 $content = (string) $this->fileLoader->getContent($url);
 
                 // if "http://" in the url
                 if (strpos($url, 'http://') !== false) {
-
                     // get the domain "http://xxx/"
                     $url = str_replace('http://', '', $url);
                     $url = explode('/', $url);
@@ -1676,7 +1592,6 @@ class Css
                     // $content = preg_replace('/url\(([^)]*)\)/isU', 'url('.dirname($url).'/$1)', $content);
                 }
 
-                // add to the CSS content
                 $style.= $content."\n";
             }
         }
@@ -1688,15 +1603,12 @@ class Css
             $this->throwRegexErrorException();
         }
 
-        // analyze each style tags
         foreach ($match[1] as $code) {
-            // add to the CSS content
             $code = str_replace('<!--', '', $code);
             $code = str_replace('-->', '', $code);
             $style.= $code."\n";
         }
 
-        //analyse the css content
         $this->analyseStyle($style);
 
         return $html;

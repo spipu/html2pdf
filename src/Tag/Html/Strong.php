@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Strong
- */
 class Strong extends B
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'strong';

@@ -18,9 +18,6 @@ use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Parsing\Marker;
 
-/**
- * Class MarkerTest
- */
 class MarkerTest extends TestCase
 {
     public function testDateMarkersUseTheCurrentDateByDefault(): void

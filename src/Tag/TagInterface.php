@@ -12,8 +12,8 @@
 
 namespace Spipu\Html2Pdf\Tag;
 
-use Spipu\Html2Pdf\CssConverter;
-use Spipu\Html2Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 
@@ -27,18 +27,19 @@ interface TagInterface
 
     public function setDebugObject(DebugInterface $debug): self;
 
-    /**
-     * get the name of the tag
-     */
     public function getName(): string;
 
     /**
-     * Open the HTML tag
+     * Draw the tag, and what must be done before its content
+     *
+     * @return bool false if the tag ends the current line, when only this line is measured (Layout::$isForOneLine)
      */
     public function open(array $properties): bool;
 
     /**
-     * Close the HTML tag
+     * Do what must be done after the content of the tag
+     *
+     * @return bool same as open()
      */
     public function close(array $properties): bool;
 }

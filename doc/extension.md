@@ -57,6 +57,53 @@ Then, you will be able to use the `<example>` html tag.
 
 Look at all the existing tags in the `/src/Tag` folder to see examples.
 
+### Use the renderers
+
+To draw a tag like an existing one, extend the abstract class `\Spipu\Html2Pdf\Tag\AbstractRendererTag`
+(or implement the interface `\Spipu\Html2Pdf\Tag\RendererAwareInterface`).
+
+You can then use all the renderers of the document: `getBarcode`, `getBlock`, `getCert`, `getForm`, `getImage`, `getLink`, `getList`, `getPage`, `getParagraph`, `getRectangle`, `getSvg`, `getTable` and `getText`.
+
+Here is a tag example that is displayed like a `div`, with the CSS rules of the `div`.
+To use the CSS rules of `section`, give this name to `open` and `close`:
+
+```php
+<?php
+namespace Example\Html2Pdf\Tag;
+
+use \Spipu\Html2Pdf\Tag\AbstractRendererTag;
+
+/**
+ * Tag Section
+ */
+class Section extends AbstractRendererTag
+{
+    /**
+     * get the name of the tag
+     */
+    public function getName(): string
+    {
+        return 'section';
+    }
+
+    /**
+     * Open the HTML tag
+     */
+    public function open(array $properties): bool
+    {
+        return $this->renderers->getBlock()->open($properties);
+    }
+
+    /**
+     * Close the HTML tag
+     */
+    public function close(array $properties): bool
+    {
+        return $this->renderers->getBlock()->close();
+    }
+}
+```
+
 ## Extensions
 
 In order to add your new tags to Html2Pdf, you must a extension.
@@ -115,7 +162,16 @@ $html2pdf->addExtension(new \Example\Html2Pdf\Extension\MyExtension());
 The following core extensions are automatically added to Html2pdf:
 
   * `\Spipu\Html2Pdf\Extension\Core\HtmlExtension`
-  * `\Spipu\Html2Pdf\Extension\Core\SvgExtension`
+  * `\Spipu\Html2Pdf\Extension\Core\SvgExtension` (`draw`, and the SVG tags)
+  * `\Spipu\Html2Pdf\Extension\Core\PageExtension` (`page`, `page_header`, `page_footer`, `nobreak`, `end_last_page`)
+  * `\Spipu\Html2Pdf\Extension\Core\FormExtension` (`form`, `input`, `select`, `option`, `textarea`)
+  * `\Spipu\Html2Pdf\Extension\Core\BlockExtension` (`div`, `blockquote`, `fieldset`, `legend`, `pre`)
+  * `\Spipu\Html2Pdf\Extension\Core\CertExtension` (`cert`)
+  * `\Spipu\Html2Pdf\Extension\Core\BarcodeExtension` (`barcode`, `qrcode`)
+  * `\Spipu\Html2Pdf\Extension\Core\ImageExtension` (`img`)
+  * `\Spipu\Html2Pdf\Extension\Core\ParagraphExtension` (`h1` to `h6`, `p`, `br`, `hr`)
+  * `\Spipu\Html2Pdf\Extension\Core\TableExtension` (`table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `colgroup`, `col`)
+  * `\Spipu\Html2Pdf\Extension\Core\ListExtension` (`ul`, `ol`, `li`)
 
 It contains all the native tags.
 

@@ -1,0 +1,97 @@
+<?php
+/**
+ * Html2Pdf Library - Tests
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+
+namespace Spipu\Html2Pdf\Tests\Tag;
+
+use Spipu\Html2Pdf\Tests\AbstractTest;
+
+class PageTest extends AbstractTest
+{
+    public function testHeaderAndFooterOnEachPage(): void
+    {
+        $result = $this->getPdf($this->getPage('', 3));
+
+        $this->assertSame(3, $this->getObject()->getNbPages());
+        $this->assertSame(3, substr_count($result, '[(header)]'));
+        $this->assertSame(3, substr_count($result, '[(footer)]'));
+    }
+
+    public function testHiddenHeaderAndFooter(): void
+    {
+        $result = $this->getPdf($this->getPage('hideheader="1,3" hidefooter="2"', 3));
+
+        $this->assertSame(1, substr_count($result, '[(header)]'));
+        $this->assertSame(2, substr_count($result, '[(footer)]'));
+    }
+
+    /**
+     * Only the old page set keeps the header and the footer of the previous page
+     */
+    public function testPageSet(): void
+    {
+        $result = $this->getPdf($this->getPage('', 1).'<page pageset="old">a</page><page>b</page>');
+
+        $this->assertSame(3, $this->getObject()->getNbPages());
+        $this->assertSame(2, substr_count($result, '[(header)]'));
+    }
+
+    /**
+     * The orientation of the previous page is kept by default
+     */
+    public function testFormatAndOrientation(): void
+    {
+        $result = $this->getPdf(
+            '<page format="100x200" orientation="paysage">a</page><page format="A5">b</page><page orientation="P" format="A5">c</page>'
+        );
+
+        $this->assertStringContainsString('/MediaBox [0.000000 0.000000 566.929134 283.464567]', $result);
+        $this->assertStringContainsString('/MediaBox [0.000000 0.000000 595.276000 419.528000]', $result);
+        $this->assertStringContainsString('/MediaBox [0.000000 0.000000 419.528000 595.276000]', $result);
+    }
+
+    public function testNoBreak(): void
+    {
+        $lines = str_repeat('line<br>', 60);
+        $this->getPdf('<page>'.$lines.'<nobreak>'.str_repeat('line<br>', 20).'</nobreak></page>');
+
+        $this->assertSame(2, $this->getObject()->getNbPages());
+    }
+
+    /**
+     * The spaces of the last line of a justified text must not be enlarged
+     */
+    public function testEndLastPageAfterJustifiedText(): void
+    {
+        $result = $this->getPdf('<div style="text-align: justify">a b c<end_last_page end_height="20mm">end</end_last_page></div>');
+
+        preg_match_all('/([0-9.]+) Tw/', $result, $match);
+        $this->assertSame(0., max(array_map('floatval', $match[1])));
+    }
+
+    private function getPage(string $attributes, int $nbPages): string
+    {
+        $html = '<page backtop="10mm" backbottom="10mm" '.$attributes.'>';
+        $html .= '<page_header>header</page_header><page_footer>footer</page_footer>';
+        $html .= implode('', array_fill(0, $nbPages, '<div style="height: 200mm">content</div>'));
+
+        return $html.'</page>';
+    }
+
+    private function getPdf(string $html): string
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML($html);
+
+        return $object->output('test.pdf', 'S');
+    }
+}

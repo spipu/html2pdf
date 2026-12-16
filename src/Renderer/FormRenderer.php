@@ -1,0 +1,132 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Renderer;
+
+use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+
+/**
+ * State of the form being drawn, and place of its fields in the document
+ */
+class FormRenderer
+{
+    private TcpdfProxy $pdf;
+    private ParsingHtml $parsingHtml;
+    private Layout $layout;
+
+    private ?string $action = null;
+    private array $fieldNames = [];
+    private ?array $select = null;
+
+    public function __construct(TcpdfProxy $pdf, ParsingHtml $parsingHtml, Layout $layout)
+    {
+        $this->pdf = $pdf;
+        $this->parsingHtml = $parsingHtml;
+        $this->layout = $layout;
+    }
+
+    public function startForm(string $action): void
+    {
+        $this->action = $action;
+    }
+
+    public function stopForm(): void
+    {
+        $this->action = null;
+    }
+
+    /**
+     * Get the action of the current form, null if we are not in a form
+     */
+    public function getAction(): ?string
+    {
+        return $this->action;
+    }
+
+    /**
+     * Register a field and get its final name, an automatic one is given to the fields without name
+     */
+    public function registerField(?string $name): string
+    {
+        if ($name === null) {
+            $name = 'champs_pdf_'.(count($this->fieldNames) + 1);
+        }
+
+        $name = strtolower($name);
+        $this->fieldNames[$name] = true;
+
+        return $name;
+    }
+
+    public function startSelect(string $name, bool $multiple, int|float|string $size): void
+    {
+        if ($multiple && ($size < 3)) {
+            $size = 3;
+        }
+
+        $this->select = [
+            'name'     => $name,
+            'multiple' => $multiple,
+            'size'     => $size,
+            'options'  => [],
+        ];
+    }
+
+    public function addSelectOption(?string $value, string $label): void
+    {
+        if ($this->select === null) {
+            return;
+        }
+
+        if ($value === null) {
+            $value = 'aut_tag_open_opt_'.(count($this->select['options']) + 1);
+        }
+
+        $this->select['options'][$value] = $label;
+    }
+
+    /**
+     * Stop the current select and get its definition (name, multiple, size, options), null if there is no select
+     */
+    public function stopSelect(): ?array
+    {
+        $select = $this->select;
+        $this->select = null;
+
+        return $select;
+    }
+
+    /**
+     * Get the text of the current tag, and move the parsing after it: it is not written in the document
+     */
+    public function readText(): string
+    {
+        $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
+        $this->parsingHtml->position += count($codes);
+
+        if (count($codes) === 0) {
+            return '';
+        }
+
+        return $codes[0]->getParam('txt', '');
+    }
+
+    /**
+     * Add the area of a field to the current line, and move after it
+     */
+    public function addField(float $posX, float $posY, float $width, float $height): void
+    {
+        $this->layout->addElement($posX, $posY, $width, $height);
+        $this->pdf->SetX($posX + $width);
+    }
+}

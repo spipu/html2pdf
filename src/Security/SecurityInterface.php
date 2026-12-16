@@ -17,8 +17,6 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 interface SecurityInterface
 {
     /**
-     * @param string $path
-     * @return void
      * @throws HtmlParsingException
      */
     public function checkValidPath(string $path): void;

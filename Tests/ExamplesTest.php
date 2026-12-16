@@ -15,15 +15,11 @@ namespace Spipu\Html2Pdf\Tests;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Tests\TestCase\AbstractTestCase;
 
-/**
- * Class ExamplesTest
- */
 class ExamplesTest extends TestCase
 {
     /**
      * Launch a example
      *
-     * @return void
      * @throws \Exception
      */
     protected function launchExample(string $example): void
@@ -79,8 +75,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: about
-     *
-     * @return void
      */
     public function testAbout(): void
     {
@@ -89,8 +83,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: bookmark
-     *
-     * @return void
      */
     public function testBookmark(): void
     {
@@ -99,8 +91,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: bookmark
-     *
-     * @return void
      */
     public function testBalloon(): void
     {
@@ -109,8 +99,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example00
-     *
-     * @return void
      */
     public function testExample00(): void
     {
@@ -119,8 +107,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example01
-     *
-     * @return void
      */
     public function testExample01(): void
     {
@@ -129,8 +115,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example02
-     *
-     * @return void
      */
     public function testExample02(): void
     {
@@ -139,8 +123,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example03
-     *
-     * @return void
      */
     public function testExample03(): void
     {
@@ -149,8 +131,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example04
-     *
-     * @return void
      */
     public function testExample04(): void
     {
@@ -159,8 +139,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example05
-     *
-     * @return void
      */
     public function testExample05(): void
     {
@@ -169,8 +147,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example06
-     *
-     * @return void
      */
     public function testExample06(): void
     {
@@ -179,8 +155,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example07
-     *
-     * @return void
      */
     public function testExample07(): void
     {
@@ -189,8 +163,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example08
-     *
-     * @return void
      */
     public function testExample08(): void
     {
@@ -199,8 +171,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example10
-     *
-     * @return void
      */
     public function testExample10(): void
     {
@@ -209,8 +179,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example11
-     *
-     * @return void
      */
     public function testExample11(): void
     {
@@ -219,8 +187,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example12
-     *
-     * @return void
      */
     public function testExample12(): void
     {
@@ -229,8 +195,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example13
-     *
-     * @return void
      */
     public function testExample13(): void
     {
@@ -239,8 +203,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example14
-     *
-     * @return void
      */
     public function testExample14(): void
     {
@@ -249,8 +211,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: example15
-     *
-     * @return void
      */
     public function testExample15(): void
     {
@@ -259,8 +219,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: forms
-     *
-     * @return void
      */
     public function testForms(): void
     {
@@ -269,8 +227,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: groups
-     *
-     * @return void
      */
     public function testGroups(): void
     {
@@ -279,8 +235,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: qrcode
-     *
-     * @return void
      */
     public function testQrcode(): void
     {
@@ -289,8 +243,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: radius
-     *
-     * @return void
      */
     public function testRadius(): void
     {
@@ -299,8 +251,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: regle
-     *
-     * @return void
      */
     public function testMeasure(): void
     {
@@ -309,8 +259,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: svg
-     *
-     * @return void
      */
     public function testSvg(): void
     {
@@ -319,8 +267,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: svg_tiger
-     *
-     * @return void
      */
     public function testSvgTiger(): void
     {
@@ -329,8 +275,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: svg_tree
-     *
-     * @return void
      */
     public function testSvgTree(): void
     {
@@ -339,8 +283,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: ticket
-     *
-     * @return void
      */
     public function testTicket(): void
     {
@@ -349,8 +291,6 @@ class ExamplesTest extends TestCase
 
     /**
      * test: utf8
-     *
-     * @return void
      */
     public function testUtf8(): void
     {

@@ -11,18 +11,10 @@
  */
 namespace Spipu\Html2Pdf\Extension;
 
-use Spipu\Html2Pdf\Tag\TagInterface;
-
-/**
- * Class AbstractExtension
- */
 abstract class AbstractExtension implements ExtensionInterface
 {
     protected array $tagDefinitions = [];
 
-    /**
-     * {@inheritDoc}
-     */
     public function getTags(): array
     {
         if (empty($this->tagDefinitions)) {
@@ -32,8 +24,5 @@ abstract class AbstractExtension implements ExtensionInterface
         return $this->tagDefinitions;
     }
 
-    /**
-     * Init the tags
-     */
     abstract protected function initTags(): array;
 }

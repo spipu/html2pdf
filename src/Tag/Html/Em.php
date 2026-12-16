@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Em
- */
 class Em extends I
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'em';

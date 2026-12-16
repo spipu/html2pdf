@@ -12,26 +12,12 @@
 namespace Spipu\Html2Pdf\Tag;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\SvgDrawer;
 
 /**
- * Abstract Default Tag
  * used by all the svg tags
  */
-abstract class AbstractSvgTag extends AbstractTag
+abstract class AbstractSvgTag extends AbstractRendererTag
 {
-    protected SvgDrawer $svgDrawer;
-
-    public function __construct(SvgDrawer $svgDrawer)
-    {
-        parent::__construct();
-
-        $this->svgDrawer = $svgDrawer;
-    }
-
-    /**
-     * @inheritdoc
-     */
     public function open(array $properties): bool
     {
         $this->openSvg($properties);
@@ -40,22 +26,17 @@ abstract class AbstractSvgTag extends AbstractTag
         return true;
     }
 
-    /**
-     * @inheritdoc
-     */
     public function close(array $properties): bool
     {
         return true;
     }
 
     /**
-     * Open the SVG tag
-     *
      * @throws HtmlParsingException
      */
     protected function openSvg(array $properties): void
     {
-        if (!$this->svgDrawer->isDrawing()) {
+        if (!$this->renderers->getSvg()->isDrawing()) {
             $e = new HtmlParsingException('The asked ['.$this->getName().'] tag is not in a [DRAW] tag');
             $e->setInvalidTag($this->getName());
             throw $e;
@@ -63,16 +44,13 @@ abstract class AbstractSvgTag extends AbstractTag
 
         $transform = null;
         if (array_key_exists('transform', $properties)) {
-            $transform = $this->svgDrawer->prepareTransform($properties['transform']);
+            $transform = $this->renderers->getSvg()->prepareTransform($properties['transform']);
         }
 
         $this->pdf->doTransform($transform);
         $this->parsingCss->save();
     }
 
-    /**
-     * Close the SVG tag
-     */
     protected function closeSvg(): void
     {
         $this->pdf->undoTransform();
@@ -94,8 +72,5 @@ abstract class AbstractSvgTag extends AbstractTag
         return false;
     }
 
-    /**
-     * Draw the SVG tag
-     */
     abstract protected function drawSvg(array $properties): void;
 }

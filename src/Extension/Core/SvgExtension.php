@@ -12,43 +12,27 @@
 namespace Spipu\Html2Pdf\Extension\Core;
 
 use Spipu\Html2Pdf\Extension\AbstractExtension;
-use Spipu\Html2Pdf\SvgDrawer;
 use Spipu\Html2Pdf\Tag\Svg;
 
-/**
- * Class SvgExtension
- */
 class SvgExtension extends AbstractExtension
 {
-    protected SvgDrawer $svgDrawer;
-
-    public function __construct(SvgDrawer $svgDrawer)
-    {
-        $this->svgDrawer = $svgDrawer;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public function getName(): string
     {
         return 'core_svg';
     }
 
-    /**
-     * @inheritdoc
-     */
     protected function initTags(): array
     {
         return array(
-            new Svg\Circle($this->svgDrawer),
-            new Svg\Ellipse($this->svgDrawer),
-            new Svg\G($this->svgDrawer),
-            new Svg\Line($this->svgDrawer),
-            new Svg\Path($this->svgDrawer),
-            new Svg\Polygon($this->svgDrawer),
-            new Svg\Polyline($this->svgDrawer),
-            new Svg\Rect($this->svgDrawer),
+            new Svg\Circle(),
+            new Svg\Draw(),
+            new Svg\Ellipse(),
+            new Svg\G(),
+            new Svg\Line(),
+            new Svg\Path(),
+            new Svg\Polygon(),
+            new Svg\Polyline(),
+            new Svg\Rect(),
         );
     }
 }

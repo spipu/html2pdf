@@ -15,9 +15,6 @@ namespace Spipu\Html2Pdf\Tests\Output;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
-/**
- * Class FileNameOkTest
- */
 class FileNameOkTest extends AbstractTest
 {
     /**

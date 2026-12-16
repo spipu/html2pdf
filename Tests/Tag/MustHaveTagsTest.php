@@ -19,9 +19,6 @@ use Spipu\Html2Pdf\Tests\AbstractTest;
  */
 class MustHaveTagsTest extends AbstractTest
 {
-    /**
-     * test
-     */
     public function testOk(): void
     {
         $html = '<table>';
@@ -36,9 +33,6 @@ class MustHaveTagsTest extends AbstractTest
         $this->assertNotEmpty($result);
     }
 
-    /**
-     * test
-     */
     public function testNotEmptyThead(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\HtmlParsingException::class);
@@ -52,9 +46,6 @@ class MustHaveTagsTest extends AbstractTest
         $object->output('test.pdf', 'S');
     }
 
-    /**
-     * test
-     */
     public function testNotEmptyTfoot(): void
     {
         $this->expectException(\Spipu\Html2Pdf\Exception\HtmlParsingException::class);

@@ -16,7 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Security;
 
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\FileLoader;
+use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 
 /**

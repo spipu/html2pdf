@@ -11,14 +11,8 @@
  */
 namespace Spipu\Html2Pdf\Tag\Html;
 
-/**
- * Tag Figure
- */
 class Figure extends Span
 {
-    /**
-     * @inheritdoc
-     */
     public function getName(): string
     {
         return 'figure';

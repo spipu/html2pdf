@@ -12,22 +12,12 @@
 
 namespace Spipu\Html2Pdf\Exception;
 
-/**
- * Table Exception
- */
 class LocaleException extends Html2PdfException
 {
-    /**
-     * ERROR CODE 5
-     * @var int
-     */
     const ERROR_CODE = 5;
 
     protected ?string $localCode = null;
 
-    /**
-     * set the code
-     */
     public function setLocaleCode(string $localCode): self
     {
         $this->localCode = $localCode;
@@ -35,9 +25,6 @@ class LocaleException extends Html2PdfException
         return $this;
     }
 
-    /**
-     * get the local code
-     */
     public function getLocalCode(): ?string
     {
         return $this->localCode;

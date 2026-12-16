@@ -12,14 +12,7 @@
 
 namespace Spipu\Html2Pdf\Exception;
 
-/**
- * Table Exception
- */
 class TableException extends Html2PdfException
 {
-    /**
-     * ERROR CODE 4
-     * @var int
-     */
     const ERROR_CODE = 4;
 }

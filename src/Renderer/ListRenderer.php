@@ -1,0 +1,318 @@
+<?php
+/**
+ * Html2Pdf Library
+ *
+ * HTML => PDF converter
+ * distributed under the OSL-3.0 License
+ *
+ * @package   Html2pdf
+ * @author    Laurent MINGUET <webmaster@html2pdf.fr>
+ * @copyright 2008-2026 Laurent MINGUET
+ */
+namespace Spipu\Html2Pdf\Renderer;
+
+use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\Node;
+
+/**
+ * Draw the lists. A list is a table with two cells on each row: the bullet, and the content of the li
+ */
+class ListRenderer
+{
+    private const BULLET_WIDTH = '7mm';
+    private const BULLET_PADDING = '1mm';
+
+    private ParsingCss $parsingCss;
+    private CssConverter $cssConverter;
+    private Layout $layout;
+    private TableRenderer $tableRenderer;
+
+    private array $levels = [];
+
+    public function __construct(
+        ParsingCss $parsingCss,
+        CssConverter $cssConverter,
+        Layout $layout,
+        TableRenderer $tableRenderer
+    ) {
+        $this->parsingCss = $parsingCss;
+        $this->cssConverter = $cssConverter;
+        $this->layout = $layout;
+        $this->tableRenderer = $tableRenderer;
+    }
+
+    /**
+     * Get the lists that are currently opened
+     */
+    public function getLevels(): array
+    {
+        return $this->levels;
+    }
+
+    public function setLevels(array $levels): void
+    {
+        $this->levels = $levels;
+    }
+
+    /**
+     * $tagName ul or ol
+     */
+    public function openList(array $properties, string $tagName): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        if (!in_array($this->layout->previousClosedTag, ['p', 'ul'])) {
+            if ($this->layout->maxH) {
+                $this->layout->finishLine();
+            }
+            if (count($this->levels) === 0) {
+                $this->layout->finishLine();
+            }
+        }
+
+        if (!isset($properties['style']['width'])) {
+            $properties['allwidth'] = true;
+        }
+        $properties['cellspacing'] = 0.;
+
+        $this->tableRenderer->openTable($properties, $tagName);
+
+        $start = $properties['style']['start'] ?? $properties['start'] ?? $this->parsingCss->value['start'] ?? 1;
+
+        // the styles are inherited, but the sub lists have their own numbers
+        unset($this->parsingCss->value['start']);
+
+        $this->levels[] = [
+            'style' => $this->getStyle($tagName, $this->parsingCss->value['list-style-type']),
+            'image' => $this->getImage($this->parsingCss->value['list-style-image']),
+            'index' => max(0, (int) $start - 1),
+        ];
+
+        return true;
+    }
+
+    public function closeList(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        $this->tableRenderer->closeTable($properties);
+
+        array_pop($this->levels);
+
+        if (!$this->layout->isTableMeasure && (count($this->levels) === 0)) {
+            $this->layout->finishLine();
+        }
+
+        return true;
+    }
+
+    public function openItem(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        if (!isset($properties['style']['width'])) {
+            $properties['style']['width'] = '100%';
+        }
+
+        $this->tableRenderer->openRow($properties, 'li');
+        $this->drawBullet($properties);
+
+        $bulletWidth = $this->cssConverter->convertToMM(self::BULLET_WIDTH) + $this->cssConverter->convertToMM(self::BULLET_PADDING);
+        $this->tableRenderer->openCell($properties, 'li', $bulletWidth);
+
+        return true;
+    }
+
+    public function closeItem(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        $this->tableRenderer->closeCell($properties);
+        $this->tableRenderer->closeRow($properties);
+
+        return true;
+    }
+
+    private function drawBullet(array $properties): void
+    {
+        $level = array_key_last($this->levels);
+        $this->levels[$level]['index']++;
+
+        $bullet = $this->getBullet($this->levels[$level]);
+
+        $properties['style'] = array_merge(
+            $properties['style'],
+            [
+                'text-align'          => 'li_right',
+                'vertical-align'      => 'top',
+                'width'               => self::BULLET_WIDTH,
+                'padding-right'       => self::BULLET_PADDING,
+                'border'              => 'none',
+                'background-color'    => 'transparent',
+                'background-image'    => 'none',
+                'background-position' => '',
+                'background-repeat'   => '',
+            ],
+            $bullet['style']
+        );
+
+        $contentProperties = array_merge($properties, $bullet['properties']);
+        unset($contentProperties['style']['width']);
+        $codes = [new Node($bullet['tag'], $contentProperties, false)];
+
+        $this->parsingCss->save();
+        if ($bullet['small']) {
+            $this->parsingCss->value['mini-decal'] += $this->parsingCss->value['mini-size'] * 0.045;
+            $this->parsingCss->value['mini-size'] *= 0.75;
+        }
+
+        $this->tableRenderer->openCell($properties, 'li', 0., $codes);
+        if (!$this->layout->isTableMeasure) {
+            $this->layout->execute($codes);
+        }
+        $this->tableRenderer->closeCell($properties);
+
+        $this->parsingCss->load();
+    }
+
+    /**
+     * Get the tag to draw as bullet, with its properties and its style
+     */
+    private function getBullet(array $level): array
+    {
+        if ($level['image'] !== null) {
+            return [
+                'tag'        => 'img',
+                'small'      => false,
+                'style'      => [],
+                'properties' => ['src' => $level['image'], 'sub_li' => true],
+            ];
+        }
+
+        $symbols = ['square' => 110, 'circle' => 109, 'disc' => 108];
+        if (isset($symbols[$level['style']])) {
+            return [
+                'tag'        => Node::TEXT,
+                'small'      => true,
+                // the case of the letter gives the symbol: it must not be changed by the css rules of the document
+                'style'      => ['text-transform' => 'lowercase', 'font-family' => 'zapfdingbats'],
+                'properties' => ['txt' => chr($symbols[$level['style']])],
+            ];
+        }
+
+        return [
+            'tag'        => Node::TEXT,
+            'small'      => ($level['style'] === 'none'),
+            'style'      => ['font-family' => 'helvetica'],
+            'properties' => ['txt' => $this->getNumber($level['style'], $level['index'])],
+        ];
+    }
+
+    private function getNumber(string $style, int $index): string
+    {
+        switch ($style) {
+            case 'none':
+                return ' ';
+
+            case 'lower-alpha':
+                return $this->convertToAlpha($index).'.';
+
+            case 'upper-alpha':
+                return strtoupper($this->convertToAlpha($index)).'.';
+
+            case 'lower-roman':
+                return $this->convertToRoman($index).'.';
+
+            case 'upper-roman':
+                return strtoupper($this->convertToRoman($index)).'.';
+        }
+
+        return $index.'.';
+    }
+
+    private function convertToAlpha(int $number): string
+    {
+        $result = '';
+        while ($number > 0) {
+            // there is no zero: a = 1, z = 26, aa = 27
+            $number--;
+            $result = chr(97 + $number % 26).$result;
+            $number = intdiv($number, 26);
+        }
+
+        return $result;
+    }
+
+    private function convertToRoman(int $number): string
+    {
+        if (($number < 1) || ($number > 3999)) {
+            return (string) $number;
+        }
+
+        $romans = [
+            'm' => 1000,
+            'cm' => 900,
+            'd' => 500,
+            'cd' => 400,
+            'c' => 100,
+            'xc' => 90,
+            'l' => 50,
+            'xl' => 40,
+            'x' => 10,
+            'ix' => 9,
+            'v' => 5,
+            'iv' => 4,
+            'i' => 1,
+        ];
+
+        $result = '';
+        foreach ($romans as $roman => $value) {
+            $result .= str_repeat($roman, intdiv($number, $value));
+            $number %= $value;
+        }
+
+        return $result;
+    }
+
+    private function getStyle(string $tagName, string $style): string
+    {
+        $styles = [
+            'circle',
+            'decimal',
+            'disc',
+            'lower-alpha',
+            'lower-roman',
+            'none',
+            'square',
+            'upper-alpha',
+            'upper-roman',
+        ];
+        if (in_array($style, $styles)) {
+            return $style;
+        }
+
+        return (($tagName === 'ol') ? 'decimal' : 'disc');
+    }
+
+    /**
+     * Get the url of the image to use as bullet, null if there is none
+     */
+    private function getImage(string $image): ?string
+    {
+        if (!preg_match('/^url\(([^)]+)\)$/isU', trim($image), $match)) {
+            return null;
+        }
+
+        return $match[1];
+    }
+}

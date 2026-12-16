@@ -12,15 +12,8 @@
 
 namespace Spipu\Html2Pdf\Exception;
 
-/**
- * Html2Pdf Exception
- */
 class Html2PdfException extends \Exception
 {
-    /**
-     * ERROR CODE 0
-     * @var int
-     */
     const ERROR_CODE = 0;
 
     public function __construct(string $message)
