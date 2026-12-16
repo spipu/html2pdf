@@ -40,7 +40,7 @@ class ExceptionFormatter
 
     protected function getAdditionalData(Html2PdfException $e): array
     {
-        $data = array();
+        $data = [];
 
         switch ($e->getCode()) {
             case HtmlParsingException::ERROR_CODE:

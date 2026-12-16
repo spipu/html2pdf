@@ -43,16 +43,16 @@ class Polygon extends AbstractSvgTag
             $path = array_values($path);
 
             $amountPath = count($path);
-            $actions = array();
+            $actions = [];
             // a lone last coordinate is ignored
             for ($k=0; $k+1<$amountPath; $k+=2) {
-                $actions[] = array(
+                $actions[] = [
                     ($k ? 'L' : 'M') ,
                     $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w')),
                     $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'))
-                );
+                ];
             }
-            $actions[] = array('z');
+            $actions[] = ['z'];
 
             // a value that can not be converted: nothing to draw
             if ($this->hasNullValue($actions)) {

@@ -572,7 +572,7 @@ class Html2Pdf
             $this->_langue,
             $this->_unicode,
             $this->_encoding,
-            array($this->layout->defaultLeft,$this->layout->defaultTop,$this->layout->defaultRight,$this->layout->defaultBottom),
+            [$this->layout->defaultLeft,$this->layout->defaultTop,$this->layout->defaultRight,$this->layout->defaultBottom],
             $this->_pdfa
         );
 

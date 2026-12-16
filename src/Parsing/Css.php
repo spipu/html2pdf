@@ -92,8 +92,8 @@ class Css
 
     protected function init(): void
     {
-        $this->table = array();
-        $this->value = array();
+        $this->table = [];
+        $this->value = [];
         $this->initStyle();
 
         $this->resetStyle();
@@ -105,7 +105,7 @@ class Css
         $this->value['id_name']          = null;         // tag - attribute name
         $this->value['id_id']            = null;         // tag - attribute id
         $this->value['id_class']         = null;         // tag - attribute class
-        $this->value['id_lst']           = array('*');   // tag - list of legacy
+        $this->value['id_lst']           = ['*'];   // tag - list of legacy
         $this->value['mini-size']        = 1.;           // specific size report for sup, sub
         $this->value['mini-decal']       = 0;            // specific position report for sup, sub
         $this->value['font-family']      = defined('PDF_FONT_NAME_MAIN') ? PDF_FONT_NAME_MAIN : 'Arial';
@@ -135,16 +135,16 @@ class Css
         $this->value['rotate']           = null;
         $this->value['overflow']         = 'visible';
 
-        $this->value['color']            = array(0, 0, 0);
-        $this->value['background']       = array(
+        $this->value['color']            = [0, 0, 0];
+        $this->value['background']       = [
             'color'    => null,
             'image'    => null,
             'position' => null,
             'repeat'   => null
-        );
-        $this->value['border']           = array();
-        $this->value['padding']          = array();
-        $this->value['margin']           = array();
+        ];
+        $this->value['border']           = [];
+        $this->value['padding']          = [];
+        $this->value['margin']           = [];
         $this->value['margin-auto']      = false;
 
         $this->value['list-style-type']  = '';
@@ -163,14 +163,14 @@ class Css
     public function resetStyle(string $tagName = ''): void
     {
         $border = $this->readBorder('solid 1px #000000');
-        $units = array(
+        $units = [
             '1px' => $this->cssConverter->convertToMM('1px'),
             '5px' => $this->cssConverter->convertToMM('5px'),
-        );
+        ];
 
         // prepare the Collapse attribute
         $collapse = isset($this->value['border']['collapse']) ? $this->value['border']['collapse'] : false;
-        if (!in_array($tagName, array('tr', 'td', 'th', 'thead', 'tbody', 'tfoot'))) {
+        if (!in_array($tagName, ['tr', 'td', 'th', 'thead', 'tbody', 'tfoot'])) {
             $collapse = false;
         }
 
@@ -188,27 +188,27 @@ class Css
         $this->value['display']    = null;
         $this->value['rotate']     = null;
         $this->value['overflow']   = 'visible';
-        $this->value['background'] = array('color' => null, 'image' => null, 'position' => null, 'repeat' => null);
-        $this->value['border']     = array(
+        $this->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null];
+        $this->value['border']     = [
             't' => $this->readBorder('none'),
             'r' => $this->readBorder('none'),
             'b' => $this->readBorder('none'),
             'l' => $this->readBorder('none'),
-            'radius' => array(
-                'tl' => array(0, 0),
-                'tr' => array(0, 0),
-                'br' => array(0, 0),
-                'bl' => array(0, 0)
-            ),
+            'radius' => [
+                'tl' => [0, 0],
+                'tr' => [0, 0],
+                'br' => [0, 0],
+                'bl' => [0, 0]
+            ],
             'collapse' => $collapse,
-        );
+        ];
 
         // specific values for some tags
-        if (!in_array($tagName, array('h1', 'h2', 'h3', 'h4', 'h5', 'h6'))) {
-            $this->value['margin'] = array('t'=>0,'r'=>0,'b'=>0,'l'=>0);
+        if (!in_array($tagName, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])) {
+            $this->value['margin'] = ['t'=>0,'r'=>0,'b'=>0,'l'=>0];
         }
 
-        if (in_array($tagName, array('input', 'select', 'textarea'))) {
+        if (in_array($tagName, ['input', 'select', 'textarea'])) {
             $this->value['border']['t'] = null;
             $this->value['border']['r'] = null;
             $this->value['border']['b'] = null;
@@ -227,61 +227,61 @@ class Css
         }
         $this->value['margin-auto'] = false;
 
-        if (in_array($tagName, array('blockquote', 'div', 'fieldset'))) {
+        if (in_array($tagName, ['blockquote', 'div', 'fieldset'])) {
             $this->value['vertical-align'] = 'top';
         }
 
-        if (in_array($tagName, array('fieldset', 'legend'))) {
-            $this->value['border'] = array(
+        if (in_array($tagName, ['fieldset', 'legend'])) {
+            $this->value['border'] = [
                 't' => $border,
                 'r' => $border,
                 'b' => $border,
                 'l' => $border,
-                'radius' => array(
-                    'tl' => array($units['5px'], $units['5px']),
-                    'tr' => array($units['5px'], $units['5px']),
-                    'br' => array($units['5px'], $units['5px']),
-                    'bl' => array($units['5px'], $units['5px'])
-                ),
+                'radius' => [
+                    'tl' => [$units['5px'], $units['5px']],
+                    'tr' => [$units['5px'], $units['5px']],
+                    'br' => [$units['5px'], $units['5px']],
+                    'bl' => [$units['5px'], $units['5px']]
+                ],
                 'collapse' => false,
-            );
+            ];
         }
 
-        if (in_array($tagName, array('ul', 'li'))) {
+        if (in_array($tagName, ['ul', 'li'])) {
             $this->value['list-style-type']  = '';
             $this->value['list-style-image'] = '';
         }
 
-        if (!in_array($tagName, array('tr', 'td'))) {
-            $this->value['padding'] = array(
+        if (!in_array($tagName, ['tr', 'td'])) {
+            $this->value['padding'] = [
                 't' => 0,
                 'r' => 0,
                 'b' => 0,
                 'l' => 0
-            );
+            ];
         } else {
-            $this->value['padding'] = array(
+            $this->value['padding'] = [
                 't' => $units['1px'],
                 'r' => $units['1px'],
                 'b' => $units['1px'],
                 'l' => $units['1px']
-            );
+            ];
         }
 
         if ($tagName === 'hr') {
-            $this->value['border'] = array(
+            $this->value['border'] = [
                 't' => $border,
                 'r' => $border,
                 'b' => $border,
                 'l' => $border,
-                'radius' => array(
-                    'tl' => array(0, 0),
-                    'tr' => array(0, 0),
-                    'br' => array(0, 0),
-                    'bl' => array(0, 0)
-                ),
+                'radius' => [
+                    'tl' => [0, 0],
+                    'tr' => [0, 0],
+                    'br' => [0, 0],
+                    'bl' => [0, 0]
+                ],
                 'collapse' => false,
-            );
+            ];
             $this->cssConverter->convertBackground('#FFFFFF', $this->value['background']);
         }
 
@@ -427,9 +427,9 @@ class Css
      */
     public function getFormStyle(): array
     {
-        $prop = array(
+        $prop = [
             'alignment' => $this->value['text-align']
-        );
+        ];
 
         if (isset($this->value['background']['color']) && is_array($this->value['background']['color'])) {
             $prop['fillColor'] = $this->value['background']['color'];
@@ -1422,12 +1422,12 @@ class Css
     public function readBorder(string $css): array
     {
         // border none
-        $none = array('type' => 'none', 'width' => 0, 'color' => array(0, 0, 0));
+        $none = ['type' => 'none', 'width' => 0, 'color' => [0, 0, 0]];
 
         // default value
         $type  = 'solid';
         $width = $this->cssConverter->convertToMM('1pt');
-        $color = array(0, 0, 0);
+        $color = [0, 0, 0];
 
         $css = explode(' ', $css);
         foreach ($css as $k => $v) {
@@ -1454,7 +1454,7 @@ class Css
             if ($tmp !== null) {
                 $width = $tmp;
             // else, it could be the type
-            } elseif (in_array($value, array('solid', 'dotted', 'dashed', 'double'))) {
+            } elseif (in_array($value, ['solid', 'dotted', 'dashed', 'double'])) {
                 $type = $value;
             // else, it could be the color
             } else {
@@ -1470,7 +1470,7 @@ class Css
             return $none;
         }
 
-        return array('type' => $type, 'width' => $width, 'color' => $color);
+        return ['type' => $type, 'width' => $width, 'color' => $color];
     }
 
     /**

@@ -29,7 +29,7 @@ class TagParser
     public function __construct(TextParser $textParser)
     {
         $this->textParser = $textParser;
-        $this->level = array($this->num);
+        $this->level = [$this->num];
     }
 
     /**

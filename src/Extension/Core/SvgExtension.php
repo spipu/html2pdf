@@ -26,7 +26,7 @@ class SvgExtension extends AbstractExtension
 
     protected function initTags(): array
     {
-        return array(
+        return [
             new Svg\Circle(),
             new Svg\Draw(),
             new Svg\Ellipse(),
@@ -36,6 +36,6 @@ class SvgExtension extends AbstractExtension
             new Svg\Polygon(),
             new Svg\Polyline(),
             new Svg\Rect(),
-        );
+        ];
     }
 }

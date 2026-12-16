@@ -26,7 +26,7 @@ class HtmlExtension extends AbstractExtension
 
     protected function initTags(): array
     {
-        return array(
+        return [
             new Html\A(),
             new Html\Address(),
             new Html\B(),
@@ -50,6 +50,6 @@ class HtmlExtension extends AbstractExtension
             new Html\Sup(),
             new Html\U(),
             new Html\Strike(),
-        );
+        ];
     }
 }

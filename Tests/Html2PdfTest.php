@@ -15,7 +15,7 @@ class Html2PdfTest extends AbstractTest
 
         $extension = $this->createStub('Spipu\Html2Pdf\Extension\ExtensionInterface');
         $extension->method('getName')->willReturn('test');
-        $extension->method('getTags')->willReturn(array($tag));
+        $extension->method('getTags')->willReturn([$tag]);
 
         $object = $this->getObject();
 

@@ -81,7 +81,7 @@ class Locale
     public static function clean(): void
     {
         self::$code = null;
-        self::$list = array();
+        self::$list = [];
     }
 
     public static function get(string $key, string $default = '######'): string

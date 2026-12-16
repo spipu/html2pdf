@@ -121,7 +121,7 @@ class CssConverter
 
         // if transparent => return null
         if (strtolower($css) === 'transparent') {
-            return array(null, null, null);
+            return [null, null, null];
         }
 
         // HTML color
@@ -130,7 +130,7 @@ class CssConverter
             $r = floatVal(hexdec(substr($css, 0, 2)));
             $g = floatVal(hexdec(substr($css, 2, 2)));
             $b = floatVal(hexdec(substr($css, 4, 2)));
-            return array($r, $g, $b);
+            return [$r, $g, $b];
         }
 
         // like #FFFFFF
@@ -138,7 +138,7 @@ class CssConverter
             $r = floatVal(hexdec(substr($css, 1, 2)));
             $g = floatVal(hexdec(substr($css, 3, 2)));
             $b = floatVal(hexdec(substr($css, 5, 2)));
-            return array($r, $g, $b);
+            return [$r, $g, $b];
         }
 
         // like #FFF
@@ -146,7 +146,7 @@ class CssConverter
             $r = floatVal(hexdec(substr($css, 1, 1).substr($css, 1, 1)));
             $g = floatVal(hexdec(substr($css, 2, 1).substr($css, 2, 1)));
             $b = floatVal(hexdec(substr($css, 3, 1).substr($css, 3, 1)));
-            return array($r, $g, $b);
+            return [$r, $g, $b];
         }
 
         // like rgb(100, 100, 100)
@@ -155,7 +155,7 @@ class CssConverter
             $r = $this->convertSubColor($match[1]);
             $g = $this->convertSubColor($match[2]);
             $b = $this->convertSubColor($match[3]);
-            return array($r * 255., $g * 255., $b * 255.);
+            return [$r * 255., $g * 255., $b * 255.];
         }
 
         // like cmyk(100, 100, 100, 100)
@@ -165,11 +165,11 @@ class CssConverter
             $m = $this->convertSubColor($match[2]);
             $y = $this->convertSubColor($match[3]);
             $k = $this->convertSubColor($match[4]);
-            return array($c * 100., $m * 100., $y * 100., $k * 100.);
+            return [$c * 100., $m * 100., $y * 100., $k * 100.];
         }
 
         $res = false;
-        return array(0., 0., 0.);
+        return [0., 0., 0.];
     }
 
     /**
@@ -345,13 +345,13 @@ class CssConverter
     {
         switch ($css) {
             case 'repeat':
-                return array(true, true);
+                return [true, true];
             case 'repeat-x':
-                return array(true, false);
+                return [true, false];
             case 'repeat-y':
-                return array(false, true);
+                return [false, true];
             case 'no-repeat':
-                return array(false, false);
+                return [false, false];
         }
         return null;
     }

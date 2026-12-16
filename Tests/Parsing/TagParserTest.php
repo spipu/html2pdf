@@ -39,15 +39,15 @@ class TagParserTest extends TagParserTestCase
 
     public static function tagAttributesProvider(): array
     {
-        return array(
-            array('attr=value', array('attr' => 'value')),
-            array('attr="value"', array('attr' => 'value')),
-            array('attr=\'value\'', array('attr' => 'value')),
-            array('attr="value with spaces"', array('attr' => 'value with spaces')),
-            array('attr="value with \'quotes"', array('attr' => 'value with \'quotes')),
-            array('my attr="value"', array('attr' => 'value')),
-            array('attr1=val1 attr2="value2"', array('attr1' => 'val1', 'attr2' => 'value2')),
-        );
+        return [
+            ['attr=value', ['attr' => 'value']],
+            ['attr="value"', ['attr' => 'value']],
+            ['attr=\'value\'', ['attr' => 'value']],
+            ['attr="value with spaces"', ['attr' => 'value with spaces']],
+            ['attr="value with \'quotes"', ['attr' => 'value with \'quotes']],
+            ['my attr="value"', ['attr' => 'value']],
+            ['attr1=val1 attr2="value2"', ['attr1' => 'val1', 'attr2' => 'value2']],
+        ];
     }
 
     #[DataProvider('booleanAttributesProvider')]

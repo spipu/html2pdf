@@ -64,13 +64,13 @@ class CssConverterTest extends CssConverterTestCase
 
     public static function convertToRadiusProvider(): array
     {
-        return array(
-            array('100mm',           array(100)),
-            array('100mm 10mm',      array(100, 10)),
-            array('100mm  10mm ',    array(100, 10)),
-            array('100mm 10cm 10mm', array(100, 10)),
-            array('1mm 2mm 3mm 4mm', array(1, 2, 3, 4)),
-        );
+        return [
+            ['100mm',           [100]],
+            ['100mm 10mm',      [100, 10]],
+            ['100mm  10mm ',    [100, 10]],
+            ['100mm 10cm 10mm', [100, 10]],
+            ['1mm 2mm 3mm 4mm', [1, 2, 3, 4]],
+        ];
     }
 
     #[DataProvider('convertToColorProvider')]
@@ -93,18 +93,18 @@ class CssConverterTest extends CssConverterTestCase
 
     public static function convertToColorProvider(): array
     {
-        return array(
-            array('transparent',              true,  array(null, null, null)),
-            array('aliceblue',                true,  array( 240,  248,  255)),
-            array('#F0A050',                  true,  array( 240,  160,   80)),
-            array('#FA5',                     true,  array( 255,  170,   85)),
-            array('rgb(  50, 100, 150)',      true,  array(  50,  100,  150)),
-            array('rgb( 10%, 20%, 30%)',      true,  array(25.5,   51, 76.5)),
-            array('rgb( 0.2, 0.4, 0.6)',      true,  array(  51,  102,  153)),
-            array('cmyk(255, 255, 255, 255)', true,  array( 100,  100,  100, 100)),
-            array('cmyk(10%, 20%, 30%, 40%)', true,  array(  10,   20,   30,  40)),
-            array('cmyk(0.2, 0.4, 0.6, 0.8)', true,  array(  20,   40,   60,  80)),
-            array('blakc',                    false, array(   0,    0,    0)),
-        );
+        return [
+            ['transparent',              true,  [null, null, null]],
+            ['aliceblue',                true,  [ 240,  248,  255]],
+            ['#F0A050',                  true,  [ 240,  160,   80]],
+            ['#FA5',                     true,  [ 255,  170,   85]],
+            ['rgb(  50, 100, 150)',      true,  [  50,  100,  150]],
+            ['rgb( 10%, 20%, 30%)',      true,  [25.5,   51, 76.5]],
+            ['rgb( 0.2, 0.4, 0.6)',      true,  [  51,  102,  153]],
+            ['cmyk(255, 255, 255, 255)', true,  [ 100,  100,  100, 100]],
+            ['cmyk(10%, 20%, 30%, 40%)', true,  [  10,   20,   30,  40]],
+            ['cmyk(0.2, 0.4, 0.6, 0.8)', true,  [  20,   40,   60,  80]],
+            ['blakc',                    false, [   0,    0,    0]],
+        ];
     }
 }

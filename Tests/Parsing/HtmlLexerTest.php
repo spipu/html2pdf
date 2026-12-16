@@ -46,25 +46,25 @@ class HtmlLexerTest extends TestCase
      */
     public static function tokenizeProvider(): array
     {
-        return array(
-            array(
+        return [
+            [
                 '<p>test</p>',
-                array(
-                    array('code', '<p>', 1),
-                    array('txt', 'test', -1),
-                    array('code', '</p>', 1),
-                )
-            ),
-            array(
+                [
+                    ['code', '<p>', 1],
+                    ['txt', 'test', -1],
+                    ['code', '</p>', 1],
+                ]
+            ],
+            [
                 "<a><!-- comment -->\n<b><c>test",
-                array(
-                    array('code', '<a>', 1),
-                    array('txt', "\n", -1),
-                    array('code', '<b>', 2),
-                    array('code', '<c>', 2),
-                    array('txt', "test", -1),
-                )
-            )
-        );
+                [
+                    ['code', '<a>', 1],
+                    ['txt', "\n", -1],
+                    ['code', '<b>', 2],
+                    ['code', '<c>', 2],
+                    ['txt', "test", -1],
+                ]
+            ]
+        ];
     }
 }

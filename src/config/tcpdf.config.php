@@ -66,10 +66,10 @@ if (!defined('K_TCPDF_EXTERNAL_CONFIG')) {
     /**
      * Installation path of tcpdf with composer.
      */
-    $vendorFolders = array(
+    $vendorFolders = [
         dirname(dirname(dirname(__FILE__))) . '/vendor/',
         dirname(dirname(dirname(__FILE__))) . '/../../',
-    );
+    ];
     foreach ($vendorFolders as $vendorFolder) {
         if (file_exists($vendorFolder.'autoload.php')) {
             $k_path_main = $vendorFolder . 'tecnickcom/tcpdf/';
