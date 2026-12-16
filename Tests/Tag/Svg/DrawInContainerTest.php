@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
- * The content of these tags is measured by a sub Html2Pdf before being drawn
+ * The content of these tags, or the next line, is measured by a sub Html2Pdf before being drawn
  */
 class DrawInContainerTest extends AbstractTest
 {
@@ -41,6 +41,8 @@ class DrawInContainerTest extends AbstractTest
             'div'          => ['<div>', '</div>'],
             'list'         => ['<ul><li>', '</li></ul>'],
             'nobreak'      => ['<nobreak>', '</nobreak>'],
+            'new line'     => [str_repeat('word ', 21), ''],
+            'new page'     => [str_repeat('line<br>', 66), ''],
         ];
     }
 }

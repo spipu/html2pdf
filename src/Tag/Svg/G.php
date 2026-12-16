@@ -22,6 +22,10 @@ class G extends AbstractSvgTag
 
     public function open(array $properties): bool
     {
+        if ($this->renderers->getSvg()->isMeasuringLine()) {
+            return false;
+        }
+
         $this->openSvg($properties);
         $this->drawSvg($properties);
 

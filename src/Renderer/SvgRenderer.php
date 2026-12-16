@@ -168,6 +168,15 @@ class SvgRenderer
         $this->pdf->clippingPathStop();
     }
 
+    /**
+     * The next line is measured from the content of a draw tag: it happens when this draw tag starts a new line.
+     * The SVG tags do not use any place on the line, and can not be drawn
+     */
+    public function isMeasuringLine(): bool
+    {
+        return $this->layout->isForOneLine;
+    }
+
     public function isDrawing(): bool
     {
         return is_array($this->properties);

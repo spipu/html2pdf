@@ -37,7 +37,7 @@ All notable changes to this project will be documented in this file.
   * an empty `textarea` or `option` tag no longer raises a fatal error
   * the `option` tags without `value` are all kept in the `select`, instead of only the last one
   * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
-  * a `draw` tag in a table, a `div`, a list or a `nobreak` no longer raises an `HtmlParsingException` on its SVG tags
+  * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * the last line of a justified text is no longer stretched when it is followed by an `end_last_page` tag
   * the `start` attribute of the `ol` tag is used (only the `start` CSS property was)
   * the `start` CSS property of a list is no longer inherited by its sub lists
