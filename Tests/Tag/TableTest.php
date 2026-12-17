@@ -82,6 +82,48 @@ class TableTest extends AbstractTest
     }
 
     /**
+     * Without any row, the thead and the tfoot are displayed like rows
+     */
+    #[DataProvider('tableWithoutRowProvider')]
+    public function testTableWithoutRow(string $table, string $expectedTable): void
+    {
+        $format = '<page>%sbefore%safter</page>';
+
+        // in the page, then at its end: the table goes to the next page
+        foreach (['', str_repeat('line<br>', 73)] as $text) {
+            $this->assertSame(
+                $this->getTexts(sprintf($format, $text, $expectedTable)),
+                $this->getTexts(sprintf($format, $text, $table))
+            );
+        }
+    }
+
+    public static function tableWithoutRowProvider(): array
+    {
+        $header = '<tr><td>header</td></tr>';
+        $footer = '<tr><td>footer</td></tr>';
+
+        return [
+            'thead' => [
+                '<table border="1"><thead>' . $header . '</thead></table>',
+                '<table border="1">' . $header . '</table>',
+            ],
+            'thead with two rows' => [
+                '<table border="1"><thead>' . $header . $header . '</thead></table>',
+                '<table border="1">' . $header . $header . '</table>',
+            ],
+            'tfoot' => [
+                '<table border="1"><tfoot>' . $footer . '</tfoot></table>',
+                '<table border="1">' . $footer . '</table>',
+            ],
+            'thead and tfoot' => [
+                '<table border="1"><thead>' . $header . '</thead><tfoot>' . $footer . '</tfoot><tbody></tbody></table>',
+                '<table border="1">' . $header . $footer . '</table>',
+            ],
+        ];
+    }
+
+    /**
      * The line after a table is aligned like the first line of its parent
      */
     #[DataProvider('contentProvider')]

@@ -527,7 +527,6 @@ class TableRenderer
         $heights = [];
         $posY = $table['curr_y'];
         $height = $minHeight;
-        $nbRows = count($table['cases']);
 
         foreach ($table['cases'] as $rowIndex => $cells) {
             if (in_array($rowIndex, $table['thead']['tr'], true) || in_array($rowIndex, $table['tfoot']['tr'], true)) {
@@ -547,11 +546,40 @@ class TableRenderer
             $height += $this->getRowHeight($cells);
         }
 
-        if (($height !== $minHeight) || ($nbRows === 0)) {
+        // without any row, the thead and the tfoot are displayed
+        $hasRows = $this->hasRows($table);
+        if (!$hasRows && ($posY + $minHeight > $maxY)) {
+            $heights[] = null;
+        }
+        if (($height !== $minHeight) || !$hasRows) {
             $heights[] = $height;
         }
 
         return $heights;
+    }
+
+    /**
+     * True if there is at least a row outside of the thead and of the tfoot
+     */
+    private function hasRows(array $table): bool
+    {
+        $rows = array_diff(array_keys($table['cases']), $table['thead']['tr'], $table['tfoot']['tr']);
+
+        return count($rows) > 0;
+    }
+
+    /**
+     * The thead is drawn with the first row of each page: without any row, it must be drawn at the end of the table
+     */
+    private function drawTableWithoutRow(array &$table): void
+    {
+        // the first page has no height if the table does not fit on it
+        if (count($table['height']) > 1) {
+            $this->moveTableToNewPage($table);
+        }
+
+        $table['new_page'] = false;
+        $this->drawGroup($table, 'thead');
     }
 
     private function startTableDrawing(array &$table): void
@@ -568,6 +596,10 @@ class TableRenderer
 
     private function stopTableDrawing(array &$table): void
     {
+        if (!$this->hasRows($table)) {
+            $this->drawTableWithoutRow($table);
+        }
+
         $this->drawGroup($table, 'tfoot');
 
         $posY = $table['curr_y'];
@@ -611,7 +643,11 @@ class TableRenderer
     private function addTablePage(array &$table): void
     {
         $this->drawGroup($table, 'tfoot');
+        $this->moveTableToNewPage($table);
+    }
 
+    private function moveTableToNewPage(array &$table): void
+    {
         $table['new_page'] = true;
         $this->layout->newPage();
 

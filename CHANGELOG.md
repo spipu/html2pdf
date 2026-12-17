@@ -53,6 +53,7 @@ All notable changes to this project will be documented in this file.
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
   * a link to an anchor that contains a `#` works, instead of giving a PDF with a syntax error
   * a `double` border is no longer distorted on the sides with only one rounded corner, and its rounded corners have two curves instead of a full one
   * a `div` or a `draw` tag with `position: absolute` and `margin: auto` no longer moves the text that follows it
