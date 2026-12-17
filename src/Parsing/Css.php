@@ -1167,7 +1167,7 @@ class Css
             $this->value['width']-= $this->value['margin']['l'] + $this->value['margin']['r'];
         } else {
             if ($correctWidth) {
-                if (!in_array($tagName, ['table', 'div', 'blockquote', 'fieldset', 'hr'], true)) {
+                if (!in_array($tagName, ['table', 'div', 'blockquote', 'fieldset', 'hr', 'p'], true)) {
                     $this->value['width']-= $this->value['padding']['l'] + $this->value['padding']['r'];
                     $this->value['width']-= $this->value['border']['l']['width'] + $this->value['border']['r']['width'];
                 }

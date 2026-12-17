@@ -127,7 +127,21 @@ class ParagraphRenderer
 
         [$left, $right] = $this->layout->getLineMargins($this->pdf->GetY());
         $left += $margin['l'] + $padding['l'];
-        $right = $this->pdf->getW() - $right + ($margin['r'] + $padding['r']);
+        $right -= $margin['r'] + $padding['r'];
+
+        // the width of the CSS contains the padding and the border. The paragraph never goes out of its parent
+        $border = $this->parsingCss->value['border'];
+        $width = (float) $this->parsingCss->value['width'];
+        $width -= $padding['l'] + $padding['r'] + $border['l']['width'] + $border['r']['width'];
+        $freeWidth = $right - $left - $width;
+        if (($width > 0) && ($freeWidth > 0)) {
+            if ($this->parsingCss->value['margin-auto']) {
+                $left += $freeWidth * 0.5;
+            }
+            $right = $left + $width;
+        }
+
+        $right = $this->pdf->getW() - $right;
         $this->layout->saveMargins($left, 0., $right);
         $this->indentFirstLine($left, $right);
 
