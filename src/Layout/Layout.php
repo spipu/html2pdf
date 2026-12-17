@@ -142,11 +142,28 @@ class Layout
      */
     public function startLineWithCurrentTag(): void
     {
+        $this->executeWithParentStyle(function (): void {
+            ($this->startLine)(null, true);
+        });
+    }
+
+    /**
+     * Finish the line before the current tag, once its style is read: the height of this line depends on the style of its parent
+     */
+    public function finishPreviousLine(): void
+    {
+        $this->executeWithParentStyle(function (): void {
+            $this->finishLine();
+        });
+    }
+
+    private function executeWithParentStyle(Closure $action): void
+    {
         $value = $this->parsingCss->value;
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
 
-        ($this->startLine)(null, true);
+        $action();
 
         $this->parsingCss->save();
         $this->parsingCss->value = $value;

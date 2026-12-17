@@ -108,6 +108,22 @@ class DivTest extends AbstractTest
                 'text<div style="text-align:right">block</div>',
                 'text<br><div style="text-align:right">block</div>',
             ],
+            'with a big font, after a text' => [
+                'text<div style="font-size:30pt">block</div>',
+                'text<br><div style="font-size:30pt">block</div>',
+            ],
+            'pre with a big line height, after a text' => [
+                'text<pre style="line-height:20mm">block</pre>',
+                'text<br><pre style="line-height:20mm">block</pre>',
+            ],
+            'pre with a relative font size' => [
+                '<pre style="font-size:200%">block</pre>',
+                '<pre style="font-size:20pt">block</pre>',
+            ],
+            'pre with margins' => [
+                '<pre style="margin:10mm">block</pre>',
+                '<div style="margin:10mm;font-family:courier;vertical-align:middle">block</div>',
+            ],
             'after a bold text and a space' => [
                 '<b>text</b> <div>block</div>',
                 '<b>text</b><br><div>block</div>',

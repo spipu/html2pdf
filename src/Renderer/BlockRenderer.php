@@ -230,15 +230,9 @@ class BlockRenderer
             return false;
         }
 
-        if ($this->layout->maxH) {
-            $this->layout->finishLine();
-        }
-
+        // default font, the CSS of the tag can change it
         $this->parsingCss->save();
         $this->parsingCss->value['font-family'] = 'courier';
-        $this->parsingCss->analyse('pre', $properties);
-        $this->parsingCss->setPosition();
-        $this->parsingCss->fontSet();
 
         return $this->open($properties, 'pre');
     }
@@ -304,7 +298,7 @@ class BlockRenderer
         $startsLine = $this->startsLine($tagName);
         if ($startsLine) {
             if ($this->layout->maxH) {
-                $this->layout->finishLine();
+                $this->layout->finishPreviousLine();
             }
             $this->layout->moveToLineStart();
         }
@@ -323,7 +317,7 @@ class BlockRenderer
         $isNewLine = false;
         if ($isInFlow) {
             if (($width < $maxWidth) && ($endX >= $maxX)) {
-                $this->layout->finishLine();
+                $this->layout->finishPreviousLine();
                 $isNewLine = true;
             }
 
