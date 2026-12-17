@@ -83,7 +83,8 @@ class TextRenderer
             $width -= $line['width'];
 
             if ($line['text'] !== '') {
-                $this->writeCell($line['text'], min($this->getCellWidth($line['width']), $right - $left));
+                $cellWidth = $line['width'] + $this->getStretching($line['text']);
+                $this->writeCell($line['text'], min($this->getCellWidth($cellWidth), $right - $left));
                 $maxX = max($maxX, $this->pdf->GetX());
             }
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
@@ -312,6 +313,20 @@ class TextRenderer
         return 1.08 * $this->parsingCss->value['font-size'];
     }
 
+    private function getCellAlign(string $text): string
+    {
+        if ($this->isBullet()) {
+            return 'R';
+        }
+
+        // TCPDF stretches the spaces to use all the width of the cell: it is right for all the fonts, for the underline and for the link
+        if ($this->getStretching($text) > 0.) {
+            return 'J';
+        }
+
+        return 'L';
+    }
+
     private function writeCell(string $text, float $width): void
     {
         $height = $this->getTextHeight();
@@ -328,7 +343,7 @@ class TextRenderer
             $text,
             0,
             0,
-            ($this->isBullet() ? 'R' : 'L'),
+            $this->getCellAlign($text),
             $this->hasBackground(),
             $this->linkRenderer->getCurrent()
         );

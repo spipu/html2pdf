@@ -265,10 +265,60 @@ class DivTest extends AbstractTest
     {
         $format = '<div style="width:70mm;text-align:justify">%s ' . str_repeat('w', 25) . '</div>';
 
-        $expected = $this->getSpacing(sprintf($format, 'some words on the line'));
-        $this->assertNotSame('0.000', $expected[0]);
+        $expected = max(array_map('floatval', $this->getSpacing(sprintf($format, 'some words on the line'))));
+        $this->assertGreaterThan(0., $expected);
 
-        $this->assertSame($expected[0], $this->getSpacing(sprintf($format, $line))[0]);
+        // the spacing is not used for the texts without space
+        $spacing = array_map('floatval', $this->getSpacing(sprintf($format, $line)));
+        $this->assertEqualsWithDelta($expected, max($spacing), 0.001);
+    }
+
+    /**
+     * The spaces are stretched with a Unicode font too, and the underline has the width of the text
+     */
+    #[DataProvider('justifiedFontProvider')]
+    public function testFontOfAJustifiedLine(string $font, string $line): void
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML(
+            '<page><div style="width:70mm;text-align:justify;font-family:' . $font . '"><u>' . $line . ' ' . str_repeat('w', 20) . '</u></div></page>'
+        );
+        $result = $object->output('test.pdf', 'S');
+
+        // the underline of the first line: the block is between 5 mm and 75 mm
+        $this->assertSame(1, preg_match('/ ([\d.]+) [\d.]+ ([\d.]+) -[\d.]+ re f/', $result, $match));
+        $this->assertEqualsWithDelta(5., (float) $match[1] * 25.4 / 72, 0.1);
+        $this->assertEqualsWithDelta(70., (float) $match[2] * 25.4 / 72, 0.1);
+
+        // width of the spaces of the first line, in mm
+        $line = html_entity_decode($line);
+        $words = preg_split('/[ \x{A0}]/u', $line);
+        $pdf = new \TCPDF();
+        $pdf->setFont($font, '', 10);
+        $space = (70. - $pdf->GetStringWidth(implode('', $words))) / (count($words) - 1);
+
+        if ($font === 'helvetica') {
+            $this->assertSame(1, preg_match('/BT ([\d.]+) Tw ET/', $result, $match));
+            $this->assertEqualsWithDelta($space, (float) $match[1] * 25.4 / 72 + $pdf->GetStringWidth(' '), 0.1);
+            return;
+        }
+
+        // no word spacing with the Unicode fonts: each space is a move between two words, in thousandths of the size of the font
+        $this->assertSame(1, preg_match('/\[\((.*)\)\] TJ/', $result, $match));
+        $this->assertSame(count($words) - 1, preg_match_all('/\) -([\d.]+) \(/', $match[1], $moves));
+        $this->assertEqualsWithDelta($space, (float) $moves[1][0] * 10 / 1000 * 25.4 / 72, 0.1);
+    }
+
+    public static function justifiedFontProvider(): array
+    {
+        $values = [];
+        foreach (['helvetica', 'dejavusans', 'freesans'] as $font) {
+            $values[$font] = [$font, 'some words on the line'];
+            $values[$font . ', non breaking space'] = [$font, 'some&nbsp;words on&nbsp;the line'];
+        }
+
+        return $values;
     }
 
     public static function spacesAroundTagsProvider(): array
@@ -415,7 +465,6 @@ class DivTest extends AbstractTest
         $width = $pdf->GetStringWidth($match[3]) + (float) $match[1] * substr_count($match[3], ' ') * 25.4 / 72;
 
         // the block is between 5 mm and 75 mm
-        $this->assertGreaterThan(0., (float) $match[1]);
         $this->assertEqualsWithDelta(75., (float) $match[2] * 25.4 / 72 + $width, 0.1);
 
         $spacing = $this->getSpacing('<div style="width:70mm;text-align:justify">' . $html . ' last line</div>');

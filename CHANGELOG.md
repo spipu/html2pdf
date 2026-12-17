@@ -61,6 +61,8 @@ All notable changes to this project will be documented in this file.
   * in a justified text, a line followed by an image, a `draw` or an inline `div` that does not fit on it is justified, and a line that contains an image or an inline `div` ends exactly on the margin
   * a justified line that is cut just before or after an inline tag, like `<b>` or `<a>`, or that contains a `&nbsp;`, ends exactly on the margin
   * the spaces of a justified line have all the same width, even around the inline tags
+  * the justified texts are justified with the Unicode fonts too, like `dejavusans` ([#801](https://github.com/spipu/html2pdf/issues/801), [#802](https://github.com/spipu/html2pdf/pull/802)) - thanks to @eremem
+  * in a justified text, the underline, the line through and the clickable area of a link have the width of the text
   * when `text-align` is `right` or `center`, a line that starts with an inline tag like `<a>` is aligned: its first letter was not used to calculate its position
   * the lines next to a floating image, and the next ones of the same text, are aligned on the margin when `text-align` is `right`, `center` or `justify`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
