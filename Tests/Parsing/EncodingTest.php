@@ -59,6 +59,31 @@ class EncodingTest extends TestCase
     }
 
     /**
+     * The formats that are not text encodings could create tags that were escaped
+     */
+    #[DataProvider('refusedEncodingProvider')]
+    public function testRefusedEncoding(string $encoding): void
+    {
+        $this->expectException(Html2PdfException::class);
+        $this->expectExceptionMessage('The encoding ['.$encoding.'] is not supported');
+
+        new Html2Pdf('P', 'A4', 'fr', $encoding);
+    }
+
+    public static function refusedEncodingProvider(): array
+    {
+        return [
+            ['7bit'],
+            ['base64'],
+            ['html'],
+            ['HTML-ENTITIES'],
+            ['Quoted-Printable'],
+            ['UTF-7'],
+            ['UUENCODE'],
+        ];
+    }
+
+    /**
      * An invalid text must not disappear from the PDF without any error
      */
     #[DataProvider('invalidTextProvider')]

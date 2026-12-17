@@ -127,6 +127,37 @@ class RectangleRendererTest extends AbstractTest
         $this->assertSame(12, substr_count($this->getBlock($style . '25% 10mm'), ' cm /I'));
     }
 
+    /**
+     * The image announces a width of 0: it is ignored, without a division by zero or an endless repetition
+     */
+    #[DataProvider('emptyImageProvider')]
+    public function testBackgroundImageWithoutSize(string $style): void
+    {
+        $image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAAAAAAKCAIAAAAVcsgj';
+
+        $this->assertSame(0, substr_count($this->getBlock('background-image:url(' . $image . ')' . $style), ' cm /I'));
+    }
+
+    public static function emptyImageProvider(): array
+    {
+        return [
+            'repeated'      => [''],
+            'contain'       => [';background-size:contain'],
+            'auto height'   => [';background-size:10mm'],
+        ];
+    }
+
+    /**
+     * A background that needs more than 10000 images is ignored
+     */
+    public function testBackgroundWithTooManyImages(): void
+    {
+        $style = 'background-image:url(' . dirname(__DIR__, 2) . '/examples/res/logo.gif);background-size:';
+
+        $this->assertSame(525, substr_count($this->getBlock($style . '2mm 2mm'), ' cm /I'));
+        $this->assertSame(0, substr_count($this->getBlock($style . '1px 1px'), ' cm /I'));
+    }
+
     private function getBlock(string $style): string
     {
         $object = new Html2Pdf();

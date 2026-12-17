@@ -24,6 +24,8 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class RectangleRenderer
 {
+    protected const MAX_BACKGROUND_IMAGES = 10000;
+
     protected TcpdfProxy $pdf;
     protected Layout $layout;
     protected FileLoader $fileLoader;
@@ -174,7 +176,7 @@ class RectangleRenderer
                     $e->setImage($iName);
                     throw $e;
                 }
-            } else {
+            } elseif (($imageInfos[0] > 0) && ($imageInfos[1] > 0)) {
                 // convert the size of the image from pixel to the unit of the PDF
                 $imageWidth    = 72./96.*$imageInfos[0]/$this->pdf->getK();
                 $imageHeight    = 72./96.*$imageInfos[1]/$this->pdf->getK();
@@ -215,19 +217,27 @@ class RectangleRenderer
                     $imageXmax =     $iPosition[0]+$imageWidth;
                 }
 
-                // build the path to display the image (because of radius)
-                $this->pdf->clippingPathStart($bX, $bY, $bW, $bH, $inTL, $inTR, $inBL, $inBR);
-
-                // repeat the image
                 // a rounding must not add an image after the end of the block
-                for ($iY=$imageYmin; $iY<$imageYmax-0.001; $iY+=$imageHeight) {
-                    for ($iX=$imageXmin; $iX<$imageXmax-0.001; $iX+=$imageWidth) {
-                        $this->pdf->Image($iFile, $iX, $iY, $imageWidth, $imageHeight, '', '');
-                    }
-                }
+                $imageXmax -= 0.001;
+                $imageYmax -= 0.001;
 
-                // end of the path
-                $this->pdf->clippingPathStop();
+                // too many repeated images would make the PDF huge and slow to generate
+                $nbImages = ceil(max(0., $imageXmax - $imageXmin) / $imageWidth)
+                    * ceil(max(0., $imageYmax - $imageYmin) / $imageHeight);
+                if ($nbImages <= self::MAX_BACKGROUND_IMAGES) {
+                    // build the path to display the image (because of radius)
+                    $this->pdf->clippingPathStart($bX, $bY, $bW, $bH, $inTL, $inTR, $inBL, $inBR);
+
+                    // repeat the image
+                    for ($iY=$imageYmin; $iY<$imageYmax; $iY+=$imageHeight) {
+                        for ($iX=$imageXmin; $iX<$imageXmax; $iX+=$imageWidth) {
+                            $this->pdf->Image($iFile, $iX, $iY, $imageWidth, $imageHeight, '', '');
+                        }
+                    }
+
+                    // end of the path
+                    $this->pdf->clippingPathStop();
+                }
             }
         }
 

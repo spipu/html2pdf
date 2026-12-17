@@ -407,10 +407,13 @@ class Html2Pdf
 
         // if save on server: it must be an absolute path
         if ($dest[0] === 'F') {
+            // the stream wrappers of PHP (phar://, php://...) must not be reachable
+            if (str_contains($name, '://')) {
+                throw new Html2PdfException('The output document name [' . $name . '] must not contain a scheme');
+            }
             $isWindowsPath = (preg_match('/^[A-Z]:\\\\/', $name) === 1);
-            $hasScheme = str_contains($name, '://');
             // If windows is not saving on a remote file server
-            if (($name[0] !== DIRECTORY_SEPARATOR) && !$isWindowsPath && !$hasScheme) {
+            if (($name[0] !== DIRECTORY_SEPARATOR) && !$isWindowsPath) {
                 $name = getcwd() . DIRECTORY_SEPARATOR . $name;
             }
         }
@@ -472,6 +475,24 @@ class Html2Pdf
      */
     protected function setEncoding(string $encoding): void
     {
+        // these formats are not text encodings: converting from them can create tags that were escaped
+        $refusedEncodings = [
+            '7BIT',
+            '8BIT',
+            'BASE64',
+            'BINARY',
+            'HTML',
+            'HTML-ENTITIES',
+            'QPRINT',
+            'QUOTED-PRINTABLE',
+            'UTF-7',
+            'UTF7',
+            'UUENCODE',
+        ];
+        if (in_array(strtoupper($encoding), $refusedEncodings, true)) {
+            throw new Html2PdfException('The encoding ['.$encoding.'] is not supported');
+        }
+
         try {
             mb_check_encoding('', $encoding);
         } catch (ValueError $exception) {

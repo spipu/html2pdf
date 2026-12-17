@@ -86,6 +86,8 @@ All notable changes to this project will be documented in this file.
   * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
   * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
   * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
+  * a background image with a width or a height of 0 is ignored, instead of raising a PHP error with `background-size` or repeating the image endlessly
+  * an infinite `background-size`, like `1e999%`, is ignored like any invalid value
 
 ### Breaking changes
 
@@ -96,7 +98,9 @@ All notable changes to this project will be documented in this file.
   * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
   * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
-  * an unknown `$encoding` now throws an `Html2PdfException`
+  * an unknown `$encoding` now throws an `Html2PdfException`, like the formats that are not text encodings and could create tags that were escaped: `7bit`, `8bit`, `BASE64`, `HTML-ENTITIES`, `Quoted-Printable`, `UTF-7` and `UUENCODE`
+  * a file name with a scheme, like `phar://` or `php://`, given to the `output` method with a `F` destination now throws an `Html2PdfException`: give a local path
+  * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
   * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
@@ -105,6 +109,7 @@ All notable changes to this project will be documented in this file.
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
   * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
+  * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
   * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
   * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter

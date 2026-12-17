@@ -70,6 +70,18 @@ class FileNameOkTest extends AbstractTest
     }
 
     /**
+     * test: the stream wrappers of PHP can not be used to save the file
+     */
+    public function testScheme(): void
+    {
+        $this->expectException(Html2PdfException::class);
+        $this->expectExceptionMessage('The output document name [phar:///tmp/test.phar/test.pdf] must not contain a scheme');
+        $object = $this->getObject();
+        $object->writeHTML('<p>Hello World</p>');
+        $object->output('phar:///tmp/test.phar/test.pdf', 'F');
+    }
+
+    /**
      * test: the file extension must be PDF - Error
      */
     public function testError(): void

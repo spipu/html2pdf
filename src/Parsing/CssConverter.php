@@ -365,7 +365,7 @@ class CssConverter
 
             // the percentages depend on the size of the block
             $distance = $this->convertToMM($value, 100.);
-            if (($distance === null) || ($distance <= 0.)) {
+            if (($distance === null) || !is_finite($distance) || ($distance <= 0.)) {
                 return null;
             }
 

@@ -26,9 +26,6 @@ $file   | | The font definition file. By default, the name is built from the fam
 
 If you want to add font for normal and for bold style, you must call the `addFont` method twice, one for each font file. 
 
-**WARNING**:
-In 4em parameter constructor of Html2pdf, you must specify whether you use a Unicode font (true) or an old font (false). 
-
 ## Using new font
 
 You have just to se the new font family name in your css.

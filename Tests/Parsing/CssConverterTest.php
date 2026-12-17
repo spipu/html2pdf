@@ -130,6 +130,8 @@ class CssConverterTest extends CssConverterTestCase
             'null'                  => ['0', null],
             'negative'              => ['-10mm', null],
             'negative height'       => ['10mm -1%', null],
+            'infinite'              => ['1e999%', null],
+            'infinite height'       => ['10mm 1e999mm', null],
             'unknown'               => ['big', null],
             'contain with a size'   => ['contain 10mm', null],
             'too many values'       => ['10mm 10mm 10mm', null],
