@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\BlockException;
+use Spipu\Html2Pdf\Layout\ContentSize;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
@@ -95,7 +96,7 @@ class BlockRenderer
         $nbPages = 1;
         $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
         if (count($codes) > 0) {
-            $size = $this->layout->measure($codes);
+            $size = $this->measureContent($codes);
             $contentWidth = $size->width;
             $contentHeight = $size->height;
             $nbPages = $size->nbPages;
@@ -407,6 +408,30 @@ class BlockRenderer
         if (($nbPages > 1) || (round($height, 6) > round($maxHeight, 6))) {
             throw new BlockException('The content of the '.strtoupper($tagName).' tag does not fit on only one page');
         }
+    }
+
+    /**
+     * Measure the content of the current block
+     */
+    private function measureContent(array $codes): ContentSize
+    {
+        $margins = $this->getInnerMargins();
+        $width = $this->parsingCss->value['width'] - $margins['l'] - $margins['r'];
+        if ($width <= 0.) {
+            return $this->layout->measure($codes);
+        }
+
+        // like when the content is drawn: its widths in percent do not include the padding and the borders of the block
+        $this->parsingCss->save();
+        $this->parsingCss->value['width'] = $width;
+        foreach (['t', 'r', 'b', 'l'] as $side) {
+            $this->parsingCss->value['padding'][$side] = 0.;
+            $this->parsingCss->value['border'][$side]['width'] = 0.;
+        }
+        $size = $this->layout->measure($codes);
+        $this->parsingCss->load();
+
+        return $size;
     }
 
     private function cancelOpen(): void

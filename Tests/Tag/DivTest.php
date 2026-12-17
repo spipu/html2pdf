@@ -310,6 +310,44 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The content of a block does not enlarge it: its width in percent does not include the padding and the borders of the block
+     */
+    #[DataProvider('blockWidthProvider')]
+    public function testWidthOfABlock(float $expectedBlock, float $expectedContent, string $style, string $content): void
+    {
+        $content = str_replace('LOGO', dirname(__DIR__, 2) . '/examples/res/logo.gif', $content);
+
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><div style="background:#FF0000;' . $style . '">' . $content . '</div></page>');
+        $result = $object->output('test.pdf', 'S');
+
+        // the first rectangle is the block, the next rectangle or image is its content
+        preg_match_all('/([\d.]+) -?[\d.]+ re|q ([\d.]+) 0 0 [\d.]+ [\d.]+ [\d.]+ cm \/I/', $result, $matches, PREG_SET_ORDER);
+        $this->assertGreaterThan(1, count($matches));
+        $this->assertEqualsWithDelta($expectedBlock, (float) end($matches[0]) * 25.4 / 72, 0.1);
+        $this->assertEqualsWithDelta($expectedContent, (float) end($matches[1]) * 25.4 / 72, 0.1);
+    }
+
+    public static function blockWidthProvider(): array
+    {
+        $table = '<table cellspacing="0" style="width:100%;background:#00FF00"><tr><td style="width:100%">a</td></tr></table>';
+        $padding = 'padding:5mm;';
+
+        return [
+            'table'              => [80., 70., 'width:70mm;' . $padding, $table],
+            'list'               => [80., 70., 'width:70mm;' . $padding, '<ul style="background:#00FF00"><li>a</li></ul>'],
+            'block'              => [80., 70., 'width:70mm;' . $padding, '<div style="background:#00FF00">a</div>'],
+            'block of 50%'       => [80., 35., 'width:70mm;' . $padding, '<div style="width:50%;background:#00FF00">a</div>'],
+            'image'              => [80., 70., 'width:70mm;' . $padding, '<img src="LOGO" style="width:100%">'],
+            'border'             => [72., 70., 'width:70mm;border-left:solid 2mm #FF0000;', $table],
+            'without width'      => [200., 190., $padding, $table],
+            'block with a table' => [80., 70., 'width:70mm;' . $padding, '<div style="background:#00FF00;' . $padding . '">' . $table . '</div>'],
+            'larger content'     => [100., 90., 'width:70mm;' . $padding, '<div style="width:90mm;background:#00FF00">a</div>'],
+        ];
+    }
+
+    /**
      * The height of a line does not depend on the images of the previous one
      */
     public function testHeightOfALineAfterAnImage(): void
