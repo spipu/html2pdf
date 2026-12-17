@@ -87,7 +87,7 @@ The current value can be read with `getGenerationDateTime()`.
 Markers `[[code]]` are replaced in the HTML and in the automatic footer:
 
   * `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]`: the generation date and time
-  * `[[page_cu]]`, `[[page_nb]]`: the current page and the number of pages
+  * `[[page_cu]]`, `[[page_nb]]`: the current page and the number of pages. In a text split on several pages, `[[page_cu]]` is always the page on which the text starts
 
 You can add your own markers with the following method, before calling `writeHTML()`:
 
