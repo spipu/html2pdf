@@ -33,6 +33,59 @@ class TableTest extends AbstractTest
         $this->assertStringContainsString('1.000000 0.000000 0.000000 rg', $object->output('test.pdf', 'S'));
     }
 
+    /**
+     * The padding and the borders of a cell are added once to its width and to its height, like for a div
+     */
+    #[DataProvider('cellSizeProvider')]
+    public function testSizeOfACell(float $width, float $height, string $style, string $tagName = 'td'): void
+    {
+        $cell = '<' . $tagName . ' style="background:#FF0000;' . $style . '">text on one line</' . $tagName . '>';
+
+        $this->assertSize($width, $height, '<table cellspacing="0"><tr>' . $cell . '</tr></table>');
+    }
+
+    public static function cellSizeProvider(): array
+    {
+        $border = 'border:solid 1mm #FF0000;';
+
+        return [
+            'padding'            => [60., 30., 'width:50mm;height:20mm;padding:5mm'],
+            'one padding'        => [55., 20., 'width:50mm;height:20mm;padding:0 0 0 5mm'],
+            'border'             => [52., 22., 'width:50mm;height:20mm;padding:0;' . $border],
+            'padding and border' => [62., 32., 'width:50mm;height:20mm;padding:5mm;' . $border],
+            'no padding'         => [50., 20., 'width:50mm;height:20mm;padding:0'],
+            'default padding'    => [50.53, 20.53, 'width:50mm;height:20mm'],
+            'th'                 => [60., 30., 'width:50mm;height:20mm;padding:5mm', 'th'],
+        ];
+    }
+
+    /**
+     * The text has one line of 3.81 mm, in a content of 35 mm: its height does not depend on the padding and on the border of the cell
+     */
+    public function testHeightOfACellInPercent(): void
+    {
+        $format = '<div style="width:%dmm"><table cellspacing="0" style="width:100%%"><tr>'
+            . '<td style="width:100%%;background:#FF0000;%s">text on only one line</td></tr></table></div>';
+
+        $this->assertSize(35., 3.81, sprintf($format, 35, 'padding:0'));
+        $this->assertSize(45., 13.81, sprintf($format, 45, 'padding:5mm'));
+        $this->assertSize(47., 15.81, sprintf($format, 47, 'padding:5mm;border:solid 1mm #FF0000'));
+    }
+
+    /**
+     * Check the size, in mm, of the first rectangle of the document
+     */
+    private function assertSize(float $width, float $height, string $html): void
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML($html);
+
+        $this->assertSame(1, preg_match('/ ([\d.]+) -([\d.]+) re/', $object->output('test.pdf', 'S'), $match));
+        $this->assertEqualsWithDelta($width, (float) $match[1] * 25.4 / 72, 0.1);
+        $this->assertEqualsWithDelta($height, (float) $match[2] * 25.4 / 72, 0.1);
+    }
+
     public static function spanProvider(): array
     {
         return [['1'], ['0'], ['-2'], ['abc'], ['']];

@@ -900,7 +900,15 @@ class TableRenderer
             $codes = $this->parsingHtml->getLevel($this->parsingHtml->measurePosition);
             $this->parsingHtml->measurePosition += count($codes);
         }
+
+        // the width of the cell does not include its padding and its borders
+        $this->parsingCss->save();
+        foreach (['t', 'r', 'b', 'l'] as $side) {
+            $this->parsingCss->value['padding'][$side] = 0.;
+            $this->parsingCss->value['border'][$side]['width'] = 0.;
+        }
         $this->cellContentSize = $this->layout->measure($codes);
+        $this->parsingCss->load();
     }
 
     /**

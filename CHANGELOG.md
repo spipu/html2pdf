@@ -55,6 +55,7 @@ All notable changes to this project will be documented in this file.
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
   * an image that starts a new line is aligned with the text that follows it, when `text-align` is `right` or `center`, and this text is at the bottom of the image like on the other lines
   * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
+  * a cell with a `width` in percent and a padding, or a `li` tag with a padding, is no longer higher than its content: its text was measured in a narrower width
   * a block with a padding or a border, that contains a tag with a `width` in percent, a list or another block, is no longer wider than its own `width` or than the page
   * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
   * the `width` in percent of a `li` tag is applied only once
@@ -85,6 +86,7 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking changes
 
+  * a `td` or `th` tag with a fixed `width` or `height` is smaller: its padding and its borders are added once, like for a `div`, instead of twice. `<td style="width: 20mm; padding: 5mm">` is 30 mm wide instead of 40 mm, and each column without padding in its style loses 0.5 mm, because of the default padding of 1px. The widths in percent do not change: check the documents that must be precise, like labels or pre-printed forms
   * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`

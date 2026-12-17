@@ -1158,6 +1158,9 @@ class Css
             $this->value['text-align'] = 'left';
         }
 
+        // the padding and the borders of a cell are added to its size by the table
+        $isCell = in_array($tagName, ['th', 'td'], true);
+
         // correction on the width (quick box)
         if ($noWidth
             && in_array($tagName, ['div', 'blockquote', 'fieldset'], true)
@@ -1171,14 +1174,14 @@ class Css
                     $this->value['width']-= $this->value['padding']['l'] + $this->value['padding']['r'];
                     $this->value['width']-= $this->value['border']['l']['width'] + $this->value['border']['r']['width'];
                 }
-                if (in_array($tagName, ['th', 'td'], true)) {
+                if ($isCell) {
                     $this->value['width']-= $this->cssConverter->convertToMM(isset($param['cellspacing']) ? $param['cellspacing'] : '2px');
                     $return = false;
                 }
                 if ($this->value['width']<0) {
                     $this->value['width']=0;
                 }
-            } else {
+            } elseif (!$isCell) {
                 if ($this->value['width']) {
                     if ($this->value['border']['l']['width']) {
                         $this->value['width'] += $this->value['border']['l']['width'];
@@ -1195,7 +1198,7 @@ class Css
                 }
             }
         }
-        if ($this->value['height']) {
+        if ($this->value['height'] && !$isCell) {
             if ($this->value['border']['b']['width']) {
                 $this->value['height'] += $this->value['border']['b']['width'];
             }
