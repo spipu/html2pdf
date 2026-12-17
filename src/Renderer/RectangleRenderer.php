@@ -294,7 +294,7 @@ class RectangleRenderer
                 $courbe[] = $x+$outBL[0];
                 $courbe[] = $y+$h-$outBL[1];
             }
-            $this->drawCurve($courbe, $border['l']['color']);
+            $this->drawCurve($courbe, $border['l']['color'], $this->getCornerType($border['l'], $border['b']));
         }
 
         // draw the radius left-top
@@ -322,7 +322,7 @@ class RectangleRenderer
                 $courbe[] = $x+$outTL[0];
                 $courbe[] = $y+$outTL[1];
             }
-            $this->drawCurve($courbe, $border['t']['color']);
+            $this->drawCurve($courbe, $border['t']['color'], $this->getCornerType($border['t'], $border['l']));
         }
 
         // draw the radius top-right
@@ -350,7 +350,7 @@ class RectangleRenderer
                 $courbe[] = $x+$w-$outTR[0];
                 $courbe[] = $y+$outTR[1];
             }
-            $this->drawCurve($courbe, $border['r']['color']);
+            $this->drawCurve($courbe, $border['r']['color'], $this->getCornerType($border['r'], $border['t']));
         }
 
         // draw the radius right-bottom
@@ -378,7 +378,7 @@ class RectangleRenderer
                 $courbe[] = $x+$w-$outBR[0];
                 $courbe[] = $y+$h-$outBR[1];
             }
-            $this->drawCurve($courbe, $border['b']['color']);
+            $this->drawCurve($courbe, $border['b']['color'], $this->getCornerType($border['b'], $border['r']));
         }
 
         // draw the left border
@@ -548,17 +548,79 @@ class RectangleRenderer
     }
 
     /**
-     * draw a curve (for border radius)
+     * Type of a corner: the one of the side that gives its color, if it has a border
      */
-    protected function drawCurve(array $pt, array $color): void
+    protected function getCornerType(array $side, array $otherSide): string
+    {
+        if (!$side['width']) {
+            return $otherSide['type'];
+        }
+
+        return $side['type'];
+    }
+
+    /**
+     * draw a curve (for border radius)
+     *
+     * $pt ends of the external curve, then ends of the internal curve (or only one point if there is no internal curve), then center
+     */
+    protected function drawCurve(array $pt, array $color, string $type): void
     {
         $this->pdf->SetFillColorArray($color);
+
+        if ($type === 'double') {
+            $this->drawDoubleCurve($pt);
+            return;
+        }
 
         if (count($pt) === 10) {
             $this->pdf->drawCurve($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7], $pt[8], $pt[9]);
         } else {
             $this->pdf->drawCorner($pt[0], $pt[1], $pt[2], $pt[3], $pt[4], $pt[5], $pt[6], $pt[7]);
         }
+    }
+
+    /**
+     * draw the 2 curves of a double border: like its lines, each one has a third of the width
+     */
+    protected function drawDoubleCurve(array $pt): void
+    {
+        $ext1 = [$pt[0], $pt[1]];
+        $ext2 = [$pt[2], $pt[3]];
+
+        if (count($pt) === 10) {
+            $int1 = [$pt[4], $pt[5]];
+            $int2 = [$pt[6], $pt[7]];
+            $center = [$pt[8], $pt[9]];
+
+            $this->pdf->drawCurve(...$ext1, ...$ext2, ...$this->getThird($ext1, $int1), ...$this->getThird($ext2, $int2), ...$center);
+            $this->pdf->drawCurve(...$this->getThird($int1, $ext1), ...$this->getThird($int2, $ext2), ...$int1, ...$int2, ...$center);
+            return;
+        }
+
+        // the radius is smaller than the border: only the external side is a curve
+        $int = [$pt[4], $pt[5]];
+        $center = [$pt[6], $pt[7]];
+        $angle = (($ext1[0] === $center[0]) ? [$ext2[0], $ext1[1]] : [$ext1[0], $ext2[1]]);
+
+        $extAngle = $this->getThird($angle, $int);
+        $this->pdf->drawCorner(...$ext1, ...$ext2, ...$extAngle, ...$center);
+        $this->pdf->Polygon([...$ext1, ...$this->getThird($ext1, $int), ...$extAngle], 'F');
+        $this->pdf->Polygon([...$ext2, ...$this->getThird($ext2, $int), ...$extAngle], 'F');
+        $this->pdf->Polygon(
+            [...$this->getThird($int, $ext1), ...$this->getThird($int, $angle), ...$this->getThird($int, $ext2), ...$int],
+            'F'
+        );
+    }
+
+    /**
+     * Point at a third of the way between 2 points
+     *
+     * @return array{0: float, 1: float}
+     */
+    protected function getThird(array $from, array $to): array
+    {
+        return [($to[0] - $from[0]) * 0.33 + $from[0], ($to[1] - $from[1]) * 0.33 + $from[1]];
     }
 
     /**
@@ -718,6 +780,11 @@ class RectangleRenderer
                 }
             }
         } elseif ($type === 'double') {
+            // with only one radius, the second point is on the line between its two ends: it is not needed
+            if (count($pt) === 10) {
+                array_splice($pt, 2, 2);
+            }
+
             // if double, 2 lines : 0=>1/3 and 2/3=>1
             $pt1 = $pt;
             $pt2 = $pt;
