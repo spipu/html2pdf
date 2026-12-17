@@ -26,7 +26,7 @@
         <table class="page_footer">
             <tr>
                 <td style="width: 33%; text-align: left;">
-                    http://html2pdf.fr/
+                    https://www.html2pdf.fr/
                 </td>
                 <td style="width: 34%; text-align: center">
                     page [[page_cu]]/[[page_nb]]
@@ -48,13 +48,13 @@
     </div>
     <br><br><br><br><br>
     <div class="note">
-        Html2Pdf est un convertisseur de code HTML vers PDF écrit en PHP5, utilisant la librairie <a href="http://tcpdf.org">TCPDF.</a><br>
+        Html2Pdf est un convertisseur de code HTML vers PDF écrit en PHP, utilisant la librairie <a href="https://tcpdf.org">TCPDF.</a><br>
         <br>
         Il permet la conversion d'HTML et d'xHTML valide au format PDF, et est distribué sous licence OSL-3.0.<br>
         <br>
         Cette librairie a été conçue pour gérer principalement les TABLE imbriquées afin de générer des factures, bon de livraison, et autres documents officiels.<br>
         <br>
-        Vous pouvez télécharger la dernière version de Html2Pdf ici : <a href="http://html2pdf.fr/">http://html2pdf.fr/</a>.<br>
+        Vous pouvez télécharger la dernière version de Html2Pdf ici : <a href="https://www.html2pdf.fr/">https://www.html2pdf.fr/</a>.<br>
     </div>
 </page>
 <page pageset="old">
@@ -70,14 +70,17 @@
     </div>
     <br>
     <ul class="main">
-        <li>&lt;a&gt; : Ceci est un lien vers <a href="http://html2pdf.fr">le site de Html2Pdf</a></li>
+        <li>&lt;a&gt; : Ceci est un lien vers <a href="https://www.html2pdf.fr/">le site de Html2Pdf</a></li>
+        <li>&lt;address&gt; : <address>Ceci est une adresse</address></li>
         <li>&lt;b&gt;, &lt;strong&gt; : Ecrire en <b>gras</b>.</li>
         <li>&lt;big&gt; : Ecrire plus <big>gros</big>.</li>
+        <li>&lt;blockquote&gt; : Bloc de citation</li>
         <li>&lt;br&gt; : Permet d'aller à la ligne</li>
         <li>&lt;cite&gt; : <cite>Ceci est une citation</cite></li>
         <li>&lt;code&gt;, &lt;pre&gt;</li>
         <li>&lt;div&gt; :&nbsp;<div style="border: solid 1px #AADDAA; background: #DDFFDD; text-align: center; width: 50mm; display: inline">exemple de DIV</div></li>
         <li>&lt;em&gt;, &lt;i&gt;, &lt;samp&gt; : Ecrire en <em>italique</em>.</li>
+        <li>&lt;figure&gt; : Peut contenir une image</li>
         <li>&lt;font&gt;, &lt;span&gt; : <font style="color: #000066; font-family: times">Exemple d'utilisation</font></li>
         <li>&lt;h1&gt;, &lt;h2&gt;, &lt;h3&gt;, &lt;h4&gt;, &lt;h5&gt;, &lt;h6&gt;</li>
         <li>&lt;hr&gt; : barre horizontale</li>
@@ -92,10 +95,10 @@
         <li>&lt;u&gt; : Texte <u>souligné</u></li>
         <li>&lt;table&gt;, &lt;td&gt;, &lt;th&gt;, &lt;tr&gt;, &lt;thead&gt;, &lt;tbody&gt;, &lt;tfoot&gt;, &lt;col&gt;, &lt;colgroup&gt; </li>
         <li>&lt;ol&gt;, &lt;ul&gt;, &lt;li&gt;</li>
-        <li>&lt;form&gt;, &lt;input&gt;, &lt;textarea&gt;, &lt;select&gt;, &lt;option&gt;</li>
+        <li>&lt;form&gt;, &lt;input&gt;, &lt;textarea&gt;, &lt;select&gt;, &lt;option&gt;, &lt;label&gt;</li>
         <li>&lt;fieldset&gt;, &lt;legend&gt;</li>
         <li>&lt;del&gt;, &lt;ins&gt;</li>
-        <li>&lt;draw&gt;, &lt;line&gt;, &lt;rect&gt;, &lt;circle&gt;, &lt;ellipse&gt;, &lt;polygone&gt;, &lt;polyline&gt;, &lt;path&gt;</li>
+        <li>&lt;draw&gt;, &lt;g&gt;, &lt;line&gt;, &lt;rect&gt;, &lt;circle&gt;, &lt;ellipse&gt;, &lt;polygon&gt;, &lt;polyline&gt;, &lt;path&gt;</li>
     </ul>
     <bookmark title="Balises spécifiques" level="2" ></bookmark>
     <div class="note">
@@ -110,6 +113,7 @@
         <li>&lt;nobreak&gt;</li>
         <li>&lt;barcode&gt;</li>
         <li>&lt;bookmark&gt;</li>
+        <li>&lt;cert&gt;</li>
         <li>&lt;qrcode&gt;</li>
     </ul>
 </page>
@@ -158,6 +162,7 @@
                     <li>background-image</li>
                     <li>background-position</li>
                     <li>background-repeat</li>
+                    <li>background-size</li>
                 </ul>
             </td>
             <td style="width: 50%">
@@ -191,6 +196,13 @@
                     <li>list-style</li>
                     <li>list-style-type</li>
                     <li>list-style-image</li>
+                    <li>display</li>
+                    <li>max-height</li>
+                    <li>max-width</li>
+                    <li>overflow</li>
+                    <li>page-break-after</li>
+                    <li>page-break-before</li>
+                    <li>start</li>
                 </ul>
             </td>
         </tr>
@@ -234,6 +246,7 @@
     <br>
     <ul class="main">
         <li>Les float ne sont gérés que pour la balise IMG.</li>
+        <li>Un bloc (&lt;div&gt;, &lt;blockquote&gt;, &lt;fieldset&gt;, &lt;legend&gt;, &lt;pre&gt;) et une cellule de tableau doivent tenir sur une seule page. Les longs contenus se mettent directement dans la balise &lt;page&gt;.</li>
         <li>Elle ne permet généralement pas la conversion directe d'une page HTML en PDF, ni la conversion du résultat d'un WYSIWYG en PDF.</li>
         <li>Cette librairie est là pour faciliter la génération de documents PDF, pas pour convertir n'importe quelle page HTML.</li>
         <li>Les formulaires ne marchent pas avec tous les viewers PDFs...</li>

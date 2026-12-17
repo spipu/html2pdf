@@ -6,111 +6,112 @@ All notable changes to this project will be documented in this file.
 
 ### Updates
 
-  * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
-  * add native return types and parameter types on the methods, when the type is always the same
-  * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
+  * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
-  * remove the unused `_isInDraw` property
-  * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
-  * add the extension `Core\FormExtension`, for the `form`, `input`, `select`, `option` and `textarea` tags
-  * add the extension `Core\BlockExtension`, for the `div`, `blockquote`, `fieldset`, `legend` and `pre` tags
-  * the `a` and `code` tags are in the extension `Core\HtmlExtension`, with the other inline tags
+  * add the example `background`, with the background CSS properties
+  * update the lists of the tags, of the CSS properties and of the limitations in the example `about`
   * the closing tags `</br>`, `</hr>` and `</img>` are ignored, instead of raising an `HtmlParsingException`
-  * add the extension `Core\CertExtension`, for the `cert` tag
-  * add the extension `Core\BarcodeExtension`, for the `barcode` and `qrcode` tags
-  * add the extension `Core\ImageExtension`, for the `img` tag
-  * add the extension `Core\ParagraphExtension`, for the `h1` to `h6`, `p`, `br` and `hr` tags
-  * add the extension `Core\TableExtension`, for the `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `colgroup` and `col` tags
-  * add the extension `Core\ListExtension`, for the `ul`, `ol` and `li` tags
+  * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
+  * add native return types and parameter types on the methods, when the type is always the same
+  * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
+  * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
+  * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
+  * add the extension `Core\BlockExtension`, for the `div`, `blockquote`, `fieldset`, `legend` and `pre` tags
+  * add the extension `Core\TableExtension`, for the `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `colgroup` and `col` tags
+  * add the extension `Core\ListExtension`, for the `ul`, `ol` and `li` tags
+  * add the extension `Core\ParagraphExtension`, for the `h1` to `h6`, `p`, `br` and `hr` tags
+  * add the extension `Core\ImageExtension`, for the `img` tag
+  * add the extension `Core\FormExtension`, for the `form`, `input`, `select`, `option` and `textarea` tags
+  * add the extension `Core\BarcodeExtension`, for the `barcode` and `qrcode` tags
+  * add the extension `Core\CertExtension`, for the `cert` tag
+  * the `a` and `code` tags are in the extension `Core\HtmlExtension`, with the other inline tags
   * the `draw` tag is in the extension `Core\SvgExtension`, with the other SVG tags
-  * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
-  * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
-  * add the example `background`, with the background CSS properties
+  * remove the unused `_isInDraw` property
 
 ### Bug fixes
 
-  * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
-  * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
-  * the CSS and SVG distances accept any number valid for PHP, like `+5mm`, `1e-5` or `2E1mm` (they were ignored before), and the units are no longer case sensitive
-  * an empty `margin` or `padding` CSS property is ignored, instead of raising warnings
-  * a SVG `polygon` or `polyline` with a lone last coordinate is drawn without it, and a SVG `path` is drawn up to its first incomplete command, instead of raising warnings
-  * a `line-height` with a unit that is not supported (like `1.5em` or `inherit`) gives the normal line height (108% of the font size), instead of a null line height
-  * an empty `textarea` or `option` tag no longer raises a fatal error
-  * the `option` tags without `value` are all kept in the `select`, instead of only the last one
-  * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
-  * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
-  * the last line of a justified text is no longer stretched when it is followed by an `end_last_page` tag
-  * the `start` attribute of the `ol` tag is used (only the `start` CSS property was)
-  * the `start` CSS property of a list is no longer inherited by its sub lists
-  * the alphabetic numbers of the lists are right for the multiples of 26, from 52 (`az` instead of `` b` ``)
-  * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`
-  * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
-  * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
-  * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
-  * a relative file name given to the `output` method is saved in the current folder, instead of raising an error
-  * an invalid `span` attribute on a `col` tag no longer causes an endless loop
-  * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
-  * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
-  * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
-  * an image that starts a new line is aligned with the text that follows it, when `text-align` is `right` or `center`, and this text is at the bottom of the image like on the other lines
-  * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
-  * a cell with a `width` in percent and a padding, or a `li` tag with a padding, is no longer higher than its content: its text was measured in a narrower width
-  * a block with a padding or a border, that contains a tag with a `width` in percent, a list or another block, is no longer wider than its own `width` or than the page
-  * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
-  * the `width` in percent of a `li` tag is applied only once
-  * in a justified text, a line followed by an image, a `draw` or an inline `div` that does not fit on it is justified, and a line that contains an image or an inline `div` ends exactly on the margin
-  * a justified line that is cut just before or after an inline tag, like `<b>` or `<a>`, or that contains a `&nbsp;`, ends exactly on the margin
-  * the spaces of a justified line have all the same width, even around the inline tags
   * the justified texts are justified with the Unicode fonts too, like `dejavusans` ([#801](https://github.com/spipu/html2pdf/issues/801), [#802](https://github.com/spipu/html2pdf/pull/802)) - thanks to @eremem
+  * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
+  * a block with a padding or a border, that contains a tag with a `width` in percent, a list or another block, is no longer wider than its own `width` or than the page
+  * a block (`div`, `blockquote`, `fieldset`, `pre`...) in a cell or in a block with `text-align: right` or `center` stays in its parent, instead of being moved out of it
+  * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
+  * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
+  * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
+  * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
+  * an empty `textarea` or `option` tag no longer raises a fatal error
+  * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
+  * an invalid `span` attribute on a `col` tag no longer causes an endless loop
+  * the `option` tags without `value` are all kept in the `select`, instead of only the last one
+  * a justified line that is cut just before or after an inline tag, like `<b>` or `<a>`, or that contains a `&nbsp;`, ends exactly on the margin
+  * in a justified text, a line followed by an image, a `draw` or an inline `div` that does not fit on it is justified, and a line that contains an image or an inline `div` ends exactly on the margin
+  * the spaces of a justified line have all the same width, even around the inline tags
   * in a justified text, the underline, the line through and the clickable area of a link have the width of the text
-  * when `text-align` is `right` or `center`, a line that starts with an inline tag like `<a>` is aligned: its first letter was not used to calculate its position
+  * the last line of a justified text is no longer stretched when it is followed by an `end_last_page` tag
   * the lines next to a floating image, and the next ones of the same text, are aligned on the margin when `text-align` is `right`, `center` or `justify`
+  * when `text-align` is `right` or `center`, a line that starts with an inline tag like `<a>` is aligned: its first letter was not used to calculate its position
+  * an image that starts a new line is aligned with the text that follows it, when `text-align` is `right` or `center`, and this text is at the bottom of the image like on the other lines
+  * the text after a table is aligned like the other texts of its parent, when `text-align` is `right`, `center` or `justify`
+  * a `draw`, a `nobreak` or a tag with `position: absolute` in a text aligned on the right or centered no longer moves this text, or itself, out of its parent
+  * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
+  * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
   * an image that starts a new line no longer gives to this line the height of the previous one
-  * the top margin of a `pre` tag, and its font size in percent, are no longer applied twice
-  * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
-  * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
-  * a link to an anchor that contains a `#` works, instead of giving a PDF with a syntax error
-  * a `double` border is no longer distorted on the sides with only one rounded corner, and its rounded corners have two curves instead of a full one
-  * a `div` or a `draw` tag with `position: absolute` and `margin: auto` no longer moves the text that follows it
-  * the content of a block with a rotation of 90 or 270 degrees has the right width with `overflow: hidden`, and the right position with `vertical-align: middle` or `bottom`
+  * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
+  * a cell with a `width` in percent and a padding, or a `li` tag with a padding, is no longer higher than its content: its text was measured in a narrower width
+  * the `width` in percent of a `li` tag is applied only once
   * the `width` of a `p` tag is used, and `margin: auto` centers it (it always had the full width)
   * the `width` of a `hr` tag is used, and `margin: auto` centers it (it always had the full width)
   * a `hr` tag next to a floating image, or with a left margin, no longer goes out of its parent
-  * the text after a table is aligned like the other texts of its parent, when `text-align` is `right`, `center` or `justify`
-  * a `draw`, a `nobreak` or a tag with `position: absolute` in a text aligned on the right or centered no longer moves this text, or itself, out of its parent
-  * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
-  * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
-  * a block (`div`, `blockquote`, `fieldset`, `pre`...) in a cell or in a block with `text-align: right` or `center` stays in its parent, instead of being moved out of it
+  * the content of a block with a rotation of 90 or 270 degrees has the right width with `overflow: hidden`, and the right position with `vertical-align: middle` or `bottom`
+  * a `div` or a `draw` tag with `position: absolute` and `margin: auto` no longer moves the text that follows it
+  * a `double` border is no longer distorted on the sides with only one rounded corner, and its rounded corners have two curves instead of a full one
+  * the top margin of a `pre` tag, and its font size in percent, are no longer applied twice
+  * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
+  * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`
+  * the `start` attribute of the `ol` tag is used (only the `start` CSS property was)
+  * the `start` CSS property of a list is no longer inherited by its sub lists
+  * the alphabetic numbers of the lists are right for the multiples of 26, from 52 (`az` instead of `` b` ``)
+  * a link to an anchor that contains a `#` works, instead of giving a PDF with a syntax error
+  * the CSS and SVG distances accept any number valid for PHP, like `+5mm`, `1e-5` or `2E1mm` (they were ignored before), and the units are no longer case sensitive
+  * a `line-height` with a unit that is not supported (like `1.5em` or `inherit`) gives the normal line height (108% of the font size), instead of a null line height
+  * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * a relative file name given to the `output` method is saved in the current folder, instead of raising an error
+  * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
+  * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
+  * an empty `margin` or `padding` CSS property is ignored, instead of raising warnings
+  * a SVG `polygon` or `polyline` with a lone last coordinate is drawn without it, and a SVG `path` is drawn up to its first incomplete command, instead of raising warnings
+  * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
+  * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
+  * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
 
 ### Breaking changes
 
+  * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
+  * the `$unicode` parameter of the `Html2Pdf` constructor is removed: replace `new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', $margins)` by `new Html2Pdf('P', 'A4', 'fr', 'UTF-8', $margins)`
+  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
   * a `td` or `th` tag with a fixed `width` or `height` is smaller: its padding and its borders are added once, like for a `div`, instead of twice. `<td style="width: 20mm; padding: 5mm">` is 30 mm wide instead of 40 mm, and each column without padding in its style loses 0.5 mm, because of the default padding of 1px. The widths in percent do not change: check the documents that must be precise, like labels or pre-printed forms
-  * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
   * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
-  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
-  * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
-  * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
-  * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
-  * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
-  * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
-  * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
-  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
-  * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
-  * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
-  * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
-  * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
-  * the `$unicode` parameter of the `Html2Pdf` constructor is removed: replace `new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', $margins)` by `new Html2Pdf('P', 'A4', 'fr', 'UTF-8', $margins)`
-  * the `$unit`, `$unicode`, `$encoding` and `$diskcache` parameters of the `TcpdfProxy` constructor are removed
   * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
   * an unknown `$encoding` now throws an `Html2PdfException`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
+  * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
+  * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
+  * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
+  * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
+  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
+  * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
+  * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
+  * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
+  * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
+  * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
+  * the `$unit`, `$unicode`, `$encoding` and `$diskcache` parameters of the `TcpdfProxy` constructor are removed
+  * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 
