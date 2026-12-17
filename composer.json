@@ -22,7 +22,6 @@
         "phpunit/phpunit": "^12.0"
     },
     "suggest": {
-        "fagundes/zff-html2pdf": "if you need to integrate Html2Pdf with Zend Framework 2 (zf2)",
         "ext-gd": "Allows to embed images into the PDF"
     },
     "autoload": {
