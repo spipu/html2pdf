@@ -569,8 +569,12 @@ class RectangleRenderer
                 $width = $this->getBackgroundDistance($size[0], $blockWidth);
                 $height = $this->getBackgroundDistance($size[1], $blockHeight);
                 // auto: keep the ratio of the image
-                $width ??= $height * $imageWidth / $imageHeight;
-                $height ??= $width * $imageHeight / $imageWidth;
+                if ($width === null) {
+                    $width = $height * $imageWidth / $imageHeight;
+                }
+                if ($height === null) {
+                    $height = $width * $imageHeight / $imageWidth;
+                }
                 break;
         }
 

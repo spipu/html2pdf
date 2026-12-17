@@ -626,10 +626,6 @@ class TcpdfProxy extends TCPDF
     {
         return $this->bMargin;
     }
-    public function setbMargin(float $v): void
-    {
-        $this->bMargin=$v;
-    }
 
     /**
      * SVG - Convert a SVG Style in PDF Style

@@ -111,6 +111,7 @@ All notable changes to this project will be documented in this file.
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
   * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
   * the `$unit`, `$unicode`, `$encoding` and `$diskcache` parameters of the `TcpdfProxy` constructor are removed
+  * the `setbMargin` method of `TcpdfProxy` is removed, it was not used: replace `$html2pdf->getTcpdf()->setbMargin($margin)` by `$html2pdf->getTcpdf()->SetAutoPageBreak(false, $margin)`
   * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
