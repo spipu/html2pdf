@@ -642,22 +642,34 @@ class TableRenderer
     }
 
     /**
-     * Get the codes of the current thead or tfoot. It is renamed, to be executed only by drawGroup
+     * Get the codes of the current thead or tfoot. It is renamed, to be executed only by drawGroup.
+     * It can contain a table with the same group: this one is not renamed
      *
      * @return Node[]
      */
     private function getGroupCodes(string $group): array
     {
         $codes = [];
+        $level = 0;
         $nbCodes = count($this->parsingHtml->code);
         for ($position = $this->parsingHtml->measurePosition; $position < $nbCodes; $position++) {
             $node = clone $this->parsingHtml->code[$position];
-            $isGroup = (strtolower($node->getName()) === $group);
-            if ($isGroup) {
+            $codes[] = $node;
+            if (strtolower($node->getName()) !== $group) {
+                continue;
+            }
+
+            $isClose = $node->isClose();
+            if (!$isClose) {
+                $level++;
+            }
+            if ($level === 1) {
                 $node->setName('#'.$group);
             }
-            $codes[] = $node;
-            if ($isGroup && $node->isClose()) {
+            if ($isClose) {
+                $level--;
+            }
+            if ($level === 0) {
                 break;
             }
         }
