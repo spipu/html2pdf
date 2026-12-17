@@ -341,6 +341,47 @@ class CssConverter
         return [$x, $y];
     }
 
+    /**
+     * @return string|array|null contain, cover, or the width and the height of the image: in mm, in percent (like 50%), or null for auto.
+     *                           Null if the image keeps its own size, or if the size is not valid
+     */
+    public function convertBackgroundSize(string $css): string|array|null
+    {
+        $css = strtolower(trim($css));
+        if (in_array($css, ['contain', 'cover'], true)) {
+            return $css;
+        }
+
+        $values = preg_split('/\s+/', $css);
+        if (count($values) > 2) {
+            return null;
+        }
+
+        $size = [null, null];
+        foreach ($values as $key => $value) {
+            if ($value === 'auto') {
+                continue;
+            }
+
+            // the percentages depend on the size of the block
+            $distance = $this->convertToMM($value, 100.);
+            if (($distance === null) || ($distance <= 0.)) {
+                return null;
+            }
+
+            $size[$key] = $distance;
+            if (str_ends_with($value, '%')) {
+                $size[$key] = $distance . '%';
+            }
+        }
+
+        if ($size === [null, null]) {
+            return null;
+        }
+
+        return $size;
+    }
+
     public function convertBackgroundRepeat(string $css): ?array
     {
         switch ($css) {

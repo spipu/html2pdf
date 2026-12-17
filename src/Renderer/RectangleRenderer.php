@@ -178,6 +178,7 @@ class RectangleRenderer
                 // convert the size of the image from pixel to the unit of the PDF
                 $imageWidth    = 72./96.*$imageInfos[0]/$this->pdf->getK();
                 $imageHeight    = 72./96.*$imageInfos[1]/$this->pdf->getK();
+                [$imageWidth, $imageHeight] = $this->getBackgroundSize($background['size'] ?? null, $imageWidth, $imageHeight, $bW, $bH);
 
                 // prepare the position of the backgroung
                 if ($iRepeat[0]) {
@@ -218,8 +219,9 @@ class RectangleRenderer
                 $this->pdf->clippingPathStart($bX, $bY, $bW, $bH, $inTL, $inTR, $inBL, $inBR);
 
                 // repeat the image
-                for ($iY=$imageYmin; $iY<$imageYmax; $iY+=$imageHeight) {
-                    for ($iX=$imageXmin; $iX<$imageXmax; $iX+=$imageWidth) {
+                // a rounding must not add an image after the end of the block
+                for ($iY=$imageYmin; $iY<$imageYmax-0.001; $iY+=$imageHeight) {
+                    for ($iX=$imageXmin; $iX<$imageXmax-0.001; $iX+=$imageWidth) {
                         $cX = null;
                         $cY = null;
                         $cW = $imageWidth;
@@ -545,6 +547,62 @@ class RectangleRenderer
         if ($background['color']) {
             $this->pdf->SetFillColorArray($background['color']);
         }
+    }
+
+    /**
+     * Size of the background image, in mm
+     *
+     * $size see CssConverter::convertBackgroundSize
+     * $imageWidth and $imageHeight own size of the image
+     *
+     * @return float[] width, height
+     */
+    protected function getBackgroundSize(
+        string|array|null $size,
+        float $imageWidth,
+        float $imageHeight,
+        float $blockWidth,
+        float $blockHeight
+    ): array {
+        if (($size === null) || ($blockWidth <= 0.) || ($blockHeight <= 0.)) {
+            return [$imageWidth, $imageHeight];
+        }
+
+        $ratios = [$blockWidth / $imageWidth, $blockHeight / $imageHeight];
+        switch ($size) {
+            case 'contain':
+                $width = $imageWidth * min($ratios);
+                $height = $imageHeight * min($ratios);
+                break;
+
+            case 'cover':
+                $width = $imageWidth * max($ratios);
+                $height = $imageHeight * max($ratios);
+                break;
+
+            default:
+                $width = $this->getBackgroundDistance($size[0], $blockWidth);
+                $height = $this->getBackgroundDistance($size[1], $blockHeight);
+                // auto: keep the ratio of the image
+                $width ??= $height * $imageWidth / $imageHeight;
+                $height ??= $width * $imageHeight / $imageWidth;
+                break;
+        }
+
+        // never less than 1px, to limit the number of repeated images
+        return [max($width, 25.4 / 96.), max($height, 25.4 / 96.)];
+    }
+
+    /**
+     * $distance distance in mm, percentage of the block, or null for auto
+     */
+    private function getBackgroundDistance(float|string|null $distance, float $blockDistance): ?float
+    {
+        if (is_string($distance)) {
+            return (float) rtrim($distance, '%') * $blockDistance / 100.;
+        }
+
+        return $distance;
     }
 
     /**

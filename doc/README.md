@@ -26,6 +26,13 @@
   * Use the `<page>` tag. Does not use the `<html>` or `<body>` tag.
   * for borders: it is advised that they are like `solid 1mm #000000`
   * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `li`
+  * for background images, use the `background-image`, `background-repeat`, `background-position` and `background-size` CSS properties (see the example `background`):
+
+     * `background-size` accepts `auto` (default), `contain`, `cover`, or a width and an optional height, like `50mm`, `50%`, `30mm 20mm` or `auto 20mm`
+     * the image is repeated by default: add `background-repeat: no-repeat` to use `background-position`
+     * the size can not be given in the `background` property
+     * example: `<div style="width: 80mm; height: 40mm; background: url(photo.jpg) no-repeat center center; background-size: cover">`
+
   * A default font can be specified, if the requested font does not exist or if no font is specified: `$html2pdf->setDefaultFont('Arial');`
   * The possibility to protect your PDF is present, CF Example 7.
   * Some tests can be enabled (true) or disabled (false):

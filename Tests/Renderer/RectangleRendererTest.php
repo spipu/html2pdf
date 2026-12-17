@@ -78,6 +78,55 @@ class RectangleRendererTest extends AbstractTest
         $this->assertSame(2, substr_count($this->getBlock(sprintf($style, 'double', 'solid')), ' c '));
     }
 
+    /**
+     * The block is 70 mm x 30 mm. The image is 213 px x 70 px
+     *
+     * @param float[] $expected left, top, width and height of the first image, in mm, in the block
+     */
+    #[DataProvider('backgroundSizeProvider')]
+    public function testBackgroundSize(string $size, string $position, array $expected): void
+    {
+        $image = dirname(__DIR__, 2) . '/examples/res/logo.gif';
+        $result = $this->getBlock('background:url(' . $image . ') no-repeat ' . $position . ';background-size:' . $size);
+
+        $this->assertSame(1, preg_match_all('/q ([\d.]+) 0 0 ([\d.]+) (-?[\d.]+) (-?[\d.]+) cm \/I/', $result, $matches, PREG_SET_ORDER));
+        [, $width, $height, $left, $bottom] = array_map(static fn (string $value): float => (float) $value * 25.4 / 72, $matches[0]);
+
+        // the block is at 5 mm of the left and of the top of the page
+        $this->assertEqualsWithDelta($expected, [$left - 5., 297. - $bottom - $height - 5., $width, $height], 0.1);
+    }
+
+    public static function backgroundSizeProvider(): array
+    {
+        $ratio = 213. / 70.;
+
+        return [
+            'auto'               => ['auto', '', [0., 0., 213. * 25.4 / 96., 70. * 25.4 / 96.]],
+            'not valid'          => ['-5mm', '', [0., 0., 213. * 25.4 / 96., 70. * 25.4 / 96.]],
+            'contain'            => ['contain', '', [0., 0., 70., 70. / $ratio]],
+            'contain, centered'  => ['contain', 'center center', [0., (30. - 70. / $ratio) / 2., 70., 70. / $ratio]],
+            'cover'              => ['cover', '', [0., 0., 30. * $ratio, 30.]],
+            'cover, centered'    => ['cover', 'center center', [(70. - 30. * $ratio) / 2., 0., 30. * $ratio, 30.]],
+            'width'              => ['20mm', '', [0., 0., 20., 20. / $ratio]],
+            'width in percent'   => ['50%', 'right bottom', [35., 30. - 35. / $ratio, 35., 35. / $ratio]],
+            'height'             => ['auto 10mm', '', [0., 0., 10. * $ratio, 10.]],
+            'width and height'   => ['20mm 50%', '', [0., 0., 20., 15.]],
+            'less than 1px'      => ['0.001mm 10mm', '', [0., 0., 25.4 / 96., 10.]],
+        ];
+    }
+
+    /**
+     * The image is repeated with its new size, without one more image because of the rounding
+     */
+    public function testBackgroundSizeWithRepeat(): void
+    {
+        $style = 'background-image:url(' . dirname(__DIR__, 2) . '/examples/res/logo.gif);background-size:';
+
+        $this->assertSame(2, substr_count($this->getBlock($style . 'contain'), ' cm /I'));
+        $this->assertSame(1, substr_count($this->getBlock($style . '100% 100%'), ' cm /I'));
+        $this->assertSame(12, substr_count($this->getBlock($style . '25% 10mm'), ' cm /I'));
+    }
+
     private function getBlock(string $style): string
     {
         $object = new Html2Pdf();

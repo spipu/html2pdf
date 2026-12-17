@@ -140,7 +140,8 @@ class Css
             'color'    => null,
             'image'    => null,
             'position' => null,
-            'repeat'   => null
+            'repeat'   => null,
+            'size'     => null,
         ];
         $this->value['border']           = [];
         $this->value['padding']          = [];
@@ -188,7 +189,7 @@ class Css
         $this->value['display']    = null;
         $this->value['rotate']     = null;
         $this->value['overflow']   = 'visible';
-        $this->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null];
+        $this->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null, 'size' => null];
         $this->value['border']     = [
             't' => $this->readBorder('none'),
             'r' => $this->readBorder('none'),
@@ -1075,6 +1076,10 @@ class Css
 
                 case 'background-repeat':
                     $this->value['background']['repeat'] = $this->cssConverter->convertBackgroundRepeat($val);
+                    break;
+
+                case 'background-size':
+                    $this->value['background']['size'] = $this->cssConverter->convertBackgroundSize($val);
                     break;
 
                 case 'background':

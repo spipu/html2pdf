@@ -84,6 +84,14 @@ class ExamplesTest extends TestCase
     }
 
     /**
+     * test: background
+     */
+    public function testBackground(): void
+    {
+        $this->launchExample('background');
+    }
+
+    /**
      * test: bookmark
      */
     public function testBookmark(): void

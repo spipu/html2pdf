@@ -80,7 +80,7 @@ class ImageRenderer
         $this->parsingCss->value['width'] = 0;
         $this->parsingCss->value['height'] = 0;
         $this->parsingCss->value['border'] = ['type' => 'none', 'width' => 0, 'color' => [0, 0, 0]];
-        $this->parsingCss->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null];
+        $this->parsingCss->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null, 'size' => null];
         $this->parsingCss->analyse('img', $properties);
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();

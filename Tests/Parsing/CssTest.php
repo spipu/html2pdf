@@ -62,7 +62,10 @@ class CssTest extends AbstractTest
         $css->save();
         $css->value['background']['color'] = [0., 0., 255.];
 
-        $this->assertSame(['color' => [255., 0., 0.], 'image' => null, 'position' => null, 'repeat' => null], $css->getLastBackground());
+        $this->assertSame(
+            ['color' => [255., 0., 0.], 'image' => null, 'position' => null, 'repeat' => null, 'size' => null],
+            $css->getLastBackground()
+        );
     }
 
     /**

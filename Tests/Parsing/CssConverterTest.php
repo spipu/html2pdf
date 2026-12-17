@@ -107,4 +107,32 @@ class CssConverterTest extends CssConverterTestCase
             ['blakc',                    false, [   0,    0,    0]],
         ];
     }
+
+    #[DataProvider('convertBackgroundSizeProvider')]
+    public function testConvertBackgroundSize(string $css, string|array|null $expected): void
+    {
+        $this->assertSame($expected, $this->cssConverter->convertBackgroundSize($css));
+    }
+
+    public static function convertBackgroundSizeProvider(): array
+    {
+        return [
+            'contain'               => ['contain', 'contain'],
+            'cover'                 => [' COVER ', 'cover'],
+            'auto'                  => ['auto', null],
+            'auto auto'             => ['auto auto', null],
+            'width'                 => ['20mm', [20., null]],
+            'width and height'      => ['1in  10mm', [25.4, 10.]],
+            'width in percent'      => ['50%', ['50%', null]],
+            'percent and distance'  => ['12.5% 10mm', ['12.5%', 10.]],
+            'height'                => ['auto 10mm', [null, 10.]],
+            'empty'                 => ['', null],
+            'null'                  => ['0', null],
+            'negative'              => ['-10mm', null],
+            'negative height'       => ['10mm -1%', null],
+            'unknown'               => ['big', null],
+            'contain with a size'   => ['contain 10mm', null],
+            'too many values'       => ['10mm 10mm 10mm', null],
+        ];
+    }
 }
