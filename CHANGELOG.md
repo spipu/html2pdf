@@ -55,6 +55,8 @@ All notable changes to this project will be documented in this file.
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
   * an image that starts a new line is aligned with the text that follows it, when `text-align` is `right` or `center`, and this text is at the bottom of the image like on the other lines
   * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
+  * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
+  * the `width` in percent of a `li` tag is applied only once
   * in a justified text, a line followed by an image, a `draw` or an inline `div` that does not fit on it is justified, and a line that contains an image or an inline `div` ends exactly on the margin
   * the lines next to a floating image, and the next ones of the same text, are aligned on the margin when `text-align` is `right`, `center` or `justify`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`

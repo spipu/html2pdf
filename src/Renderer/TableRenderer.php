@@ -332,10 +332,10 @@ class TableRenderer
 
     /**
      * $tagName name of the tag displayed as a cell
-     * $reservedWidth width to remove from the width of the cell, in mm
+     * $fillRow true if the cell takes all the width left on its row by the previous cells
      * $codes content of the cell to measure, the content of the current tag by default
      */
-    public function openCell(array $properties, string $tagName = 'td', float $reservedWidth = 0., ?array $codes = null): bool
+    public function openCell(array $properties, string $tagName = 'td', bool $fillRow = false, ?array $codes = null): bool
     {
         if ($this->layout->isForOneLine) {
             return false;
@@ -362,9 +362,6 @@ class TableRenderer
         }
         $hasWidth = $this->parsingCss->analyse($tagName, $properties, $legacy);
 
-        if ($reservedWidth > 0.) {
-            $this->parsingCss->value['width'] -= $reservedWidth;
-        }
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
@@ -375,6 +372,10 @@ class TableRenderer
         $colIndex = $table['td_curr'];
         $rowIndex = $table['tr_curr'] - 1;
         $table['td_curr']++;
+
+        if ($fillRow) {
+            $this->parsingCss->value['width'] = $this->getFreeWidth($table, $rowIndex, $colIndex);
+        }
 
         if ($this->layout->isTableMeasure) {
             $this->measureCell($table, $properties, $rowIndex, $colIndex, $codes);
@@ -853,6 +854,21 @@ class TableRenderer
         }
 
         return $margins;
+    }
+
+    /**
+     * Width of the content of a cell that takes all the width left on its row by the previous cells
+     */
+    private function getFreeWidth(array $table, int $rowIndex, int $colIndex): float
+    {
+        $width = (float) $this->parsingCss->value['width'];
+        for ($col = 0; $col < $colIndex; $col++) {
+            $width -= $table['cases'][$rowIndex][$col]['w'];
+        }
+
+        $margins = $this->getCellMargins($table);
+
+        return max(0., $width - $margins['l'] - $margins['r']);
     }
 
     private function measureCell(array &$table, array $properties, int $rowIndex, int $colIndex, ?array $codes): void

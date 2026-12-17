@@ -43,6 +43,52 @@ class ListTest extends AbstractTest
         $this->assertSame(1, substr_count($result, '[(6.)]'));
     }
 
+    /**
+     * A list has the width of its block, or its own one, and it does not enlarge its block
+     */
+    #[DataProvider('widthProvider')]
+    public function testWidth(float $expected, string $html): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><div style="width:70mm;background:#FF0000">' . str_replace('LIST', 'background:#00FF00', $html) . '</div></page>');
+        $result = $object->output('test.pdf', 'S');
+
+        $this->assertEqualsWithDelta(70., $this->getBackgroundWidth($result, '1.000000 0.000000 0.000000'), 0.1);
+        $this->assertEqualsWithDelta($expected, $this->getBackgroundWidth($result, '0.000000 1.000000 0.000000'), 0.1);
+    }
+
+    /**
+     * Width in mm of the first rectangle filled with the color
+     */
+    private function getBackgroundWidth(string $content, string $color): float
+    {
+        $this->assertSame(1, preg_match('/' . preg_quote($color, '/') . ' rg\s(?:(?! rg).)*?[\d.]+ [\d.]+ ([\d.]+) -?[\d.]+ re/s', $content, $match));
+
+        return (float) $match[1] * 25.4 / 72;
+    }
+
+    public static function widthProvider(): array
+    {
+        $border = 'border:solid 1mm #000000;';
+
+        return [
+            'ul'                          => [70., '<ul style="LIST"><li>a</li></ul>'],
+            'ol'                          => [70., '<ol style="LIST"><li>a</li></ol>'],
+            'long text'                   => [70., '<ul style="LIST"><li>' . str_repeat('word ', 40) . '</li></ul>'],
+            'list in a list'              => [61., '<ul><li>a<ul style="LIST"><li>a</li></ul></li></ul>'],
+            'list with a list'            => [70., '<ul style="LIST"><li>a<ul><li>a</li></ul></li></ul>'],
+            'border on the list'          => [70., '<ul style="LIST;' . $border . '"><li>a</li></ul>'],
+            'padding on the list'         => [70., '<ul style="LIST;padding:3mm"><li>a</li></ul>'],
+            'border on the li'            => [70., '<ul style="LIST"><li style="' . $border . '">a</li></ul>'],
+            'padding on the li'           => [70., '<ul style="LIST"><li style="padding:2mm">a</li></ul>'],
+            'border and padding on both'  => [70., '<ul style="LIST;padding:3mm;' . $border . '"><li style="padding:2mm;' . $border . '">a</li></ul>'],
+            'width of the list'           => [50., '<ul style="LIST;width:50mm"><li>a</li></ul>'],
+            'width of the li'             => [50., '<ul style="LIST"><li style="width:50mm">a</li></ul>'],
+            'width of the li, in percent' => [35., '<ul style="LIST"><li style="width:50%">a</li></ul>'],
+        ];
+    }
+
     private function assertFirstNumber(string $expected, string $html): void
     {
         $object = $this->getObject();

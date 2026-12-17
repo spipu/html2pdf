@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Node;
@@ -28,7 +27,6 @@ class ListRenderer
     private const string BULLET_PADDING = '1mm';
 
     private ParsingCss $parsingCss;
-    private CssConverter $cssConverter;
     private Layout $layout;
     private TableRenderer $tableRenderer;
 
@@ -39,12 +37,10 @@ class ListRenderer
 
     public function __construct(
         ParsingCss $parsingCss,
-        CssConverter $cssConverter,
         Layout $layout,
         TableRenderer $tableRenderer
     ) {
         $this->parsingCss = $parsingCss;
-        $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->tableRenderer = $tableRenderer;
     }
@@ -131,8 +127,9 @@ class ListRenderer
         $this->tableRenderer->openRow($properties, 'li');
         $this->drawBullet($properties);
 
-        $bulletWidth = $this->cssConverter->convertToMM(self::BULLET_WIDTH) + $this->cssConverter->convertToMM(self::BULLET_PADDING);
-        $this->tableRenderer->openCell($properties, 'li', $bulletWidth);
+        // the width of the li is the one of the row: the content takes what is left by the bullet
+        $properties['style']['width'] = '100%';
+        $this->tableRenderer->openCell($properties, 'li', true);
 
         return true;
     }
@@ -182,7 +179,7 @@ class ListRenderer
             $this->parsingCss->value['mini-size'] *= 0.75;
         }
 
-        $this->tableRenderer->openCell($properties, 'li', 0., $codes);
+        $this->tableRenderer->openCell($properties, 'li', false, $codes);
         if (!$this->layout->isTableMeasure) {
             $this->layout->execute($codes);
         }
