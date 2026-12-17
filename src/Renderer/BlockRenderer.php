@@ -34,6 +34,13 @@ class BlockRenderer
     private RectangleRenderer $rectangleRenderer;
     private ?DebugInterface $debug = null;
 
+    /**
+     * Word spacing of the line that contains each opened block
+     *
+     * @var float[]
+     */
+    private array $wordSpacings = [];
+
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
@@ -127,6 +134,7 @@ class BlockRenderer
         }
 
         $this->moveToBlock($properties, $tagName, $width, $height);
+        $this->wordSpacings[] = $this->pdf->getWordSpacing();
         $this->startRotation($width, $height);
         $this->drawBackground();
 
@@ -208,6 +216,12 @@ class BlockRenderer
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
         $this->layout->loadMargins();
+
+        // the line continues after the block, with its own spacing
+        $wordSpacing = (float) array_pop($this->wordSpacings);
+        if (!$newLineAfter && ($wordSpacing !== $this->pdf->getWordSpacing())) {
+            $this->pdf->setWordSpacing($wordSpacing);
+        }
 
         if ($newPageAfter) {
             $this->layout->newPage();

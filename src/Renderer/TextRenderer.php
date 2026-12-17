@@ -102,6 +102,10 @@ class TextRenderer
 
             if ($this->layout->isForOneLine) {
                 $this->layout->maxE += $line['nbWords'];
+                if ($line['nbWords'] > 0) {
+                    $this->layout->nbSpacings += $line['nbWords'];
+                    $this->layout->nbFinalSpacings = 1;
+                }
                 $this->layout->maxX = max($this->layout->maxX, $maxX);
                 return null;
             }
@@ -122,6 +126,11 @@ class TextRenderer
             $this->writeCell($this->joinWords($words), $this->getCellWidth($width));
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
             $this->layout->maxE += count($words);
+            $this->layout->nbSpacings += count($words);
+            $this->layout->nbFinalSpacings = 1;
+            if ($finalSpace > 0.) {
+                $this->layout->nbFinalSpacings = 2;
+            }
         }
 
         $endX = $this->pdf->GetX();
@@ -191,7 +200,7 @@ class TextRenderer
     }
 
     /**
-     * In a text on the right or centered, a space at the end of a line is not used to align it: it can go over the margin.
+     * In a text on the right, centered or justified, a space at the end of a line is not used to align it: it can go over the margin.
      * It happens before an image that starts the next line
      */
     private function isFinalSpaceIgnored(array $words): bool
@@ -201,7 +210,7 @@ class TextRenderer
         }
 
         // the text-align is not used to measure a line
-        return $this->layout->isForOneLine || in_array($this->parsingCss->value['text-align'], ['right', 'center'], true);
+        return $this->layout->isForOneLine || in_array($this->parsingCss->value['text-align'], ['right', 'center', 'justify'], true);
     }
 
     /**

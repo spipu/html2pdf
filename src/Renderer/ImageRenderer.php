@@ -119,6 +119,7 @@ class ImageRenderer
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
         $this->layout->maxE++;
+        $this->layout->nbFinalSpacings = 0;
 
         // the current line is now next to the float
         if ($isFloat && ($this->parsingCss->value['text-align'] !== 'left')) {
@@ -224,6 +225,8 @@ class ImageRenderer
         $maxX = $this->pdf->getW() - $this->pdf->getrMargin();
         if (!$isFloat && $this->layout->maxH && ($this->pdf->GetX() + $width > $maxX)) {
             if ($this->layout->isForOneLine) {
+                $this->layout->isLineFull = true;
+
                 return false;
             }
             $this->layout->finishPreviousLine();

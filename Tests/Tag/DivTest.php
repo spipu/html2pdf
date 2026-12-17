@@ -260,6 +260,56 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * A justified line ends on the margin, wherever the images are and whatever the next tag is. The last line is not justified
+     */
+    #[DataProvider('justifiedLineProvider')]
+    public function testEndOfAJustifiedLine(string $html): void
+    {
+        $image = '<img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif" style="width:%dmm;height:5mm">';
+        $html = str_replace(['SMALL', 'BIG'], [sprintf($image, 8), sprintf($image, 40)], $html);
+
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><div style="width:70mm;text-align:justify">' . $html . ' last line</div></page>');
+
+        // the first line ends with the word END
+        $pattern = '/([\d.]+) Tw(?:(?! Tw).)*?BT ([\d.]+) [\d.]+ Td \[\(([^)]*END) ?\)\] TJ/s';
+        $this->assertSame(1, preg_match($pattern, $object->output('test.pdf', 'S'), $match));
+
+        $pdf = new \TCPDF();
+        $pdf->setFont('helvetica', '', 10);
+        $width = $pdf->GetStringWidth($match[3]) + (float) $match[1] * substr_count($match[3], ' ') * 25.4 / 72;
+
+        // the block is between 5 mm and 75 mm
+        $this->assertGreaterThan(0., (float) $match[1]);
+        $this->assertEqualsWithDelta(75., (float) $match[2] * 25.4 / 72 + $width, 0.1);
+
+        $spacing = $this->getSpacing('<div style="width:70mm;text-align:justify">' . $html . ' last line</div>');
+        $this->assertSame('0.000', end($spacing));
+    }
+
+    public static function justifiedLineProvider(): array
+    {
+        $word = str_repeat('w', 25);
+
+        return [
+            'text'                     => ['some words on the line END ' . $word],
+            'image on the next line'   => ['some words on the line END BIG'],
+            'glued image'              => ['some words on the line ENDBIG'],
+            'draw on the next line'    => ['some words on the line END <draw style="display:inline;width:40mm;height:5mm"></draw>'],
+            'div on the next line'     => ['some words on the line END <div style="display:inline;width:40mm">div</div>'],
+            'image at the start'       => ['SMALL some words END ' . $word],
+            'image in the line'        => ['some SMALL words END ' . $word],
+            'two images'               => ['some SMALL SMALL words END ' . $word],
+            'images in and after'      => ['some SMALL words END BIG'],
+            'div at the start'         => ['<div style="display:inline;width:10mm">div</div> some words END ' . $word],
+            'div in the line'          => ['some <div style="display:inline;width:10mm">div</div> words on END ' . $word],
+            'text after a moved div'   => ['some words before <div style="display:inline;width:40mm">div</div> on END ' . $word],
+            'absolute div in the line' => ['some <div style="position:absolute;top:50mm">div</div> words on the line END ' . $word],
+        ];
+    }
+
+    /**
      * The height of a line does not depend on the images of the previous one
      */
     public function testHeightOfALineAfterAnImage(): void

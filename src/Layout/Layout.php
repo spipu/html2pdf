@@ -32,6 +32,12 @@ class Layout
     public bool $isInOverflow = false;
     public bool $isInFooter = false;
     public bool $isAfterFloat = false;       // we are just after a float
+
+    // used when only a line is measured, to justify it
+    public bool $isLineFull = false;         // the next tag does not fit on the line
+    public int $nbSpacings = 0;              // number of word spacings: one after each word
+    public int $nbFinalSpacings = 0;         // number of these spacings that are at the end of the line
+
     /**
      * Left and right margins of the current paragraph
      *
@@ -211,6 +217,7 @@ class Layout
     {
         $this->addArea($posX, $posY, $width, $height);
         $this->maxE++;
+        $this->nbFinalSpacings = 0;
     }
 
     /**
@@ -232,12 +239,15 @@ class Layout
     {
         $available = $this->pdf->getW() - $this->pdf->getrMargin() - $this->pdf->GetX();
         if (($width >= $available) && ($this->maxE > 0)) {
+            $this->isLineFull = true;
+
             return false;
         }
 
         $this->pdf->SetX($this->pdf->GetX() + min($width, $available) + $margins);
         $this->maxX = max($this->maxX, $this->pdf->GetX());
         $this->maxE++;
+        $this->nbFinalSpacings = 0;
 
         return true;
     }

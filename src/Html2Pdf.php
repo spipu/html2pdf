@@ -570,7 +570,12 @@ class Html2Pdf
 
         $w = $sub->layout->maxX;
         $h = $sub->layout->maxH;
-        $e = ($res === null ? $sub->layout->maxE : 0); // maxnumber of elemets on the line
+
+        // number of spacings to justify the line, if it is not the last one: the text or the next tag continues on the next line
+        $nbSpacings = 0;
+        if (($res === null) || $sub->layout->isLineFull) {
+            $nbSpacings = $sub->layout->nbSpacings - $sub->layout->nbFinalSpacings;
+        }
 
         // adapt the start of the line, depending on the text-align
         if ($this->parsingCss->value['text-align'] === 'center') {
@@ -584,8 +589,8 @@ class Html2Pdf
         $this->layout->currentH = $h;
 
         // if justify => set the word spacing
-        if ($this->parsingCss->value['text-align'] === 'justify' && $e>1) {
-            $this->pdf->setWordSpacing(($wMax - $w) / ($e - 1));
+        if ($this->parsingCss->value['text-align'] === 'justify' && $nbSpacings > 0) {
+            $this->pdf->setWordSpacing(($wMax - $w) / $nbSpacings);
         } else {
             $this->pdf->setWordSpacing(0.);
         }
