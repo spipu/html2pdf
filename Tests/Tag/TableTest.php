@@ -82,6 +82,49 @@ class TableTest extends AbstractTest
     }
 
     /**
+     * Wherever the table starts, each one of its pages has the header, at least one row, and the footer
+     */
+    #[DataProvider('tableGroupProvider')]
+    public function testTableThatStartsAtTheEndOfThePage(string $header, string $footer): void
+    {
+        $rows = str_repeat('<tr><td>row</td></tr>', 3);
+        $table = '<table border="1">'
+            . ($header ? '<thead><tr><td>' . $header . '</td></tr></thead>' : '')
+            . ($footer ? '<tfoot><tr><td>' . $footer . '</td></tr></tfoot>' : '')
+            . $rows . '</table>';
+
+        for ($nbLines = 64; $nbLines <= 74; $nbLines++) {
+            $texts = implode(' ', $this->getTexts('<page>' . str_repeat('line<br>', $nbLines) . $table . '</page>'));
+            preg_match_all('/\((header|row|footer)\)/', $texts, $matches);
+
+            $this->assertMatchesRegularExpression('/^(' . $header . '(row)+' . $footer . '){1,2}$/', implode('', $matches[1]));
+            $this->assertSame(3, substr_count($texts, '(row)'));
+        }
+    }
+
+    public static function tableGroupProvider(): array
+    {
+        return [
+            'header and footer' => ['header', 'footer'],
+            'header' => ['header', ''],
+            'footer' => ['', 'footer'],
+        ];
+    }
+
+    /**
+     * A new page is useless if the header and the first row do not fit together on an empty page
+     */
+    public function testHighHeader(): void
+    {
+        $object = new Html2Pdf();
+        $object->writeHTML(
+            '<page><table><thead><tr><td style="height:200mm">header</td></tr></thead><tr><td style="height:100mm">row</td></tr></table></page>'
+        );
+
+        $this->assertSame(1, $object->getNbPages());
+    }
+
+    /**
      * Without any row, the thead and the tfoot are displayed like rows
      */
     #[DataProvider('tableWithoutRowProvider')]

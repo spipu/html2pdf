@@ -269,8 +269,8 @@ class TableRenderer
             $height = max($height, $cell['h']);
         }
 
-        $endY = $table['td_y'] + $table['marge']['b'] + $height + $table['tfoot']['height'];
-        if (($this->drawnGroup !== 'tfoot') && ($endY > $this->pdf->getH() - $this->pdf->getbMargin())) {
+        // the rows of the thead and of the tfoot are drawn with the other ones: they can not start a new page
+        if (($this->drawnGroup === null) && !$this->isRowOnPage($table, (float) $height)) {
             $this->addTablePage($table);
         }
 
@@ -281,6 +281,23 @@ class TableRenderer
         }
 
         return true;
+    }
+
+    /**
+     * The row must fit on the current page with the tfoot, and with the thead if it is the first row of the page
+     */
+    private function isRowOnPage(array $table, float $height): bool
+    {
+        $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
+        $height += $table['marge']['b'] + $table['tfoot']['height'];
+
+        // if they do not fit together on an empty page, a new page is useless
+        $fullHeight = $height + $table['thead']['height'];
+        if ($table['new_page'] && ($this->layout->marginTop + $table['marge']['t'] + $fullHeight <= $maxY)) {
+            $height = $fullHeight;
+        }
+
+        return ($table['td_y'] + $height <= $maxY);
     }
 
     public function closeRow(array $properties): bool
@@ -642,7 +659,10 @@ class TableRenderer
      */
     private function addTablePage(array &$table): void
     {
-        $this->drawGroup($table, 'tfoot');
+        // if there is no row on the current page, the whole table goes to the next one
+        if (!$table['new_page']) {
+            $this->drawGroup($table, 'tfoot');
+        }
         $this->moveTableToNewPage($table);
     }
 
