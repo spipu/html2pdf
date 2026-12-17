@@ -322,31 +322,28 @@ class PageRenderer
     }
 
     /**
-     * Put the content on a new page if it does not fit on the current one
+     * Put the content on a new page if it does not fit on the current one.
+     * When only the line is measured, the content is on this line
      */
-    public function openNoBreak(): bool
+    public function openNoBreak(): void
     {
         if ($this->layout->isForOneLine) {
-            return false;
+            return;
         }
 
         $this->layout->maxH = 0.;
 
         $size = $this->layout->measure($this->parsingHtml->getLevel($this->parsingHtml->position));
         $this->layout->newPageIfNeeded($size->height);
-
-        return true;
     }
 
-    public function closeNoBreak(): bool
+    public function closeNoBreak(): void
     {
         if ($this->layout->isForOneLine) {
-            return false;
+            return;
         }
 
         $this->layout->maxH = 0.;
-
-        return true;
     }
 
     /**

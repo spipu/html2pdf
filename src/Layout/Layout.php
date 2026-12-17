@@ -197,6 +197,14 @@ class Layout
     }
 
     /**
+     * The start of a line depends on the text-align of the parent: it is for its texts, not for its blocks
+     */
+    public function moveToLineStart(): void
+    {
+        $this->pdf->SetX($this->getLineMargins($this->pdf->GetY())[0]);
+    }
+
+    /**
      * Add an inline tag to the line, when only this line is measured (see $isForOneLine)
      *
      * $margins left and right margins of the tag: they are not used to know if it fits on the line

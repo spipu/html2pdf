@@ -25,11 +25,15 @@ class NoBreak extends AbstractRendererTag
 
     public function open(array $properties): bool
     {
-        return $this->renderers->getPage()->openNoBreak();
+        $this->renderers->getPage()->openNoBreak();
+
+        return true;
     }
 
     public function close(array $properties): bool
     {
-        return $this->renderers->getPage()->closeNoBreak();
+        $this->renderers->getPage()->closeNoBreak();
+
+        return true;
     }
 }

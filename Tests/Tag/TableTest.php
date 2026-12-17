@@ -82,6 +82,67 @@ class TableTest extends AbstractTest
     }
 
     /**
+     * The line after a table is aligned like the first line of its parent
+     */
+    #[DataProvider('contentProvider')]
+    public function testLineAfterTable(string $content): void
+    {
+        foreach (['left', 'center', 'right'] as $align) {
+            $format = '<page><div style="text-align:' . $align . '">%s' . $content . '</div></page>';
+            $texts = $this->getTexts(sprintf($format, ''));
+            $textsAfterTable = $this->getTexts(sprintf($format, '<table><tr><td>table</td></tr></table>'));
+
+            // the x of the text is the first value
+            $this->assertSame(
+                preg_replace('/^(BT [\d.]+) [\d.]+/', '$1', $texts[0]),
+                preg_replace('/^(BT [\d.]+) [\d.]+/', '$1', $textsAfterTable[1])
+            );
+        }
+    }
+
+    public static function contentProvider(): array
+    {
+        return [
+            'text' => ['text'],
+            'several tags' => ['<b>text</b> text'],
+            'inline draw' => ['text<draw style="display:inline;width:9mm;height:5mm"></draw>'],
+            'nobreak' => ['<nobreak>text</nobreak>'],
+            'text before an absolute div' => ['text<div style="position:absolute;top:50mm">absolute</div> text'],
+            'div' => ['<div style="width:20mm">text</div>'],
+            'table' => ['<table><tr><td>text</td></tr></table>'],
+        ];
+    }
+
+    /**
+     * In a text aligned on the right, the end of the text is on the right margin, at 205 mm
+     */
+    public function testTagsThatDoNotEndTheLine(): void
+    {
+        $format = '<page><div style="text-align:right">%s</div></page>';
+        $expected = $this->getTexts(sprintf($format, 'abc'));
+
+        $this->assertSame($expected, $this->getTexts(sprintf($format, '<nobreak>abc</nobreak>')));
+
+        $texts = $this->getTexts(sprintf($format, '<draw style="position:absolute;width:9mm;height:5mm"></draw>abc'));
+        $this->assertSame($expected, $texts);
+
+        $texts = $this->getTexts(sprintf($format, '<div style="position:absolute;top:50mm">absolute</div>abc'));
+        $this->assertSame($expected[0], $texts[1]);
+    }
+
+    public function testBlockDrawInAnAlignedText(): void
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><div style="text-align:right"><draw style="width:9mm;height:5mm;background:#FF0000"></draw></div></page>');
+
+        // the background starts on the left margin: 5 mm, and the inner margin of the div
+        $found = preg_match('/([\d.]+) [\d.]+ 25\.51\d+ -?[\d.]+ re f/', $object->output('test.pdf', 'S'), $match);
+        $this->assertSame(1, $found);
+        $this->assertEqualsWithDelta(14.17, (float) $match[1], 0.2);
+    }
+
+    /**
      * Texts of the document, with their position
      *
      * @return string[]

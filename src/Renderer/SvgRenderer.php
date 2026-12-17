@@ -388,11 +388,13 @@ class SvgRenderer
         $value = $this->parsingCss->value;
         $this->parsingCss->load();
 
-        if (($value['display'] !== 'inline') || ($value['position'] === 'absolute')) {
+        $isAbsolute = ($value['position'] === 'absolute');
+        if (($value['display'] !== 'inline') && !$isAbsolute) {
             return false;
         }
 
-        if (!$this->layout->addInlineTag((float) $value['width'], (float) $value['margin']['l'])) {
+        // an absolute tag is not on the line
+        if (!$isAbsolute && !$this->layout->addInlineTag((float) $value['width'], (float) $value['margin']['l'])) {
             return false;
         }
 
@@ -409,7 +411,12 @@ class SvgRenderer
         $width = $this->parsingCss->value['width'];
         $height = $this->parsingCss->value['height'];
         $isInFlow = !$this->parsingCss->value['position'];
+        $isInline = ($this->parsingCss->value['display'] === 'inline');
         $isNewLine = false;
+
+        if (!$this->layout->maxH && !$isInline && ($this->parsingCss->value['position'] !== 'absolute')) {
+            $this->layout->moveToLineStart();
+        }
 
         if ($isInFlow) {
             $maxX = $this->pdf->getW() - $this->pdf->getrMargin();
@@ -422,8 +429,11 @@ class SvgRenderer
             }
         }
 
-        if ($isNewLine && ($this->parsingCss->value['display'] === 'inline')) {
+        if ($isNewLine && $isInline) {
             $this->layout->startLineWithCurrentTag();
+        }
+        if ($isNewLine && !$isInline) {
+            $this->layout->moveToLineStart();
         }
 
         $this->layout->centerElement($width);

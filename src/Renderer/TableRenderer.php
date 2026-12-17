@@ -152,6 +152,11 @@ class TableRenderer
 
         $this->closeStyle();
 
+        // the next line depends on the text-align of the parent: it is already at the left
+        if (!$this->layout->isTableMeasure && ($this->parsingCss->value['text-align'] !== 'left')) {
+            $this->layout->startLine();
+        }
+
         return true;
     }
 

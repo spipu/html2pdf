@@ -53,6 +53,8 @@ All notable changes to this project will be documented in this file.
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * the text after a table is aligned like the other texts of its parent, when `text-align` is `right`, `center` or `justify`
+  * a `draw`, a `nobreak` or a tag with `position: absolute` in a text aligned on the right or centered no longer moves this text, or itself, out of its parent
   * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
   * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
   * a block (`div`, `blockquote`, `fieldset`, `pre`...) in a cell or in a block with `text-align: right` or `center` stays in its parent, instead of being moved out of it

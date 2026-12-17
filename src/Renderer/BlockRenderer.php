@@ -64,10 +64,16 @@ class BlockRenderer
         $this->parsingCss->analyse($tagName, $properties);
         $this->parsingCss->fontSet();
 
-        // only the line is measured: an inline block is one of its elements, the other ones end it
+        // only the line is measured: an inline block is one of its elements, the other ones end it, except the absolute ones
         if ($this->layout->isForOneLine && !$this->isInline()) {
+            $isAbsolute = ($this->parsingCss->value['position'] === 'absolute');
             $this->cancelOpen();
-            return false;
+            if ($isAbsolute) {
+                // it is not on the line
+                $this->parsingHtml->moveToClosingTag();
+            }
+
+            return $isAbsolute;
         }
 
         $this->addDebugStep($tagName, true);
@@ -305,7 +311,7 @@ class BlockRenderer
             if ($this->layout->maxH) {
                 $this->layout->finishLine();
             }
-            $this->moveToLineStart();
+            $this->layout->moveToLineStart();
         }
 
         $endX = round($this->pdf->GetX() + $width, 6);
@@ -338,7 +344,7 @@ class BlockRenderer
         }
 
         if ($startsLine) {
-            $this->moveToLineStart();
+            $this->layout->moveToLineStart();
         }
 
         $this->layout->centerElement($width);
@@ -404,14 +410,6 @@ class BlockRenderer
     {
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
-    }
-
-    /**
-     * The start of a line depends on the text-align of the parent: it is for its texts, not for its blocks
-     */
-    private function moveToLineStart(): void
-    {
-        $this->pdf->SetX($this->layout->getLineMargins($this->pdf->GetY())[0]);
     }
 
     /**
