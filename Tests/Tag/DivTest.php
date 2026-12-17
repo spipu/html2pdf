@@ -194,6 +194,32 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The content of a block is written before its rotation: its position in the PDF is the same as without rotation
+     */
+    #[DataProvider('rotatedStyleProvider')]
+    public function testContentOfARotatedBlock(string $style): void
+    {
+        $format = '<div style="width:50mm;height:14mm;%s">' . str_repeat('text in a block ', 8) . '</div>';
+        $expected = $this->getPositions(sprintf($format, $style));
+
+        foreach ([90, 180, 270] as $angle) {
+            $this->assertSame($expected, $this->getPositions(sprintf($format, $style . ';rotate:' . $angle)));
+        }
+    }
+
+    public static function rotatedStyleProvider(): array
+    {
+        return [
+            'default' => ['color:red'],
+            'hidden overflow' => ['overflow:hidden'],
+            'hidden overflow on the right' => ['overflow:hidden;text-align:right'],
+            'middle' => ['vertical-align:middle'],
+            'bottom' => ['vertical-align:bottom'],
+            'hidden overflow at the bottom' => ['overflow:hidden;vertical-align:bottom'],
+        ];
+    }
+
+    /**
      * Positions x and y of the texts of the document, in the PDF unit, without the one added by TCPDF
      *
      * @return array<int, array{0: string, 1: string}>

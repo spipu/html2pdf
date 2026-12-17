@@ -102,22 +102,17 @@ class BlockRenderer
         $overflowWidth = null;
         if ($overflow) {
             $overflowWidth = max($width, $this->parsingCss->value['width']);
-            $overflowHeight = max($height, $this->parsingCss->value['height']);
         }
         if (!$overflow) {
             $this->parsingCss->value['width'] = max($width, $this->parsingCss->value['width']);
             $this->parsingCss->value['height'] = max($height, $this->parsingCss->value['height']);
         }
 
-        // a quarter turn swaps the width and the height
+        // a quarter turn swaps the width and the height of the block on the page. Its content is written before the rotation
         $width = $this->parsingCss->value['width'];
         $height = $this->parsingCss->value['height'];
         if ($this->isQuarterTurn()) {
             [$width, $height] = [$height, $width];
-            [$contentWidth, $contentHeight] = [$contentHeight, $contentWidth];
-            if ($overflow) {
-                $overflowWidth = $overflowHeight;
-            }
         }
 
         if ($this->layout->isForOneLine) {
