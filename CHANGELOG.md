@@ -53,6 +53,7 @@ All notable changes to this project will be documented in this file.
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * a `div` or a `draw` tag with `position: absolute` and `margin: auto` no longer moves the text that follows it
   * the content of a block with a rotation of 90 or 270 degrees has the right width with `overflow: hidden`, and the right position with `vertical-align: middle` or `bottom`
   * the `width` of a `p` tag is used, and `margin: auto` centers it (it always had the full width)
   * the `width` of a `hr` tag is used, and `margin: auto` centers it (it always had the full width)

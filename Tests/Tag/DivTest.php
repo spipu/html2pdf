@@ -194,6 +194,27 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The automatic margins have no effect on an absolute tag, nor on what follows it
+     */
+    #[DataProvider('absoluteTagProvider')]
+    public function testAutomaticMarginsOfAnAbsoluteTag(string $format): void
+    {
+        $this->assertSame(
+            $this->getPositions(sprintf($format, '')),
+            $this->getPositions(sprintf($format, 'margin:auto'))
+        );
+    }
+
+    public static function absoluteTagProvider(): array
+    {
+        return [
+            'div' => ['before <div style="position:absolute;width:50mm;top:50mm;%s">absolute</div>after'],
+            'div without text before' => ['<div style="position:absolute;width:50mm;top:50mm;%s">absolute</div>after'],
+            'draw' => ['<draw style="position:absolute;width:50mm;height:5mm;top:50mm;%s"></draw>after'],
+        ];
+    }
+
+    /**
      * The content of a block is written before its rotation: its position in the PDF is the same as without rotation
      */
     #[DataProvider('rotatedStyleProvider')]

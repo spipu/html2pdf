@@ -234,11 +234,12 @@ class Layout
     }
 
     /**
-     * center an element in its parent, if it has automatic margins
+     * center an element in its parent, if it has automatic margins.
+     * An absolute element does not depend on the current position, and must not change it
      */
     public function centerElement(?float $width): void
     {
-        if (!$this->parsingCss->value['margin-auto']) {
+        if (!$this->parsingCss->value['margin-auto'] || ($this->parsingCss->value['position'] === 'absolute')) {
             return;
         }
 
