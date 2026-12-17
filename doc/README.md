@@ -21,6 +21,7 @@
 ## Recommandations
    
   * It is very important to provide valid HTML 4.01 to the converter, but only what is in the `<body>`.
+  * The `width` and `height` attributes of the tags only accept a number of pixels, without unit, like `width="200"`. For any other value, use the CSS: `style="width: 50%"`.
   * You have to write specific cleaned HTML code for Html2Pdf. Do not try to convert directly an already existing html page, or HTML code coming from WYSIWYG, no help will be provided in this case.
   * Use the `<page>` tag. Does not use the `<html>` or `<body>` tag.
   * for borders: it is advised that they are like `solid 1mm #000000`
