@@ -222,21 +222,6 @@ class RectangleRenderer
                 // a rounding must not add an image after the end of the block
                 for ($iY=$imageYmin; $iY<$imageYmax-0.001; $iY+=$imageHeight) {
                     for ($iX=$imageXmin; $iX<$imageXmax-0.001; $iX+=$imageWidth) {
-                        $cX = null;
-                        $cY = null;
-                        $cW = $imageWidth;
-                        $cH = $imageHeight;
-                        if ($imageYmax-$iY<$imageHeight) {
-                            $cX = $iX;
-                            $cY = $iY;
-                            $cH = $imageYmax-$iY;
-                        }
-                        if ($imageXmax-$iX<$imageWidth) {
-                            $cX = $iX;
-                            $cY = $iY;
-                            $cW = $imageXmax-$iX;
-                        }
-
                         $this->pdf->Image($iFile, $iX, $iY, $imageWidth, $imageHeight, '', '');
                     }
                 }
@@ -596,7 +581,7 @@ class RectangleRenderer
     /**
      * $distance distance in mm, percentage of the block, or null for auto
      */
-    private function getBackgroundDistance(float|string|null $distance, float $blockDistance): ?float
+    protected function getBackgroundDistance(float|string|null $distance, float $blockDistance): ?float
     {
         if (is_string($distance)) {
             return (float) rtrim($distance, '%') * $blockDistance / 100.;
