@@ -58,6 +58,7 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking changes
 
+  * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
   * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`

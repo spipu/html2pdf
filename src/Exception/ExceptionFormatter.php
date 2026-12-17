@@ -62,6 +62,7 @@ class ExceptionFormatter
                 break;
 
             case TableException::ERROR_CODE:
+            case BlockException::ERROR_CODE:
             case Html2PdfException::ERROR_CODE:
             default:
                 break;

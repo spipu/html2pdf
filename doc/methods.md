@@ -39,6 +39,15 @@ Rather than disabling this test it is better to break the TD content in smaller 
 
 **We do not support the consequencies of disable this test.**
 
+## Can not split a block
+
+A `div`, `blockquote`, `fieldset`, `legend` or `pre` tag must fit on one page: if it does not, a `BlockException` is thrown.
+This protection can not be disabled.
+
+Put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags: they are split on several pages.
+
+A `div` with a fixed height and `overflow: hidden` can have a longer content: the end of the content is not displayed.
+
 ## Debug Mode
 
 You can enable a debug mode by using the following method:

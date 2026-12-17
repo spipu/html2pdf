@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
+use Spipu\Html2Pdf\Exception\BlockException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
@@ -54,6 +55,8 @@ class BlockRenderer
 
     /**
      * $tagName name of the tag displayed as a block
+     *
+     * @throws BlockException if the block does not fit on a page
      */
     public function open(array $properties, string $tagName = 'div'): bool
     {
@@ -76,11 +79,13 @@ class BlockRenderer
 
         $contentWidth = 0.;
         $contentHeight = 0.;
+        $nbPages = 1;
         $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
         if (count($codes) > 0) {
             $size = $this->layout->measure($codes);
             $contentWidth = $size->width;
             $contentHeight = $size->height;
+            $nbPages = $size->nbPages;
         }
 
         $margins = $this->getInnerMargins();
@@ -112,6 +117,9 @@ class BlockRenderer
         if ($this->layout->isForOneLine) {
             return $this->addBlockToLine($width);
         }
+
+        // the content that is not displayed can be higher than the page
+        $this->checkHeight($tagName, (float) $height, ($overflow ? 1 : $nbPages));
 
         if ($overflow) {
             $this->startOverflow();
@@ -377,6 +385,19 @@ class BlockRenderer
         $this->parsingHtml->moveToClosingTag();
 
         return true;
+    }
+
+    /**
+     * A block can not be split on several pages
+     *
+     * @throws BlockException
+     */
+    private function checkHeight(string $tagName, float $height, int $nbPages): void
+    {
+        $maxHeight = $this->pdf->getH() - $this->layout->marginTop - $this->layout->marginBottom;
+        if (($nbPages > 1) || (round($height, 6) > round($maxHeight, 6))) {
+            throw new BlockException('The content of the '.strtoupper($tagName).' tag does not fit on only one page');
+        }
     }
 
     private function cancelOpen(): void

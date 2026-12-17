@@ -13,6 +13,7 @@ HtmlParsingException | 1 | <ul><li>getInvalidTag</li><li>getHtmlLine</li></ul> 
 ImageException | 2 | <ul><li>getImage</li></ul> | Occurs if the asked image does not exist
 LongSentenceException | 3 | <ul><li>getSentence</li><li>getWidthBox</li><li>getLength</li></ul> | Occurs is a sentence is too long and does not fit in the current box
 TableException | 4 | | Occurs if the content of a TD does not fit on only one page
+BlockException | 6 | | Occurs if a block (`div`, `blockquote`, `fieldset`, `legend`, `pre`) does not fit on only one page
 
 ## Exception Format
 
