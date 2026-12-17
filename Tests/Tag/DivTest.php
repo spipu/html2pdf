@@ -208,6 +208,58 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The lines next to a floating image have the same words: they must have the same position and the same spacing,
+     * with or without a space between the image and the text
+     */
+    #[DataProvider('floatProvider')]
+    public function testLinesNextToAFloatingImage(string $align, string $float): void
+    {
+        $format = '<div style="width:100mm;text-align:' . $align . '"><img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif"'
+            . ' style="width:30mm;height:20mm;float:' . $float . '">%s' . str_repeat('word ', 60) . '</div>';
+
+        $positions = $this->getPositions(sprintf($format, ''));
+        $this->assertSame($positions, $this->getPositions(sprintf($format, "\n        ")));
+
+        // the first lines are next to the image, the next ones are under it
+        $this->assertSame($positions[1][0], $positions[0][0]);
+        $this->assertSame($positions[1][0], $positions[2][0]);
+
+        $spacing = $this->getSpacing(sprintf($format, "\n        "));
+        $this->assertSame($spacing[1], $spacing[0]);
+        $this->assertSame($spacing[1], $spacing[2]);
+    }
+
+    /**
+     * A floating image is on the side of its parent, whatever the alignment of the text is
+     */
+    #[DataProvider('floatProvider')]
+    public function testPositionOfAFloatingImage(string $align, string $float): void
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML(
+            '<page><div style="width:100mm;text-align:' . $align . '"><img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif"'
+            . ' style="width:30mm;height:20mm;float:' . $float . '">text</div></page>'
+        );
+
+        // the block is between 5 mm and 105 mm
+        $this->assertSame(1, preg_match('/q [\d.]+ 0 0 [\d.]+ ([\d.]+) [\d.]+ cm \/I/', $object->output('test.pdf', 'S'), $match));
+        $this->assertEqualsWithDelta((($float === 'left') ? 5. : 75.), (float) $match[1] * 25.4 / 72, 0.1);
+    }
+
+    public static function floatProvider(): array
+    {
+        $values = [];
+        foreach (['left', 'right', 'center', 'justify'] as $align) {
+            foreach (['left', 'right'] as $float) {
+                $values[$align . ', float ' . $float] = [$align, $float];
+            }
+        }
+
+        return $values;
+    }
+
+    /**
      * The height of a line does not depend on the images of the previous one
      */
     public function testHeightOfALineAfterAnImage(): void
@@ -290,6 +342,32 @@ class DivTest extends AbstractTest
             'bottom' => ['vertical-align:bottom'],
             'hidden overflow at the bottom' => ['overflow:hidden;vertical-align:bottom'],
         ];
+    }
+
+    /**
+     * Spacing of the words of each text of the document, in the PDF unit
+     *
+     * @return string[]
+     */
+    private function getSpacing(string $html): array
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page>' . $html . '</page>');
+
+        preg_match_all('/([\d.]+) Tw|BT [\d.]+ [\d.]+ Td/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+
+        $spacing = '0.000';
+        $result = [];
+        foreach ($matches as $match) {
+            if (isset($match[1])) {
+                $spacing = $match[1];
+                continue;
+            }
+            $result[] = $spacing;
+        }
+
+        return $result;
     }
 
     /**

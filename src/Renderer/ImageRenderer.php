@@ -115,9 +115,15 @@ class ImageRenderer
             $lineY
         );
 
+        $isFloat = ($this->parsingCss->getFloat() !== null);
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
         $this->layout->maxE++;
+
+        // the current line is now next to the float
+        if ($isFloat && ($this->parsingCss->value['text-align'] !== 'left')) {
+            $this->layout->startLine();
+        }
 
         return true;
     }
@@ -239,12 +245,15 @@ class ImageRenderer
     }
 
     /**
-     * Get the position of the image: on the right of its parent for a right float or a bullet, else the current one
+     * Get the position of the image: on the left or on the right of its parent for a float, on the right for a bullet, else the current one
      */
     private function getAlignedX(float $posX, float $lineY, float $width): float
     {
         $float = $this->parsingCss->getFloat();
-        if (($float !== 'right') && (($float === 'left') || ($this->parsingCss->value['text-align'] !== 'li_right'))) {
+        if ($float === 'left') {
+            return $this->layout->getLineMargins($lineY)[0] + $this->parsingCss->value['margin']['l'];
+        }
+        if (($float !== 'right') && ($this->parsingCss->value['text-align'] !== 'li_right')) {
             return $posX;
         }
 

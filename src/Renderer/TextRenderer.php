@@ -56,6 +56,12 @@ class TextRenderer
      */
     public function write(string $text): ?bool
     {
+        // number of characters removed at the start of the text, after a float
+        $nbTrimmed = 0;
+        if ($this->layout->isAfterFloat) {
+            $nbTrimmed = strlen($text) - strlen(ltrim($text));
+        }
+
         $words = $this->getWords($this->prepareText($text));
         $space = $this->pdf->GetStringWidth(' ');
         $width = array_sum(array_column($words, 'width')) + $space * (count($words) - 1);
@@ -100,7 +106,7 @@ class TextRenderer
                 return null;
             }
 
-            $this->moveToNextLine($position);
+            $this->moveToNextLine($nbTrimmed + $position);
 
             $nbLines++;
             if ($nbLines > $this->sentenceMaxLines) {

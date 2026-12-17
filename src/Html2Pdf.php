@@ -553,6 +553,8 @@ class Html2Pdf
             $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr + 1));
         } elseif (!$fromCurrentTag) {
             $sub->parsingHtml->position++;
+            // the spaces at the start of the next text are not written after a float
+            $sub->layout->isAfterFloat = $this->layout->isAfterFloat;
         }
 
         // for each element of the parsing => load the action
