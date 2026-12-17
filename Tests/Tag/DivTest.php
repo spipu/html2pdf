@@ -190,6 +190,24 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The space at the end of a line is not used to align it: before an image that starts a new line, or a closing tag
+     */
+    public function testSpaceAtTheEndOfALine(): void
+    {
+        $image = '<img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif" style="width:30mm;height:5mm">';
+
+        foreach (['left', 'center', 'right', 'justify'] as $align) {
+            $format = '<div style="width:50mm;text-align:' . $align . '">a text with words%s' . $image . ' after</div>';
+
+            $this->assertSame($this->getPositions(sprintf($format, '')), $this->getPositions(sprintf($format, ' ')));
+
+            $format = '<div style="width:50mm;text-align:' . $align . '"><a href="#a">link%s</a><br>text</div>';
+
+            $this->assertSame($this->getPositions(sprintf($format, '')), $this->getPositions(sprintf($format, ' ')));
+        }
+    }
+
+    /**
      * The height of a line does not depend on the images of the previous one
      */
     public function testHeightOfALineAfterAnImage(): void

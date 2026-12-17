@@ -65,9 +65,13 @@ class TextRenderer
         // not saved in the layout before the end: a page break in the text would forget the lines of the previous page
         $maxX = 0.;
         [$left, $right] = $this->layout->getLineMargins($this->pdf->GetY());
+        $finalSpace = 0.;
+        if ($this->isFinalSpaceIgnored($words)) {
+            $finalSpace = $space;
+        }
 
         // while the text does not fit on the current line, write the words that fit on it
-        while ((count($words) > 0) && $this->isTooLong($width, $right, $space)) {
+        while ((count($words) > 0) && $this->isTooLong($width - $finalSpace, $right, $space)) {
             $line = $this->extractLine($words, $space, $left, $right);
             $position += (($position > 0) ? 1 : 0) + strlen($line['text']);
             $width -= $line['width'];
@@ -114,7 +118,13 @@ class TextRenderer
             $this->layout->maxE += count($words);
         }
 
-        $this->layout->maxX = max($this->layout->maxX, $maxX, $this->pdf->GetX());
+        $endX = $this->pdf->GetX();
+        if ($this->layout->isForOneLine) {
+            // if there is another element on the line, the space is in its position
+            $endX -= $finalSpace;
+        }
+
+        $this->layout->maxX = max($this->layout->maxX, $maxX, $endX);
         $this->layout->maxY = max($this->layout->maxY, $this->pdf->GetY() + $this->getTextHeight());
 
         return true;
@@ -172,6 +182,20 @@ class TextRenderer
         $posX = $this->pdf->GetX();
 
         return (($posX + $width > $right) && ($posX < $right + $space));
+    }
+
+    /**
+     * In a text on the right or centered, a space at the end of a line is not used to align it: it can go over the margin.
+     * It happens before an image that starts the next line
+     */
+    private function isFinalSpaceIgnored(array $words): bool
+    {
+        if (end($words)['text'] !== '') {
+            return false;
+        }
+
+        // the text-align is not used to measure a line
+        return $this->layout->isForOneLine || in_array($this->parsingCss->value['text-align'], ['right', 'center'], true);
     }
 
     /**
