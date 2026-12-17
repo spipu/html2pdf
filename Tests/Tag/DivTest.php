@@ -258,6 +258,33 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * The spaces of a justified line have the same width with or without inline tags
+     */
+    #[DataProvider('spacesAroundTagsProvider')]
+    public function testSpacesAroundTagsInAJustifiedLine(string $line): void
+    {
+        $format = '<div style="width:70mm;text-align:justify">%s ' . str_repeat('w', 25) . '</div>';
+
+        $expected = $this->getSpacing(sprintf($format, 'some words on the line'));
+        $this->assertNotSame('0.000', $expected[0]);
+
+        $this->assertSame($expected[0], $this->getSpacing(sprintf($format, $line))[0]);
+    }
+
+    public static function spacesAroundTagsProvider(): array
+    {
+        return [
+            'one tag'             => ['some words <i>on</i> the line'],
+            'three tags'          => ['some <i>words</i> <span>on</span> the <u>line</u>'],
+            'links'               => ['some <a href="#a">words</a> on <a href="#b">the</a> line'],
+            'tag at the start'    => ['<i>some</i> words on the line'],
+            'spaces in the tags'  => ['some<i> words </i>on<u> the </u>line'],
+            'tag in a word'       => ['some wo<i>rd</i>s on the line'],
+            'non breaking spaces' => ['some&nbsp;words <i>on&nbsp;the</i> line'],
+        ];
+    }
+
+    /**
      * The last word of a justified line ends exactly on the margin: it must stay on this line, for any width of the block
      */
     public function testTagAtTheEndOfAJustifiedLine(): void

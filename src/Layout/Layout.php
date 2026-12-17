@@ -37,8 +37,8 @@ class Layout
 
     // used when only a line is measured, to justify it
     public bool $isLineFull = false;         // the next tag does not fit on the line
-    public int $nbSpacings = 0;              // number of word spacings: one after each word
-    public int $nbFinalSpacings = 0;         // number of these spacings that are at the end of the line
+    public int $nbSpacings = 0;              // number of spaces on the line
+    public int $nbFinalSpacings = 0;         // number of these spaces that are at the end of the line
 
     /**
      * Left and right margins of the current paragraph

@@ -106,8 +106,8 @@ class TextRenderer
             if ($this->layout->isForOneLine) {
                 $this->layout->maxE += $line['nbWords'];
                 if ($line['text'] !== '') {
-                    $this->layout->nbSpacings += $line['nbWords'] + $this->countNonBreakingSpaces($line['text']);
-                    $this->layout->nbFinalSpacings = 1;
+                    $this->layout->nbSpacings += $this->countSpaces($line['text']);
+                    $this->layout->nbFinalSpacings = 0;
                 }
                 $this->layout->maxX = max($this->layout->maxX, $maxX);
                 return null;
@@ -126,18 +126,16 @@ class TextRenderer
         // the last words fit on the line
         if (count($words) > 0) {
             $lastText = $this->joinWords($words);
-            $nbSpacings = count($words) + $this->countNonBreakingSpaces($lastText);
-            $width += $this->pdf->getWordSpacing() * $nbSpacings;
+            $width += $this->getStretching($lastText);
             $this->writeCell($lastText, $this->getCellWidth($width));
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
             $this->layout->maxE += count($words);
-            $this->layout->nbSpacings += $nbSpacings;
+            $this->layout->nbSpacings += $this->countSpaces($lastText);
 
-            // a text with only a space does not change the end of the line: the spacing before it is final too
+            // a text with only a space does not change the end of the line
             if (trim($lastText, ' ') !== '') {
                 $this->layout->nbFinalSpacings = 0;
             }
-            $this->layout->nbFinalSpacings++;
             if ($finalSpace > 0.) {
                 $this->layout->nbFinalSpacings++;
             }
@@ -205,9 +203,9 @@ class TextRenderer
     /**
      * The word spacing is applied to the non breaking spaces too: TCPDF writes them like the other ones
      */
-    private function countNonBreakingSpaces(string $text): int
+    private function countSpaces(string $text): int
     {
-        return substr_count($text, "\u{A0}");
+        return substr_count($text, ' ') + substr_count($text, "\u{A0}");
     }
 
     /**
@@ -215,12 +213,7 @@ class TextRenderer
      */
     private function getStretching(string $text): float
     {
-        $wordSpacing = $this->pdf->getWordSpacing();
-        if ($wordSpacing === 0.) {
-            return 0.;
-        }
-
-        return $wordSpacing * (substr_count($text, ' ') + $this->countNonBreakingSpaces($text));
+        return $this->pdf->getWordSpacing() * $this->countSpaces($text);
     }
 
     /**
@@ -230,9 +223,9 @@ class TextRenderer
     {
         $posX = $this->pdf->GetX();
 
-        // the previous text of a justified line can end after the margin, with a space and two word spacings
+        // the previous text of a justified line can end after the margin, with a space and its stretching
         $end = $this->layout->getLineEnd($right);
-        if ($posX >= $end + $space + 2. * $this->pdf->getWordSpacing()) {
+        if ($posX >= $end + $space + $this->pdf->getWordSpacing()) {
             return false;
         }
 
