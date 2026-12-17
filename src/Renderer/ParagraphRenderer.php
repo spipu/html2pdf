@@ -180,12 +180,19 @@ class ParagraphRenderer
         $this->finishLineWithFontSize($fontSize * 0.5);
         $this->parsingCss->value['font-size'] = $fontSize;
 
-        $properties['style']['width'] = '100%';
+        // full width by default
+        $properties['#allwidth'] = true;
 
         $this->parsingCss->save();
         $this->parsingCss->value['height'] = $this->cssConverter->convertToMM('1mm');
         $this->parsingCss->analyse('hr', $properties);
+
+        // the line never goes out of its parent. An invalid width is the full width
+        $maxX = $this->layout->getLineMargins($this->pdf->GetY())[1];
+        $width = min($this->parsingCss->value['width'] ?? $this->parsingCss->getLastWidth(), $maxX - $this->pdf->GetX());
+        $this->layout->centerElement($width);
         $this->parsingCss->setPosition();
+        $width = max(0., min($width, $maxX - $this->pdf->GetX()));
         $this->parsingCss->fontSet();
 
         // the line has at least the height of its borders
@@ -199,7 +206,7 @@ class ParagraphRenderer
         $this->rectangleRenderer->draw(
             $this->pdf->GetX(),
             $this->pdf->GetY(),
-            (float) $value['width'],
+            $width,
             $height,
             $value['border'],
             0.,
