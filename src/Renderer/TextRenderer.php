@@ -66,7 +66,7 @@ class TextRenderer
         $space = $this->pdf->GetStringWidth(' ');
         $width = array_sum(array_column($words, 'width')) + $space * (count($words) - 1);
 
-        $position = 0; // position in the text
+        $position = $nbTrimmed; // position in the text of the first word that is not written
         $nbLines = 0;
         // not saved in the layout before the end: a page break in the text would forget the lines of the previous page
         $maxX = 0.;
@@ -77,40 +77,43 @@ class TextRenderer
         }
 
         // while the text does not fit on the current line, write the words that fit on it
-        while ((count($words) > 0) && $this->isTooLong($width - $finalSpace, $right, $space)) {
+        while ((count($words) > 0) && $this->isTooLong($words, $width - $finalSpace, $right, $space)) {
             $line = $this->extractLine($words, $space, $left, $right);
-            $position += (($position > 0) ? 1 : 0) + strlen($line['text']);
+            $position += strlen($line['text']);
             $width -= $line['width'];
 
             if ($line['text'] !== '') {
                 $this->writeCell($line['text'], min($this->getCellWidth($line['width']), $right - $left));
+                $maxX = max($maxX, $this->pdf->GetX());
             }
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
-            $maxX = max($maxX, $this->pdf->GetX());
 
             if (count($words) === 0) {
                 break;
             }
 
             // the space between the two lines is not written
-            if ($line['nbWords'] > 0) {
-                $width -= $space;
-            }
+            $isSpaceIgnored = ($line['nbWords'] > 0);
             if (($line['nbWords'] === 0) && ($words[0]['text'] === '')) {
                 array_shift($words);
+                $isSpaceIgnored = true;
+            }
+            if ($isSpaceIgnored) {
+                $width -= $space;
+                $position++;
             }
 
             if ($this->layout->isForOneLine) {
                 $this->layout->maxE += $line['nbWords'];
-                if ($line['nbWords'] > 0) {
-                    $this->layout->nbSpacings += $line['nbWords'];
+                if ($line['text'] !== '') {
+                    $this->layout->nbSpacings += $line['nbWords'] + $this->countNonBreakingSpaces($line['text']);
                     $this->layout->nbFinalSpacings = 1;
                 }
                 $this->layout->maxX = max($this->layout->maxX, $maxX);
                 return null;
             }
 
-            $this->moveToNextLine($nbTrimmed + $position);
+            $this->moveToNextLine($position);
 
             $nbLines++;
             if ($nbLines > $this->sentenceMaxLines) {
@@ -122,14 +125,21 @@ class TextRenderer
 
         // the last words fit on the line
         if (count($words) > 0) {
-            $width += $this->pdf->getWordSpacing() * count($words);
-            $this->writeCell($this->joinWords($words), $this->getCellWidth($width));
+            $lastText = $this->joinWords($words);
+            $nbSpacings = count($words) + $this->countNonBreakingSpaces($lastText);
+            $width += $this->pdf->getWordSpacing() * $nbSpacings;
+            $this->writeCell($lastText, $this->getCellWidth($width));
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
             $this->layout->maxE += count($words);
-            $this->layout->nbSpacings += count($words);
-            $this->layout->nbFinalSpacings = 1;
+            $this->layout->nbSpacings += $nbSpacings;
+
+            // a text with only a space does not change the end of the line: the spacing before it is final too
+            if (trim($lastText, ' ') !== '') {
+                $this->layout->nbFinalSpacings = 0;
+            }
+            $this->layout->nbFinalSpacings++;
             if ($finalSpace > 0.) {
-                $this->layout->nbFinalSpacings = 2;
+                $this->layout->nbFinalSpacings++;
             }
         }
 
@@ -192,11 +202,50 @@ class TextRenderer
         return implode(' ', array_column($words, 'text'));
     }
 
-    private function isTooLong(float $width, float $right, float $space): bool
+    /**
+     * The word spacing is applied to the non breaking spaces too: TCPDF writes them like the other ones
+     */
+    private function countNonBreakingSpaces(string $text): int
+    {
+        return substr_count($text, "\u{A0}");
+    }
+
+    /**
+     * Width added by the word spacing to the spaces of a text, on a justified line
+     */
+    private function getStretching(string $text): float
+    {
+        $wordSpacing = $this->pdf->getWordSpacing();
+        if ($wordSpacing === 0.) {
+            return 0.;
+        }
+
+        return $wordSpacing * (substr_count($text, ' ') + $this->countNonBreakingSpaces($text));
+    }
+
+    /**
+     * $width width of the words, without the stretching of a justified line
+     */
+    private function isTooLong(array $words, float $width, float $right, float $space): bool
     {
         $posX = $this->pdf->GetX();
 
-        return (($posX + $width > $right) && ($posX < $right + $space));
+        // the previous text of a justified line can end after the margin, with a space and two word spacings
+        $end = $this->layout->getLineEnd($right);
+        if ($posX >= $end + $space + 2. * $this->pdf->getWordSpacing()) {
+            return false;
+        }
+
+        if ($posX + $width > $end) {
+            return true;
+        }
+
+        $text = $this->joinWords($words);
+        if ($this->isFinalSpaceIgnored($words)) {
+            $text = rtrim($text, ' ');
+        }
+
+        return ($posX + $width + $this->getStretching($text) > $end);
     }
 
     /**
@@ -225,15 +274,18 @@ class TextRenderer
         $width = 0.;
         $nbWords = 0;
 
+        $end = $this->layout->getLineEnd($right);
+
         while (count($words) > 0) {
             $isFirst = ($nbWords === 0);
             $newWidth = ($isFirst ? $words[0]['width'] : $width + ($space + $words[0]['width']));
-            if ($posX + $newWidth >= $right) {
+            $newText = $text . ($isFirst ? '' : ' ') . $words[0]['text'];
+            if ($posX + $newWidth + $this->getStretching($newText) >= $end) {
                 break;
             }
 
-            $word = array_shift($words);
-            $text .= ($isFirst ? '' : ' ').$word['text'];
+            array_shift($words);
+            $text = $newText;
             $width = $newWidth;
             $nbWords++;
         }

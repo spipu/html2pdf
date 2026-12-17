@@ -59,6 +59,8 @@ All notable changes to this project will be documented in this file.
   * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
   * the `width` in percent of a `li` tag is applied only once
   * in a justified text, a line followed by an image, a `draw` or an inline `div` that does not fit on it is justified, and a line that contains an image or an inline `div` ends exactly on the margin
+  * a justified line that is cut just before or after an inline tag, like `<b>` or `<a>`, or that contains a `&nbsp;`, ends exactly on the margin
+  * when `text-align` is `right` or `center`, a line that starts with an inline tag like `<a>` is aligned: its first letter was not used to calculate its position
   * the lines next to a floating image, and the next ones of the same text, are aligned on the margin when `text-align` is `right`, `center` or `justify`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
   * an image that starts a new line no longer gives to this line the height of the previous one

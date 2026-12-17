@@ -325,7 +325,7 @@ class BlockRenderer
 
         $maxWidth = round($this->layout->getAvailableWidth(), 6);
         $maxHeight = round($this->pdf->getH() - $this->pdf->gettMargin() - $this->pdf->getbMargin(), 6);
-        $maxX = round($this->pdf->getW() - $this->pdf->getrMargin(), 6);
+        $maxX = round($this->layout->getLineEnd($this->pdf->getW() - $this->pdf->getrMargin()), 6);
         $maxY = round($this->pdf->getH() - $this->pdf->getbMargin(), 6);
 
         $isInFlow = !$this->parsingCss->value['position'];

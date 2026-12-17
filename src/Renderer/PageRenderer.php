@@ -141,7 +141,7 @@ class PageRenderer
      * Create a new page
      *
      * $format, $orientation, $background the ones of the previous page by default
-     * $curr real position in the text, if new page in the write of a text
+     * $curr position in the text of the first character of the new page, if new page in the write of a text
      */
     public function addPage(
         string|array|null $format = null,

@@ -26,6 +26,8 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class Layout
 {
+    private const float ROUNDING = 0.01; // in mm
+
     public bool $isTableMeasure = false;     // the cells of a table (or a list) are being measured, before drawing them
     public bool $isSubDocument = false;      // we are in a sub Html2Pdf, used to measure a content
     public bool $isForOneLine = false;       // we are in a sub Html2Pdf, used to measure the next line only: the tags that end the line return false
@@ -218,6 +220,20 @@ class Layout
         $this->addArea($posX, $posY, $width, $height);
         $this->maxE++;
         $this->nbFinalSpacings = 0;
+    }
+
+    /**
+     * The last element of a justified line ends exactly on the margin: a rounding must not move it to the next line
+     *
+     * $right position of the margin
+     */
+    public function getLineEnd(float $right): float
+    {
+        if ($this->pdf->getWordSpacing() === 0.) {
+            return $right;
+        }
+
+        return $right + self::ROUNDING;
     }
 
     /**
@@ -492,7 +508,7 @@ class Layout
     /**
      * new line, with a specific height
      *
-     * $curr real current position in the text, if new line in the write of a text
+     * $curr position in the text of the first character of the new line, if new line in the write of a text
      */
     public function newLine(float $h, ?int $curr = null): void
     {
@@ -516,7 +532,7 @@ class Layout
      * make a break line
      *
      * $h current line height
-     * $curr real current position in the text, if new line in the write of a text
+     * $curr position in the text of the first character of the new line, if new line in the write of a text
      */
     public function breakLine(float $h, ?int $curr = null): void
     {

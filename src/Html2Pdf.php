@@ -524,7 +524,7 @@ class Html2Pdf
     /**
      * calculate the start position of the next line,  depending on the text-align
      *
-     * $curr real current position in the text, if new line in the write of a text
+     * $curr position in the text of the first character of the new line, if new line in the write of a text
      * $fromCurrentTag the line starts with the current tag, and not after it
      */
     protected function _setNewPositionForNewLine(?int $curr = null, bool $fromCurrentTag = false): void
@@ -550,7 +550,7 @@ class Html2Pdf
         if ($curr !== null && $sub->parsingHtml->code[$this->parsingHtml->position]->isText()) {
             $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('#txt');
             $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
-            $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr + 1));
+            $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr));
         } elseif (!$fromCurrentTag) {
             $sub->parsingHtml->position++;
             // the spaces at the start of the next text are not written after a float

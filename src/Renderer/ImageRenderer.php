@@ -222,7 +222,7 @@ class ImageRenderer
             return false;
         }
 
-        $maxX = $this->pdf->getW() - $this->pdf->getrMargin();
+        $maxX = $this->layout->getLineEnd($this->pdf->getW() - $this->pdf->getrMargin());
         if (!$isFloat && $this->layout->maxH && ($this->pdf->GetX() + $width > $maxX)) {
             if ($this->layout->isForOneLine) {
                 $this->layout->isLineFull = true;

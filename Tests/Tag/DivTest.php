@@ -230,6 +230,113 @@ class DivTest extends AbstractTest
     }
 
     /**
+     * A line that is cut just before or just after an inline tag is aligned like the same text without tag
+     */
+    #[DataProvider('inlineTextTagProvider')]
+    public function testLineCutNextToAnInlineTag(string $align, string $tag): void
+    {
+        [$name] = explode(' ', $tag);
+        $format = '<div style="width:70mm;text-align:' . $align . '">%s</div>';
+        $start = 'some words to write on the first line';
+        $end = str_repeat('w', 20) . ' some other words on the last line';
+
+        $expected = $this->getPositions(sprintf($format, $start . ' ' . $end));
+        $this->assertCount(3, $expected);
+
+        $before = $this->getPositions(sprintf($format, $start . ' <' . $tag . '>' . $end . '</' . $name . '>'));
+        $this->assertSame($expected, $before);
+
+        $after = $this->getPositions(sprintf($format, '<' . $tag . '>' . $start . '</' . $name . '> ' . $end));
+        $this->assertSame($expected, $after);
+
+        if ($align === 'justify') {
+            $expectedSpacing = $this->getSpacing(sprintf($format, $start . ' ' . $end));
+            $this->assertNotSame('0.000', $expectedSpacing[0]);
+            $this->assertSame($expectedSpacing, $this->getSpacing(sprintf($format, $start . ' <' . $tag . '>' . $end . '</' . $name . '>')));
+            $this->assertSame($expectedSpacing, $this->getSpacing(sprintf($format, '<' . $tag . '>' . $start . '</' . $name . '> ' . $end)));
+        }
+    }
+
+    /**
+     * The last word of a justified line ends exactly on the margin: it must stay on this line, for any width of the block
+     */
+    public function testTagAtTheEndOfAJustifiedLine(): void
+    {
+        for ($width = 50; $width < 90; $width++) {
+            $format = '<div style="width:' . $width . 'mm;text-align:justify">some words on the line %s other words and the end of the text</div>';
+
+            $expected = $this->getLines(sprintf($format, 'a b c d e'));
+            $result = $this->getLines(sprintf($format, '<a href="#a">a</a> <a href="#b">b</a> <a href="#c">c</a> <a href="#d">d</a> <a href="#e">e</a>'));
+
+            $this->assertSame($expected, $result, 'width: ' . $width . ' mm');
+        }
+    }
+
+    /**
+     * The same tag, at the end of a justified line: it must be on the same line when the line is measured and when it is drawn,
+     * for an image, a draw or an inline div, and for any width of the block
+     */
+    public function testInlineBlocksInAJustifiedLine(): void
+    {
+        $size = 'width:10mm;height:3mm';
+        $tags = [
+            '<img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif" style="' . $size . '">',
+            '<draw style="display:inline;' . $size . '"></draw>',
+            '<div style="display:inline;' . $size . '"></div>',
+        ];
+
+        for ($width = 45; $width < 75; $width++) {
+            $results = [];
+            foreach ($tags as $tag) {
+                $text = 'some words on the line' . $tag . $tag . 'other words and' . $tag . 'the end of the text';
+                $positions = $this->getPositions('<div style="width:' . $width . 'mm;text-align:justify">' . $text . '</div>');
+
+                // the vertical position depends on the tag
+                $results[] = array_map(static fn (array $position): int => (int) round((float) $position[0]), $positions);
+            }
+
+            $this->assertSame($results[0], $results[1], 'draw, width: ' . $width . ' mm');
+            $this->assertSame($results[0], $results[2], 'div, width: ' . $width . ' mm');
+        }
+    }
+
+    /**
+     * Text of each line of the document
+     *
+     * @return string[]
+     */
+    private function getLines(string $html): array
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page>' . $html . '</page>');
+
+        preg_match_all('/BT [\d.]+ ([\d.]+) Td \[\((?!Powered by TCPDF)(.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+
+        $lines = [];
+        foreach ($matches as $match) {
+            $lines[$match[1]] = ($lines[$match[1]] ?? '') . $match[2];
+        }
+
+        return array_map('trim', array_values($lines));
+    }
+
+    public static function inlineTextTagProvider(): array
+    {
+        // the tags that do not change the width of the letters
+        $tags = ['a href="#a"', 'address', 'cite', 'del', 'em', 'font', 'i', 'ins', 'label', 's', 'samp', 'span', 'u'];
+
+        $values = [];
+        foreach (['left', 'right', 'center', 'justify'] as $align) {
+            foreach ($tags as $tag) {
+                $values[$align . ', ' . $tag] = [$align, $tag];
+            }
+        }
+
+        return $values;
+    }
+
+    /**
      * A floating image is on the side of its parent, whatever the alignment of the text is
      */
     #[DataProvider('floatProvider')]
@@ -305,6 +412,12 @@ class DivTest extends AbstractTest
             'div at the start'         => ['<div style="display:inline;width:10mm">div</div> some words END ' . $word],
             'div in the line'          => ['some <div style="display:inline;width:10mm">div</div> words on END ' . $word],
             'text after a moved div'   => ['some words before <div style="display:inline;width:40mm">div</div> on END ' . $word],
+            'code on the next line'    => ['some words on the line END <code>' . $word . '</code>'],
+            'link at the end'          => ['some words on the line <a href="#a">END</a> ' . $word],
+            'span at the end'          => ['some words on the line <span>END</span> ' . $word],
+            'tag without space'        => ['some words on the line <i>and</i><del>END</del> ' . $word],
+            'space between two tags'   => ['some words on the line <i>END</i> <code>' . $word . '</code>'],
+            'non breaking spaces'      => ['some&nbsp;words on&nbsp;the line END ' . $word],
             'absolute div in the line' => ['some <div style="position:absolute;top:50mm">div</div> words on the line END ' . $word],
         ];
     }

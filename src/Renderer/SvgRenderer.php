@@ -419,7 +419,7 @@ class SvgRenderer
         }
 
         if ($isInFlow) {
-            $maxX = $this->pdf->getW() - $this->pdf->getrMargin();
+            $maxX = $this->layout->getLineEnd($this->pdf->getW() - $this->pdf->getrMargin());
             if (($width < $this->layout->getAvailableWidth()) && ($this->pdf->GetX() + $width >= $maxX)) {
                 $this->layout->finishPreviousLine();
                 $isNewLine = true;
