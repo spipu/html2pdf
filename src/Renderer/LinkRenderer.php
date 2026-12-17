@@ -64,7 +64,7 @@ class LinkRenderer
 
         // a tag without href, like <a name="...">, does not stop the internal link that contains it
         $this->currentUrl = str_replace('&amp;', '&', $properties['href'] ?? '');
-        if (preg_match('/^#([^#]+)$/isU', $this->currentUrl, $match)) {
+        if (preg_match('/^#(.+)$/s', $this->currentUrl, $match)) {
             $this->currentAnchorId = $this->getAnchorId($match[1]);
         }
 

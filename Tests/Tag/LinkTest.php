@@ -47,6 +47,18 @@ class LinkTest extends AbstractTest
         $this->assertSame(2, substr_count($result, '/Dest ['));
     }
 
+    /**
+     * An internal link is a destination in the document, whatever the characters of the anchor are.
+     * Given to TCPDF as a name, a # would give a PDF with a syntax error
+     */
+    public function testAnchorWithAHash(): void
+    {
+        $result = $this->getPdf('<a href="#a#b">link</a> <a name="a#b">anchor</a>');
+
+        $this->assertSame(1, substr_count($result, '/Dest ['));
+        $this->assertStringNotContainsString('/GoTo', $result);
+    }
+
     private function getPdf(string $html): string
     {
         $object = $this->getObject();
