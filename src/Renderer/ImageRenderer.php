@@ -210,6 +210,7 @@ class ImageRenderer
     {
         // a float starts on a new line
         $isFloat = ($this->parsingCss->getFloat() !== null);
+        $isNewLine = false;
         if ($isFloat && $this->layout->maxH && !$this->layout->finishLine()) {
             return false;
         }
@@ -219,12 +220,19 @@ class ImageRenderer
             if ($this->layout->isForOneLine) {
                 return false;
             }
-            $this->layout->newLine(max($this->layout->maxH, $this->parsingCss->getLineHeight()));
+            $this->layout->finishPreviousLine();
+            $isNewLine = true;
         }
 
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
         if (!$this->layout->isInOverflow && ($this->pdf->GetY() + $height > $maxY)) {
             $this->layout->newPage();
+            $isNewLine = true;
+        }
+
+        // the position of the new line depends on the image too
+        if ($isNewLine && !$isFloat) {
+            $this->layout->startLineWithCurrentTag();
         }
 
         return true;

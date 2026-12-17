@@ -53,6 +53,8 @@ All notable changes to this project will be documented in this file.
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * two CSS selectors that are equal as numbers, like `.5` and `.50`, are no longer mixed up
+  * an image that starts a new line is aligned with the text that follows it, when `text-align` is `right` or `center`, and this text is at the bottom of the image like on the other lines
+  * an image that starts a new line no longer gives to this line the height of the previous one
   * the top margin of a `pre` tag, and its font size in percent, are no longer applied twice
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them

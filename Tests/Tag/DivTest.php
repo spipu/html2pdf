@@ -189,6 +189,21 @@ class DivTest extends AbstractTest
         );
     }
 
+    /**
+     * The height of a line does not depend on the images of the previous one
+     */
+    public function testHeightOfALineAfterAnImage(): void
+    {
+        $format = '<div style="width:50mm"><img src="%1$s" style="width:30mm;height:30mm">%2$s'
+            . '<img src="%1$s" style="width:30mm;height:5mm"><br>text</div>';
+        $image = dirname(__DIR__, 2) . '/examples/res/logo.gif';
+
+        $this->assertSame(
+            $this->getPositions(sprintf($format, $image, '<br>')),
+            $this->getPositions(sprintf($format, $image, ''))
+        );
+    }
+
     public static function inlineTagProvider(): array
     {
         return [
@@ -197,6 +212,9 @@ class DivTest extends AbstractTest
             ],
             'draw' => [
                 '<draw style="display:inline;width:10mm;height:3mm"><rect x="1mm" y="1mm" w="1mm" h="1mm"></rect></draw>',
+            ],
+            'img' => [
+                '<img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif" style="width:10mm;height:3mm">',
             ],
         ];
     }
