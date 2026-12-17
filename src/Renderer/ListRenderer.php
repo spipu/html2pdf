@@ -159,6 +159,7 @@ class ListRenderer
                 'text-align'          => 'li_right',
                 'vertical-align'      => 'top',
                 'width'               => self::BULLET_WIDTH,
+                'padding-left'        => '0',
                 'padding-right'       => self::BULLET_PADDING,
                 'border'              => 'none',
                 'background-color'    => 'transparent',

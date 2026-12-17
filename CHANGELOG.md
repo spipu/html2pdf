@@ -87,6 +87,7 @@ All notable changes to this project will be documented in this file.
 ### Breaking changes
 
   * a `td` or `th` tag with a fixed `width` or `height` is smaller: its padding and its borders are added once, like for a `div`, instead of twice. `<td style="width: 20mm; padding: 5mm">` is 30 mm wide instead of 40 mm, and each column without padding in its style loses 0.5 mm, because of the default padding of 1px. The widths in percent do not change: check the documents that must be precise, like labels or pre-printed forms
+  * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
   * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
   * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`

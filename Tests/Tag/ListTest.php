@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class ListTest extends AbstractTest
@@ -59,6 +60,42 @@ class ListTest extends AbstractTest
     }
 
     /**
+     * The padding of a li moves its text, but not its bullet, nor the other li
+     */
+    public function testPaddingOfOneItem(): void
+    {
+        $format = '<ol><li>a</li><li style="%s">b</li><li>c</li></ol>';
+        $expected = $this->getTextPositions(sprintf($format, ''));
+        $result = $this->getTextPositions(sprintf($format, 'padding:1mm 2mm 3mm 5mm'));
+
+        $this->assertSame(['1.', 'a', '2.', 'b', '3.', 'c'], array_keys($expected));
+        $expected['b'] += 5.;
+        foreach ($expected as $text => $position) {
+            $this->assertEqualsWithDelta($position, $result[$text], 0.01, 'text ' . $text);
+        }
+    }
+
+    /**
+     * Horizontal position, in mm, of each text of the document
+     *
+     * @return array<string, float>
+     */
+    private function getTextPositions(string $html): array
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML($html);
+        preg_match_all('/BT ([\d.]+) [\d.]+ Td \[\((?!Powered by TCPDF)(.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+
+        $positions = [];
+        foreach ($matches as $match) {
+            $positions[$match[2]] = (float) $match[1] * 25.4 / 72;
+        }
+
+        return $positions;
+    }
+
+    /**
      * Width in mm of the first rectangle filled with the color
      */
     private function getBackgroundWidth(string $content, string $color): float
@@ -82,6 +119,9 @@ class ListTest extends AbstractTest
             'padding on the list'         => [70., '<ul style="LIST;padding:3mm"><li>a</li></ul>'],
             'border on the li'            => [70., '<ul style="LIST"><li style="' . $border . '">a</li></ul>'],
             'padding on the li'           => [70., '<ul style="LIST"><li style="padding:2mm">a</li></ul>'],
+            'padding on one li'           => [70., '<ul style="LIST"><li>a</li><li style="padding:2mm">a</li><li>a</li></ul>'],
+            'left padding on one li'      => [70., '<ul style="LIST"><li style="padding-left:5mm">a</li><li>a</li></ul>'],
+            'border on one li'            => [70., '<ul style="LIST"><li>a</li><li style="' . $border . '">a</li></ul>'],
             'border and padding on both'  => [70., '<ul style="LIST;padding:3mm;' . $border . '"><li style="padding:2mm;' . $border . '">a</li></ul>'],
             'width of the list'           => [50., '<ul style="LIST;width:50mm"><li>a</li></ul>'],
             'width of the li'             => [50., '<ul style="LIST"><li style="width:50mm">a</li></ul>'],
