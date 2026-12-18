@@ -19,7 +19,7 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 class TagParser
 {
     // attributes that can be used without value: <input checked> is the same as <input checked="checked">
-    protected const array BOOLEAN_ATTRIBUTES = ['checked', 'multiple', 'readonly'];
+    protected const array BOOLEAN_ATTRIBUTES = ['checked', 'multiple', 'readonly', 'selected'];
 
     protected TextParser $textParser;
 

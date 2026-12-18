@@ -75,7 +75,7 @@ class Input extends AbstractFormTag
     {
         $name = $properties['name'];
         $value = $properties['value'];
-        $checked = (($properties['checked'] ?? null) === 'checked');
+        $checked = $this->isEnabled($properties, 'checked');
         $style = $this->parsingCss->getFormStyle();
 
         $size = 4.;
@@ -110,13 +110,14 @@ class Input extends AbstractFormTag
         $posX = $this->pdf->GetX();
         $posY = $this->pdf->GetY();
         $width = ($this->parsingCss->value['width'] ?: 40);
-        $height = $this->getLineHeight() * 1.3;
+        $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
 
         $style = $this->parsingCss->getFormStyle();
         $style['value'] = $properties['value'];
-        $style['readonly'] = $this->isReadOnly($properties);
+        $style['readonly'] = $this->isEnabled($properties, 'readonly');
+        $appearance = $this->pdf->getFieldAppearance($width, $height, $properties['value'], $style, true);
 
-        $this->pdf->TextField($properties['name'], $width, $height, $style, [], $posX, $posY);
+        $this->pdf->TextField($properties['name'], $width, $height, $style, ['ap' => $appearance], $posX, $posY);
 
         $this->renderers->getForm()->addField($posX, $posY, $width, $height);
     }
@@ -132,7 +133,14 @@ class Input extends AbstractFormTag
         $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
         $style = $this->parsingCss->getFormStyle();
 
-        $this->pdf->Button($properties['name'], $width, $height, $properties['value'], $action, $style, [], $posX, $posY);
+        // TCPDF always draws a grey button: its appearance is replaced only if the CSS gives a background or a border
+        $options = [];
+        if (isset($style['fillColor']) || isset($style['strokeColor'])) {
+            $style = array_merge(['fillColor' => [204, 204, 204], 'strokeColor' => [51, 51, 51]], $style, ['alignment' => 'center']);
+            $options['ap'] = $this->pdf->getFieldAppearance($width, $height, $properties['value'], $style, true);
+        }
+
+        $this->pdf->Button($properties['name'], $width, $height, $properties['value'], $action, $style, $options, $posX, $posY);
 
         $this->renderers->getForm()->addField($posX, $posY, $width, $height);
     }

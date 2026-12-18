@@ -112,6 +112,32 @@ It is **REQUIRED** to specify the bottom margin, using the `backbottom` attribut
 
 You can use `css` and `class` attribute on this specific tag.
 
+## Page Breaks
+
+The content is split automatically on several pages. To choose where a page ends:
+
+  * a new `<page>` tag starts a new page. Use `pageset="old"` to keep the layout of the previous page, with its header and its footer
+  * the `page-break-before: always` and `page-break-after: always` CSS properties start a new page before or after a `div`, `blockquote`, `fieldset` or `pre` tag
+
+To keep some contents together, like an image and its explanation, or a title and its first paragraph, use the `<nobreak>` tag:
+its content stays on the same page, and a page break is done before it if it does not fit at the end of the current page.
+A content higher than a page can not stay on one page: it is split.
+
+```html
+<page>
+    ...
+    <nobreak>
+        <h2>The title</h2>
+        <img src="image.png" alt="">
+        <p>The explanation of the image</p>
+    </nobreak>
+    <div style="page-break-before: always">This text starts a new page</div>
+</page>
+```
+
+A cell of a table, and a `div`, `blockquote`, `fieldset` or `pre` tag, can not be split on several pages:
+put a long content in several rows of a table, or directly in the page.
+
 ## Margin Explanation
 
 Here's a little explanation of different margins:

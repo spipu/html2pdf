@@ -25,7 +25,11 @@ class Option extends AbstractFormTag
 
     public function open(array $properties): bool
     {
-        $this->renderers->getForm()->addSelectOption($properties['value'] ?? null, $this->renderers->getForm()->readText());
+        $this->renderers->getForm()->addSelectOption(
+            $properties['value'] ?? null,
+            $this->renderers->getForm()->readText(),
+            $this->isEnabled($properties, 'selected')
+        );
 
         return true;
     }

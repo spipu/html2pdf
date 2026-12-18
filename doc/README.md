@@ -10,6 +10,7 @@
   * [Barcode](./barcode.md)
   * [Bookmark](./bookmark.md)
   * [Font](./font.md)
+  * [Form](./form.md)
   * [SVG](./svg.md)
   * [Electronic Signature](./cert.md)
   * [Extensions](./extension.md)

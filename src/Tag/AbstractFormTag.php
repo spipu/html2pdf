@@ -39,14 +39,14 @@ abstract class AbstractFormTag extends AbstractRendererTag
     }
 
     /**
-     * Any value of the attribute is true, like in HTML, except "false" and "0"
+     * A boolean attribute (checked, readonly, selected...) is true with any value, like in HTML, except "false" and "0"
      */
-    protected function isReadOnly(array $properties): bool
+    protected function isEnabled(array $properties, string $attribute): bool
     {
-        if (!isset($properties['readonly'])) {
+        if (!isset($properties[$attribute])) {
             return false;
         }
 
-        return !in_array(strtolower($properties['readonly']), ['false', '0'], true);
+        return !in_array(strtolower((string) $properties[$attribute]), ['false', '0'], true);
     }
 }

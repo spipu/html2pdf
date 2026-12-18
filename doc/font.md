@@ -2,6 +2,23 @@
 
 [back](./README.md)
 
+## Available fonts
+
+The fonts of TCPDF can be used directly, with the `font-family` CSS property.
+
+The core fonts of the PDF, `courier`, `helvetica` and `times`, only contain the latin characters: any other character,
+like `❏` or a Greek, Cyrillic or Asian letter, is displayed as a `?`.
+
+To display these characters, use a Unicode font that contains them, like `dejavusans`, `dejavuserif`, `dejavusansmono`,
+`freesans`, `freeserif` or `freemono`. Each font contains only some characters: if a character is displayed as an empty
+square, the font does not contain it, use another one.
+
+```html
+<p style="font-family: dejavusans">&#10063; Option 1 &#9745; Option 2</p>
+```
+
+The Unicode fonts make the PDF bigger, because the characters that are used are included in it.
+
 ## Creating new Font
 
 To create new font, you should use this tutorial from TCPDF: 

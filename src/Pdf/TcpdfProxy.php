@@ -211,6 +211,59 @@ class TcpdfProxy extends TCPDF
         return false;
     }
 
+    /**
+     * Appearance of a text field or of a list, to give to TCPDF in the "ap" option.
+     * TCPDF writes the text at the top of the field, without border nor background, and all the options of a
+     * drop-down list: the viewers that use the appearance displayed the fields badly.
+     * The text is centered vertically on one line if $isOneLine, else it starts at the top. Same template code as TCPDF
+     *
+     * $style the style of the field, see Css::getFormStyle
+     * $selectedLines lines of the text to highlight: the selected options of a list
+     */
+    public function getFieldAppearance(
+        float $width,
+        float $height,
+        string $text,
+        array $style,
+        bool $isOneLine,
+        array $selectedLines = []
+    ): array {
+        $style = array_merge($this->getFormDefaultProp(), $style);
+        $fontStyle = sprintf('/F%d %F Tf %s', $this->CurrentFont['i'], $this->FontSizePt, $this->TextColor);
+        $lineWidth = $style['lineWidth'] / $this->k;
+        $padding = ($style['lineWidth'] + 2.) / $this->k;
+        $align = ['center' => 'C', 'right' => 'R'][$style['alignment'] ?? ''] ?? 'L';
+
+        $templateId = $this->startTemplate($width, $height, false);
+        $this->Rect(
+            $lineWidth / 2.,
+            $lineWidth / 2.,
+            $width - $lineWidth,
+            $height - $lineWidth,
+            (($lineWidth > 0.) ? 'DF' : 'F'),
+            ['all' => ['width' => $lineWidth, 'color' => $style['strokeColor'], 'dash' => 0]],
+            $style['fillColor']
+        );
+        $lineHeight = $this->getCellHeight($this->FontSize, false);
+        foreach ($selectedLines as $line) {
+            $color = array_map(static fn ($fill, $stroke): float => ($fill + $stroke) / 2., $style['fillColor'], $style['strokeColor']);
+            $this->Rect($lineWidth, $padding + $line * $lineHeight, $width - 2. * $lineWidth, $lineHeight, 'F', [], $color);
+        }
+        if ($isOneLine) {
+            $this->SetXY($padding, 0.);
+            $this->Cell($width - 2. * $padding, $height, $text, 0, 0, $align, false, '', 0, false, 'T', 'M');
+        }
+        if (!$isOneLine) {
+            $this->MultiCell($width - 2. * $padding, $height - 2. * $padding, $text, 0, $align, false, 0, $padding, $padding);
+        }
+        $this->endTemplate();
+        --$this->n;
+        $content = $this->xobjects[$templateId]['outdata'];
+        unset($this->xobjects[$templateId]);
+
+        return ['n' => '/Tx BMC q '.$fontStyle.' '.$content.'Q EMC'];
+    }
+
     public function getWordSpacing(): float
     {
         return $this->ws;

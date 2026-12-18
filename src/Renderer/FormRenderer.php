@@ -89,24 +89,28 @@ class FormRenderer
             'multiple' => $multiple,
             'size'     => $size,
             'options'  => [],
+            'selected' => [],
         ];
     }
 
-    public function addSelectOption(?string $value, string $label): void
+    /**
+     * Without value, the value of an option is its label, like in HTML
+     */
+    public function addSelectOption(?string $value, string $label, bool $selected): void
     {
         if ($this->select === null) {
             return;
         }
 
-        if ($value === null) {
-            $value = 'aut_tag_open_opt_'.(count($this->select['options']) + 1);
+        $this->select['options'][] = [$value ?? $label, $label];
+        if ($selected) {
+            $this->select['selected'][] = count($this->select['options']) - 1;
         }
-
-        $this->select['options'][$value] = $label;
     }
 
     /**
-     * Stop the current select and get its definition (name, multiple, size, options), null if there is no select
+     * Stop the current select and get its definition, null if there is no select:
+     * name, multiple, size, options ([value, label]) and selected (indexes of the selected options)
      */
     public function stopSelect(): ?array
     {

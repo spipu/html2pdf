@@ -36,15 +36,17 @@ class Textarea extends AbstractFormTag
         $nbRows = ((int) ($properties['rows'] ?? 0) ?: 3);
 
         $fontSize = $this->parsingCss->value['font-size'];
-        $width = 0.65 * $fontSize * $nbCols + 1.;
-        $height = 1.08 * $fontSize * 1.07 * $nbRows + 3.;
+        // the CSS size has priority over the cols and rows attributes, like in HTML
+        $width = ($this->parsingCss->value['width'] ?: 0.65 * $fontSize * $nbCols + 1.);
+        $height = ($this->parsingCss->value['height'] ?: 1.08 * $fontSize * 1.07 * $nbRows + 3.);
 
         $style = $this->parsingCss->getFormStyle();
         $style['multiline'] = true;
         $style['value'] = $this->renderers->getForm()->readText();
-        $style['readonly'] = $this->isReadOnly($properties);
+        $style['readonly'] = $this->isEnabled($properties, 'readonly');
+        $appearance = $this->pdf->getFieldAppearance($width, $height, $style['value'], $style, false);
 
-        $this->pdf->TextField($properties['name'], $width, $height, $style, [], $posX, $posY);
+        $this->pdf->TextField($properties['name'], $width, $height, $style, ['ap' => $appearance], $posX, $posY);
 
         $this->renderers->getForm()->addField($posX, $posY, $width, $height);
 

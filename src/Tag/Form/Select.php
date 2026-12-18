@@ -52,16 +52,64 @@ class Select extends AbstractFormTag
         $posY = $this->pdf->GetY();
 
         $width = ($this->parsingCss->value['width'] ?: 50);
-        $height = 1.08 * $this->parsingCss->value['font-size'] * 1.07 * $select['size'] + 1.;
+        $height = ($this->parsingCss->value['height'] ?: 1.08 * $this->parsingCss->value['font-size'] * 1.07 * $select['size'] + 1.);
 
         $style = $this->parsingCss->getFormStyle();
         if ($select['multiple']) {
             $style['multipleSelection'] = 'true';
         }
 
-        $method = (($select['size'] > 1) ? 'ListBox' : 'ComboBox');
-        $this->pdf->{$method}($select['name'], $width, $height, $select['options'], $style);
+        $selection = $this->getSelection($select);
+        $isList = ($select['size'] > 1);
+
+        // a list displays all its options, a drop-down list only the selected one
+        $labels = array_column($select['options'], 1);
+        $text = ($isList ? implode("\n", $labels) : ($labels[$selection['i'][0] ?? -1] ?? ''));
+        $selectedLines = ($isList ? ($selection['i'] ?? []) : []);
+        $selection['ap'] = $this->pdf->getFieldAppearance($width, $height, $text, $style, !$isList, $selectedLines);
+
+        $method = ($isList ? 'ListBox' : 'ComboBox');
+        $this->pdf->{$method}($select['name'], $width, $height, $this->getOptions($select['options']), $style, $selection);
 
         $this->renderers->getForm()->addField($posX, $posY, $width, $height);
+    }
+
+    /**
+     * An option is given as its label alone when its value is the same
+     *
+     * @return array<string|string[]>
+     */
+    protected function getOptions(array $options): array
+    {
+        return array_map(
+            static fn (array $option): string|array => (($option[0] === $option[1]) ? $option[1] : $option),
+            $options
+        );
+    }
+
+    /**
+     * Value, default value and indexes of the selected options. Like in HTML, a drop-down list without selected option
+     * selects its first one, and only a multiple list can have several selected options.
+     * The value of a multiple list is not given: TCPDF writes an array of values without its brackets and quotes
+     */
+    protected function getSelection(array $select): array
+    {
+        $indexes = $select['selected'];
+        if (($indexes === []) && ($select['size'] === 1) && ($select['options'] !== [])) {
+            $indexes = [0];
+        }
+        if (!$select['multiple']) {
+            $indexes = array_slice($indexes, -1);
+        }
+        if ($indexes === []) {
+            return [];
+        }
+        if ($select['multiple']) {
+            return ['i' => $indexes];
+        }
+
+        $value = $select['options'][$indexes[0]][0];
+
+        return ['v' => $value, 'dv' => $value, 'i' => $indexes];
     }
 }

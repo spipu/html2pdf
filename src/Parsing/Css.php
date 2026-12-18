@@ -440,12 +440,14 @@ class Css
             $prop['strokeColor'] = $this->value['border']['t']['color'];
         }
 
+        // TCPDF wants a whole number of points, a thin border must not disappear
         if (isset($this->value['border']['t']['width'])) {
-            $prop['lineWidth'] = $this->value['border']['t']['width'];
+            $width = $this->value['border']['t']['width'] * 72. / 25.4;
+            $prop['lineWidth'] = (($width > 0.) ? max(1, (int) round($width)) : 0);
         }
 
         if (isset($this->value['border']['t']['type'])) {
-            $prop['borderStyle'] = $this->value['border']['t']['type'];
+            $prop['borderStyle'] = (in_array($this->value['border']['t']['type'], ['dashed', 'dotted'], true) ? 'dashed' : 'solid');
         }
 
         if (!empty($this->value['color'])) {
@@ -1177,7 +1179,7 @@ class Css
             if ($correctWidth) {
                 if (!in_array($tagName, ['table', 'ul', 'ol', 'li', 'div', 'blockquote', 'fieldset', 'hr', 'p'], true)) {
                     $this->value['width']-= $this->value['padding']['l'] + $this->value['padding']['r'];
-                    $this->value['width']-= $this->value['border']['l']['width'] + $this->value['border']['r']['width'];
+                    $this->value['width']-= ($this->value['border']['l']['width'] ?? 0.) + ($this->value['border']['r']['width'] ?? 0.);
                 }
                 if ($isCell) {
                     $this->value['width']-= $this->cssConverter->convertToMM(isset($param['cellspacing']) ? $param['cellspacing'] : '2px');
@@ -1188,12 +1190,8 @@ class Css
                 }
             } elseif (!$isCell) {
                 if ($this->value['width']) {
-                    if ($this->value['border']['l']['width']) {
-                        $this->value['width'] += $this->value['border']['l']['width'];
-                    }
-                    if ($this->value['border']['r']['width']) {
-                        $this->value['width'] += $this->value['border']['r']['width'];
-                    }
+                    // the fields of a form have no border: TCPDF draws its own one
+                    $this->value['width'] += ($this->value['border']['l']['width'] ?? 0.) + ($this->value['border']['r']['width'] ?? 0.);
                     if ($this->value['padding']['l']) {
                         $this->value['width'] += $this->value['padding']['l'];
                     }
@@ -1204,12 +1202,7 @@ class Css
             }
         }
         if ($this->value['height'] && !$isCell) {
-            if ($this->value['border']['b']['width']) {
-                $this->value['height'] += $this->value['border']['b']['width'];
-            }
-            if ($this->value['border']['t']['width']) {
-                $this->value['height'] += $this->value['border']['t']['width'];
-            }
+            $this->value['height'] += ($this->value['border']['b']['width'] ?? 0.) + ($this->value['border']['t']['width'] ?? 0.);
             if ($this->value['padding']['b']) {
                 $this->value['height'] += $this->value['padding']['b'];
             }

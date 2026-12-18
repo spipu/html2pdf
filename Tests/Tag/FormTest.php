@@ -116,6 +116,122 @@ class FormTest extends AbstractTest
         $this->assertStringNotContainsString('/T (champs_pdf_3)', $result);
     }
 
+    /**
+     * The fields of a form have no border in the CSS: their size must not raise a PHP warning
+     */
+    #[DataProvider('fieldSizeProvider')]
+    public function testFieldSize(string $html): void
+    {
+        set_error_handler(static function (int $level, string $message): bool {
+            throw new \ErrorException($message, 0, $level);
+        });
+        try {
+            $result = $this->getPdf($html);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertStringContainsString('/T (field)', $result);
+    }
+
+    public static function fieldSizeProvider(): array
+    {
+        return [
+            'input width'     => ['<input type="text" name="field" style="width: 60mm">'],
+            'input height'    => ['<input type="text" name="field" style="height: 10mm">'],
+            'textarea width'  => ['<textarea name="field" style="width: 60mm; height: 20mm"></textarea>'],
+            'select width'    => ['<select name="field" style="width: 40mm"><option value="1">one</option></select>'],
+        ];
+    }
+
+    /**
+     * Like in HTML, a drop-down list selects its first option, or the selected one, and keeps the values of its options
+     */
+    #[DataProvider('selectionProvider')]
+    public function testSelection(string $html, string $expected): void
+    {
+        $result = $this->getPdf($html);
+
+        $this->assertStringContainsString('/Opt [ [(v1) (one)] [(v2) (two)] [(v3) (three)]]', $result);
+        $this->assertStringContainsString($expected, $result);
+    }
+
+    public static function selectionProvider(): array
+    {
+        $options = '<option value="v1">one</option><option value="v2"%s>two</option><option value="v3"%s>three</option>';
+
+        return [
+            'first option'     => ['<select name="s">' . sprintf($options, '', '') . '</select>', '/V (v1) /DV (v1)'],
+            'selected option'  => ['<select name="s">' . sprintf($options, ' selected', '') . '</select>', '/V (v2) /DV (v2)'],
+            'selected="true"'  => ['<select name="s">' . sprintf($options, ' selected="true"', '') . '</select>', '/V (v2) /DV (v2)'],
+            'list'             => ['<select name="s" size="3">' . sprintf($options, ' selected', '') . '</select>', '/I [1 ]'],
+            'multiple list'    => ['<select name="s" multiple>' . sprintf($options, ' selected', ' selected') . '</select>', '/I [1 2 ]'],
+        ];
+    }
+
+    /**
+     * A list without selected option has no value, and TCPDF can not write the value of a multiple list
+     */
+    public function testSelectionWithoutValue(): void
+    {
+        $result = $this->getPdf('<select name="a" size="2"><option>one</option></select><select name="b" multiple><option selected>one</option></select>');
+
+        $this->assertStringNotContainsString('/V (', $result);
+        $this->assertStringNotContainsString('/V [', $result);
+    }
+
+    /**
+     * A drop-down list displays only its selected option
+     */
+    public function testDropDownAppearance(): void
+    {
+        $result = $this->getPdf('<select name="s"><option>one</option><option selected>two</option><option>three</option></select>');
+
+        // the options are only in the list of the options, and the selected one is drawn
+        $this->assertSame(1, substr_count($result, '(three)'));
+        $this->assertStringContainsString('[(two)] TJ', $result);
+        $this->assertStringNotContainsString('[(one)] TJ', $result);
+    }
+
+    #[DataProvider('checkedProvider')]
+    public function testChecked(string $checked, string $expected): void
+    {
+        $this->assertStringContainsString($expected, $this->getPdf('<input type="checkbox" name="c" ' . $checked . '>'));
+    }
+
+    public static function checkedProvider(): array
+    {
+        return [
+            'without value' => ['checked', '/V /Yes'],
+            'checked'       => ['checked="checked"', '/V /Yes'],
+            'true'          => ['checked="true"', '/V /Yes'],
+            'false'         => ['checked="false"', '/V /Off'],
+            'absent'        => ['', '/V /Off'],
+        ];
+    }
+
+    /**
+     * A thin CSS border is kept: TCPDF wants a whole number of points
+     */
+    public function testBorder(): void
+    {
+        $result = $this->getPdf('<select name="s" style="border: solid 1px #000"><option>one</option></select>');
+
+        $this->assertStringContainsString('/BS << /Type /Border /W 1 /S /S >>', $result);
+    }
+
+    /**
+     * The CSS size of a textarea has priority over its cols and rows attributes
+     */
+    public function testTextareaSize(): void
+    {
+        $result = $this->getPdf('<textarea name="t" cols="10" rows="2" style="width: 100mm; height: 30mm"></textarea>');
+
+        $this->assertSame(1, preg_match('/\/Rect \[([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\]/', $result, $match));
+        $this->assertEqualsWithDelta(100., ((float) $match[3] - (float) $match[1]) * 25.4 / 72., 0.01);
+        $this->assertEqualsWithDelta(30., ((float) $match[4] - (float) $match[2]) * 25.4 / 72., 0.01);
+    }
+
     private function getPdf(string $html): string
     {
         $object = $this->getObject();

@@ -83,6 +83,12 @@ All notable changes to this project will be documented in this file.
   * an invalid number no longer raises a PHP error in the `cols`, `rows`, `size` and `level` attributes, the `line-height` and `fill-opacity` CSS properties, the angles of the SVG `transform` attribute and the SVG arcs
   * an empty `top`, `right`, `bottom` or `left` CSS property no longer raises a PHP error on a `position: absolute` or `relative` tag
   * an empty `margin` or `padding` CSS property is ignored, instead of raising warnings
+  * a form field (`input`, `select` or `textarea`) with a `width` or a `height` CSS property no longer raises PHP warnings
+  * a `select` tag selects its first option, or the one with the `selected` attribute (it was ignored), and keeps the `value` of its options (only their labels were kept): an `option` without `value` has its label as value
+  * the CSS border of the form fields is displayed (its width was rounded to 0), and the text fields and the lists are drawn with their border and their background, their text centered on one line: a drop-down list displays only its selected option (all of them were drawn), and a list highlights its selected options
+  * the `checked` attribute is used whatever its value, except `false` and `0` (only `checked="checked"` was)
+  * the `width` and `height` CSS properties of a `textarea` are used instead of its `cols` and `rows` attributes, like the `height` of an `input` and of a `select` (they were ignored)
+  * a button with a CSS background or border is drawn with them (it was always grey)
   * a SVG `polygon` or `polyline` with a lone last coordinate is drawn without it, and a SVG `path` is drawn up to its first incomplete command, instead of raising warnings
   * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
   * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
