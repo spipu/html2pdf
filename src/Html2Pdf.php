@@ -554,6 +554,7 @@ class Html2Pdf
         $this->pdf->SetX($lx);
         $wMax = $rx-$lx;
         $this->layout->currentH = 0.;
+        $this->layout->currentAscent = 0.;
 
         // nothing is drawn: the line can stay on the left
         if ($this->layout->isMeasuring() || $this->layout->isForOneLine) {
@@ -610,6 +611,7 @@ class Html2Pdf
         }
 
         $this->layout->currentH = $h;
+        $this->layout->currentAscent = $sub->layout->maxAscent;
 
         // if justify => set the word spacing
         if ($this->parsingCss->value['text-align'] === 'justify' && $nbSpacings > 0) {

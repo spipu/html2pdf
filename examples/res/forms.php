@@ -48,8 +48,25 @@ input, textarea, select
         <br>
         Un commentaire ?<br>
         <textarea name="comment" rows="3" cols="30">rien de particulier</textarea><br>
+        <h4>Alignement des champs sur le texte (vertical-align)</h4>
+        Par défaut (baseline) :
+        <input type="text" name="align_text" value="texte" style="width: 30mm">
+        <select name="align_list" size="3"><option value="1">un</option><option value="2">deux</option><option value="3">trois</option></select>
+        <textarea name="align_area" rows="2" cols="15">zone de texte</textarea> fin<br>
         <br>
-        <input type="reset" name="btn_reset" value="Initialiser">
-        <input type="button" name="btn_print" value="Imprimer" onclick="print(true);">
+        En haut (top) :
+        <input type="text" name="align_text_top" value="texte" style="width: 30mm; vertical-align: top">
+        <select name="align_list_top" size="3" style="vertical-align: top"><option value="1">un</option><option value="2">deux</option><option value="3">trois</option></select>
+        <textarea name="align_area_top" rows="2" cols="15" style="vertical-align: top">zone de texte</textarea> fin<br>
+        <br>
+        Au milieu (middle) :
+        <input type="text" name="align_text_middle" value="texte" style="width: 30mm; vertical-align: middle">
+        <select name="align_list_middle" size="3" style="vertical-align: middle"><option value="1">un</option><option value="2">deux</option><option value="3">trois</option></select>
+        <textarea name="align_area_middle" rows="2" cols="15" style="vertical-align: middle">zone de texte</textarea> fin<br>
+        <br>
+        En bas (bottom) :
+        <input type="text" name="align_text_bottom" value="texte" style="width: 30mm; vertical-align: bottom">
+        <select name="align_list_bottom" size="3" style="vertical-align: bottom"><option value="1">un</option><option value="2">deux</option><option value="3">trois</option></select>
+        <textarea name="align_area_bottom" rows="2" cols="15" style="vertical-align: bottom">zone de texte</textarea> fin
     </form>
 </page>

@@ -136,11 +136,26 @@ class FormRenderer
     }
 
     /**
-     * Add the area of a field to the current line, and move after it
+     * Position of a field from the top of the current line, aligned on the baseline of the text
+     *
+     * $ascent height of the field above the baseline, see AbstractFormTag::getAscent
      */
-    public function addField(float $posX, float $posY, float $width, float $height): void
+    public function getFieldY(float $ascent): float
     {
-        $this->layout->addElement($posX, $posY, $width, $height);
+        return $this->pdf->GetY() + $this->layout->getAlignedElementY($ascent);
+    }
+
+    /**
+     * Add the area of a field to the current line, and move after it. A field without ascent is not aligned
+     */
+    public function addField(float $posX, float $posY, float $width, float $height, ?float $ascent = null): void
+    {
+        if ($ascent === null) {
+            $this->layout->addElement($posX, $posY, $width, $height);
+        }
+        if ($ascent !== null) {
+            $this->layout->addAlignedElement($posX, $posY, $width, $height, $ascent);
+        }
         $this->pdf->SetX($posX + $width);
     }
 }

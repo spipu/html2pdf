@@ -55,6 +55,11 @@ class Layout
     public float $maxH = 0.;     // maximum height of the line in the current zone
     public float $currentH = 0.; // height of the current line
 
+    // a line with form fields is aligned on a baseline, like in HTML: height above and below it, 0 without fields
+    public float $maxAscent = 0.;
+    public float $maxDescent = 0.;
+    public float $currentAscent = 0.;
+
     public float $defaultLeft = 0.;
     public float $defaultTop = 0.;
     public float $defaultRight = 0.;
@@ -200,6 +205,8 @@ class Layout
         $this->maxY = 0.;
         $this->maxH = 0.;
         $this->maxE = 0;
+        $this->maxAscent = 0.;
+        $this->maxDescent = 0.;
     }
 
     /**
@@ -220,6 +227,34 @@ class Layout
         $this->addArea($posX, $posY, $width, $height);
         $this->maxE++;
         $this->nbFinalSpacings = 0;
+    }
+
+    /**
+     * Add an element aligned on the baseline of the text of the line, like a form field.
+     * The text of the line is written 80% above the baseline, see getElementY
+     *
+     * $ascent height of the element above the baseline
+     */
+    public function addAlignedElement(float $posX, float $posY, float $width, float $height, float $ascent): void
+    {
+        $lineHeight = $this->parsingCss->getLineHeight();
+        $this->maxAscent = max($this->maxAscent, $ascent, 0.8 * $lineHeight);
+        $this->maxDescent = max($this->maxDescent, $height - $ascent, 0.2 * $lineHeight);
+
+        $this->addElement($posX, $posY, $width, $height);
+        $this->maxH = max($this->maxH, $this->maxAscent + $this->maxDescent);
+    }
+
+    /**
+     * Position of an aligned element from the top of the current line, see addAlignedElement
+     */
+    public function getAlignedElementY(float $ascent): float
+    {
+        if ($this->isMeasuring() || ($this->currentAscent === 0.)) {
+            return 0.;
+        }
+
+        return max(0., $this->currentAscent - $ascent);
     }
 
     /**
@@ -482,7 +517,7 @@ class Layout
      */
     public function saveMax(): void
     {
-        $this->savedMax[] = [$this->maxX, $this->maxY, $this->maxH, $this->maxE];
+        $this->savedMax[] = [$this->maxX, $this->maxY, $this->maxH, $this->maxE, $this->maxAscent, $this->maxDescent];
     }
 
     /**
@@ -497,11 +532,10 @@ class Layout
             $this->maxY = $old[1];
             $this->maxH = $old[2];
             $this->maxE = $old[3];
+            $this->maxAscent = $old[4];
+            $this->maxDescent = $old[5];
         } else {
-            $this->maxX = 0.;
-            $this->maxY = 0.;
-            $this->maxH = 0.;
-            $this->maxE = 0;
+            $this->resetMax();
         }
     }
 
@@ -523,6 +557,10 @@ class Layout
     {
         if ($this->isMeasuring() || !$this->currentH || $this->currentH<$h) {
             return 0.;
+        }
+
+        if ($this->currentAscent > 0.) {
+            return max(0., $this->currentAscent - 0.8 * $h);
         }
 
         return ($this->currentH-$h)*0.8;
@@ -548,5 +586,7 @@ class Layout
 
         $this->maxH = 0.;
         $this->maxE = 0;
+        $this->maxAscent = 0.;
+        $this->maxDescent = 0.;
     }
 }

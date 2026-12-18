@@ -48,9 +48,6 @@ class Select extends AbstractFormTag
 
     protected function drawSelect(array $select): void
     {
-        $posX = $this->pdf->GetX();
-        $posY = $this->pdf->GetY();
-
         $width = ($this->parsingCss->value['width'] ?: 50);
         $height = ($this->parsingCss->value['height'] ?: 1.08 * $this->parsingCss->value['font-size'] * 1.07 * $select['size'] + 1.);
 
@@ -61,6 +58,9 @@ class Select extends AbstractFormTag
 
         $selection = $this->getSelection($select);
         $isList = ($select['size'] > 1);
+        $ascent = $this->getAscent($height, $isList);
+        $posX = $this->pdf->GetX();
+        $posY = $this->renderers->getForm()->getFieldY($ascent);
 
         // a list displays all its options, a drop-down list only the selected one
         $labels = array_column($select['options'], 1);
@@ -69,9 +69,18 @@ class Select extends AbstractFormTag
         $selection['ap'] = $this->pdf->getFieldAppearance($width, $height, $text, $style, !$isList, $selectedLines);
 
         $method = ($isList ? 'ListBox' : 'ComboBox');
-        $this->pdf->{$method}($select['name'], $width, $height, $this->getOptions($select['options']), $style, $selection);
+        $this->pdf->{$method}(
+            $select['name'],
+            $width,
+            $height,
+            $this->getOptions($select['options']),
+            $style,
+            $selection,
+            $posX,
+            $posY
+        );
 
-        $this->renderers->getForm()->addField($posX, $posY, $width, $height);
+        $this->renderers->getForm()->addField($posX, $posY, $width, $height, $ascent);
     }
 
     /**

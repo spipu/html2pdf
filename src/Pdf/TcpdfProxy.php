@@ -241,7 +241,7 @@ class TcpdfProxy extends TCPDF
             $width - $lineWidth,
             $height - $lineWidth,
             (($lineWidth > 0.) ? 'DF' : 'F'),
-            ['all' => ['width' => $lineWidth, 'color' => $style['strokeColor'], 'dash' => 0]],
+            ['all' => ['width' => $lineWidth, 'color' => $style['strokeColor'], 'dash' => (($style['borderStyle'] === 'dashed') ? 3 : 0)]],
             $style['fillColor']
         );
         $lineHeight = $this->getCellHeight($this->FontSize, false);

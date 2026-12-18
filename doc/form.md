@@ -50,4 +50,20 @@ The fields can be styled with the CSS: `border`, `background`, `color`, `font-si
 The boolean attributes `checked`, `multiple`, `readonly` and `selected` can be written without value, and any value
 except `false` and `0` enables them.
 
+## Alignment
+
+Like in HTML, the fields are aligned on the text of their line: a field on one line (text field, drop-down list,
+check box, button) has its text on the baseline of the line, and a list or a textarea has its bottom on it.
+
+The `vertical-align` CSS property moves a field in its line:
+
+Value | Position of the field
+------|----------------------
+`baseline` | default, see above
+`middle` | the middle of the field on the middle of the text
+`top`, `text-top` | the top of the field on the top of the text
+`bottom`, `text-bottom` | the bottom of the field on the bottom of the text
+
+See the example [forms](../examples/forms.php).
+
 [back](./README.md)

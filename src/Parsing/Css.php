@@ -210,6 +210,7 @@ class Css
         }
 
         if (in_array($tagName, ['input', 'select', 'textarea'], true)) {
+            $this->value['vertical-align'] = 'baseline';
             $this->value['border']['t'] = null;
             $this->value['border']['r'] = null;
             $this->value['border']['b'] = null;

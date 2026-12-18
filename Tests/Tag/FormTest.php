@@ -232,6 +232,62 @@ class FormTest extends AbstractTest
         $this->assertEqualsWithDelta(30., ((float) $match[4] - (float) $match[2]) * 25.4 / 72., 0.01);
     }
 
+    /**
+     * Like in HTML, a list and a textarea have their bottom on the baseline of the text
+     */
+    public function testBaselineAlignment(): void
+    {
+        $rects = $this->getRects('text <select name="l" size="5"><option>one</option></select> <textarea name="t" rows="2"></textarea>');
+
+        $this->assertEqualsWithDelta($rects['l'][1], $rects['t'][1], 0.01);
+    }
+
+    /**
+     * The vertical-align of a field moves it on the baseline of its line, that is the bottom of the list.
+     * The line height of the text is 10.8 pt: the text is 8.64 pt above the baseline, and 2.16 pt below it
+     *
+     * $edge 1 for the bottom of the field, 3 for its top
+     * $expected position of this edge from the baseline, in pt
+     */
+    #[DataProvider('verticalAlignProvider')]
+    public function testVerticalAlign(string $align, int $edge, float $expected): void
+    {
+        $html = 'text <select name="l" size="5"><option>one</option></select> '
+            . '<input type="text" name="t" style="height: 8mm; vertical-align: ' . $align . '">';
+        $rects = $this->getRects($html);
+
+        $this->assertEqualsWithDelta($expected, $rects['t'][$edge] - $rects['l'][1], 0.01);
+    }
+
+    public static function verticalAlignProvider(): array
+    {
+        $height = 8. * 72. / 25.4;
+
+        return [
+            'baseline: the text of the field on the baseline' => ['baseline', 1, 3.24 - $height / 2.],
+            'middle'                                         => ['middle', 1, 3.24 - $height / 2.],
+            'top: on the top of the text'                    => ['top', 3, 8.64],
+            'text-top'                                       => ['text-top', 3, 8.64],
+            'bottom: on the bottom of the text'              => ['bottom', 1, -2.16],
+            'text-bottom'                                    => ['text-bottom', 1, -2.16],
+        ];
+    }
+
+    /**
+     * @return array<string, float[]> the rectangle of each field (x1, y1, x2, y2, from the bottom of the page), by name
+     */
+    private function getRects(string $html): array
+    {
+        preg_match_all('/\/Rect \[([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\].*?\/T \(([^)]*)\)/s', $this->getPdf($html), $matches, PREG_SET_ORDER);
+
+        $rects = [];
+        foreach ($matches as $match) {
+            $rects[$match[5]] = array_map('floatval', array_slice($match, 1, 4));
+        }
+
+        return $rects;
+    }
+
     private function getPdf(string $html): string
     {
         $object = $this->getObject();

@@ -39,6 +39,31 @@ abstract class AbstractFormTag extends AbstractRendererTag
     }
 
     /**
+     * Height of the field above the baseline of the text, depending on its vertical-align, like in HTML:
+     * a field on one line has its text on the baseline, a list or a textarea has its bottom on it.
+     * The text is written 80% above the baseline, and its middle is 30% of the line height above it
+     */
+    protected function getAscent(float $height, bool $isMultiline): float
+    {
+        $lineHeight = $this->parsingCss->getLineHeight();
+
+        switch ($this->parsingCss->value['vertical-align']) {
+            case 'top':
+            case 'text-top':
+                return 0.8 * $lineHeight;
+
+            case 'bottom':
+            case 'text-bottom':
+                return $height - 0.2 * $lineHeight;
+
+            case 'middle':
+                return $height / 2. + 0.3 * $lineHeight;
+        }
+
+        return ($isMultiline ? $height : $height / 2. + 0.3 * $lineHeight);
+    }
+
+    /**
      * A boolean attribute (checked, readonly, selected...) is true with any value, like in HTML, except "false" and "0"
      */
     protected function isEnabled(array $properties, string $attribute): bool

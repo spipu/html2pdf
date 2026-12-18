@@ -29,9 +29,6 @@ class Textarea extends AbstractFormTag
 
         $this->openStyle($properties);
 
-        $posX = $this->pdf->GetX();
-        $posY = $this->pdf->GetY();
-
         $nbCols = ((int) ($properties['cols'] ?? 0) ?: 22);
         $nbRows = ((int) ($properties['rows'] ?? 0) ?: 3);
 
@@ -39,6 +36,9 @@ class Textarea extends AbstractFormTag
         // the CSS size has priority over the cols and rows attributes, like in HTML
         $width = ($this->parsingCss->value['width'] ?: 0.65 * $fontSize * $nbCols + 1.);
         $height = ($this->parsingCss->value['height'] ?: 1.08 * $fontSize * 1.07 * $nbRows + 3.);
+        $ascent = $this->getAscent($height, true);
+        $posX = $this->pdf->GetX();
+        $posY = $this->renderers->getForm()->getFieldY($ascent);
 
         $style = $this->parsingCss->getFormStyle();
         $style['multiline'] = true;
@@ -48,7 +48,7 @@ class Textarea extends AbstractFormTag
 
         $this->pdf->TextField($properties['name'], $width, $height, $style, ['ap' => $appearance], $posX, $posY);
 
-        $this->renderers->getForm()->addField($posX, $posY, $width, $height);
+        $this->renderers->getForm()->addField($posX, $posY, $width, $height, $ascent);
 
         return true;
     }

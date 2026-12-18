@@ -79,8 +79,9 @@ class Input extends AbstractFormTag
         $style = $this->parsingCss->getFormStyle();
 
         $size = 4.;
+        $ascent = $this->getAscent($size, false);
         $posX = $this->pdf->GetX();
-        $posY = $this->pdf->GetY() + max(0., ($this->getLineHeight() - $size) * 0.5);
+        $posY = $this->renderers->getForm()->getFieldY($ascent);
 
         if ($properties['type'] === 'checkbox') {
             $this->pdf->CheckBox($name, $size, $checked, $style, [], ($value ?: 'Yes'), $posX, $posY);
@@ -89,7 +90,7 @@ class Input extends AbstractFormTag
             $this->pdf->RadioButton($name, $size, $style, [], ($value ?: 'On'), $checked, $posX, $posY);
         }
 
-        $this->renderers->getForm()->addField($posX, $posY, $size, $size);
+        $this->renderers->getForm()->addField($posX, $posY, $size, $size, $ascent);
     }
 
     protected function drawHidden(array $properties): void
@@ -107,10 +108,11 @@ class Input extends AbstractFormTag
 
     protected function drawText(array $properties): void
     {
-        $posX = $this->pdf->GetX();
-        $posY = $this->pdf->GetY();
         $width = ($this->parsingCss->value['width'] ?: 40);
         $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
+        $ascent = $this->getAscent($height, false);
+        $posX = $this->pdf->GetX();
+        $posY = $this->renderers->getForm()->getFieldY($ascent);
 
         $style = $this->parsingCss->getFormStyle();
         $style['value'] = $properties['value'];
@@ -119,7 +121,7 @@ class Input extends AbstractFormTag
 
         $this->pdf->TextField($properties['name'], $width, $height, $style, ['ap' => $appearance], $posX, $posY);
 
-        $this->renderers->getForm()->addField($posX, $posY, $width, $height);
+        $this->renderers->getForm()->addField($posX, $posY, $width, $height, $ascent);
     }
 
     /**
@@ -127,10 +129,11 @@ class Input extends AbstractFormTag
      */
     protected function drawButton(array $properties, array|string $action): void
     {
-        $posX = $this->pdf->GetX();
-        $posY = $this->pdf->GetY();
         $width = ($this->parsingCss->value['width'] ?: 40);
         $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
+        $ascent = $this->getAscent($height, false);
+        $posX = $this->pdf->GetX();
+        $posY = $this->renderers->getForm()->getFieldY($ascent);
         $style = $this->parsingCss->getFormStyle();
 
         // TCPDF always draws a grey button: its appearance is replaced only if the CSS gives a background or a border
@@ -142,7 +145,7 @@ class Input extends AbstractFormTag
 
         $this->pdf->Button($properties['name'], $width, $height, $properties['value'], $action, $style, $options, $posX, $posY);
 
-        $this->renderers->getForm()->addField($posX, $posY, $width, $height);
+        $this->renderers->getForm()->addField($posX, $posY, $width, $height, $ascent);
     }
 
     protected function getLineHeight(): float
