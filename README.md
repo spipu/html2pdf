@@ -30,6 +30,17 @@ You will find all the documentation [here](./doc/README.md).
 
 You will find lots of examples [here](./examples).
 
+## Development
+
+The library must be developed and tested with the [html2pdf-dev](https://github.com/spipu/html2pdf-dev) project:
+
+* it tests the library with each supported version of PHP, in a fresh LXD container
+* it runs the PHPUnit tests, generates the PDF of all the examples and of more than 100 comparison cases,
+  and checks their signatures against the reference ones
+* it compares the PDF of two versions of the library, to see what a change modifies
+
+A pull request must pass all the tests of html2pdf-dev. If it changes a PDF on purpose, explain why.
+
 ## Change log
 
 See the [./CHANGELOG.md](./CHANGELOG.md) file.
