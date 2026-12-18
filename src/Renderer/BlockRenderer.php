@@ -183,7 +183,12 @@ class BlockRenderer
 
             $properties['#moveTop'] = $height / 2;
 
+            // the measure of a line shares the nodes of its document: it must not change them
             $legend = $this->parsingHtml->code[$position];
+            if ($this->layout->isForOneLine) {
+                $legend = clone $legend;
+                $this->parsingHtml->code[$position] = $legend;
+            }
             $legend->setParam('#moveTop', - ($height / 2 + $move));
             $legend->setParam('#moveLeft', 2 - $value['border']['l']['width'] - $value['padding']['l']);
             $legend->setParam('#moveDown', $move);

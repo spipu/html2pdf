@@ -565,13 +565,15 @@ class Html2Pdf
         $sub->layout->saveMargins(0., 0., $sub->pdf->getW()-$wMax);
         $sub->layout->isForOneLine = true;
         $sub->parsingHtml->position = $this->parsingHtml->position;
-        $sub->parsingHtml->code = $this->parsingHtml->getCloneCodes();
+        // the nodes are shared with this document: a node must be cloned before being modified
+        $sub->parsingHtml->code = $this->parsingHtml->code;
 
         // if $curr => adapt the current position of the parsing
         if ($curr !== null && $sub->parsingHtml->code[$this->parsingHtml->position]->isText()) {
-            $txt = $sub->parsingHtml->code[$this->parsingHtml->position]->getParam('#txt');
-            $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $txt);
-            $sub->parsingHtml->code[$this->parsingHtml->position]->setParam('#txt', substr($txt, $curr));
+            $node = clone $sub->parsingHtml->code[$this->parsingHtml->position];
+            $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $node->getParam('#txt'));
+            $node->setParam('#txt', substr($txt, $curr));
+            $sub->parsingHtml->code[$this->parsingHtml->position] = $node;
         } elseif (!$fromCurrentTag) {
             $sub->parsingHtml->position++;
             // the spaces at the start of the next text are not written after a float

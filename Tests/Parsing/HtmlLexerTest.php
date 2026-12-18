@@ -64,7 +64,40 @@ class HtmlLexerTest extends TestCase
                     ['code', '<c>', 2],
                     ['txt', "test", -1],
                 ]
-            ]
+            ],
+            'comment at the start' => [
+                "<!-- start -->\n<a>test",
+                [
+                    ['txt', "\n", -1],
+                    ['code', '<a>', 2],
+                    ['txt', 'test', -1],
+                ]
+            ],
+            'start of a comment at the end' => [
+                '<a>text<!-',
+                [
+                    ['code', '<a>', 1],
+                    ['txt', 'text<!-', -1],
+                ]
+            ],
+            'comment not closed' => [
+                "<a>text<!-- not closed\n<b>end",
+                [
+                    ['code', '<a>', 1],
+                    ['txt', "text<!-- not closed\n", -1],
+                    ['code', '<b>', 2],
+                    ['txt', 'end', -1],
+                ]
+            ],
+            'comment on several lines' => [
+                "<a><!-- line 1\nline 2\nline 3 -->\n<b>test",
+                [
+                    ['code', '<a>', 1],
+                    ['txt', "\n", -1],
+                    ['code', '<b>', 4],
+                    ['txt', 'test', -1],
+                ]
+            ],
         ];
     }
 }

@@ -33,6 +33,7 @@ All notable changes to this project will be documented in this file.
 
 ### Bug fixes
 
+  * the generation time of the long documents, like big tables, grows linearly with their size, instead of growing much faster ([#230](https://github.com/spipu/html2pdf/issues/230))
   * the justified texts are justified with the Unicode fonts too, like `dejavusans` ([#801](https://github.com/spipu/html2pdf/issues/801), [#802](https://github.com/spipu/html2pdf/pull/802)) - thanks to @eremem
   * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
   * a block with a padding or a border, that contains a tag with a `width` in percent, a list or another block, is no longer wider than its own `width` or than the page

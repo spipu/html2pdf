@@ -69,15 +69,15 @@ class Html
         /**
          * @var Node[] $actions
          */
-        $actions = [];
-
+        $actionLists = [];
         foreach ($tokens as $token) {
             if ($token->getType() === 'code') {
-                $actions = array_merge($actions, $this->getTagAction($token, $parents));
+                $actionLists[] = $this->getTagAction($token, $parents);
             } elseif ($token->getType() === 'txt') {
-                $actions = array_merge($actions, $this->getTextAction($token));
+                $actionLists[] = $this->getTextAction($token);
             }
         }
+        $actions = array_merge(...$actionLists);
 
         // for each identified action, we have to clean up the begin and the end of the texte
         // based on tags that surround it

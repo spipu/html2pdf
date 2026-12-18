@@ -35,7 +35,7 @@ class HtmlLexer
 
         // As it finds a match
         while ($offset < $length) {
-            if (strpos($html, '<!--', $offset) === $offset
+            if (substr_compare($html, '<!--', $offset, 4) === 0
                 && preg_match($commentRegex, $html, $match, PREG_OFFSET_CAPTURE, $offset)
             ) {
                 $line += substr_count($match[1][0], "\n");
