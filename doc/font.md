@@ -7,7 +7,7 @@
 The fonts of TCPDF can be used directly, with the `font-family` CSS property.
 
 The core fonts of the PDF, `courier`, `helvetica` and `times`, only contain the latin characters: any other character,
-like `❏` or a Greek, Cyrillic or Asian letter, is displayed as a `?`.
+like `❏` or a Greek, Cyrillic, Chinese, Japanese or Korean letter, is displayed as a `?`.
 
 To display these characters, use a Unicode font that contains them, like `dejavusans`, `dejavuserif`, `dejavusansmono`,
 `freesans`, `freeserif` or `freemono`. Each font contains only some characters: if a character is displayed as an empty
@@ -18,6 +18,24 @@ square, the font does not contain it, use another one.
 ```
 
 The Unicode fonts make the PDF bigger, because the characters that are used are included in it.
+
+### Chinese, Japanese and Korean
+
+The Unicode fonts above do not contain these characters. Use one of these fonts:
+
+Font | Language
+-----|---------
+`cid0cs` | Chinese (simplified)
+`cid0ct` | Chinese (traditional)
+`cid0jp` | Japanese
+`cid0kr` | Korean
+
+```html
+<p style="font-family: cid0jp">日本語のテキスト</p>
+```
+
+These fonts are not included in the PDF: the PDF stays small, and the PDF reader displays the characters with its own
+Asian fonts.
 
 ## Creating new Font
 
