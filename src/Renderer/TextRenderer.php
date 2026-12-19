@@ -51,10 +51,13 @@ class TextRenderer
     }
 
     /**
+     * $gluedWidth width of the next texts glued to the last word, without space between them: the word and its end
+     * must fit together on a line
+     *
      * @return bool|null null if only the current line is measured, and if the text continues on the next one
      * @throws LongSentenceException
      */
-    public function write(string $text): ?bool
+    public function write(string $text, float $gluedWidth = 0.): ?bool
     {
         // number of characters removed at the start of the text, after a float
         $nbTrimmed = 0;
@@ -77,8 +80,8 @@ class TextRenderer
         }
 
         // while the text does not fit on the current line, write the words that fit on it
-        while ((count($words) > 0) && $this->isTooLong($words, $width - $finalSpace, $right, $space)) {
-            $line = $this->extractLine($words, $space, $left, $right);
+        while ((count($words) > 0) && $this->isTooLong($words, $width + $gluedWidth - $finalSpace, $right, $space)) {
+            $line = $this->extractLine($words, $space, $left, $right, $gluedWidth);
             $position += strlen($line['text']);
             $width -= $line['width'];
 
@@ -257,11 +260,11 @@ class TextRenderer
     }
 
     /**
-     * Remove from the words the ones that fit on the current line
+     * Remove from the words the ones that fit on the current line. The last word fits only with its glued end
      *
      * @return array{text: string, width: float, nbWords: int}
      */
-    private function extractLine(array &$words, float $space, float $left, float $right): array
+    private function extractLine(array &$words, float $space, float $left, float $right, float $gluedWidth): array
     {
         $posX = $this->pdf->GetX();
         $text = '';
@@ -274,7 +277,8 @@ class TextRenderer
             $isFirst = ($nbWords === 0);
             $newWidth = ($isFirst ? $words[0]['width'] : $width + ($space + $words[0]['width']));
             $newText = $text . ($isFirst ? '' : ' ') . $words[0]['text'];
-            if ($posX + $newWidth + $this->getStretching($newText) >= $end) {
+            $glued = ((count($words) === 1) ? $gluedWidth : 0.);
+            if ($posX + $newWidth + $glued + $this->getStretching($newText) >= $end) {
                 break;
             }
 
@@ -285,7 +289,8 @@ class TextRenderer
         }
 
         // a word larger than a full line is written anyway
-        if (($nbWords === 0) && ($left + $words[0]['width'] >= $right)) {
+        $glued = ((count($words) === 1) ? $gluedWidth : 0.);
+        if (($nbWords === 0) && ($left + $words[0]['width'] + $glued >= $right)) {
             $word = array_shift($words);
             $text = $word['text'];
             $width = $word['width'];

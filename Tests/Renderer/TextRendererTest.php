@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
@@ -40,5 +41,39 @@ class TextRendererTest extends AbstractTest
         }
 
         $this->assertSame([1, 2], array_values(array_unique($nbPages)));
+    }
+
+    /**
+     * Like in HTML, a line is not cut between two tags, only on a space: the formula stays on one line.
+     * With these lengths, the end of the line was after "C2SO", after "C2", and after "C"
+     */
+    #[DataProvider('gluedWordProvider')]
+    public function testGluedWord(int $length): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML(
+            '<page><p style="width: 150mm">' . str_repeat('x', $length) . ' yyyyyyyy C<sub>2</sub>SO<sub>4</sub> is strong</p></page>'
+        );
+        $result = $object->output('test.pdf', 'S');
+
+        // the text that ends with "C", and the "SO" between the two sub tags, are on the same line
+        $this->assertSame(1, preg_match('/ ([\d.]+) Td \[\([^)]*C\)\] TJ/', $result, $start));
+        $this->assertSame(1, preg_match('/ ([\d.]+) Td \[\(SO\)\] TJ/', $result, $middle));
+        $this->assertSame($start[1], $middle[1]);
+
+        // and the two sub tags too
+        $this->assertSame(1, preg_match('/ ([\d.]+) Td \[\(2\)\] TJ/', $result, $firstSub));
+        $this->assertSame(1, preg_match('/ ([\d.]+) Td \[\(4\)\] TJ/', $result, $lastSub));
+        $this->assertSame($firstSub[1], $lastSub[1]);
+    }
+
+    public static function gluedWordProvider(): array
+    {
+        return [
+            'cut after C2SO' => [70],
+            'cut after C2'   => [72],
+            'cut after C'    => [74],
+        ];
     }
 }

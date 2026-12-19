@@ -33,6 +33,7 @@ All notable changes to this project will be documented in this file.
 
 ### Bug fixes
 
+  * a word written in several inline tags, like `C<sub>2</sub>SO<sub>4</sub>`, is no longer cut on two lines: like in HTML, a line is cut only on a space ([#447](https://github.com/spipu/html2pdf/issues/447))
   * the generation time of the long documents, like big tables, grows linearly with their size, instead of growing much faster ([#230](https://github.com/spipu/html2pdf/issues/230))
   * the justified texts are justified with the Unicode fonts too, like `dejavusans` ([#801](https://github.com/spipu/html2pdf/issues/801), [#802](https://github.com/spipu/html2pdf/pull/802)) - thanks to @eremem
   * the texts with accents, and the `&euro;` entity, are right with an `$encoding` other than UTF-8 (they disappeared from the PDF or were wrong)
