@@ -44,30 +44,6 @@ require_once dirname(__FILE__) . '/config/tcpdf.config.php';
 
 class Html2Pdf
 {
-    // tags written inside a line of text: a word can continue in them, see getGluedWidth
-    protected const array INLINE_TAGS = [
-        'a',
-        'b',
-        'big',
-        'cite',
-        'code',
-        'del',
-        'em',
-        'font',
-        'i',
-        'ins',
-        'label',
-        's',
-        'samp',
-        'small',
-        'span',
-        'strike',
-        'strong',
-        'sub',
-        'sup',
-        'u',
-    ];
-
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
     protected HtmlLexer $lexer;
@@ -93,7 +69,6 @@ class Html2Pdf
     protected ?string $_fallbackImage = null; // fallback image to use in img tags
 
     protected ?string $_defaultFont = null; // default font to use, is the asked font does not exist
-    protected bool $isGlueMeasure = false;  // measure of the end of a word, see getGluedWidth
 
     protected int $_sentenceMaxLines = 1000;
 
@@ -761,58 +736,6 @@ class Html2Pdf
     }
 
     /**
-     * Width of the start of the next texts glued to the end of the text being written, without space between them,
-     * like "C<sub>2</sub>SO<sub>4</sub>": like in HTML, a line can be cut only on a space, not between two tags
-     */
-    protected function getGluedWidth(string $text): float
-    {
-        if ($this->isGlueMeasure || ($text === '') || str_ends_with($text, ' ')) {
-            return 0.;
-        }
-
-        $codes = [];
-        $hasText = false;
-        $amountHtmlCodes = count($this->parsingHtml->code);
-        for ($position = $this->parsingHtml->position + 1; $position < $amountHtmlCodes; $position++) {
-            $node = $this->parsingHtml->code[$position];
-            if (!$node->isText()) {
-                if (!in_array($node->getName(), self::INLINE_TAGS, true)) {
-                    break;
-                }
-                $codes[] = $node;
-                continue;
-            }
-
-            $nodeText = $node->getParam('#txt');
-            $spacePosition = strpos($nodeText, ' ');
-            if ($spacePosition === false) {
-                $codes[] = $node;
-                $hasText = true;
-                continue;
-            }
-            if ($spacePosition > 0) {
-                $glued = clone $node;
-                $glued->setParam('#txt', substr($nodeText, 0, $spacePosition));
-                $codes[] = $glued;
-                $hasText = true;
-            }
-            break;
-        }
-
-        if (!$hasText) {
-            return 0.;
-        }
-
-        $sub = $this->createSubHTML();
-        $sub->isGlueMeasure = true;
-        $sub->parsingHtml->code = $codes;
-        $startX = $sub->pdf->GetX();
-        $sub->_makeHTMLcode();
-
-        return max(0., $sub->layout->maxX - $startX);
-    }
-
-    /**
      * create the renderers of this object, and use them to execute the tags
      */
     protected function initRenderers(): void
@@ -906,8 +829,15 @@ class Html2Pdf
             $this->layout->previousClosedTag = null;
 
             $text = $action->getParam('#txt');
+            $gluedWidth = 0.;
+            if (($text !== '') && !str_ends_with($text, ' ') && !$action->getParam('#glued', false)) {
+                $gluedCodes = $this->parsingHtml->getGluedCodes($this->parsingHtml->position);
+                if ($gluedCodes !== []) {
+                    $gluedWidth = $this->layout->measure($gluedCodes)->width;
+                }
+            }
 
-            return $this->renderers->getText()->write($text, $this->getGluedWidth($text));
+            return $this->renderers->getText()->write($text, $gluedWidth);
         }
 
         $res = $this->tagProcessor->execute($action);

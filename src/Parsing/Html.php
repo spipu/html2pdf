@@ -20,6 +20,30 @@ class Html
 {
     const string HTML_TAB = '        ';
 
+    // tags written inside a line of text: a word can continue in them, see getGluedCodes()
+    protected const array INLINE_TAGS = [
+        'a',
+        'b',
+        'big',
+        'cite',
+        'code',
+        'del',
+        'em',
+        'font',
+        'i',
+        'ins',
+        'label',
+        's',
+        'samp',
+        'small',
+        'span',
+        'strike',
+        'strong',
+        'sub',
+        'sup',
+        'u',
+    ];
+
     protected Marker $marker;
     protected TagParser $tagParser;
     protected TextParser $textParser;
@@ -51,6 +75,54 @@ class Html
         foreach ($this->code as $key => $code) {
             $codes[$key] = clone $code;
         }
+        return $codes;
+    }
+
+    /**
+     * Nodes glued to the end of the text at this position, without space between them, like "C<sub>2</sub>SO<sub>4</sub>":
+     * the next inline tags and texts, up to the first space; like in HTML, a line is cut only on a space.
+     * Their texts are copies marked #glued, which do not look for their own glued nodes.
+     *
+     * @return Node[] empty when no text is glued
+     */
+    public function getGluedCodes(int $position): array
+    {
+        $codes = [];
+        $hasText = false;
+        $amountCodes = count($this->code);
+        for ($index = $position + 1; $index < $amountCodes; $index++) {
+            $node = $this->code[$index];
+            if (!$node->isText()) {
+                if (!in_array($node->getName(), self::INLINE_TAGS, true)) {
+                    break;
+                }
+                $codes[] = $node;
+                continue;
+            }
+
+            $text = $node->getParam('#txt');
+            $spacePosition = strpos($text, ' ');
+            if ($spacePosition === 0) {
+                break;
+            }
+
+            $glued = clone $node;
+            $glued->setParam('#glued', true);
+            $hasText = true;
+            if ($spacePosition === false) {
+                $codes[] = $glued;
+                continue;
+            }
+
+            $glued->setParam('#txt', substr($text, 0, $spacePosition));
+            $codes[] = $glued;
+            break;
+        }
+
+        if (!$hasText) {
+            return [];
+        }
+
         return $codes;
     }
 
@@ -98,7 +170,7 @@ class Html
             'span', 'font', 'label',
             'strong', 'b',
             'address', 'cite', 'em', 'i', 'samp',
-            'cite', 's',
+            's',
             'ins', 'u',
             'big', 'small', 'sub', 'sup'
         ];
