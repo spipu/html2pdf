@@ -312,7 +312,7 @@ class Css
             }
 
             $fontkey = $family.$style;
-            if (!$this->pdf->isLoadedFont($fontkey)) {
+            if (!$this->pdf->isLoadedFont($fontkey) && ($this->pdf->getMissingStyleFontFile($family, $style) === '')) {
                 $family = $this->defaultFont;
             }
         }
@@ -322,6 +322,7 @@ class Css
         } elseif ($family === 'symbol' || $family === 'zapfdingbats') {
             $style='';
         }
+        $fontFile = $this->pdf->getMissingStyleFontFile($family, $style);
 
         // complete style
         $style.= $u.$d.$o;
@@ -330,7 +331,7 @@ class Css
         $size = $this->value['font-size'];
         $size = 72 * $size / 25.4;
 
-        $this->pdf->SetFont($family, $style, $this->value['mini-size']*$size);
+        $this->pdf->SetFont($family, $style, $this->value['mini-size']*$size, $fontFile);
         $this->pdf->SetTextColorArray($this->value['color']);
         if ($this->value['background']['color']) {
             $this->pdf->SetFillColorArray($this->value['background']['color']);
@@ -362,6 +363,11 @@ class Css
      */
     public function restorePosition(): void
     {
+        // tag not positioned in this document: a line measured from inside the tag
+        if ($this->value['y'] === null) {
+            return;
+        }
+
         if ((float) $this->value['y'] === (float) $this->pdf->GetY()) {
             $this->pdf->SetY($this->value['yc'], false);
         }

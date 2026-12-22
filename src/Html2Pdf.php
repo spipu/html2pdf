@@ -316,7 +316,7 @@ class Html2Pdf
      */
     public function addFont(string $family, string $style = '', string $file = ''): self
     {
-        $this->pdf->AddFont($family, $style, $file);
+        $this->pdf->addFontFile($family, strtoupper($style), $file);
 
         return $this;
     }

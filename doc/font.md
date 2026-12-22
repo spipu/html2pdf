@@ -65,6 +65,20 @@ If you want to add font for normal and for bold style, you must call the `addFon
 
 You have just to se the new font family name in your css.
 
+If the bold or the italic style of a font added with a file has not been added, the regular style is used instead (for example in a `b` or an `i` tag). It is not drawn in bold or in italic.
+
+## Icon fonts
+
+An icon font, like Font Awesome, is used like any other font: convert it, add it, and write the code of each icon directly in the HTML.
+
+```php
+$fontName = TCPDF_FONTS::addTTFfont('/path/to/fontawesome-webfont.ttf', 'TrueTypeUnicode', '', 96, '/path/to/fonts/');
+$html2pdf->addFont($fontName, '', '/path/to/fonts/' . $fontName . '.php');
+$html2pdf->writeHTML('<p><span style="font-family: ' . $fontName . '">&#xf0e0;</span> my@email.com</p>');
+```
+
+The CSS classes of the icon fonts (`<i class="fa fa-envelope"></i>`) do not work: they use the `:before` pseudo-element and the `content` CSS property, that are not handled by Html2Pdf.
+
 ## Setting the default font
 
 You can set the default font to use with the following method:

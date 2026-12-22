@@ -35,6 +35,8 @@ class TcpdfProxy extends TCPDF
     protected array $_transf = [];
     protected ?int $_myLastPageGroup = null;
     protected int $_myLastPageGroupNb = 0;
+    // definition file of each font family added with a file, by family name
+    protected array $regularFontFiles = [];
     protected float $ws = 0.;
 
     /**
@@ -155,6 +157,7 @@ class TcpdfProxy extends TCPDF
         $this->fontkeys         = &$pdf->getFontKeys();
         $this->font_obj_ids     = &$pdf->getFontObjIds();
         $this->annotation_fonts = &$pdf->getAnnotFonts();
+        $this->regularFontFiles = &$pdf->getRegularFontFiles();
     }
 
     /**
@@ -196,6 +199,31 @@ class TcpdfProxy extends TCPDF
     public function &getN(): int
     {
         return $this->n;
+    }
+    public function &getRegularFontFiles(): array
+    {
+        return $this->regularFontFiles;
+    }
+
+    public function addFontFile(string $family, string $style, string $file): void
+    {
+        $this->AddFont($family, $style, $file);
+        if (($file !== '') && ($style === '')) {
+            $this->regularFontFiles[strtolower($family)] = $file;
+        }
+    }
+
+    /**
+     * Definition file of the regular style of an added font, to use when its bold or italic style was not added
+     * (TCPDF looks for the missing style only in its own font directory)
+     */
+    public function getMissingStyleFontFile(string $family, string $style): string
+    {
+        if (($style === '') || $this->isLoadedFont($family . $style)) {
+            return '';
+        }
+
+        return $this->regularFontFiles[$family] ?? '';
     }
 
     public function isLoadedFont(string $fontKey): bool
