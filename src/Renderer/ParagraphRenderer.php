@@ -125,9 +125,11 @@ class ParagraphRenderer
         // setPosition has added the margins, but they are already in the margins of the paragraph
         $this->pdf->SetXY($this->pdf->GetX() - $margin['l'], $this->pdf->GetY() - $margin['t']);
 
-        [$left, $right] = $this->layout->getLineMargins($this->pdf->GetY());
-        $left += $margin['l'] + $padding['l'];
-        $right -= $margin['r'] + $padding['r'];
+        $parentMargins = $this->layout->pageMargins;
+        $parentY = $this->pdf->GetY();
+        [$parentLeft, $parentRight] = $this->layout->getLineMargins($parentY);
+        $left = $parentLeft + $margin['l'] + $padding['l'];
+        $right = $parentRight - $margin['r'] - $padding['r'];
 
         // the width of the CSS contains the padding and the border. The paragraph never goes out of its parent
         $border = $this->parsingCss->value['border'];
@@ -141,8 +143,13 @@ class ParagraphRenderer
             $right = $left + $width;
         }
 
+        $rightEdge = $right;
         $right = $this->pdf->getW() - $right;
         $this->layout->saveMargins($left, 0., $right);
+        // without a width, the lines follow the floats of the page, below the top of the paragraph
+        if ($width <= 0) {
+            $this->layout->followFloatMargins($parentMargins, $parentY, $left - $parentLeft, $parentRight - $rightEdge);
+        }
         $this->indentFirstLine($left, $right);
 
         $this->layout->breakLine((float) ($margin['t'] + $padding['t']));

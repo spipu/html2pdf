@@ -440,6 +440,22 @@ class Layout
     }
 
     /**
+     * Keep the float margins of the parent below the position Y, moved by the margins of the current block
+     *
+     * @param array<int, array{0: float, 1: float}> $parentMargins
+     */
+    public function followFloatMargins(array $parentMargins, float $posY, float $deltaLeft, float $deltaRight): void
+    {
+        $key = $this->getMarginKey($posY);
+        foreach ($parentMargins as $marginY => [$xLeft, $xRight]) {
+            if ($marginY > $key) {
+                $this->pageMargins[$marginY] = [$xLeft + $deltaLeft, $xRight - $deltaRight];
+            }
+        }
+        ksort($this->pageMargins);
+    }
+
+    /**
      * Add margins, for a float
      *
      * $float (left / right)
