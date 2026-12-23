@@ -417,7 +417,7 @@ class Layout
      */
     public function getMarginKey(float $posY): int
     {
-        return (int) floor($posY * 100);
+        return (int) round($posY * 100);
     }
 
     /**
@@ -499,7 +499,8 @@ class Layout
             'l' => $this->pdf->getlMargin(),
             't' => $this->pdf->gettMargin(),
             'r' => $this->pdf->getrMargin(),
-            'page' => $this->pageMargins
+            'page' => $this->pageMargins,
+            'pageNumber' => $this->pdf->getPage(),
         ];
 
         $this->pdf->SetMargins($ml, $mt, $mr);
@@ -520,6 +521,10 @@ class Layout
             $mt = $old['t'];
             $mr = $old['r'];
             $mP = $old['page'];
+            // the float margins of another page are not used on the current one
+            if ($old['pageNumber'] !== $this->pdf->getPage()) {
+                $mP = [$this->getMarginKey($this->marginTop) => [$this->marginLeft, $this->pdf->getW() - $this->marginRight]];
+            }
         } else {
             $ml = $this->marginLeft;
             $mt = 0.;

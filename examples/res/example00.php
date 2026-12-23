@@ -84,3 +84,10 @@
     <table style="border: solid 1px #440000; width: 5in"    cellspacing="0"><tr><td style="width: 100%">Largeur : 5in</td></tr></table><br>
     <table style="border: solid 1px #440000; width: 80%"    cellspacing="0"><tr><td style="width: 100%">Largeur : 80% </td></tr></table><br>
 </page>
+<page pageset="old">
+    Exemple avec une image flottante, suivie de paragraphes sur deux pages :<br>
+    <img src="./res/off.png" alt="" style="float: left; width: 30mm; margin-right: 3mm">
+<?php for ($k = 1; $k <= 40; $k++) { ?>
+    <p>Paragraphe <?php echo $k; ?> : chaque ligne commence au bord gauche de la page, sauf les lignes à côté de l'image flottante.</p>
+<?php } ?>
+</page>

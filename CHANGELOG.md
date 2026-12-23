@@ -45,6 +45,8 @@ All notable changes to this project will be documented in this file.
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
+  * the float of an image is no longer used on the next page by a paragraph that ends there ([#477](https://github.com/spipu/html2pdf/issues/477)) - thanks to @Bruno93160
+  * a paragraph just after a floating image placed after a line break is no longer written over the image
   * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
