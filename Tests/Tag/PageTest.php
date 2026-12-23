@@ -79,6 +79,28 @@ class PageTest extends AbstractTest
         $this->assertSame(0., max(array_map('floatval', $match[1])));
     }
 
+    public function testHeaderAndFooterWithDefaultFont(): void
+    {
+        $this->getObject()->setDefaultFont('courier');
+        $result = $this->getPdf($this->getPage('', 1));
+
+        $this->assertSame(1, preg_match('/\/BaseFont \/Courier \/Name \/(F\d+)/', $result, $match));
+        foreach (['header', 'footer', 'content'] as $text) {
+            $this->assertSame($match[1], $this->getFontOfText($result, $text), $text);
+        }
+    }
+
+    /**
+     * Name of the last font selected before the text
+     */
+    private function getFontOfText(string $pdf, string $text): string
+    {
+        $before = substr($pdf, 0, (int) strpos($pdf, '[(' . $text . ')]'));
+        preg_match_all('/\/(F\d+) [\d.]+ Tf/', $before, $match);
+
+        return (string) end($match[1]);
+    }
+
     private function getPage(string $attributes, int $nbPages): string
     {
         $html = '<page backtop="10mm" backbottom="10mm" '.$attributes.'>';

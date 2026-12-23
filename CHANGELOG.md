@@ -45,6 +45,7 @@ All notable changes to this project will be documented in this file.
   * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
+  * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
   * the `option` tags without `value` are all kept in the `select`, instead of only the last one

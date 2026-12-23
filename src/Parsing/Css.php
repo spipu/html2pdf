@@ -109,6 +109,9 @@ class Css
         $this->value['mini-size']        = 1.;           // specific size report for sup, sub
         $this->value['mini-decal']       = 0;            // specific position report for sup, sub
         $this->value['font-family']      = defined('PDF_FONT_NAME_MAIN') ? PDF_FONT_NAME_MAIN : 'Arial';
+        if (($this->defaultFont !== null) && ($this->defaultFont !== '')) {
+            $this->value['font-family'] = $this->defaultFont;
+        }
         $this->value['font-bold']        = false;
         $this->value['font-italic']      = false;
         $this->value['font-underline']   = false;
