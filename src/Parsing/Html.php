@@ -44,6 +44,24 @@ class Html
         'u',
     ];
 
+    // tags that are used only in one of these parent tags
+    protected const array REQUIRED_PARENTS = [
+        'col'            => ['colgroup', 'table'],
+        'colgroup'       => ['table'],
+        'legend'         => ['fieldset'],
+        'li'             => ['ol', 'ul'],
+        'option'         => ['select'],
+        'page_footer'    => ['page'],
+        'page_header'    => ['page'],
+        'page_watermark' => ['page'],
+        'tbody'          => ['table'],
+        'td'             => ['tr'],
+        'tfoot'          => ['table'],
+        'th'             => ['tr'],
+        'thead'          => ['table'],
+        'tr'             => ['table', 'tbody', 'tfoot', 'thead'],
+    ];
+
     protected Marker $marker;
     protected TagParser $tagParser;
     protected TextParser $textParser;
@@ -293,6 +311,10 @@ class Html
         $node->setLine($token->getLine());
 
         $actions = [];
+        if (!$node->isClose()) {
+            $this->verifyParent($node, $parents, $token->getLine());
+        }
+
         // if the tag must be closed
         if (!in_array($node->getName(), $tagsNotClosed, true)) {
             if ($node->isClose()) {
@@ -334,6 +356,25 @@ class Html
         $actions[] = $node;
 
         return $actions;
+    }
+
+    /**
+     * @param string[] $parents
+     * @throws HtmlParsingException
+     */
+    protected function verifyParent(Node $node, array $parents, int $line): void
+    {
+        $required = self::REQUIRED_PARENTS[$node->getName()] ?? null;
+        if (($required === null) || in_array(end($parents), $required, true)) {
+            return;
+        }
+
+        $e = new HtmlParsingException(
+            'The tag ['.$node->getName().'] must be in a ['.implode('] or [', $required).'] tag'
+        );
+        $e->setInvalidTag($node->getName());
+        $e->setHtmlLine($line);
+        throw $e;
     }
 
     /**
