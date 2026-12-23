@@ -825,6 +825,11 @@ class Html2Pdf
             $this->layout->newPage();
         }
 
+        if ($this->layout->isNewPageNeeded && ($action->getName() !== 'page')) {
+            $this->layout->isNewPageNeeded = false;
+            $this->layout->newPage();
+        }
+
         if ($action->isText()) {
             $this->layout->previousClosedTag = null;
 

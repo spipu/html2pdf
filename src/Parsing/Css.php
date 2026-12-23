@@ -136,6 +136,7 @@ class Css
         $this->value['float']            = null;
         $this->value['display']          = null;
         $this->value['rotate']           = null;
+        $this->value['opacity']          = 1.;
         $this->value['overflow']         = 'visible';
 
         $this->value['color']            = [0, 0, 0];
@@ -191,6 +192,7 @@ class Css
         $this->value['float']      = null;
         $this->value['display']    = null;
         $this->value['rotate']     = null;
+        $this->value['opacity']    = 1.;
         $this->value['overflow']   = 'visible';
         $this->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null, 'size' => null];
         $this->value['border']     = [
@@ -728,6 +730,12 @@ class Css
                     $this->value['rotate'] = null;
                     if (is_numeric($val) && in_array((float) $val, [0., -90., 90., 180., 270., -180., -270.], true)) {
                         $this->value['rotate'] = ((int) $val + 360) % 360;
+                    }
+                    break;
+
+                case 'opacity':
+                    if (is_numeric($val)) {
+                        $this->value['opacity'] = max(0., min(1., (float) $val));
                     }
                     break;
 

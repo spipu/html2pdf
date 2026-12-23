@@ -80,6 +80,37 @@ class ListTest extends AbstractTest
      *
      * @return array<string, float>
      */
+    /**
+     * A list that ends at the bottom of a page does not create an empty page, before a new page or at the end
+     */
+    #[DataProvider('pageEndProvider')]
+    public function testNoEmptyPageAfterAList(string $after): void
+    {
+        for ($nbItems = 40; $nbItems <= 90; $nbItems++) {
+            $object = new Html2Pdf('P', 'A4', 'fr', 'UTF-8', [0, 0, 0, 0]);
+            $object->getTcpdf()->setCompression(false);
+            $html = '<style>li { padding-bottom: 2mm; }</style><page><ul>' . str_repeat('<li>line</li>', $nbItems) . '</ul>';
+            $object->writeHTML($html . $after);
+            $pdf = $object->output('test.pdf', 'S');
+
+            preg_match_all('/\/Type \/Page \/Parent .*?\/Contents (\d+) 0 R/s', $pdf, $pages);
+            foreach ($pages[1] as $number => $contentId) {
+                preg_match('/\n' . $contentId . ' 0 obj\n.*?stream\n(.*?)endstream/s', $pdf, $content);
+                $isEmpty = (preg_match('/\[\((line|next|after)\)\]/', $content[1]) !== 1);
+                $this->assertFalse($isEmpty, $nbItems . ' items, page ' . ($number + 1) . ' is empty');
+            }
+        }
+    }
+
+    public static function pageEndProvider(): array
+    {
+        return [
+            'new page'        => ['</page><page pageset="old">next</page>'],
+            'end of document' => ['</page>'],
+            'text after'      => ['after</page>'],
+        ];
+    }
+
     private function getTextPositions(string $html): array
     {
         $object = new Html2Pdf();

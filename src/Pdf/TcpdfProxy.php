@@ -37,6 +37,8 @@ class TcpdfProxy extends TCPDF
     protected int $_myLastPageGroupNb = 0;
     // definition file of each font family added with a file, by family name
     protected array $regularFontFiles = [];
+    // watermark to draw over the content at the end of the current page
+    protected ?array $watermark = null;
     protected float $ws = 0.;
 
     /**
@@ -110,6 +112,10 @@ class TcpdfProxy extends TCPDF
      */
     public function Footer(): void
     {
+        if ($this->watermark !== null) {
+            $this->drawWatermark($this->watermark);
+        }
+
         $txt = '';
         if ($this->_footerParam['form']) {
             $txt = Locale::get('pdf05');
@@ -140,6 +146,46 @@ class TcpdfProxy extends TCPDF
             $this->SetFont('helvetica', 'I', 8);
             $this->Cell(0, 10, $txt, 0, 0, 'R');
         }
+    }
+
+    /**
+     * Set the watermark to draw over the content at the end of the current page, null for none
+     */
+    public function setWatermark(?array $watermark): void
+    {
+        $this->watermark = $watermark;
+    }
+
+    /**
+     * Draw a watermark centered on the current page
+     *
+     * @param array{text: string, family: string, style: string, size: float, color: array, opacity: float, rotate: ?float} $watermark
+     */
+    public function drawWatermark(array $watermark): void
+    {
+        $positionX = $this->x;
+        $positionY = $this->y;
+        $centerX = $this->w / 2;
+        $centerY = $this->h / 2;
+        $angle = $watermark['rotate'] ?? rad2deg(atan($this->h / $this->w));
+
+        $this->SetFont($watermark['family'], $watermark['style'], $watermark['size']);
+        $this->SetTextColorArray($watermark['color']);
+        $this->SetAlpha($watermark['opacity']);
+
+        $width = $this->GetStringWidth($watermark['text']);
+        // the middle of the capital letters on the center of the page: baseline at half of their height under it
+        $capHeight = (float) ($this->CurrentFont['desc']['CapHeight'] ?? 700) * $this->FontSize / 1000;
+        $baseline = $centerY + $capHeight / 2;
+
+        $this->StartTransform();
+        $this->Rotate($angle, $centerX, $centerY);
+        $this->Text($centerX - $width / 2, $baseline, $watermark['text'], 0, false, true, 0, 0, '', false, '', 0, false, 'L', 'T');
+        $this->StopTransform();
+        $this->SetAlpha(1.);
+
+        $this->x = $positionX;
+        $this->y = $positionY;
     }
 
     /**

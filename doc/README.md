@@ -52,6 +52,7 @@
 
      * `<page_header></page_header>` (CF Example 3)
      * `<page_footer></page_footer>` (CF Example 3)
+     * `<page_watermark></page_watermark>` (see the example `watermark` and [Page](./page.md))
      * `<nobreak></nobreak>`
     
         * Used to force the display of a section on the same page.

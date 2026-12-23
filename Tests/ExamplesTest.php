@@ -306,4 +306,12 @@ class ExamplesTest extends TestCase
     {
         $this->launchExample('utf8');
     }
+
+    /**
+     * test: watermark
+     */
+    public function testWatermark(): void
+    {
+        $this->launchExample('watermark');
+    }
 }

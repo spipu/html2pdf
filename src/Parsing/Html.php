@@ -156,7 +156,7 @@ class Html
 
         // list of the tags to clean
         $tagsToClean = [
-            'page', 'page_header', 'page_footer', 'form',
+            'page', 'page_header', 'page_footer', 'page_watermark', 'form',
             'table', 'thead', 'tfoot', 'tr', 'td', 'th', 'br',
             'div', 'hr', 'p', 'ul', 'ol', 'li',
             'h1', 'h2', 'h3', 'h4', 'h5', 'h6',

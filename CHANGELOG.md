@@ -7,8 +7,10 @@ All notable changes to this project will be documented in this file.
 ### Updates
 
   * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
+  * add the `page_watermark` tag: a text written on each page, centered and rotated, over or under the content, with the `opacity` CSS property, see [doc/page.md](doc/page.md) ([#476](https://github.com/spipu/html2pdf/issues/476)) - thanks to @yamcomnet
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
+  * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
   * update the lists of the tags, of the CSS properties and of the limitations in the example `about`
   * the closing tags `</br>`, `</hr>` and `</img>` are ignored, instead of raising an `HtmlParsingException`
   * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
@@ -42,6 +44,7 @@ All notable changes to this project will be documented in this file.
   * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
+  * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
   * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime

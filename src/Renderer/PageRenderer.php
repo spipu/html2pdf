@@ -72,6 +72,20 @@ class PageRenderer
      */
     private array $hiddenFooters = [];
 
+    /**
+     * Numbers of the pages without watermark
+     *
+     * @var int[]
+     */
+    private array $hiddenWatermarks = [];
+
+    /**
+     * Watermark of the pages, with its layer (over or under the content), null for none
+     *
+     * @var array{text: string, family: string, style: string, size: float, color: array, opacity: float, rotate: ?float, layer: string}|null
+     */
+    private ?array $watermark = null;
+
     private array $savedState = []; // state of the document, while the header or the footer is drawn
 
     public function __construct(
@@ -172,6 +186,7 @@ class PageRenderer
 
         if (!$this->layout->isMeasuring()) {
             $this->drawBackground();
+            $this->drawWatermark();
             $this->drawHeader();
             $this->drawFooter();
         }
@@ -190,9 +205,11 @@ class PageRenderer
         }
 
         $this->addDebugStep($this->number + 1, true);
+        $this->layout->isNewPageNeeded = false;
 
-        $this->hiddenHeaders = array_merge($this->hiddenHeaders, $this->getPageNumbers($properties['hideheader'] ?? ''));
-        $this->hiddenFooters = array_merge($this->hiddenFooters, $this->getPageNumbers($properties['hidefooter'] ?? ''));
+        $this->hiddenHeaders    = array_merge($this->hiddenHeaders,    $this->getPageNumbers($properties['hideheader']    ?? ''));
+        $this->hiddenFooters    = array_merge($this->hiddenFooters,    $this->getPageNumbers($properties['hidefooter']    ?? ''));
+        $this->hiddenWatermarks = array_merge($this->hiddenWatermarks, $this->getPageNumbers($properties['hidewatermark'] ?? ''));
 
         $this->layout->maxH = 0.;
 
@@ -207,6 +224,7 @@ class PageRenderer
 
         $this->headerCodes = [];
         $this->footerCodes = [];
+        $this->watermark = null;
 
         $format = $this->convertFormat($properties['format'] ?? null);
         $orientation = $this->convertOrientation($properties['orientation'] ?? '');
@@ -265,6 +283,33 @@ class PageRenderer
 
         $this->footerCodes = $this->extractCodes('page_footer');
         $this->drawFooter();
+
+        return true;
+    }
+
+    /**
+     * Save the watermark of the page, and draw it on the current page
+     */
+    public function openWatermark(array $properties): bool
+    {
+        if ($this->layout->isForOneLine) {
+            return false;
+        }
+
+        $codes = $this->extractCodes('page_watermark');
+        $texts = [];
+        foreach ($codes as $node) {
+            if ($node->isText()) {
+                $texts[] = $node->getParam('#txt', '');
+            }
+        }
+        $text = trim((string) preg_replace('/\s+/u', ' ', implode('', $texts)));
+
+        $this->watermark = null;
+        if ($text !== '') {
+            $this->watermark = $this->readWatermark($text, $properties);
+        }
+        $this->drawWatermark();
 
         return true;
     }
@@ -415,6 +460,63 @@ class PageRenderer
         if ($file !== null) {
             $this->pdf->Image($file, $posX, $posY, $width);
         }
+    }
+
+    /**
+     * Read the style of the watermark: red, 40pt and an opacity of 0.3 by default
+     */
+    private function readWatermark(string $text, array $properties): array
+    {
+        $defaults = [
+            'color'     => [255, 0, 0],
+            'font-size' => $this->cssConverter->convertFontSize('40pt'),
+            'opacity'   => 0.3,
+        ];
+
+        $this->parsingCss->save();
+        $this->parsingCss->analyse('page_watermark', $properties, $defaults);
+        $this->parsingCss->fontSet();
+        $watermark = [
+            'text'    => $text,
+            'family'  => $this->pdf->getFontFamily(),
+            'style'   => $this->pdf->getFontStyle(),
+            'size'    => $this->pdf->getFontSizePt(),
+            'color'   => $this->parsingCss->value['color'],
+            'opacity' => $this->parsingCss->value['opacity'],
+            'rotate'  => null,
+            'layer'   => 'over',
+        ];
+        $this->closeStyle();
+
+        if (is_numeric($properties['rotate'] ?? null)) {
+            $watermark['rotate'] = (float) $properties['rotate'];
+        }
+        if (strtolower((string) ($properties['layer'] ?? '')) === 'under') {
+            $watermark['layer'] = 'under';
+        }
+
+        return $watermark;
+    }
+
+    /**
+     * Draw the watermark on the current page if it is under the content, else give it to TCPDF for the end of the page
+     */
+    private function drawWatermark(): void
+    {
+        $this->pdf->setWatermark(null);
+        if (($this->watermark === null) || in_array($this->pdf->getPage(), $this->hiddenWatermarks, true)) {
+            return;
+        }
+
+        $watermark = $this->watermark;
+        unset($watermark['layer']);
+        if ($this->watermark['layer'] === 'over') {
+            $this->pdf->setWatermark($watermark);
+            return;
+        }
+
+        $this->pdf->drawWatermark($watermark);
+        $this->parsingCss->fontSet();
     }
 
     private function drawHeader(): void

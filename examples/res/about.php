@@ -109,6 +109,7 @@
         <li>&lt;page&gt;</li>
         <li>&lt;page_header&gt;</li>
         <li>&lt;page_footer&gt;</li>
+        <li>&lt;page_watermark&gt;</li>
         <li>&lt;end_last_page&gt;</li>
         <li>&lt;nobreak&gt;</li>
         <li>&lt;barcode&gt;</li>
@@ -157,6 +158,7 @@
                     <li>right</li>
                     <li>float</li>
                     <li>rotate</li>
+                    <li>opacity (&lt;page_watermark&gt;)</li>
                     <li>background</li>
                     <li>background-color</li>
                     <li>background-image</li>

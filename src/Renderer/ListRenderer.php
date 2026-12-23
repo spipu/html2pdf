@@ -108,7 +108,7 @@ class ListRenderer
         array_pop($this->levels);
 
         if (!$this->layout->isTableMeasure && (count($this->levels) === 0)) {
-            $this->layout->finishLine();
+            $this->layout->finishLineAfterBlock();
         }
 
         return true;

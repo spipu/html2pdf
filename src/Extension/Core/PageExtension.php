@@ -34,6 +34,7 @@ class PageExtension extends AbstractExtension
             new Page\PageFooterSub(),
             new Page\PageHeader(),
             new Page\PageHeaderSub(),
+            new Page\PageWatermark(),
         ];
     }
 }

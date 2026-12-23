@@ -36,6 +36,7 @@ pageset | new | Specify if we want to use the previous page definition (old) or 
 pagegroup | old | Specify if we are in the same page group (old) or in a new one (new)
 hideheader | | comma-separate page numbers on which we want to hide the header
 hidefooter | | comma-separate page numbers on which we want to hide the footer
+hidewatermark | | comma-separate page numbers on which we want to hide the watermark
 orientation | | Portrait (P) or Lanscape (L). By default, the orientation specified in the Html2Pdf constructor
 format | | Format to use The list of the available values are [here](https://github.com/tecnickcom/TCPDF/blob/master/include/tcpdf_static.php#L2097). By default, the orientation specified in the Html2Pdf constructor
 style | | css style
@@ -111,6 +112,34 @@ It can contain any valid HTML.
 It is **REQUIRED** to specify the bottom margin, using the `backbottom` attribute on the `<page>` tag.
 
 You can use `css` and `class` attribute on this specific tag.
+
+## Page Watermark tag
+
+It allows you to write a text as a watermark on each page, like `CONFIDENTIAL` or `COPY`.
+
+Its definition must necessarily be located just after the opening of the `<page>` tag, with the `<page_header>` and `<page_footer>` tags.
+
+It can only contain a text on one line, without any tag. The text is always centered on the page.
+
+```html
+<page>
+    <page_watermark>CONFIDENTIAL</page_watermark>
+    ...
+</page>
+```
+
+Attribute| Default | Description
+---------|---------|-------------
+layer | over | over: the watermark is drawn over the content of the page. under: it is drawn under the content, and hidden by its backgrounds
+rotate | | angle in degrees, counterclockwise. By default, the angle of the diagonal of the page, from the bottom left corner to the top right corner
+style | | css style
+class | | css class
+
+The following CSS properties are used: `font-family`, `font-size`, `font-weight`, `font-style`, `text-decoration`, `color` and `opacity` (from 0 to 1). By default, the font of the document is used, with a size of 40pt, the color red and an opacity of 0.3.
+
+The watermark is kept with `pageset="old"`, and it can be hidden on some pages with the `hidewatermark` attribute of the `<page>` tag.
+
+See the example [watermark](../examples/watermark.php).
 
 ## Page Breaks
 

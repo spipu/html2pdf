@@ -33,6 +33,7 @@ class Layout
     public bool $isForOneLine = false;       // we are in a sub Html2Pdf, used to measure the next line only: the tags that end the line return false
     public bool $isInOverflow = false;
     public bool $isInFooter = false;
+    public bool $isNewPageNeeded = false; // the space after a list did not fit: the next element starts a new page
     public bool $isAfterFloat = false;       // we are just after a float
 
     // used when only a line is measured, to justify it
@@ -325,6 +326,24 @@ class Layout
         if ($parentWidth > $width) {
             $this->pdf->SetX($this->pdf->GetX() + ($parentWidth - $width) * 0.5);
         }
+    }
+
+    /**
+     * Finish the current line after a block. At the end of a page, the empty space is dropped, and the new page is
+     * only created by the next element: no empty page before a new page tag, or at the end of the document
+     */
+    public function finishLineAfterBlock(): bool
+    {
+        $height = max($this->maxH, $this->parsingCss->getLineHeight());
+        $isPageEnd = ($this->pdf->GetY() + $height >= $this->pdf->getH() - $this->pdf->getbMargin());
+        if ($this->isMeasuring() || ($this->maxH !== 0.) || !$isPageEnd || $this->isInOverflow || $this->isInFooter) {
+            return $this->finishLine();
+        }
+
+        $this->breakLine(0.);
+        $this->isNewPageNeeded = true;
+
+        return true;
     }
 
     /**
