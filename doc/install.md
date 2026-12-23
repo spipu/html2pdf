@@ -24,7 +24,7 @@ If you do not want to use composer, you will need to:
 
 * manually clone the Html2pdf repository
 * manually clone all the repositories of the used dependencies
-* manage manually the PS4 autoload
+* manage manually the PSR-4 autoload
 
 But it is not the recommended way to install Html2Pdf. No help will be provided in this case.
 
