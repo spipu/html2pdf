@@ -33,7 +33,7 @@ class Layout
     public bool $isForOneLine = false;       // we are in a sub Html2Pdf, used to measure the next line only: the tags that end the line return false
     public bool $isInOverflow = false;
     public bool $isInFooter = false;
-    public bool $isNewPageNeeded = false; // the space after a list did not fit: the next element starts a new page
+    public bool $isNewPageNeeded = false;    // the space after a block did not fit: the next element starts a new page
     public bool $isAfterFloat = false;       // we are just after a float
 
     // used when only a line is measured, to justify it

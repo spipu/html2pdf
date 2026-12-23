@@ -148,9 +148,6 @@ class TcpdfProxy extends TCPDF
         }
     }
 
-    /**
-     * Set the watermark to draw over the content at the end of the current page, null for none
-     */
     public function setWatermark(?array $watermark): void
     {
         $this->watermark = $watermark;
@@ -175,6 +172,7 @@ class TcpdfProxy extends TCPDF
 
         $width = $this->GetStringWidth($watermark['text']);
         // the middle of the capital letters on the center of the page: baseline at half of their height under it
+        // (700 thousandths of the font size if the font does not give it, the usual value)
         $capHeight = (float) ($this->CurrentFont['desc']['CapHeight'] ?? 700) * $this->FontSize / 1000;
         $baseline = $centerY + $capHeight / 2;
 

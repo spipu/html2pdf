@@ -205,6 +205,7 @@ class PageRenderer
         }
 
         $this->addDebugStep($this->number + 1, true);
+        // the page tag creates its own page
         $this->layout->isNewPageNeeded = false;
 
         $this->hiddenHeaders    = array_merge($this->hiddenHeaders,    $this->getPageNumbers($properties['hideheader']    ?? ''));
@@ -307,7 +308,7 @@ class PageRenderer
 
         $this->watermark = null;
         if ($text !== '') {
-            $this->watermark = $this->readWatermark($text, $properties);
+            $this->watermark = $this->convertWatermark($text, $properties);
         }
         $this->drawWatermark();
 
@@ -462,10 +463,7 @@ class PageRenderer
         }
     }
 
-    /**
-     * Read the style of the watermark: red, 40pt and an opacity of 0.3 by default
-     */
-    private function readWatermark(string $text, array $properties): array
+    private function convertWatermark(string $text, array $properties): array
     {
         $defaults = [
             'color'     => [255, 0, 0],
