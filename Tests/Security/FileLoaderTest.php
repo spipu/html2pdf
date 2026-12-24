@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Security;
 
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 
@@ -103,13 +104,48 @@ class FileLoaderTest extends TestCase
         $this->assertSame(1, self::$server->countRequests('/logo.png'));
     }
 
+    /**
+     * Each method raises the error of the remote file, which is requested only once
+     */
     public function testMissingRemoteFile(): void
     {
+        self::$server->resetRequests();
         $loader = $this->getLoader();
+        $url = self::$server->getUrl('/missing.png');
+        $calls = [
+            fn () => $loader->getContent($url),
+            fn () => $loader->getImageSize($url),
+            fn () => $loader->getImageFile($url),
+        ];
 
-        $this->assertNull($loader->getContent(self::$server->getUrl('/missing.png')));
-        $this->assertNull($loader->getImageSize(self::$server->getUrl('/missing.png')));
-        $this->assertNull($loader->getImageFile(self::$server->getUrl('/missing.png')));
+        foreach ($calls as $call) {
+            try {
+                $call();
+                $this->fail('A missing remote file must raise an exception');
+            } catch (RemoteFileException $exception) {
+                $this->assertSame('Unable to load the remote file [' . $url . ']: HTTP status 404', $exception->getMessage());
+                $this->assertSame($url, $exception->getUrl());
+            }
+        }
+
+        $this->assertSame(1, self::$server->countRequests('/missing.png'));
+    }
+
+    public function testMissingRemoteFileRequestedAgainAfterClean(): void
+    {
+        self::$server->resetRequests();
+        $loader = $this->getLoader();
+        $url = self::$server->getUrl('/missing.png');
+
+        foreach ([1, 2] as $attempt) {
+            try {
+                $loader->getContent($url);
+                $this->fail('A missing remote file must raise an exception');
+            } catch (RemoteFileException $exception) {
+                $this->assertSame($attempt, self::$server->countRequests('/missing.png'));
+            }
+            $loader->clean();
+        }
     }
 
     public function testUnreachableServer(): void
@@ -118,8 +154,46 @@ class FileLoaderTest extends TestCase
         $security = new Security();
         $security->addAllowedHost('127.0.0.1', [$port]);
         $loader = new FileLoader($security);
+        $url = 'http://127.0.0.1:' . $port . '/logo.png';
 
-        $this->assertNull($loader->getContent('http://127.0.0.1:' . $port . '/logo.png'));
+        try {
+            $loader->getContent($url);
+            $this->fail('An unreachable server must raise an exception');
+        } catch (RemoteFileException $exception) {
+            // the reason given by PHP, without the name of the PHP function
+            $this->assertStringStartsWith('Unable to load the remote file [' . $url . ']: Failed to open stream', $exception->getMessage());
+            $this->assertStringNotContainsString('fopen(', $exception->getMessage());
+        }
+    }
+
+    /**
+     * The cause of an SSL error is given by the first warnings of PHP, not by the last one
+     */
+    public function testSslError(): void
+    {
+        $url = 'https://' . self::$server->getHost() . ':' . self::$server->getPort() . '/logo.png';
+
+        try {
+            $this->getLoader()->getContent($url);
+            $this->fail('An SSL error must raise an exception');
+        } catch (RemoteFileException $exception) {
+            $this->assertSame(
+                'Unable to load the remote file [' . $url . ']: Failed to enable crypto; Failed to open stream: operation failed',
+                $exception->getMessage()
+            );
+        }
+    }
+
+    public function testUnknownHost(): void
+    {
+        $security = new Security();
+        $security->addAllowedHost('unknown-host.invalid');
+        $loader = new FileLoader($security);
+
+        $this->expectException(RemoteFileException::class);
+        $this->expectExceptionMessage('getaddrinfo for unknown-host.invalid failed');
+
+        $loader->getImageSize('http://unknown-host.invalid/logo.png');
     }
 
     public function testRedirectionIsRefused(): void

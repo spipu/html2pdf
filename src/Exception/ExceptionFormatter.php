@@ -54,6 +54,11 @@ class ExceptionFormatter
                 $data['image src'] = $e->getImage();
                 break;
 
+            case RemoteFileException::ERROR_CODE:
+                /** @var RemoteFileException $e */
+                $data['url'] = $e->getUrl();
+                break;
+
             case LongSentenceException::ERROR_CODE:
                 /** @var LongSentenceException $e */
                 $data['sentence']  = $e->getSentence();

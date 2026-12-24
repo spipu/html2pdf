@@ -19,6 +19,7 @@ use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Tests\TestCase\ExceptionFormatterTestCase;
 
 class ExceptionFormatterTest extends ExceptionFormatterTestCase
@@ -85,6 +86,25 @@ class ExceptionFormatterTest extends ExceptionFormatterTestCase
             $this->assertStringContainsString('Html2Pdf Error ['.ImageException::ERROR_CODE.']', $message);
             $this->assertStringContainsString('My Message', $message);
             $this->assertStringContainsString('my_image.png', $message);
+        }
+    }
+
+    public function testRemoteFile(): void
+    {
+        $exception = new RemoteFileException('My Message');
+        $exception->setUrl('https://my-host.example/my_image.png');
+
+        $formatter = new ExceptionFormatter($exception);
+
+        $messages = [
+            $formatter->getMessage(),
+            $formatter->getHtmlMessage()
+        ];
+
+        foreach ($messages as $message) {
+            $this->assertStringContainsString('Html2Pdf Error ['.RemoteFileException::ERROR_CODE.']', $message);
+            $this->assertStringContainsString('My Message', $message);
+            $this->assertStringContainsString('Url: https://my-host.example/my_image.png', $message);
         }
     }
 

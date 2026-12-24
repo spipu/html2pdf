@@ -13,7 +13,9 @@ HtmlParsingException | 1 | <ul><li>getInvalidTag</li><li>getHtmlLine</li></ul> |
 ImageException | 2 | <ul><li>getImage</li></ul> | Occurs if the asked image does not exist
 LongSentenceException | 3 | <ul><li>getSentence</li><li>getWidthBox</li><li>getLength</li></ul> | Occurs is a sentence is too long and does not fit in the current box
 TableException | 4 | | Occurs if the content of a TD does not fit on only one page
+LocaleException | 5 | <ul><li>getLocalCode</li></ul> | Occurs if the asked language does not exist, or if its file can not be read
 BlockException | 6 | | Occurs if a block (`div`, `blockquote`, `fieldset`, `legend`, `pre`) does not fit on only one page
+RemoteFileException | 7 | <ul><li>getUrl</li></ul> | Occurs if a remote file (image, background image, stylesheet) can not be loaded, with the reason in the message: the HTTP status, like `HTTP status 404`, or the connection error given by PHP (DNS, refused connection, SSL certificate, timeout...)
 
 ## Exception Format
 

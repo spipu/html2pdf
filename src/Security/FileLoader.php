@@ -15,14 +15,16 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Security;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Security\SecurityInterface;
 
 /**
  * Load the files used by a document (images and stylesheets): local files, data URIs and remote http/https files.
  *
  * Each path is checked by the security service. A remote file is loaded once, without following any redirection,
- * because a redirection would bypass the check. A remote image is saved in a temporary local file, deleted by clean(),
- * so that the PDF engine never loads it again by itself.
+ * because a redirection would bypass the check. A remote file that can not be loaded raises an exception.
+ * A remote image is saved in a temporary local file, deleted by clean(), so that the PDF engine never loads it again
+ * by itself.
  * The same loader is shared by a document and its sub objects.
  */
 class FileLoader
@@ -39,11 +41,18 @@ class FileLoader
     private SecurityInterface $security;
 
     /**
-     * Content of the remote files already loaded, by url (null if the file can not be loaded)
+     * Content of the remote files already loaded, by url
      *
-     * @var array<string, string|null>
+     * @var array<string, string>
      */
     private array $remoteContents = [];
+
+    /**
+     * Error of the remote files that can not be loaded, by url
+     *
+     * @var array<string, RemoteFileException>
+     */
+    private array $remoteErrors = [];
 
     /**
      * Temporary files of the remote images, by url (null if the file can not be written)
@@ -68,9 +77,10 @@ class FileLoader
     }
 
     /**
-     * Content of a local or remote file, null if it can not be loaded
+     * Content of a local or remote file, null if a local file can not be loaded
      *
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     public function getContent(string $path): ?string
     {
@@ -93,10 +103,11 @@ class FileLoader
     }
 
     /**
-     * Size of an image in pixels, null if it can not be loaded
+     * Size of an image in pixels, null if it is not an image or if a local file can not be loaded
      *
      * @return array{0: int, 1: int}|null width and height
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     public function getImageSize(string $src): ?array
     {
@@ -106,10 +117,7 @@ class FileLoader
             $infos = false;
             $this->security->checkValidPath($src);
             if ($this->isRemote($src)) {
-                $content = $this->loadRemote($src);
-                if ($content !== null) {
-                    $infos = @getimagesizefromstring($content);
-                }
+                $infos = @getimagesizefromstring($this->loadRemote($src));
             } elseif ($this->isRegularFile($src)) {
                 $infos = @getimagesize($src);
             }
@@ -124,9 +132,10 @@ class FileLoader
 
     /**
      * File to give to the PDF engine to draw an image: a local path, or its data prefixed by "@" for a data URI.
-     * Null if it can not be loaded.
+     * Null if a local file does not exist, or if the temporary file of a remote image can not be written.
      *
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     public function getImageFile(string $src): ?string
     {
@@ -144,11 +153,7 @@ class FileLoader
         }
 
         if (!array_key_exists($src, $this->temporaryFiles)) {
-            $content = $this->loadRemote($src);
-            $this->temporaryFiles[$src] = null;
-            if ($content !== null) {
-                $this->temporaryFiles[$src] = $this->createTemporaryFile($content);
-            }
+            $this->temporaryFiles[$src] = $this->createTemporaryFile($this->loadRemote($src));
         }
 
         return $this->temporaryFiles[$src];
@@ -185,6 +190,7 @@ class FileLoader
 
         $this->temporaryFiles = [];
         $this->remoteContents = [];
+        $this->remoteErrors = [];
     }
 
     /**
@@ -199,11 +205,21 @@ class FileLoader
 
     /**
      * @throws HtmlParsingException if the server answers with a redirection
+     * @throws RemoteFileException if the file can not be loaded
      */
-    private function loadRemote(string $url): ?string
+    private function loadRemote(string $url): string
     {
+        if (array_key_exists($url, $this->remoteErrors)) {
+            throw $this->remoteErrors[$url];
+        }
+
         if (!array_key_exists($url, $this->remoteContents)) {
-            $this->remoteContents[$url] = $this->download($url);
+            try {
+                $this->remoteContents[$url] = $this->download($url);
+            } catch (RemoteFileException $exception) {
+                $this->remoteErrors[$url] = $exception;
+                throw $exception;
+            }
         }
 
         return $this->remoteContents[$url];
@@ -211,8 +227,9 @@ class FileLoader
 
     /**
      * @throws HtmlParsingException if the server answers with a redirection
+     * @throws RemoteFileException if the file can not be loaded
      */
-    private function download(string $url): ?string
+    private function download(string $url): string
     {
         $context = stream_context_create([
             'http' => [
@@ -222,24 +239,42 @@ class FileLoader
             ],
         ]);
 
-        $handle = @fopen($url, 'rb', false, $context);
+        // every warning is kept: the cause of an SSL error is in the first ones, the last one is "operation failed"
+        $warnings = [];
+        set_error_handler(
+            static function (int $level, string $message) use (&$warnings): bool {
+                $warnings[] = $message;
+
+                return true;
+            }
+        );
+        try {
+            $handle = fopen($url, 'rb', false, $context);
+        } finally {
+            restore_error_handler();
+        }
+
         if ($handle === false) {
-            return null;
+            throw $this->createRemoteFileException($url, $this->getOpeningError($url, $warnings));
         }
 
         try {
             $statusCode = $this->getStatusCode(stream_get_meta_data($handle));
-            if ($statusCode >= 300 && $statusCode < 400) {
+            if (($statusCode >= 300) && ($statusCode < 400)) {
                 throw new HtmlParsingException('Unauthorized redirection on ' . $url);
             }
 
-            if ($statusCode < 200 || $statusCode >= 300) {
-                return null;
+            if ($statusCode === 0) {
+                throw $this->createRemoteFileException($url, 'invalid HTTP response');
+            }
+
+            if (($statusCode < 200) || ($statusCode >= 300)) {
+                throw $this->createRemoteFileException($url, 'HTTP status ' . $statusCode);
             }
 
             $content = stream_get_contents($handle);
             if ($content === false) {
-                return null;
+                throw $this->createRemoteFileException($url, 'unable to read the response');
             }
 
             return $content;
@@ -262,6 +297,39 @@ class FileLoader
         }
 
         return 0;
+    }
+
+    /**
+     * Reason given by PHP when the connection fails (DNS, refused connection, SSL certificate, timeout...),
+     * without the name of the PHP function
+     *
+     * @param string[] $warnings
+     */
+    private function getOpeningError(string $url, array $warnings): string
+    {
+        $reasons = [];
+        foreach ($warnings as $warning) {
+            foreach (['fopen(): ', 'fopen(' . $url . '): '] as $prefix) {
+                if (str_starts_with($warning, $prefix)) {
+                    $warning = substr($warning, strlen($prefix));
+                }
+            }
+            $reasons[] = trim((string) preg_replace('/\s+/', ' ', $warning));
+        }
+
+        if ($reasons === []) {
+            return 'unable to open the connection';
+        }
+
+        return implode('; ', $reasons);
+    }
+
+    private function createRemoteFileException(string $url, string $reason): RemoteFileException
+    {
+        $exception = new RemoteFileException('Unable to load the remote file [' . $url . ']: ' . $reason);
+        $exception->setUrl($url);
+
+        return $exception;
     }
 
     private function createTemporaryFile(string $content): ?string

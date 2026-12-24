@@ -4,7 +4,8 @@
 
 ## Image Must Exist
 
-By default, if you try to use an image that Html2Pdf can not read, it will throw an `ImageException`.
+By default, if you try to use an image that Html2Pdf can not read, it will throw an `ImageException`,
+or a `RemoteFileException` with the reason if a remote image can not be loaded (see [doc/exception.md](./exception.md)).
 
 You can disable this test with the following method:
 
@@ -12,7 +13,9 @@ You can disable this test with the following method:
 $html2pdf->setTestIsImage(false);
 ```
 
-If you disable the test, and if an image does not exist, it will display a 16x16 grey square instead.
+If you disable the test, and if an image does not exist or can not be loaded, it will display a 16x16 grey square instead,
+and a `background-image` CSS property is not drawn. A remote background image of a `page` tag that can not be loaded
+still raises a `RemoteFileException`.
 
 ## FallBack Image
 

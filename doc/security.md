@@ -24,6 +24,9 @@ Adding a host again replaces its allowed ports.
 The external files are loaded by Html2Pdf itself, once, and the HTTP redirections are never followed:
 a redirection raises an `HtmlParsingException`, so that an allowed host can not redirect to a host or a port that is not allowed.
 
+A remote file that can not be loaded raises a `RemoteFileException`, with the reason in its message: the HTTP status, like `HTTP status 404`, or the connection error given by PHP (DNS, refused connection, SSL certificate, timeout...), see [doc/exception.md](./exception.md).
+If the test of the images is disabled (`setTestIsImage(false)`, see [doc/methods.md](./methods.md)), a remote `img` tag or `background-image` CSS property that can not be loaded is replaced like a missing local image.
+
 You can reset the list of allowed hosts for http/https scheme.
 
 ```php

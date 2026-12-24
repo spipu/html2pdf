@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -136,10 +137,11 @@ class ImageRenderer
      *
      * @throws ImageException
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     private function getImage(string $source): array
     {
-        $infos = $this->fileLoader->getImageSize($source);
+        $infos = $this->getImageSize($source);
         if ($infos !== null) {
             return ['src' => $source, 'width' => $infos[0], 'height' => $infos[1]];
         }
@@ -158,6 +160,27 @@ class ImageRenderer
         }
 
         return ['src' => $this->fallbackImage, 'width' => $infos[0], 'height' => $infos[1]];
+    }
+
+    /**
+     * Size of the image, null if it can not be loaded. A remote image that can not be loaded raises an exception,
+     * except if the existence of the images is not tested.
+     *
+     * @return array{0: int, 1: int}|null
+     * @throws HtmlParsingException
+     * @throws RemoteFileException
+     */
+    private function getImageSize(string $source): ?array
+    {
+        try {
+            return $this->fileLoader->getImageSize($source);
+        } catch (RemoteFileException $exception) {
+            if ($this->testIsImage) {
+                throw $exception;
+            }
+        }
+
+        return null;
     }
 
     private function createException(string $message, string $source): ImageException

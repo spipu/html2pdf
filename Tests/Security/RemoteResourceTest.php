@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests\Security;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Tests\AbstractTest;
@@ -150,6 +152,86 @@ class RemoteResourceTest extends AbstractTest
 
         // the red color of the stylesheet is used for the text
         $this->assertStringContainsString('1.000000 0.000000 0.000000 rg', $result);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function missingRemoteFileProvider(): array
+    {
+        return [
+            'image'            => ['<img src="%s">'],
+            'background image' => ['<div style="background-image: url(%s)">Hello</div>'],
+            'page background'  => ['<page backimg="%s">Hello</page>'],
+            'stylesheet'       => ['<link type="text/css" rel="stylesheet" href="%s"><div>Hello</div>'],
+        ];
+    }
+
+    #[DataProvider('missingRemoteFileProvider')]
+    public function testMissingRemoteFile(string $html): void
+    {
+        $url = self::$server->getUrl('/missing.png');
+
+        try {
+            $this->html2pdf->writeHTML(sprintf($html, $url));
+            $this->fail('A missing remote file must raise an exception');
+        } catch (RemoteFileException $exception) {
+            $this->assertSame('Unable to load the remote file [' . $url . ']: HTTP status 404', $exception->getMessage());
+            $this->assertSame($url, $exception->getUrl());
+        }
+    }
+
+    /**
+     * The images that can not be loaded are tolerated: gray area for an image, nothing for a background image
+     */
+    public function testMissingRemoteImageNotTested(): void
+    {
+        $url = self::$server->getUrl('/missing.png');
+        self::$server->resetRequests();
+
+        $this->html2pdf->setTestIsImage(false);
+        $this->html2pdf->getTcpdf()->setCompression(false);
+        $this->html2pdf->writeHTML(
+            '<table><tr><td><img src="' . $url . '"></td></tr></table>'
+            . '<div style="background-image: url(' . $url . ')">Hello</div>'
+        );
+        $result = $this->html2pdf->output('test.pdf', 'S');
+
+        $this->assertStringContainsString('0.941176 0.862745 0.862745 rg', $result);
+        $this->assertStringNotContainsString('/Subtype /Image', $result);
+        $this->assertSame(1, self::$server->countRequests('/missing.png'));
+    }
+
+    public function testMissingRemoteImageReplacedByTheFallbackImage(): void
+    {
+        $this->html2pdf->setTestIsImage(false);
+        $this->html2pdf->setFallbackImage(dirname(__DIR__) . '/Image/res/logo.png');
+        $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/missing.png') . '">');
+        $result = $this->html2pdf->output('test.pdf', 'S');
+
+        $this->assertStringContainsString('/Subtype /Image', $result);
+    }
+
+    public function testMissingRemoteFallbackImage(): void
+    {
+        $this->expectException(RemoteFileException::class);
+        $this->expectExceptionMessage('Unable to load the remote file [' . self::$server->getUrl('/missing.png') . ']');
+
+        $this->html2pdf->setTestIsImage(false);
+        $this->html2pdf->setFallbackImage(self::$server->getUrl('/missing.png'));
+        $this->html2pdf->writeHTML('<img src="' . __DIR__ . '/res/missing.png">');
+    }
+
+    /**
+     * The security checks are never tolerated, even if the existence of the images is not tested
+     */
+    public function testRedirectionIsRefusedWhenTheImagesAreNotTested(): void
+    {
+        $this->expectException(HtmlParsingException::class);
+        $this->expectExceptionMessage('Unauthorized redirection');
+
+        $this->html2pdf->setTestIsImage(false);
+        $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/redirect') . '">');
     }
 
     public function testPortNotAllowed(): void

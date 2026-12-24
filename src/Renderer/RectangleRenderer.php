@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
+use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -163,7 +165,7 @@ class RectangleRenderer
             }
 
             // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
-            $imageInfos = $this->fileLoader->getImageSize($iName);
+            $imageInfos = $this->getImageSize($iName);
             $iFile = null;
             if ($imageInfos !== null) {
                 $iFile = $this->fileLoader->getImageFile($iName);
@@ -542,6 +544,27 @@ class RectangleRenderer
         if ($background['color']) {
             $this->pdf->SetFillColorArray($background['color']);
         }
+    }
+
+    /**
+     * Size of the background image in pixels, null if it can not be loaded. A remote image that can not be loaded
+     * raises an exception, except if the existence of the images is not tested.
+     *
+     * @return array{0: int, 1: int}|null
+     * @throws HtmlParsingException
+     * @throws RemoteFileException
+     */
+    protected function getImageSize(string $source): ?array
+    {
+        try {
+            return $this->fileLoader->getImageSize($source);
+        } catch (RemoteFileException $exception) {
+            if ($this->testIsImage) {
+                throw $exception;
+            }
+        }
+
+        return null;
     }
 
     /**
