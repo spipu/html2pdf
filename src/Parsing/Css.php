@@ -635,8 +635,8 @@ class Css
         $noWidth = true;
 
         // read all the css styles
-        foreach ($styles as $nom => $val) {
-            switch ($nom) {
+        foreach ($styles as $property => $val) {
+            switch ($property) {
                 case 'font-family':
                     $val = explode(',', $val);
                     $val = trim($val[0]);
@@ -711,12 +711,12 @@ class Css
                     break;
 
                 case 'max-width':
-                    $this->value[$nom] = $this->cssConverter->convertToMM($val, $this->getLastWidth());
+                    $this->value[$property] = $this->cssConverter->convertToMM($val, $this->getLastWidth());
                     break;
 
                 case 'height':
                 case 'max-height':
-                    $this->value[$nom] = $this->cssConverter->convertToMM($val, $this->getLastHeight());
+                    $this->value[$property] = $this->cssConverter->convertToMM($val, $this->getLastHeight());
                     break;
 
                 case 'line-height':
@@ -1142,25 +1142,25 @@ class Css
                 case 'bottom':
                 case 'left':
                 case 'right':
-                    $this->value[$nom] = $val;
+                    $this->value[$property] = $val;
                     break;
 
                 case 'list-style':
                 case 'list-style-type':
                 case 'list-style-image':
-                    if ($nom === 'list-style') {
-                        $nom = 'list-style-type';
+                    if ($property === 'list-style') {
+                        $property = 'list-style-type';
                     }
-                    $this->value[$nom] = $val;
+                    $this->value[$property] = $val;
                     break;
 
                 case 'page-break-before':
                 case 'page-break-after':
-                    $this->value[$nom] = $val;
+                    $this->value[$property] = $val;
                     break;
 
                 case 'start':
-                    $this->value[$nom] = intval($val);
+                    $this->value[$property] = intval($val);
                     break;
 
                 default:
@@ -1629,7 +1629,7 @@ class Css
             }
         }
 
-        // extract the style tags des tags style, and remove them in the html code
+        // extract the style tags, and remove them from the html code
         preg_match_all('/<style[^>]*>(.*)<\/style[^>]*>/isU', $html, $match);
         $html = preg_replace_callback('/<style[^>]*>(.*)<\/style[^>]*>/isU', [$this, 'removeStyleTag'], $html);
         if ($html === null) {

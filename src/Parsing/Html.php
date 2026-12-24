@@ -169,7 +169,7 @@ class Html
         }
         $actions = array_merge(...$actionLists);
 
-        // for each identified action, we have to clean up the begin and the end of the texte
+        // for each identified action, we have to clean up the begin and the end of the text
         // based on tags that surround it
 
         // list of the tags to clean
@@ -448,14 +448,14 @@ class Html
 
                 // if it is the searched tag
                 if ($node->getName() === $detect) {
-                    // if we are just at the root level => dont take it
+                    // if we are just at the root level => do not take it
                     if ($level === 0) {
                         $not = true;
                     }
 
                     $level += ($node->isClose() ? -1 : 1);
 
-                    // if we are now at the root level => it is the end, and dont take it
+                    // if we are now at the root level => it is the end, and do not take it
                     if ($level === 0) {
                         $not = true;
                         $end = true;

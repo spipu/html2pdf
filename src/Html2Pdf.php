@@ -62,7 +62,7 @@ class Html2Pdf
     protected ?DebugInterface $debug = null;
     static protected ?Html2Pdf $_subobj = null; // cloned for each sub Html2Pdf: faster than creating one
 
-    protected string $_langue = 'fr';       // locale of the messages
+    protected string $_lang = 'fr';       // locale of the messages
     protected string $_encoding = 'UTF-8';  // charset encoding of the input HTML, everything else is in UTF-8
 
     protected ?int $_pdfa = null;
@@ -89,11 +89,11 @@ class Html2Pdf
         array $margins = [5, 5, 5, 8],
         ?int $pdfa = null
     ) {
-        $this->_langue       = strtolower($lang);
+        $this->_lang         = strtolower($lang);
         $this->_pdfa         = $pdfa;
         $this->setEncoding($encoding);
 
-        Locale::load($this->_langue);
+        Locale::load($this->_lang);
 
         // forget the sub object of a previous document not cleaned (after an exception for example):
         // it would measure this document with the security service and the file loader of the previous one
@@ -327,7 +327,7 @@ class Html2Pdf
     /**
      * display a automatic index, from the bookmarks
      *
-     * $titre index title
+     * $title index title
      * $sizeTitle font size of the index title, in pt
      * $sizeBookmark font size of the index, in pt
      * $bookmarkTitle add a bookmark for the index, at his beginning
@@ -337,7 +337,7 @@ class Html2Pdf
      * $marginTop margin top to use on the index page, with its unit, like 10mm
      */
     public function createIndex(
-        string $titre = 'Index',
+        string $title = 'Index',
         float $sizeTitle = 20,
         float $sizeBookmark = 15,
         bool $bookmarkTitle = true,
@@ -347,7 +347,7 @@ class Html2Pdf
         ?string $marginTop = null
     ): void {
         $this->renderers->getIndex()->draw(
-            $this->convertToUtf8($titre),
+            $this->convertToUtf8($title),
             $sizeTitle,
             $sizeBookmark,
             $bookmarkTitle,
@@ -523,7 +523,7 @@ class Html2Pdf
     public function initSubHtml(
         string|array $format,
         string $orientation,
-        float $marge,
+        float $margin,
         int $page,
         array $listLevels,
         ?int $myLastPageGroup,
@@ -535,7 +535,7 @@ class Html2Pdf
 
         $this->renderers->getPage()->addPage($format, $orientation, null, null, ($myLastPageGroup !== null));
 
-        $this->layout->saveMargins(0., 0., $marge);
+        $this->layout->saveMargins(0., 0., $margin);
         $this->renderers->getList()->setLevels($listLevels);
 
         $this->renderers->getPage()->setNumber($page);
@@ -632,7 +632,7 @@ class Html2Pdf
         self::$_subobj = new Html2Pdf(
             $this->renderers->getPage()->getOrientation(),
             $this->renderers->getPage()->getFormat(),
-            $this->_langue,
+            $this->_lang,
             'UTF-8',
             [$this->layout->defaultLeft,$this->layout->defaultTop,$this->layout->defaultRight,$this->layout->defaultBottom],
             $this->_pdfa
@@ -685,11 +685,11 @@ class Html2Pdf
 
         // calculate the width to use
         if ($this->parsingCss->value['width']) {
-            $marge = $this->parsingCss->value['padding']['l'] + $this->parsingCss->value['padding']['r'];
-            $marge+= $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
-            $marge = $this->pdf->getW() - $this->parsingCss->value['width'] + $marge;
+            $margin = $this->parsingCss->value['padding']['l'] + $this->parsingCss->value['padding']['r'];
+            $margin+= $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
+            $margin = $this->pdf->getW() - $this->parsingCss->value['width'] + $margin;
         } else {
-            $marge = $this->layout->marginLeft + $this->layout->marginRight;
+            $margin = $this->layout->marginLeft + $this->layout->marginRight;
         }
 
         // clone the sub object
@@ -699,7 +699,7 @@ class Html2Pdf
         $subHtml->initSubHtml(
             $this->renderers->getPage()->getFormat(),
             $this->renderers->getPage()->getOrientation(),
-            $marge,
+            $margin,
             $this->renderers->getPage()->getNumber(),
             $this->renderers->getList()->getLevels(),
             $this->pdf->getMyLastPageGroup(),

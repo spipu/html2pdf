@@ -260,7 +260,7 @@ class ExamplesTest extends TestCase
     }
 
     /**
-     * test: regle
+     * test: measure
      */
     public function testMeasure(): void
     {

@@ -289,11 +289,11 @@ class TableRenderer
     private function isRowOnPage(array $table, float $height): bool
     {
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
-        $height += $table['marge']['b'] + $table['tfoot']['height'];
+        $height += $table['margins']['b'] + $table['tfoot']['height'];
 
         // if they do not fit together on an empty page, a new page is useless
         $fullHeight = $height + $table['thead']['height'];
-        if ($table['new_page'] && ($this->layout->marginTop + $table['marge']['t'] + $fullHeight <= $maxY)) {
+        if ($table['new_page'] && ($this->layout->marginTop + $table['margins']['t'] + $fullHeight <= $maxY)) {
             $height = $fullHeight;
         }
 
@@ -323,7 +323,7 @@ class TableRenderer
             }
         }
 
-        $table['td_x'] = $table['curr_x'] + $table['marge']['l'];
+        $table['td_x'] = $table['curr_x'] + $table['margins']['l'];
         $table['td_y'] += $height;
         $table['new_page'] = false;
 
@@ -475,7 +475,7 @@ class TableRenderer
             'width'       => 0,     // global width
             'height'      => [],    // height of the table on each page
             'align'       => $align,
-            'marge'       => $margins,
+            'margins'     => $margins,
             'page'        => 0,     // number of pages
             'new_page'    => true,  // flag : new page for the current TR
             'style_value' => null,  // CSS style of the table
@@ -500,7 +500,7 @@ class TableRenderer
             }
         }
 
-        $table['width'] = $table['marge']['l'] + $table['marge']['r'];
+        $table['width'] = $table['margins']['l'] + $table['margins']['r'];
         foreach ($table['cases'][0] ?? [] as $cell) {
             $table['width'] += $cell['w'];
         }
@@ -539,7 +539,7 @@ class TableRenderer
     private function getPageHeights(array $table): array
     {
         // the margins, the thead and the tfoot are on each page
-        $minHeight = $table['marge']['t'] + $table['marge']['b'] + ($table['thead']['height'] + $table['tfoot']['height']);
+        $minHeight = $table['margins']['t'] + $table['margins']['b'] + ($table['thead']['height'] + $table['tfoot']['height']);
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
 
         $heights = [];
@@ -605,8 +605,8 @@ class TableRenderer
         $table['page'] = 0;
         $table['td_curr'] = 0;
         $table['tr_curr'] = 0;
-        $table['td_x'] = $table['marge']['l'] + $table['curr_x'];
-        $table['td_y'] = $table['marge']['t'] + $table['curr_y'];
+        $table['td_x'] = $table['margins']['l'] + $table['curr_x'];
+        $table['td_y'] = $table['margins']['t'] + $table['curr_y'];
         $table['style_value'] = $this->parsingCss->value;
 
         $this->drawTableBackground($table, 0.);
@@ -674,7 +674,7 @@ class TableRenderer
 
         $table['page']++;
         $table['curr_y'] = $this->pdf->GetY();
-        $table['td_y'] = $table['curr_y'] + $table['marge']['t'];
+        $table['td_y'] = $table['curr_y'] + $table['margins']['t'];
 
         $this->drawTableBackground($table, $table['cellspacing'] * 0.5);
     }

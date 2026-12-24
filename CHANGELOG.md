@@ -130,7 +130,8 @@ All notable changes to this project will be documented in this file.
   * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
   * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
   * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
-  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
+  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`, and its `svgPolygone` method is renamed `svgPolygon`
+  * the first parameter of the `createIndex` method is renamed `$title` (it was `$titre`): update the calls that use named arguments
   * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)

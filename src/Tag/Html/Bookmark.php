@@ -25,11 +25,11 @@ class Bookmark extends AbstractTag
 
     public function open(array $properties): bool
     {
-        $titre = trim($properties['title'] ?? '');
+        $title = trim($properties['title'] ?? '');
         $level = max(0, (int) ($properties['level'] ?? 0));
 
-        if ($titre) {
-            $this->pdf->Bookmark($titre, $level, -1);
+        if ($title) {
+            $this->pdf->Bookmark($title, $level, -1);
         }
 
         return true;

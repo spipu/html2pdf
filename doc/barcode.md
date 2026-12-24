@@ -75,7 +75,7 @@ RAW2| RAW MODE
 You can directly add bar-codes to two-dimensional QR-Code, by inserting the tag QRcode directly in the HTML to convert:
 
 ```html
-<qrcode value="Value to Coder" ec="H" style="width: 50mm; background-color: white; color: black;"></qrcode>
+<qrcode value="Value to encode" ec="H" style="width: 50mm; background-color: white; color: black;"></qrcode>
 ```
 
 ### attributes

@@ -205,7 +205,7 @@ class TcpdfProxy extends TCPDF
     }
 
     /**
-     * multiple public accessor for some private attributs
+     * multiple public accessor for some private attributes
      * used only by cloneFontFrom
      */
     public function &getFonts(): array
@@ -855,12 +855,12 @@ class TcpdfProxy extends TCPDF
     }
 
     /**
-     * SVG - make a Advanced Polygone
+     * SVG - make an advanced polygon
      *
      * $actions list of actions
      * $style PDF Style
      */
-    public function svgPolygone(array $actions, string $style): void
+    public function svgPolygon(array $actions, string $style): void
     {
         // get the Closing operator from the PDF Style
         if ($style === 'F') {

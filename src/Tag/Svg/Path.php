@@ -166,7 +166,7 @@ class Path extends AbstractSvgTag
                 return;
             }
 
-            $this->pdf->svgPolygone($actions, $style);
+            $this->pdf->svgPolygon($actions, $style);
         }
     }
 }

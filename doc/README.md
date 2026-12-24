@@ -24,7 +24,7 @@
 
 Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag must be closed in the right order, and some tags must be directly in their parent tag (a `td` in a `tr`, a `li` in a `ul` or an `ol`...). An invalid HTML throws an `HtmlParsingException`. See [Strict HTML](./html.md).
 
-## Recommandations
+## Recommendations
    
   * The `width` and `height` attributes of the tags only accept a number of pixels, without unit, like `width="200"`. For any other value, use the CSS: `style="width: 50%"`.
   * You have to write specific cleaned HTML code for Html2Pdf. Do not try to convert directly an already existing html page, or HTML code coming from WYSIWYG, no help will be provided in this case.

@@ -258,113 +258,113 @@ class RectangleRenderer
         // draw the radius bottom-left
         if (is_array($outBL) && ($testBb || $testBl)) {
             if ($inBL) {
-                $courbe = [];
-                $courbe[] = $x+$outBL[0];
-                $courbe[] = $y+$h;
-                $courbe[] = $x;
-                $courbe[] = $y+$h-$outBL[1];
-                $courbe[] = $x+$outBL[0];
-                $courbe[] = $y+$h-$border['b']['width'];
-                $courbe[] = $x+$border['l']['width'];
-                $courbe[] = $y+$h-$outBL[1];
-                $courbe[] = $x+$outBL[0];
-                $courbe[] = $y+$h-$outBL[1];
+                $curve = [];
+                $curve[] = $x+$outBL[0];
+                $curve[] = $y+$h;
+                $curve[] = $x;
+                $curve[] = $y+$h-$outBL[1];
+                $curve[] = $x+$outBL[0];
+                $curve[] = $y+$h-$border['b']['width'];
+                $curve[] = $x+$border['l']['width'];
+                $curve[] = $y+$h-$outBL[1];
+                $curve[] = $x+$outBL[0];
+                $curve[] = $y+$h-$outBL[1];
             } else {
-                $courbe = [];
-                $courbe[] = $x+$outBL[0];
-                $courbe[] = $y+$h;
-                $courbe[] = $x;
-                $courbe[] = $y+$h-$outBL[1];
-                $courbe[] = $x+$border['l']['width'];
-                $courbe[] = $y+$h-$border['b']['width'];
-                $courbe[] = $x+$outBL[0];
-                $courbe[] = $y+$h-$outBL[1];
+                $curve = [];
+                $curve[] = $x+$outBL[0];
+                $curve[] = $y+$h;
+                $curve[] = $x;
+                $curve[] = $y+$h-$outBL[1];
+                $curve[] = $x+$border['l']['width'];
+                $curve[] = $y+$h-$border['b']['width'];
+                $curve[] = $x+$outBL[0];
+                $curve[] = $y+$h-$outBL[1];
             }
-            $this->drawCurve($courbe, $border['l']['color'], $this->getCornerType($border['l'], $border['b']));
+            $this->drawCurve($curve, $border['l']['color'], $this->getCornerType($border['l'], $border['b']));
         }
 
         // draw the radius left-top
         if (is_array($outTL) && ($testBt || $testBl)) {
             if ($inTL) {
-                $courbe = [];
-                $courbe[] = $x;
-                $courbe[] = $y+$outTL[1];
-                $courbe[] = $x+$outTL[0];
-                $courbe[] = $y;
-                $courbe[] = $x+$border['l']['width'];
-                $courbe[] = $y+$outTL[1];
-                $courbe[] = $x+$outTL[0];
-                $courbe[] = $y+$border['t']['width'];
-                $courbe[] = $x+$outTL[0];
-                $courbe[] = $y+$outTL[1];
+                $curve = [];
+                $curve[] = $x;
+                $curve[] = $y+$outTL[1];
+                $curve[] = $x+$outTL[0];
+                $curve[] = $y;
+                $curve[] = $x+$border['l']['width'];
+                $curve[] = $y+$outTL[1];
+                $curve[] = $x+$outTL[0];
+                $curve[] = $y+$border['t']['width'];
+                $curve[] = $x+$outTL[0];
+                $curve[] = $y+$outTL[1];
             } else {
-                $courbe = [];
-                $courbe[] = $x;
-                $courbe[] = $y+$outTL[1];
-                $courbe[] = $x+$outTL[0];
-                $courbe[] = $y;
-                $courbe[] = $x+$border['l']['width'];
-                $courbe[] = $y+$border['t']['width'];
-                $courbe[] = $x+$outTL[0];
-                $courbe[] = $y+$outTL[1];
+                $curve = [];
+                $curve[] = $x;
+                $curve[] = $y+$outTL[1];
+                $curve[] = $x+$outTL[0];
+                $curve[] = $y;
+                $curve[] = $x+$border['l']['width'];
+                $curve[] = $y+$border['t']['width'];
+                $curve[] = $x+$outTL[0];
+                $curve[] = $y+$outTL[1];
             }
-            $this->drawCurve($courbe, $border['t']['color'], $this->getCornerType($border['t'], $border['l']));
+            $this->drawCurve($curve, $border['t']['color'], $this->getCornerType($border['t'], $border['l']));
         }
 
         // draw the radius top-right
         if (is_array($outTR) && ($testBt || $testBr)) {
             if ($inTR) {
-                $courbe = [];
-                $courbe[] = $x+$w-$outTR[0];
-                $courbe[] = $y;
-                $courbe[] = $x+$w;
-                $courbe[] = $y+$outTR[1];
-                $courbe[] = $x+$w-$outTR[0];
-                $courbe[] = $y+$border['t']['width'];
-                $courbe[] = $x+$w-$border['r']['width'];
-                $courbe[] = $y+$outTR[1];
-                $courbe[] = $x+$w-$outTR[0];
-                $courbe[] = $y+$outTR[1];
+                $curve = [];
+                $curve[] = $x+$w-$outTR[0];
+                $curve[] = $y;
+                $curve[] = $x+$w;
+                $curve[] = $y+$outTR[1];
+                $curve[] = $x+$w-$outTR[0];
+                $curve[] = $y+$border['t']['width'];
+                $curve[] = $x+$w-$border['r']['width'];
+                $curve[] = $y+$outTR[1];
+                $curve[] = $x+$w-$outTR[0];
+                $curve[] = $y+$outTR[1];
             } else {
-                $courbe = [];
-                $courbe[] = $x+$w-$outTR[0];
-                $courbe[] = $y;
-                $courbe[] = $x+$w;
-                $courbe[] = $y+$outTR[1];
-                $courbe[] = $x+$w-$border['r']['width'];
-                $courbe[] = $y+$border['t']['width'];
-                $courbe[] = $x+$w-$outTR[0];
-                $courbe[] = $y+$outTR[1];
+                $curve = [];
+                $curve[] = $x+$w-$outTR[0];
+                $curve[] = $y;
+                $curve[] = $x+$w;
+                $curve[] = $y+$outTR[1];
+                $curve[] = $x+$w-$border['r']['width'];
+                $curve[] = $y+$border['t']['width'];
+                $curve[] = $x+$w-$outTR[0];
+                $curve[] = $y+$outTR[1];
             }
-            $this->drawCurve($courbe, $border['r']['color'], $this->getCornerType($border['r'], $border['t']));
+            $this->drawCurve($curve, $border['r']['color'], $this->getCornerType($border['r'], $border['t']));
         }
 
         // draw the radius right-bottom
         if (is_array($outBR) && ($testBb || $testBr)) {
             if ($inBR) {
-                $courbe = [];
-                $courbe[] = $x+$w;
-                $courbe[] = $y+$h-$outBR[1];
-                $courbe[] = $x+$w-$outBR[0];
-                $courbe[] = $y+$h;
-                $courbe[] = $x+$w-$border['r']['width'];
-                $courbe[] = $y+$h-$outBR[1];
-                $courbe[] = $x+$w-$outBR[0];
-                $courbe[] = $y+$h-$border['b']['width'];
-                $courbe[] = $x+$w-$outBR[0];
-                $courbe[] = $y+$h-$outBR[1];
+                $curve = [];
+                $curve[] = $x+$w;
+                $curve[] = $y+$h-$outBR[1];
+                $curve[] = $x+$w-$outBR[0];
+                $curve[] = $y+$h;
+                $curve[] = $x+$w-$border['r']['width'];
+                $curve[] = $y+$h-$outBR[1];
+                $curve[] = $x+$w-$outBR[0];
+                $curve[] = $y+$h-$border['b']['width'];
+                $curve[] = $x+$w-$outBR[0];
+                $curve[] = $y+$h-$outBR[1];
             } else {
-                $courbe = [];
-                $courbe[] = $x+$w;
-                $courbe[] = $y+$h-$outBR[1];
-                $courbe[] = $x+$w-$outBR[0];
-                $courbe[] = $y+$h;
-                $courbe[] = $x+$w-$border['r']['width'];
-                $courbe[] = $y+$h-$border['b']['width'];
-                $courbe[] = $x+$w-$outBR[0];
-                $courbe[] = $y+$h-$outBR[1];
+                $curve = [];
+                $curve[] = $x+$w;
+                $curve[] = $y+$h-$outBR[1];
+                $curve[] = $x+$w-$outBR[0];
+                $curve[] = $y+$h;
+                $curve[] = $x+$w-$border['r']['width'];
+                $curve[] = $y+$h-$border['b']['width'];
+                $curve[] = $x+$w-$outBR[0];
+                $curve[] = $y+$h-$outBR[1];
             }
-            $this->drawCurve($courbe, $border['b']['color'], $this->getCornerType($border['b'], $border['r']));
+            $this->drawCurve($curve, $border['b']['color'], $this->getCornerType($border['b'], $border['r']));
         }
 
         // draw the left border
@@ -383,9 +383,9 @@ class RectangleRenderer
             $pt[] = $x+$border['l']['width'];
             $pt[] = $y+$h-$border['b']['width'];
 
-            $bord = 3;
+            $radius = 3;
             if (is_array($outBL)) {
-                $bord-=1;
+                $radius-=1;
                 $pt[3] -= $outBL[1] - $border['b']['width'];
                 if ($inBL) {
                     $pt[11]-= $inBL[1];
@@ -394,7 +394,7 @@ class RectangleRenderer
                 unset($pt[1]);
             }
             if (is_array($outTL)) {
-                $bord-=2;
+                $radius-=2;
                 $pt[5] += $outTL[1]-$border['t']['width'];
                 if ($inTL) {
                     $pt[9] += $inTL[1];
@@ -404,7 +404,7 @@ class RectangleRenderer
             }
 
             $pt = array_values($pt);
-            $this->drawLine($pt, $border['l']['color'], $border['l']['type'], $border['l']['width'], $bord);
+            $this->drawLine($pt, $border['l']['color'], $border['l']['type'], $border['l']['width'], $radius);
         }
 
         // draw the top border
@@ -423,9 +423,9 @@ class RectangleRenderer
             $pt[] = $x+$border['l']['width'];
             $pt[] = $y+$border['t']['width'];
 
-            $bord = 3;
+            $radius = 3;
             if (is_array($outTL)) {
-                $bord-=1;
+                $radius-=1;
                 $pt[2] += $outTL[0] - $border['l']['width'];
                 if ($inTL) {
                     $pt[10]+= $inTL[0];
@@ -434,7 +434,7 @@ class RectangleRenderer
                 unset($pt[1]);
             }
             if (is_array($outTR)) {
-                $bord-=2;
+                $radius-=2;
                 $pt[4] -= $outTR[0] - $border['r']['width'];
                 if ($inTR) {
                     $pt[8] -= $inTR[0];
@@ -444,7 +444,7 @@ class RectangleRenderer
             }
 
             $pt = array_values($pt);
-            $this->drawLine($pt, $border['t']['color'], $border['t']['type'], $border['t']['width'], $bord);
+            $this->drawLine($pt, $border['t']['color'], $border['t']['type'], $border['t']['width'], $radius);
         }
 
         // draw the right border
@@ -463,9 +463,9 @@ class RectangleRenderer
             $pt[] = $x+$w-$border['r']['width'];
             $pt[] = $y+$border['t']['width'];
 
-            $bord = 3;
+            $radius = 3;
             if (is_array($outTR)) {
-                $bord-=1;
+                $radius-=1;
                 $pt[3] += $outTR[1] - $border['t']['width'];
                 if ($inTR) {
                     $pt[11]+= $inTR[1];
@@ -474,7 +474,7 @@ class RectangleRenderer
                 unset($pt[1]);
             }
             if (is_array($outBR)) {
-                $bord-=2;
+                $radius-=2;
                 $pt[5] -= $outBR[1] - $border['b']['width'];
                 if ($inBR) {
                     $pt[9] -= $inBR[1];
@@ -484,7 +484,7 @@ class RectangleRenderer
             }
 
             $pt = array_values($pt);
-            $this->drawLine($pt, $border['r']['color'], $border['r']['type'], $border['r']['width'], $bord);
+            $this->drawLine($pt, $border['r']['color'], $border['r']['type'], $border['r']['width'], $radius);
         }
 
         // draw the bottom border
@@ -503,9 +503,9 @@ class RectangleRenderer
             $pt[] = $x+$w-$border['r']['width'];
             $pt[] = $y+$h-$border['b']['width'];
 
-            $bord = 3;
+            $radius = 3;
             if (is_array($outBL)) {
-                $bord-=2;
+                $radius-=2;
                 $pt[4] += $outBL[0] - $border['l']['width'];
                 if ($inBL) {
                     $pt[8] += $inBL[0];
@@ -514,7 +514,7 @@ class RectangleRenderer
                 unset($pt[7]);
             }
             if (is_array($outBR)) {
-                $bord-=1;
+                $radius-=1;
                 $pt[2] -= $outBR[0] - $border['r']['width'];
                 if ($inBR) {
                     $pt[10]-= $inBR[0];
@@ -525,7 +525,7 @@ class RectangleRenderer
             }
 
             $pt = array_values($pt);
-            $this->drawLine($pt, $border['b']['color'], $border['b']['type'], $border['b']['width'], $bord);
+            $this->drawLine($pt, $border['b']['color'], $border['b']['type'], $border['b']['width'], $radius);
         }
 
         if ($background['color']) {
