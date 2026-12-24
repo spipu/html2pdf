@@ -14,8 +14,7 @@ $html2pdf->setTestIsImage(false);
 ```
 
 If you disable the test, and if an image does not exist or can not be loaded, it will display a 16x16 grey square instead,
-and a `background-image` CSS property is not drawn. A remote background image of a `page` tag that can not be loaded
-still raises a `RemoteFileException`.
+and a background image (`background-image` CSS property, `backimg` attribute of the `page` tag) is not drawn.
 
 ## FallBack Image
 

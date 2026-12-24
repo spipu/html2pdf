@@ -16,7 +16,6 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Debug\DebugInterface;
-use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
@@ -28,12 +27,12 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class PageRenderer
 {
-    private TcpdfProxy $pdf;
+    private CssConverter $cssConverter;
+    private ImageLoader $imageLoader;
+    private Layout $layout;
     private ParsingCss $parsingCss;
     private ParsingHtml $parsingHtml;
-    private CssConverter $cssConverter;
-    private Layout $layout;
-    private FileLoader $fileLoader;
+    private TcpdfProxy $pdf;
     private ?DebugInterface $debug = null;
 
     private int $number = 0;
@@ -94,14 +93,14 @@ class PageRenderer
         ParsingHtml $parsingHtml,
         CssConverter $cssConverter,
         Layout $layout,
-        FileLoader $fileLoader
+        ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->parsingHtml = $parsingHtml;
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
-        $this->fileLoader = $fileLoader;
+        $this->imageLoader = $imageLoader;
     }
 
     public function setDebug(?DebugInterface $debug): void
@@ -109,9 +108,9 @@ class PageRenderer
         $this->debug = $debug;
     }
 
-    public function setFileLoader(FileLoader $fileLoader): void
+    public function setImageLoader(ImageLoader $imageLoader): void
     {
-        $this->fileLoader = $fileLoader;
+        $this->imageLoader = $imageLoader;
     }
 
     /**
@@ -457,7 +456,7 @@ class PageRenderer
         $posX = $this->cssConverter->convertToMM($this->background['posX'], $pageWidth - $width);
         $posY = $this->cssConverter->convertToMM($this->background['posY'], $pageHeight - $height);
 
-        $file = $this->fileLoader->getImageFile($image['src']);
+        $file = $this->imageLoader->getImageFile($image['src']);
         if ($file !== null) {
             $this->pdf->Image($file, $posX, $posY, $width);
         }
@@ -704,7 +703,7 @@ class PageRenderer
             return [];
         }
 
-        $infos = $this->fileLoader->getImageSize($source);
+        $infos = $this->imageLoader->getBackgroundImageSize($source);
         if ($infos === null) {
             return [];
         }

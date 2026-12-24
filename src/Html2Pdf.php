@@ -31,6 +31,7 @@ use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Renderer\ImageLoader;
 use Spipu\Html2Pdf\Renderer\Renderers;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
@@ -46,6 +47,7 @@ class Html2Pdf
 {
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
+    protected ImageLoader $imageLoader;
     protected HtmlLexer $lexer;
     protected Layout $layout;
     protected Marker $marker;
@@ -64,9 +66,6 @@ class Html2Pdf
     protected string $_encoding = 'UTF-8';  // charset encoding of the input HTML, everything else is in UTF-8
 
     protected ?int $_pdfa = null;
-
-    protected bool $_testIsImage = true;      // test if the images exist or not
-    protected ?string $_fallbackImage = null; // fallback image to use in img tags
 
     protected ?string $_defaultFont = null; // default font to use, is the asked font does not exist
 
@@ -102,6 +101,7 @@ class Html2Pdf
 
         $this->security = new Security();
         $this->fileLoader = new FileLoader($this->security);
+        $this->imageLoader = new ImageLoader($this->fileLoader);
         $this->marker = new Marker();
         $this->pdf = new TcpdfProxy($orientation, $format, $pdfa);
         $this->pdf->setMarker($this->marker);
@@ -276,8 +276,7 @@ class Html2Pdf
      */
     public function setTestIsImage(bool $mode = true): self
     {
-        $this->_testIsImage = $mode;
-        $this->renderers->setTestIsImage($mode);
+        $this->imageLoader->setTestIsImage($mode);
 
         return $this;
     }
@@ -299,8 +298,7 @@ class Html2Pdf
      */
     public function setFallbackImage(?string $fallback): self
     {
-        $this->_fallbackImage = $fallback;
-        $this->renderers->getImage()->setFallbackImage($fallback);
+        $this->imageLoader->setFallbackImage($fallback);
 
         return $this;
     }
@@ -637,9 +635,7 @@ class Html2Pdf
 
         self::$_subobj->setSentenceMaxLines($this->_sentenceMaxLines);
         self::$_subobj->setTestTdInOnePage($this->testTdInOnePage);
-        self::$_subobj->setTestIsImage($this->_testIsImage);
         self::$_subobj->setDefaultFont($this->_defaultFont);
-        self::$_subobj->setFallbackImage($this->_fallbackImage);
         self::$_subobj->parsingCss->css            = &$this->parsingCss->css;
         self::$_subobj->parsingCss->cssKeys        = &$this->parsingCss->cssKeys;
 
@@ -655,18 +651,21 @@ class Html2Pdf
 
         self::$_subobj->setSecurityService($this->getSecurityService());
 
-        // share the file loader, so that each remote file is loaded once for the whole document
-        self::$_subobj->setFileLoader($this->fileLoader);
+        // share the loaders, so that each remote file is loaded once for the whole document,
+        // and that the images are tested like in the main document
+        self::$_subobj->setLoaders($this->fileLoader, $this->imageLoader);
     }
 
     /**
-     * Use the file loader of the main document
+     * Use the loaders of the main document
      */
-    protected function setFileLoader(FileLoader $fileLoader): void
+    protected function setLoaders(FileLoader $fileLoader, ImageLoader $imageLoader): void
     {
         $this->fileLoader = $fileLoader;
+        $this->imageLoader = $imageLoader;
         $this->parsingCss->setFileLoader($fileLoader);
         $this->renderers->setFileLoader($fileLoader);
+        $this->renderers->setImageLoader($imageLoader);
     }
 
     /**
@@ -746,11 +745,10 @@ class Html2Pdf
             $this->parsingHtml,
             $this->cssConverter,
             $this->layout,
-            $this->fileLoader
+            $this->fileLoader,
+            $this->imageLoader
         );
         $this->renderers->setDebug($this->debug);
-        $this->renderers->setTestIsImage($this->_testIsImage);
-        $this->renderers->getImage()->setFallbackImage($this->_fallbackImage);
         $this->renderers->getTable()->setTestTdInOnePage($this->testTdInOnePage);
         $this->renderers->getText()->setSentenceMaxLines($this->_sentenceMaxLines);
 

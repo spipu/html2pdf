@@ -49,16 +49,17 @@ class Renderers
         ParsingHtml $parsingHtml,
         CssConverter $cssConverter,
         Layout $layout,
-        FileLoader $fileLoader
+        FileLoader $fileLoader,
+        ImageLoader $imageLoader
     ) {
-        $this->page = new PageRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $fileLoader);
+        $this->page = new PageRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $imageLoader);
         $this->link = new LinkRenderer($pdf, $parsingCss);
         $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
-        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $fileLoader);
+        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $imageLoader);
         $this->index = new IndexRenderer($pdf, $layout);
         $this->form = new FormRenderer($pdf, $parsingHtml, $layout);
-        $this->rectangle = new RectangleRenderer($pdf, $layout, $fileLoader);
+        $this->rectangle = new RectangleRenderer($pdf, $layout, $imageLoader);
         $this->block = new BlockRenderer($pdf, $parsingCss, $parsingHtml, $layout, $this->rectangle);
         $this->paragraph = new ParagraphRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
         $this->svg = new SvgRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $this->rectangle);
@@ -76,21 +77,16 @@ class Renderers
         $this->table->setDebug($debug);
     }
 
-    /**
-     * Test if the images and the background images exist
-     */
-    public function setTestIsImage(bool $mode): void
-    {
-        $this->image->setTestIsImage($mode);
-        $this->rectangle->setTestIsImage($mode);
-    }
-
     public function setFileLoader(FileLoader $fileLoader): void
     {
         $this->cert->setFileLoader($fileLoader);
-        $this->image->setFileLoader($fileLoader);
-        $this->page->setFileLoader($fileLoader);
-        $this->rectangle->setFileLoader($fileLoader);
+    }
+
+    public function setImageLoader(ImageLoader $imageLoader): void
+    {
+        $this->image->setImageLoader($imageLoader);
+        $this->page->setImageLoader($imageLoader);
+        $this->rectangle->setImageLoader($imageLoader);
     }
 
     public function getBarcode(): BarcodeRenderer

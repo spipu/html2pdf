@@ -57,6 +57,27 @@ class FallbackTest extends AbstractTest
         $this->getPdf('<img src="/res/wrong.png">');
     }
 
+    /**
+     * The sub objects that measure the tables and the blocks use the settings of the document, even when they are
+     * changed after the first measure
+     */
+    public function testSettingsChangedAfterAMeasure(): void
+    {
+        $object = $this->getObject();
+        $object->setTestIsImage(true);
+        $object->writeHTML('<table><tr><td>first</td></tr></table>');
+
+        $object->setTestIsImage(false);
+        $object->setFallbackImage(__DIR__.'/res/logo.png');
+        $result = $this->getPdf(
+            '<table><tr><td><img src="/res/wrong.png"></td></tr></table>'
+            . '<div style="border: solid 1px black"><img src="/res/wrong.png"></div>'
+        );
+
+        $this->assertStringContainsString('/Subtype /Image', $result);
+        $this->assertStringNotContainsString('0.941176 0.862745 0.862745 rg', $result);
+    }
+
     private function getPdf(string $html): string
     {
         $object = $this->getObject();

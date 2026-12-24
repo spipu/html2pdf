@@ -20,60 +20,41 @@ use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
-use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
  * Draw the images
  */
 class ImageRenderer
 {
-    private TcpdfProxy $pdf;
-    private ParsingCss $parsingCss;
+    private ImageLoader $imageLoader;
     private Layout $layout;
     private LinkRenderer $linkRenderer;
-    private FileLoader $fileLoader;
-
-    private bool $testIsImage = true;
-    private ?string $fallbackImage = null;
+    private ParsingCss $parsingCss;
+    private TcpdfProxy $pdf;
 
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
         Layout $layout,
         LinkRenderer $linkRenderer,
-        FileLoader $fileLoader
+        ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->layout = $layout;
         $this->linkRenderer = $linkRenderer;
-        $this->fileLoader = $fileLoader;
+        $this->imageLoader = $imageLoader;
     }
 
-    public function setFileLoader(FileLoader $fileLoader): void
+    public function setImageLoader(ImageLoader $imageLoader): void
     {
-        $this->fileLoader = $fileLoader;
-    }
-
-    /**
-     * Test if the images exist
-     */
-    public function setTestIsImage(bool $mode): void
-    {
-        $this->testIsImage = $mode;
-    }
-
-    /**
-     * Image to use instead of the missing ones, when their existence is not tested
-     */
-    public function setFallbackImage(?string $fallbackImage): void
-    {
-        $this->fallbackImage = $fallbackImage;
+        $this->imageLoader = $imageLoader;
     }
 
     /**
      * @throws ImageException
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     public function draw(array $properties): bool
     {
@@ -86,7 +67,7 @@ class ImageRenderer
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
-        $image = $this->getImage(str_replace('&amp;', '&', $properties['src']));
+        $image = $this->imageLoader->getImage(str_replace('&amp;', '&', $properties['src']));
         [$width, $height] = $this->getSize($image['width'], $image['height']);
 
         if (!$this->moveToImage($width, $height)) {
@@ -128,67 +109,6 @@ class ImageRenderer
         }
 
         return true;
-    }
-
-    /**
-     * Get the source and the size in pixels of the image to draw. The source is null if a gray area must be drawn
-     *
-     * @return array{src: string|null, width: int, height: int}
-     *
-     * @throws ImageException
-     * @throws HtmlParsingException
-     * @throws RemoteFileException
-     */
-    private function getImage(string $source): array
-    {
-        $infos = $this->getImageSize($source);
-        if ($infos !== null) {
-            return ['src' => $source, 'width' => $infos[0], 'height' => $infos[1]];
-        }
-
-        if ($this->testIsImage) {
-            throw $this->createException('Unable to get the size of the image', $source);
-        }
-
-        if (!$this->fallbackImage) {
-            return ['src' => null, 'width' => 16, 'height' => 16];
-        }
-
-        $infos = $this->fileLoader->getImageSize($this->fallbackImage);
-        if ($infos === null) {
-            throw $this->createException('Unable to get the size of the fallback image', $this->fallbackImage);
-        }
-
-        return ['src' => $this->fallbackImage, 'width' => $infos[0], 'height' => $infos[1]];
-    }
-
-    /**
-     * Size of the image, null if it can not be loaded. A remote image that can not be loaded raises an exception,
-     * except if the existence of the images is not tested.
-     *
-     * @return array{0: int, 1: int}|null
-     * @throws HtmlParsingException
-     * @throws RemoteFileException
-     */
-    private function getImageSize(string $source): ?array
-    {
-        try {
-            return $this->fileLoader->getImageSize($source);
-        } catch (RemoteFileException $exception) {
-            if ($this->testIsImage) {
-                throw $exception;
-            }
-        }
-
-        return null;
-    }
-
-    private function createException(string $message, string $source): ImageException
-    {
-        $exception = new ImageException($message.' ['.$source.']');
-        $exception->setImage($source);
-
-        return $exception;
     }
 
     /**
@@ -307,11 +227,16 @@ class ImageRenderer
     /**
      * Draw the image, or a gray area if it can not be loaded
      *
+     * @throws ImageException
      * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     private function drawFile(?string $source, float $posX, float $posY, float $width, float $height): void
     {
-        $file = (($source === null) ? null : $this->fileLoader->getImageFile($source));
+        $file = null;
+        if ($source !== null) {
+            $file = $this->imageLoader->getImageFile($source);
+        }
         if ($file === null) {
             $this->pdf->SetFillColorArray([240, 220, 220]);
             $this->pdf->Rect($posX, $posY, $width, $height, 'F');

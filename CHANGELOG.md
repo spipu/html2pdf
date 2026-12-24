@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
+  * add the `Renderer\ImageLoader` class, shared by a document and its sub objects, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
   * add the extension `Core\BlockExtension`, for the `div`, `blockquote`, `fieldset`, `legend` and `pre` tags
@@ -52,6 +53,7 @@ All notable changes to this project will be documented in this file.
   * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
+  * `setTestIsImage()` and `setFallbackImage()` called after a first measure of a table or a block are also used by the next measures, instead of the previous values
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
@@ -119,7 +121,8 @@ All notable changes to this project will be documented in this file.
   * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
   * an unknown `$encoding` now throws an `Html2PdfException`, like the formats that are not text encodings and could create tags that were escaped: `7bit`, `8bit`, `BASE64`, `HTML-ENTITIES`, `Quoted-Printable`, `UTF-7` and `UUENCODE`
   * a file name with a scheme, like `phar://` or `php://`, given to the `output` method with a `F` destination now throws an `Html2PdfException`: give a local path
-  * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote `img` tag or `background-image` CSS property that can not be loaded is still replaced like a missing local file, but not the background image of a `page` tag
+  * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote image that can not be loaded is still replaced like a missing local file
+  * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`

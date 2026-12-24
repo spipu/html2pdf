@@ -182,7 +182,8 @@ class RemoteResourceTest extends AbstractTest
     }
 
     /**
-     * The images that can not be loaded are tolerated: gray area for an image, nothing for a background image
+     * The images that can not be loaded are tolerated: gray area for an image, nothing for a background image,
+     * also for the background image of a page
      */
     public function testMissingRemoteImageNotTested(): void
     {
@@ -192,8 +193,10 @@ class RemoteResourceTest extends AbstractTest
         $this->html2pdf->setTestIsImage(false);
         $this->html2pdf->getTcpdf()->setCompression(false);
         $this->html2pdf->writeHTML(
-            '<table><tr><td><img src="' . $url . '"></td></tr></table>'
+            '<page backimg="' . $url . '">'
+            . '<table><tr><td><img src="' . $url . '"></td></tr></table>'
             . '<div style="background-image: url(' . $url . ')">Hello</div>'
+            . '</page>'
         );
         $result = $this->html2pdf->output('test.pdf', 'S');
 

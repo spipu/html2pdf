@@ -17,7 +17,6 @@ namespace Spipu\Html2Pdf\Renderer;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
-use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -28,33 +27,28 @@ class RectangleRenderer
 {
     protected const MAX_BACKGROUND_IMAGES = 10000;
 
-    protected TcpdfProxy $pdf;
+    protected ImageLoader $imageLoader;
     protected Layout $layout;
-    protected FileLoader $fileLoader;
-    protected bool $testIsImage = true;
+    protected TcpdfProxy $pdf;
 
-    public function __construct(TcpdfProxy $pdf, Layout $layout, FileLoader $fileLoader)
+    public function __construct(TcpdfProxy $pdf, Layout $layout, ImageLoader $imageLoader)
     {
         $this->pdf = $pdf;
         $this->layout = $layout;
-        $this->fileLoader = $fileLoader;
+        $this->imageLoader = $imageLoader;
     }
 
-    public function setFileLoader(FileLoader $fileLoader): void
+    public function setImageLoader(ImageLoader $imageLoader): void
     {
-        $this->fileLoader = $fileLoader;
-    }
-
-    /**
-     * Test if the background images exist
-     */
-    public function setTestIsImage(bool $mode): void
-    {
-        $this->testIsImage = $mode;
+        $this->imageLoader = $imageLoader;
     }
 
     /**
      * $margin external margin of the rectangle
+     *
+     * @throws ImageException
+     * @throws HtmlParsingException
+     * @throws RemoteFileException
      */
     public function draw(
         float $x,
@@ -165,20 +159,13 @@ class RectangleRenderer
             }
 
             // WARNING : if URL, "allow_url_fopen" must be turned to "on" in php.ini
-            $imageInfos = $this->getImageSize($iName);
+            $imageInfos = $this->imageLoader->getBackgroundImageSize($iName);
             $iFile = null;
             if ($imageInfos !== null) {
-                $iFile = $this->fileLoader->getImageFile($iName);
+                $iFile = $this->imageLoader->getImageFile($iName);
             }
 
-            // if the image can not be loaded
-            if ($iFile === null) {
-                if ($this->testIsImage) {
-                    $e = new ImageException('Unable to get the size of the image ['.$iName.']');
-                    $e->setImage($iName);
-                    throw $e;
-                }
-            } elseif (($imageInfos[0] > 0) && ($imageInfos[1] > 0)) {
+            if (($iFile !== null) && ($imageInfos[0] > 0) && ($imageInfos[1] > 0)) {
                 // convert the size of the image from pixel to the unit of the PDF
                 $imageWidth    = 72./96.*$imageInfos[0]/$this->pdf->getK();
                 $imageHeight    = 72./96.*$imageInfos[1]/$this->pdf->getK();
@@ -544,27 +531,6 @@ class RectangleRenderer
         if ($background['color']) {
             $this->pdf->SetFillColorArray($background['color']);
         }
-    }
-
-    /**
-     * Size of the background image in pixels, null if it can not be loaded. A remote image that can not be loaded
-     * raises an exception, except if the existence of the images is not tested.
-     *
-     * @return array{0: int, 1: int}|null
-     * @throws HtmlParsingException
-     * @throws RemoteFileException
-     */
-    protected function getImageSize(string $source): ?array
-    {
-        try {
-            return $this->fileLoader->getImageSize($source);
-        } catch (RemoteFileException $exception) {
-            if ($this->testIsImage) {
-                throw $exception;
-            }
-        }
-
-        return null;
     }
 
     /**
