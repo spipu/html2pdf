@@ -116,7 +116,7 @@ class ListTest extends AbstractTest
         $object = new Html2Pdf();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
-        preg_match_all('/BT ([\d.]+) [\d.]+ Td \[\((?!Powered by TCPDF)(.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+        preg_match_all('/BT ([\d.]+) [\d.]+ Td \[\((.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
 
         $positions = [];
         foreach ($matches as $match) {

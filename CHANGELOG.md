@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
+  * the "Powered by TCPDF" link that TCPDF writes at the bottom of the last page is no longer added
   * the examples, the tests and the development files are no longer in the archive installed by Composer: see them on GitHub, or install with `composer require --prefer-source`
   * update the lists of the tags, of the CSS properties and of the limitations in the example `about`
   * the closing tags `</br>`, `</hr>` and `</img>` are ignored, instead of raising an `HtmlParsingException`

@@ -62,6 +62,9 @@ class TcpdfProxy extends TCPDF
         $this->setPrintHeader(false);
         $this->jpeg_quality = 90;
 
+        // no "Powered by TCPDF" link at the bottom of the last page
+        $this->tcpdflink = false;
+
         // prepare the automatic footer
         $this->SetMyFooter();
 

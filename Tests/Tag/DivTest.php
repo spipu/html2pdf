@@ -388,7 +388,7 @@ class DivTest extends AbstractTest
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 
-        preg_match_all('/BT [\d.]+ ([\d.]+) Td \[\((?!Powered by TCPDF)(.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+        preg_match_all('/BT [\d.]+ ([\d.]+) Td \[\((.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
 
         $lines = [];
         foreach ($matches as $match) {
@@ -658,7 +658,7 @@ class DivTest extends AbstractTest
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 
-        preg_match_all('/BT ([\d.]+) ([\d.]+) Td \[\((?!Powered by TCPDF)/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
+        preg_match_all('/BT ([\d.]+) ([\d.]+) Td \[\(/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);
 
         return array_map(static fn (array $match): array => [$match[1], $match[2]], $matches);
     }
