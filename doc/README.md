@@ -31,7 +31,7 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
   * Use the `<page>` tag. Does not use the `<html>` or `<body>` tag.
   * The JavaScript is not executed, and a `<script>` tag raises an `HtmlParsingException`. A content drawn by JavaScript, like a map or a chart, must be given as an image: export it in the browser (as a PNG file or a `data:image/png;base64,...` URI), then use it in an `<img>` tag.
   * for borders: it is advised that they are like `solid 1mm #000000`
-  * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `li`
+  * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `blockquote`, `fieldset`, `legend`, `pre`, `p` and `li` (not on the headings `h1` to `h6`)
   * for background images, use the `background-image`, `background-repeat`, `background-position` and `background-size` CSS properties (see the example `background`):
 
      * `background-size` accepts `auto` (default), `contain`, `cover`, or a width and an optional height, like `50mm`, `50%`, `30mm 20mm` or `auto 20mm`
@@ -40,19 +40,19 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * example: `<div style="width: 80mm; height: 40mm; background: url(photo.jpg) no-repeat center center; background-size: cover">`
 
   * A default font can be specified, if the requested font does not exist or if no font is specified: `$html2pdf->setDefaultFont('Arial');`
-  * The possibility to protect your PDF is present, CF Example 7.
+  * The possibility to protect your PDF is present, see [Tcpdf Methods](./tcpdf_methods.md).
   * Some tests can be enabled (true) or disabled (false):
   
      * `setTestIsImage` method:      test that images must exist
      * `setTestTdInOnePage` method:  test that the contents of TDs fit on one page
 
-  * A DEBUG mode to know the resources used is present. It is activated by adding the following command just after the contructor (see Example 0): `$html2pdf->setModeDebug();`
+  * A DEBUG mode to know the resources used is present. It is activated by adding the following command just after the constructor (see [Useful Methods](./methods.md)): `$html2pdf->setModeDebug();`
   * Some specific tags have been introduced:
   
      * `<page></page>`  (CF Example 7)
     
         * Determines the orientation, margins left, right, top and bottom, the background image and the background color of a page, its size and position, the footer.
-        * It is also possible to keep the header and footer of the previous pages, through the attribut `pageset="old"` (see Example 3 & 4)
+        * It is also possible to keep the header and footer of the previous pages, through the attribute `pageset="old"` (see Example 3)
 
      * `<page_header></page_header>` (CF Example 3)
      * `<page_footer></page_footer>` (CF Example 3)
@@ -67,7 +67,7 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
         * Can insert barcodes in pdfs, CF Examples 0 and 9.
         * the possible types of codebar are alls of TCPDF.
 
-     * `<qrcode></qrcode>` (CF Example 13)
+     * `<qrcode></qrcode>` (see the examples `qrcode` and `ticket`)
     
         * can insert QRcode 2D barcodes
         * (QR Code is registered trademark of DENSO WAVE INCORPORATED)
@@ -82,4 +82,4 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * css property `rotate`:
     
         * Values : 0, 90, 180, 270
-        * Works only on div (cf example 8)
+        * Works only on the `div`, `blockquote`, `fieldset` and `pre` tags (cf example 8)

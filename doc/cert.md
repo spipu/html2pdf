@@ -29,4 +29,7 @@ contactinfo | EMail of organisation's contact   | contact@my.org      |
 /** HTML **/ 
 part could be any HTML formatted string, img, etc...
 
+The certificate and the private key must be local files, checked by the [Security](./security.md) service.
+If the certificate does not exist, the PDF is not signed. Without `privkey`, the private key is read in the certificate file.
+
 [back](./README.md)

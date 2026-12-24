@@ -29,14 +29,14 @@ $html2pdf->createIndex($titre, $sizeTitle, $sizeBookmark, $bookmarkTitle, $displ
 
 Parameter| Default | Description
 ---------|---------|-------------
-$title | Index | index title
-$sizeTitle | 20 | font size of the index title, in mm
-$sizeBookmark | 15 | font size of the index, in mm
+$titre | Index | index title
+$sizeTitle | 20 | font size of the index title, in pt
+$sizeBookmark | 15 | font size of the index, in pt
 $bookmarkTitle | true | add a bookmark for the index, at his beginning
 $displayPage | true | display the page numbers
 $onPage | null | if null : at the end of the document on a new page, else on the $onPage page
 $fontName | null | font name to use. If null, use helvetica
-$marginTop | null | margin top to use on the index page
+$marginTop | null | margin top to use on the index page, with its unit, like `10mm`
 
 **IMPORTANT**:
 If you want the summary index on a specific page (using $onPage) you must have anticipated this page during the creation of HTML (see example below).

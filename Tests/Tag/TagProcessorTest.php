@@ -68,6 +68,16 @@ class TagProcessorTest extends AbstractTest
         $object->writeHTML('<div>a</div>');
     }
 
+    public function testExtensionAddedAfterAWrite(): void
+    {
+        $object = $this->getObject();
+        $object->writeHTML('<div>a</div>');
+
+        $this->expectException(Html2PdfException::class);
+        $this->expectExceptionMessage('An extension must be added before the first call to writeHTML()');
+        $object->addExtension($this->getExtension(['section']));
+    }
+
     private function getExtension(array $tags): ExtensionInterface
     {
         $extension = $this->createStub(ExtensionInterface::class);

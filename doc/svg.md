@@ -8,7 +8,7 @@ A new html tag `<draw>` has been implemented.
 
 It allows to insert a SVG image in your PDF.
 
-The only allowed attributes are `css` and `class`.
+The only allowed attributes are `style` and `class`.
 
 Example:
 

@@ -123,6 +123,7 @@ All notable changes to this project will be documented in this file.
   * a file name with a scheme, like `phar://` or `php://`, given to the `output` method with a `F` destination now throws an `Html2PdfException`: give a local path
   * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote image that can not be loaded is still replaced like a missing local file
   * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
+  * `addExtension()` called after a first `writeHTML()` now throws an `Html2PdfException`, instead of adding an extension that was never used: add the extensions before writing the HTML
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`

@@ -10,7 +10,7 @@ It takes two not required parameters.
 
 Parameter| Default | Description
 ---------|---------|-------------
-$name | document.pdf | The name of the file when saved. Note that special characters are removed and blanks characters are replaced with the underscore character.
+$name | document.pdf | The name of the file, that must end with `.pdf` (except for the `S` destination). For the `F`, `FI` and `FD` destinations, it is the path of the file on the server: absolute, or relative to the current folder. A name with a scheme, like `phar://` or `php://`, is refused.
 $dest | I | Destination where to send the document. It can take one of the following values:<ul><li>I: send the file inline to the browser (default). The plug-in is used if available. The name given by name is used when one selects the "Save as" option on the link generating the PDF.</li><li>D: send to the browser and force a file download with the name given by name.</li><li>F: save to a local server file with the name given by name.</li><li>S: return the document as a string (name is ignored).</li><li>FI: equivalent to F + I option</li><li>FD: equivalent to F + D option</li><li>E: return the document as base64 mime multi-part email attachment (RFC 2045)</li></ul>
 
 ## Examples

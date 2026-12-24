@@ -62,7 +62,7 @@ Look at all the existing tags in the `/src/Tag` folder to see examples.
 To draw a tag like an existing one, extend the abstract class `\Spipu\Html2Pdf\Tag\AbstractRendererTag`
 (or implement the interface `\Spipu\Html2Pdf\Tag\RendererAwareInterface`).
 
-You can then use all the renderers of the document: `getBarcode`, `getBlock`, `getCert`, `getForm`, `getImage`, `getLink`, `getList`, `getPage`, `getParagraph`, `getRectangle`, `getSvg`, `getTable` and `getText`.
+You can then use all the renderers of the document: `getBarcode`, `getBlock`, `getCert`, `getForm`, `getImage`, `getIndex`, `getLink`, `getList`, `getPage`, `getParagraph`, `getRectangle`, `getSvg`, `getTable` and `getText`.
 
 Here is a tag example that is displayed like a `div`, with the CSS rules of the `div`.
 To use the CSS rules of `section`, give this name to `open` and `close`:
@@ -159,11 +159,13 @@ Then, you can add your extension to Html2Pdf with the following method:
 $html2pdf->addExtension(new \Example\Html2Pdf\Extension\MyExtension());
 ```
 
+The extensions must be added before the first call to `writeHTML()`: after it, `addExtension()` throws an `Html2PdfException`.
+
 The following core extensions are automatically added to Html2pdf:
 
   * `\Spipu\Html2Pdf\Extension\Core\HtmlExtension`
   * `\Spipu\Html2Pdf\Extension\Core\SvgExtension` (`draw`, and the SVG tags)
-  * `\Spipu\Html2Pdf\Extension\Core\PageExtension` (`page`, `page_header`, `page_footer`, `nobreak`, `end_last_page`)
+  * `\Spipu\Html2Pdf\Extension\Core\PageExtension` (`page`, `page_header`, `page_footer`, `page_watermark`, `nobreak`, `end_last_page`)
   * `\Spipu\Html2Pdf\Extension\Core\FormExtension` (`form`, `input`, `select`, `option`, `textarea`)
   * `\Spipu\Html2Pdf\Extension\Core\BlockExtension` (`div`, `blockquote`, `fieldset`, `legend`, `pre`)
   * `\Spipu\Html2Pdf\Extension\Core\CertExtension` (`cert`)

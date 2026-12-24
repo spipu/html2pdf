@@ -236,6 +236,11 @@ class Html2Pdf
         return $this->marker;
     }
 
+    /**
+     * Add an extension, before the first call to writeHTML()
+     *
+     * @throws Html2PdfException
+     */
     public function addExtension(ExtensionInterface $extension): void
     {
         $this->tagProcessor->addExtension($extension);
@@ -323,13 +328,13 @@ class Html2Pdf
      * display a automatic index, from the bookmarks
      *
      * $titre index title
-     * $sizeTitle font size of the index title, in mm
-     * $sizeBookmark font size of the index, in mm
+     * $sizeTitle font size of the index title, in pt
+     * $sizeBookmark font size of the index, in pt
      * $bookmarkTitle add a bookmark for the index, at his beginning
      * $displayPage display the page numbers
      * $onPage if null : at the end of the document on a new page, else on the $onPage page
      * $fontName font name to use
-     * $marginTop margin top to use on the index page
+     * $marginTop margin top to use on the index page, with its unit, like 10mm
      */
     public function createIndex(
         string $titre = 'Index',

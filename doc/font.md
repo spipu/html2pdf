@@ -63,7 +63,7 @@ If you want to add font for normal and for bold style, you must call the `addFon
 
 ## Using new font
 
-You have just to se the new font family name in your css.
+You have just to use the new font family name in your css.
 
 If the bold or the italic style of a font added with a file has not been added, the regular style is used instead (for example in a `b` or an `i` tag). It is not drawn in bold or in italic.
 

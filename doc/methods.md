@@ -64,6 +64,7 @@ You can specify your own debugger. It must implement `\Spipu\Html2Pdf\Debug\Debu
 $debug = new \Spipu\Html2Pdf\Debug\Debug();
 $html2pdf->setModeDebug($debug);
 ```
+
 ## Generation Date and Time
 
 The generation date and time is used by:
