@@ -42,6 +42,15 @@ $marginTop | null | margin top to use on the index page, with its unit, like `10
 If you want the summary index on a specific page (using $onPage) you must have anticipated this page during the creation of HTML (see example below).
 Furthermore, if the summary index takes more than one page, you must have provided the necessary number of pages...
 
+### Text color
+
+The index is written with the current text color of TCPDF. To change it, call the `SetTextColor` method of TCPDF just before `createIndex`:
+
+```php
+$html2pdf->getTcpdf()->SetTextColor(0, 0, 255);
+$html2pdf->createIndex('Index', 14, 10, true, true);
+```
+
 ## Example with automatic index on last page
 
 ```html
