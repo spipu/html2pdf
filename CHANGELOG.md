@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
   * add the example `background`, with the background CSS properties
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
   * the "Powered by TCPDF" link that TCPDF writes at the bottom of the last page is no longer added
+  * the documentation and the examples always put the content in `page` tags
   * the examples, the tests and the development files are no longer in the archive installed by Composer: see them on GitHub, or install with `composer require --prefer-source`
   * update the lists of the tags, of the CSS properties and of the limitations in the example `about`
   * the closing tags `</br>`, `</hr>` and `</img>` are ignored, instead of raising an `HtmlParsingException`
@@ -125,6 +126,7 @@ All notable changes to this project will be documented in this file.
   * a file name with a scheme, like `phar://` or `php://`, given to the `output` method with a `F` destination now throws an `Html2PdfException`: give a local path
   * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote image that can not be loaded is still replaced like a missing local file
   * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
+  * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * `addExtension()` called after a first `writeHTML()` now throws an `Html2PdfException`, instead of adding an extension that was never used: add the extensions before writing the HTML
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is

@@ -44,6 +44,9 @@ class Html
         'u',
     ];
 
+    // tags of a full HTML page: Html2Pdf reads only the content of the body, in page tags
+    protected const array FULL_PAGE_TAGS = ['body', 'head', 'html'];
+
     // tags that are used only in one of these parent tags
     protected const array REQUIRED_PARENTS = [
         'col'            => ['colgroup', 'table'],
@@ -312,6 +315,7 @@ class Html
 
         $actions = [];
         if (!$node->isClose()) {
+            $this->verifyNotFullPage($node, $token->getLine());
             $this->verifyParent($node, $parents, $token->getLine());
         }
 
@@ -356,6 +360,23 @@ class Html
         $actions[] = $node;
 
         return $actions;
+    }
+
+    /**
+     * @throws HtmlParsingException
+     */
+    protected function verifyNotFullPage(Node $node, int $line): void
+    {
+        if (!in_array($node->getName(), self::FULL_PAGE_TAGS, true)) {
+            return;
+        }
+
+        $e = new HtmlParsingException(
+            'The tag ['.$node->getName().'] is not allowed: give only the content of the body, in page tags'
+        );
+        $e->setInvalidTag($node->getName());
+        $e->setHtmlLine($line);
+        throw $e;
     }
 
     /**
@@ -481,45 +502,6 @@ class Html
 
     public function prepareHtml(string $html): string
     {
-        // if it is a real html page, we have to convert it
-        if (preg_match('/<body/isU', $html)) {
-            $html = $this->getHtmlFromRealPage($html);
-        }
-
         return $this->marker->replace($html);
-    }
-
-    /**
-     * convert the HTML of a real page, to a code adapted to Html2Pdf
-     */
-    protected function getHtmlFromRealPage(string $html): string
-    {
-        // set body tag to lower case
-        $html = str_replace('<BODY', '<body', $html);
-        $html = str_replace('</BODY', '</body', $html);
-
-        // explode from the body tag. If no body tag => end
-        $res = explode('<body', $html);
-
-        // the html content is between body tag opening and closing
-        $content = '<page'.$res[1];
-        $content = explode('</body', $content);
-        $content = $content[0].'</page>';
-
-        // extract the link tags from the original html
-        // and add them before the content
-        preg_match_all('/<link ([^>]*)[\/]?>/isU', $html, $match);
-        foreach ($match[1] as $src) {
-            $content = '<link '.$src.'/>'.$content;
-        }
-
-        // extract the css style tags from the original html
-        // and add them before the content
-        preg_match_all('/<style[^>]*>(.*)<\/style[^>]*>/isU', $html, $match);
-        foreach ($match[0] as $src) {
-            $content = $src.$content;
-        }
-
-        return $content;
     }
 }

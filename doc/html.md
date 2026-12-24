@@ -6,7 +6,7 @@ Html2Pdf reads a strict HTML. Unlike a browser, it never repairs the HTML code: 
 
 ## Content
 
-Give only the content of the `<body>`, in `<page>` tags. Do not use the `<html>`, `<head>` and `<body>` tags.
+Give only the content of the `<body>`, in `<page>` tags. The `<html>`, `<head>` and `<body>` tags throw an `HtmlParsingException`: a full HTML page is never converted. The `<style>` and `<link>` tags can be written before the first `<page>` tag.
 
 ## Closing tags
 

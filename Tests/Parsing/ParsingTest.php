@@ -87,6 +87,33 @@ class ParsingTest extends AbstractTest
     }
 
     /**
+     * A full HTML page is refused: only the content of the body is given, in page tags
+     */
+    #[DataProvider('fullPageProvider')]
+    public function testFullPage(string $html, string $tag): void
+    {
+        try {
+            $this->getObject()->writeHTML($html);
+            $this->fail('A full HTML page must be refused');
+        } catch (HtmlParsingException $exception) {
+            $this->assertSame(
+                'The tag ['.$tag.'] is not allowed: give only the content of the body, in page tags',
+                $exception->getMessage()
+            );
+            $this->assertSame($tag, $exception->getInvalidTag());
+        }
+    }
+
+    public static function fullPageProvider(): array
+    {
+        return [
+            'html'  => ['<html><head><style>p { color: red; }</style></head><body><p>a</p></body></html>', 'html'],
+            'head'  => ['<head><title>Title</title></head><page>a</page>', 'head'],
+            'body'  => ['<BODY class="my-class"><p>a</p></BODY>', 'body'],
+        ];
+    }
+
+    /**
      * A tag used only in some parent tags is refused anywhere else
      */
     #[DataProvider('wrongParentProvider')]

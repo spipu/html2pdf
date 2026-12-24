@@ -27,24 +27,17 @@ $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
 
 The main method to use is `writeHTML`. 
 
-It takes one parameter : the HTML in string format that you want to convert into PDF.
+It takes one parameter : the HTML in string format that you want to convert into PDF, in the specific HTML tag `page`.
 
 ```php
-$html2pdf->writeHTML('<h1>HelloWorld</h1>This is my first test');
+$html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my first test</page>');
 ```
 
-You can call it more than one time, if you want to split the conversion in order to use less memory. It will continue on the same page, directly at the end of the last converted part.
+You can call it more than one time, if you want to split the conversion in order to use less memory. Each call starts a new page. Use `pageset="old"` to keep the layout of the previous page, with its header and its footer.
 
 ```php
-$html2pdf->writeHTML('<h1>HelloWorld</h1>This is my first text');
-$html2pdf->writeHTML('<h1>HelloWorld</h1>This is my second text');
-```
-
-If you want to separate on a new page, you can use the specific HTML tag `page`.
-
-```php
-$html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my first page</page>');
-$html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my second page</page>');
+$html2pdf->writeHTML('<page backtop="10mm"><h1>HelloWorld</h1>This is my first page</page>');
+$html2pdf->writeHTML('<page pageset="old"><h1>HelloWorld</h1>This is my second page</page>');
 ```
 
 You can find more information about this specific tag on the [page](page.md) documentation.
@@ -67,7 +60,7 @@ Here is the full code for a helloworld example:
 
 ```php
 $html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
-$html2pdf->writeHTML('<h1>HelloWorld</h1>This is my first page');
+$html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my first page</page>');
 $html2pdf->output();
 ```
 

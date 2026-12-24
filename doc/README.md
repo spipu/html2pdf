@@ -28,7 +28,7 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
    
   * The `width` and `height` attributes of the tags only accept a number of pixels, without unit, like `width="200"`. For any other value, use the CSS: `style="width: 50%"`.
   * You have to write specific cleaned HTML code for Html2Pdf. Do not try to convert directly an already existing html page, or HTML code coming from WYSIWYG, no help will be provided in this case.
-  * Use the `<page>` tag. Does not use the `<html>` or `<body>` tag.
+  * Always put the content in `<page>` tags. The `<html>`, `<head>` and `<body>` tags throw an `HtmlParsingException`: give only the content of the body.
   * The JavaScript is not executed, and a `<script>` tag raises an `HtmlParsingException`. A content drawn by JavaScript, like a map or a chart, must be given as an image: export it in the browser (as a PNG file or a `data:image/png;base64,...` URI), then use it in an `<img>` tag.
   * for borders: it is advised that they are like `solid 1mm #000000`
   * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `blockquote`, `fieldset`, `legend`, `pre`, `p` and `li` (not on the headings `h1` to `h6`)

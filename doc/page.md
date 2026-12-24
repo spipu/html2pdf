@@ -22,7 +22,7 @@ They must be used as follow:
  </page> 
 ```
 
-You **must not** use `<body>` and `<html>` tags.
+Always put the content in `<page>` tags. You **must not** use the `<html>`, `<head>` and `<body>` tags: they throw an `HtmlParsingException`.
 
 ## Page tag
 

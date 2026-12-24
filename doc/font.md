@@ -74,7 +74,7 @@ An icon font, like Font Awesome, is used like any other font: convert it, add it
 ```php
 $fontName = TCPDF_FONTS::addTTFfont('/path/to/fontawesome-webfont.ttf', 'TrueTypeUnicode', '', 96, '/path/to/fonts/');
 $html2pdf->addFont($fontName, '', '/path/to/fonts/' . $fontName . '.php');
-$html2pdf->writeHTML('<p><span style="font-family: ' . $fontName . '">&#xf0e0;</span> my@email.com</p>');
+$html2pdf->writeHTML('<page><p><span style="font-family: ' . $fontName . '">&#xf0e0;</span> my@email.com</p></page>');
 ```
 
 The CSS classes of the icon fonts (`<i class="fa fa-envelope"></i>`) do not work: they use the `:before` pseudo-element and the `content` CSS property, that are not handled by Html2Pdf.
