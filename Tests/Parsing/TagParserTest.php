@@ -47,6 +47,9 @@ class TagParserTest extends TagParserTestCase
             ['attr="value with \'quotes"', ['attr' => 'value with \'quotes']],
             ['my attr="value"', ['attr' => 'value']],
             ['attr1=val1 attr2="value2"', ['attr1' => 'val1', 'attr2' => 'value2']],
+            ['href="page.php?width=300&id=5"', ['href' => 'page.php?width=300&id=5']],
+            ["alt='a=b' title=\"c='d'\"", ['alt' => 'a=b', 'title' => "c='d'"]],
+            ['data-height="40" title="a"', ['data-height' => '40', 'title' => 'a']],
         ];
     }
 
@@ -139,6 +142,10 @@ class TagParserTest extends TagParserTestCase
         $result = $this->parser->analyzeTag('<a href="my_src" title="my title"/>');
         $this->assertSame('my_src', $result->getParam('href'));
         $this->assertSame('my title', $result->getParam('title'));
+
+        $result = $this->parser->analyzeTag('<a href="page.php?width=300">');
+        $this->assertSame('page.php?width=300', $result->getParam('href'));
+        $this->assertSame(null, $result->getStyle('width'));
 
         $result = $this->parser->analyzeTag('<input type="text" value="my value" class="my_class" />');
         $this->assertSame('text', $result->getParam('type'));

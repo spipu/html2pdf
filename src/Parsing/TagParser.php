@@ -199,18 +199,10 @@ class TagParser
     public function extractTagAttributes(string $code): array
     {
         $param = [];
-        $regexes = [
-            '([a-zA-Z0-9_]+)=([^"\'\s>]+)',  // read the parameters : name=value
-            '([a-zA-Z0-9_]+)=\s*["]([^"]*)["]', // read the parameters : name="value"
-            "([a-zA-Z0-9_]+)=\s*[']([^']*)[']"  // read the parameters : name='value'
-        ];
-
-        foreach ($regexes as $regex) {
-            preg_match_all('/'.$regex.'/is', $code, $match);
-            $amountMatch = count($match[0]);
-            for ($k = 0; $k < $amountMatch; $k++) {
-                $param[trim(strtolower($match[1][$k]))] = trim($match[2][$k]);
-            }
+        preg_match_all('/([a-zA-Z0-9_-]+)=(?|\s*"([^"]*)"|\s*\'([^\']*)\'|([^"\'\s>]+))/is', $code, $match);
+        $amountMatch = count($match[0]);
+        for ($k = 0; $k < $amountMatch; $k++) {
+            $param[trim(strtolower($match[1][$k]))] = trim($match[2][$k]);
         }
 
         foreach ($this->extractBooleanAttributes($code) as $name) {
