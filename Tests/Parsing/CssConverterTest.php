@@ -137,4 +137,43 @@ class CssConverterTest extends CssConverterTestCase
             'too many values'       => ['10mm 10mm 10mm', null],
         ];
     }
+
+    #[DataProvider('convertBackgroundPositionProvider')]
+    public function testConvertBackgroundPosition(string $css, bool $expectedRes, ?array $expected): void
+    {
+        $res = null;
+        $this->assertEquals($expected, $this->cssConverter->convertBackgroundPosition($css, $res));
+        $this->assertSame($expectedRes, $res);
+    }
+
+    public static function convertBackgroundPositionProvider(): array
+    {
+        return [
+            'keywords'        => ['right bottom', true, ['100%', '100%']],
+            'distances'       => ['5mm 10mm', true, [5., 10.]],
+            'zero x'          => ['0 10mm', true, [0., 10.]],
+            'zero y'          => ['10mm 0px', true, [10., 0.]],
+            'zero x and y'    => ['0 0', true, [0., 0.]],
+            'unknown'         => ['big 10mm', false, [0., 10.]],
+            'too many values' => ['1mm 2mm 3mm', false, null],
+        ];
+    }
+
+    #[DataProvider('convertBackgroundProvider')]
+    public function testConvertBackground(string $css, ?array $expected): void
+    {
+        $value = ['position' => null];
+        $this->cssConverter->convertBackground($css, $value);
+        $this->assertEquals($expected, $value['position']);
+    }
+
+    public static function convertBackgroundProvider(): array
+    {
+        return [
+            'distances'         => ['url(a.png) no-repeat 5mm 10mm', [5., 10.]],
+            'zero x'            => ['url(a.png) no-repeat 0 10mm', [0., 10.]],
+            'zero y'            => ['url(a.png) 10mm 0', [10., 0.]],
+            'image at the end'  => ['5mm 10mm url(a.png)', [5., 10.]],
+        ];
+    }
 }
