@@ -210,7 +210,7 @@ class CssConverter
         // protect some spaces
         $css = preg_replace('/,[\s]+/', ',', $css);
 
-        $css = explode(' ', $css);
+        $css = explode(' ', trim($css));
 
         // background position to parse
         $pos = '';
@@ -235,13 +235,13 @@ class CssConverter
                     $value['repeat'] = $repeat;
                     // else => it could only be a position
                 } else {
-                    $pos.= ($pos ? ' ' : '').$val;
+                    $pos.= ($pos !== '' ? ' ' : '').$val;
                 }
             }
         }
 
         // if we have a position to parse
-        if ($pos) {
+        if ($pos !== '') {
             // try to read it
             $pos = $this->convertBackgroundPosition($pos, $ok);
             if ($ok) {
@@ -314,7 +314,7 @@ class CssConverter
             $y = '100%';
         } elseif (preg_match('/^[-]?[0-9\.]+%$/isU', $css[0])) {
             $x = $css[0];
-        } elseif ($this->convertToMM($css[0])) {
+        } elseif ($this->convertToMM($css[0]) !== null) {
             $x = $this->convertToMM($css[0]);
         } else {
             $res = false;
@@ -332,7 +332,7 @@ class CssConverter
             $y = '100%';
         } elseif (preg_match('/^[-]?[0-9\.]+%$/isU', $css[1])) {
             $y = $css[1];
-        } elseif ($this->convertToMM($css[1])) {
+        } elseif ($this->convertToMM($css[1]) !== null) {
             $y = $this->convertToMM($css[1]);
         } else {
             $res = false;
