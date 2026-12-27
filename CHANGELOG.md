@@ -23,7 +23,7 @@ All notable changes to this project will be documented in this file.
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
-  * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, which keeps only the content being drawn
+  * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, renamed `Parsing\HtmlContent`, which keeps only the content being drawn
   * add the `Renderer\ImageLoader` class, shared by a document and its sub objects, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
@@ -53,6 +53,7 @@ All notable changes to this project will be documented in this file.
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
   * a call to `writeHTML()` with only a `style` or `link` tag followed by a line break no longer creates an empty page before the next `page` tag
   * the first line of a content without `page` tag no longer starts with a space when there is a line break before it, for example after a `style` tag
+  * a text after a `<blockquote>`, `</blockquote>` or `</pre>` tag no longer starts with a space when there is a line break between them
   * the float of an image is no longer used on the next page by a paragraph that ends there ([#477](https://github.com/spipu/html2pdf/issues/477)) - thanks to @Bruno93160
   * a paragraph just after a floating image placed after a line break is no longer written over the image
   * the lines of a paragraph that starts next to a floating image go back to the left under the image, instead of keeping the margin of the image
@@ -134,27 +135,20 @@ All notable changes to this project will be documented in this file.
   * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote image that can not be loaded is still replaced like a missing local file
   * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
+  * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
   * `addExtension()` called after a first `writeHTML()` now throws an `Html2PdfException`, instead of adding an extension that was never used: add the extensions before writing the HTML
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
-  * the `$pdfa` parameter of the `Html2Pdf` and `TcpdfProxy` constructors is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
+  * the `$pdfa` parameter of the `Html2Pdf` constructor is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
   * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
   * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
-  * the public and protected methods of the classes now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): classes that extend them and override these methods must declare compatible types
-  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`, and its `svgPolygone` method is renamed `svgPolygon`
+  * the methods of the abstract classes of the tags and of the extensions now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): custom tags and extensions that override these methods must declare compatible types
   * the first parameter of the `createIndex` method is renamed `$title` (it was `$titre`): update the calls that use named arguments
-  * the `CssConverter`, `FileLoader` and `Locale` classes of the `Spipu\Html2Pdf` namespace are moved to `Parsing\CssConverter`, `Security\FileLoader` and `Translation\Locale`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
-  * the `Spipu\Html2Pdf\SvgDrawer` class is renamed `Spipu\Html2Pdf\Renderer\SvgRenderer`, and the SVG tags get it with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
+  * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
+  * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
-  * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
   * the `previewHTML` method of `Html2Pdf` is removed: it displayed the HTML without the pages and the layout of the PDF, and without any security check. Generate the PDF to see the result
-  * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
-  * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
-  * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it
-  * the `$unit`, `$unicode`, `$encoding` and `$diskcache` parameters of the `TcpdfProxy` constructor are removed
-  * the `setbMargin` method of `TcpdfProxy` is removed, it was not used: replace `$html2pdf->getTcpdf()->setbMargin($margin)` by `$html2pdf->getTcpdf()->SetAutoPageBreak(false, $margin)`
-  * the internal methods `Html2Pdf::_INDEX_NewPage` and `TcpdfProxy::createIndex` are removed: use `Html2Pdf::createIndex`
 
 ## [5.4.0](https://github.com/spipu/html2pdf/compare/v5.3.3...v5.4.0) - 2026-12-13
 

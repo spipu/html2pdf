@@ -81,7 +81,11 @@ class HtmlParserTest extends TestCase
                 $result[] = '"' . str_replace("\u{A0}", '_', $node->getParam('#txt')) . '"';
                 continue;
             }
-            $result[] = ($node->isClose() ? '</' : '<') . $node->getName() . '>';
+            $prefix = '<';
+            if ($node->isClose()) {
+                $prefix = '</';
+            }
+            $result[] = $prefix . $node->getName() . '>';
         }
 
         return $result;

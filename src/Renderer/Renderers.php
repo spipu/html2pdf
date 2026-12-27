@@ -19,7 +19,7 @@ use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -46,25 +46,25 @@ class Renderers
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        ParsingHtml $parsingHtml,
+        HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
         FileLoader $fileLoader,
         ImageLoader $imageLoader
     ) {
-        $this->page = new PageRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $imageLoader);
+        $this->page = new PageRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $imageLoader);
         $this->link = new LinkRenderer($pdf, $parsingCss);
         $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
         $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $imageLoader);
         $this->index = new IndexRenderer($pdf, $layout);
-        $this->form = new FormRenderer($pdf, $parsingHtml, $layout);
+        $this->form = new FormRenderer($pdf, $htmlContent, $layout);
         $this->rectangle = new RectangleRenderer($pdf, $layout, $imageLoader);
-        $this->block = new BlockRenderer($pdf, $parsingCss, $parsingHtml, $layout, $this->rectangle);
+        $this->block = new BlockRenderer($pdf, $parsingCss, $htmlContent, $layout, $this->rectangle);
         $this->paragraph = new ParagraphRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
-        $this->svg = new SvgRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $this->rectangle);
+        $this->svg = new SvgRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle);
         $this->cert = new CertRenderer($pdf, $parsingCss, $layout, $this->block, $fileLoader);
-        $this->table = new TableRenderer($pdf, $parsingCss, $parsingHtml, $cssConverter, $layout, $this->rectangle);
+        $this->table = new TableRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle);
         $this->list = new ListRenderer($parsingCss, $layout, $this->table);
     }
 

@@ -33,7 +33,7 @@ It takes one parameter : the HTML in string format that you want to convert into
 $html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my first test</page>');
 ```
 
-You can call it more than one time, if you want to split the conversion in order to use less memory. Each call starts a new page. Use `pageset="old"` to keep the layout of the previous page, with its header and its footer.
+You can call it more than one time, if you want to split the conversion in order to use less memory. Each call must contain full pages, in `page` tags: do not split the content of a page between several calls. Use `pageset="old"` to keep the layout of the previous page, with its header and its footer.
 
 ```php
 $html2pdf->writeHTML('<page backtop="10mm"><h1>HelloWorld</h1>This is my first page</page>');

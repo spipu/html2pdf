@@ -24,7 +24,7 @@ use Spipu\Html2Pdf\Layout\ContentSize;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\HtmlParser;
 use Spipu\Html2Pdf\Parsing\Marker;
@@ -48,13 +48,13 @@ class Html2Pdf
 {
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
+    protected HtmlContent $htmlContent;
     protected HtmlParser $htmlParser;
     protected ImageLoader $imageLoader;
     protected HtmlLexer $lexer;
     protected Layout $layout;
     protected Marker $marker;
     protected ParsingCss $parsingCss;
-    protected ParsingHtml $parsingHtml;
     protected TcpdfProxy $pdf;
     protected SecurityInterface $security;
     protected Renderers $renderers;
@@ -124,7 +124,7 @@ class Html2Pdf
 
         $this->lexer = new HtmlLexer();
         $this->htmlParser = new HtmlParser($textParser);
-        $this->parsingHtml = new ParsingHtml();
+        $this->htmlContent = new HtmlContent();
 
         $this->layout = new Layout();
         $this->initLayout();
@@ -168,7 +168,7 @@ class Html2Pdf
     public function __clone(): void
     {
         $this->pdf = clone $this->pdf;
-        $this->parsingHtml = clone $this->parsingHtml;
+        $this->htmlContent = clone $this->htmlContent;
         $this->parsingCss = clone $this->parsingCss;
         $this->parsingCss->setPdfParent($this->pdf);
         $this->layout = clone $this->layout;
@@ -436,8 +436,7 @@ class Html2Pdf
     {
         $html = $this->marker->replace($this->convertToUtf8($html));
         $html = $this->parsingCss->extractStyle($html);
-        $nodes = $this->htmlParser->parse($this->lexer->tokenize($html), $this->parsingHtml->getLastNode());
-        $this->parsingHtml->setContent($nodes);
+        $this->htmlContent->code = $this->htmlParser->parse($this->lexer->tokenize($html));
         $this->_makeHTMLcode();
 
         return $this;
@@ -540,27 +539,27 @@ class Html2Pdf
         $sub = $this->createSubHTML();
         $sub->layout->saveMargins(0., 0., $sub->pdf->getW()-$wMax);
         $sub->layout->isForOneLine = true;
-        $sub->parsingHtml->position = $this->parsingHtml->position;
+        $sub->htmlContent->position = $this->htmlContent->position;
         // the nodes are shared with this document: a node must be cloned before being modified
-        $sub->parsingHtml->code = $this->parsingHtml->code;
+        $sub->htmlContent->code = $this->htmlContent->code;
 
         // if $curr => adapt the current position of the parsing
-        if ($curr !== null && $sub->parsingHtml->code[$this->parsingHtml->position]->isText()) {
-            $node = clone $sub->parsingHtml->code[$this->parsingHtml->position];
+        if ($curr !== null && $sub->htmlContent->code[$this->htmlContent->position]->isText()) {
+            $node = clone $sub->htmlContent->code[$this->htmlContent->position];
             $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $node->getParam('#txt'));
             $node->setParam('#txt', substr($txt, $curr));
-            $sub->parsingHtml->code[$this->parsingHtml->position] = $node;
+            $sub->htmlContent->code[$this->htmlContent->position] = $node;
         } elseif (!$fromCurrentTag) {
-            $sub->parsingHtml->position++;
+            $sub->htmlContent->position++;
             // the spaces at the start of the next text are not written after a float
             $sub->layout->isAfterFloat = $this->layout->isAfterFloat;
         }
 
         // for each element of the parsing => load the action
         $res = null;
-        $amountHtmlCodes = count($sub->parsingHtml->code);
-        for ($sub->parsingHtml->position; $sub->parsingHtml->position < $amountHtmlCodes; $sub->parsingHtml->position++) {
-            $action = $sub->parsingHtml->code[$sub->parsingHtml->position];
+        $amountHtmlCodes = count($sub->htmlContent->code);
+        for ($sub->htmlContent->position; $sub->htmlContent->position < $amountHtmlCodes; $sub->htmlContent->position++) {
+            $action = $sub->htmlContent->code[$sub->htmlContent->position];
             $res = $sub->_executeAction($action);
             if (!$res) {
                 break;
@@ -688,14 +687,14 @@ class Html2Pdf
      */
     protected function executeCodes(array $codes): void
     {
-        $oldPosition = $this->parsingHtml->position;
-        $oldCode = $this->parsingHtml->code;
+        $oldPosition = $this->htmlContent->position;
+        $oldCode = $this->htmlContent->code;
 
-        $this->parsingHtml->code = $codes;
+        $this->htmlContent->code = $codes;
         $this->_makeHTMLcode();
 
-        $this->parsingHtml->position = $oldPosition;
-        $this->parsingHtml->code = $oldCode;
+        $this->htmlContent->position = $oldPosition;
+        $this->htmlContent->code = $oldCode;
     }
 
     /**
@@ -706,7 +705,7 @@ class Html2Pdf
     protected function measureContent(array $codes): ContentSize
     {
         $sub = $this->createSubHTML();
-        $sub->parsingHtml->code = $codes;
+        $sub->htmlContent->code = $codes;
         $sub->_makeHTMLcode();
         return new ContentSize($sub->layout->maxX, $sub->layout->maxY, $sub->pdf->getPage());
     }
@@ -719,7 +718,7 @@ class Html2Pdf
         $this->renderers = new Renderers(
             $this->pdf,
             $this->parsingCss,
-            $this->parsingHtml,
+            $this->htmlContent,
             $this->cssConverter,
             $this->layout,
             $this->fileLoader,
@@ -761,10 +760,10 @@ class Html2Pdf
      */
     protected function _makeHTMLcode(): void
     {
-        $amountHtmlCode = count($this->parsingHtml->code);
+        $amountHtmlCode = count($this->htmlContent->code);
 
-        for ($this->parsingHtml->position=0; $this->parsingHtml->position<$amountHtmlCode; $this->parsingHtml->position++) {
-            $action = $this->parsingHtml->code[$this->parsingHtml->position];
+        for ($this->htmlContent->position=0; $this->htmlContent->position<$amountHtmlCode; $this->htmlContent->position++) {
+            $action = $this->htmlContent->code[$this->htmlContent->position];
 
             // if it is a opening of table / ul / ol
             if (in_array($action->getName(), ['table', 'ul', 'ol'], true) && !$action->isClose()) {
@@ -774,17 +773,17 @@ class Html2Pdf
                 $tagOpen = $action->getName();
 
                 // save the actual pos on the parsing
-                $this->parsingHtml->measurePosition = $this->parsingHtml->position;
+                $this->htmlContent->measurePosition = $this->htmlContent->position;
 
                 // foreach elements, while we are in the opened tag
-                while (isset($this->parsingHtml->code[$this->parsingHtml->measurePosition]) && !($this->parsingHtml->code[$this->parsingHtml->measurePosition]->getName() === $tagOpen && $this->parsingHtml->code[$this->parsingHtml->measurePosition]->isClose())) {
-                    $this->_executeAction($this->parsingHtml->code[$this->parsingHtml->measurePosition]);
-                    $this->parsingHtml->measurePosition++;
+                while (isset($this->htmlContent->code[$this->htmlContent->measurePosition]) && !($this->htmlContent->code[$this->htmlContent->measurePosition]->getName() === $tagOpen && $this->htmlContent->code[$this->htmlContent->measurePosition]->isClose())) {
+                    $this->_executeAction($this->htmlContent->code[$this->htmlContent->measurePosition]);
+                    $this->htmlContent->measurePosition++;
                 }
 
                 // execute the closure of the tag
-                if (isset($this->parsingHtml->code[$this->parsingHtml->measurePosition])) {
-                    $this->_executeAction($this->parsingHtml->code[$this->parsingHtml->measurePosition]);
+                if (isset($this->htmlContent->code[$this->htmlContent->measurePosition])) {
+                    $this->_executeAction($this->htmlContent->code[$this->htmlContent->measurePosition]);
                 }
 
                 $this->layout->isTableMeasure = false;
@@ -811,7 +810,7 @@ class Html2Pdf
             $text = $action->getParam('#txt');
             $gluedWidth = 0.;
             if (($text !== '') && !str_ends_with($text, ' ') && !$action->getParam('#glued', false)) {
-                $gluedCodes = $this->parsingHtml->getGluedCodes($this->parsingHtml->position);
+                $gluedCodes = $this->htmlContent->getGluedCodes($this->htmlContent->position);
                 if ($gluedCodes !== []) {
                     $gluedWidth = $this->layout->measure($gluedCodes)->width;
                 }

@@ -18,7 +18,7 @@ use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -31,7 +31,7 @@ class PageRenderer
     private ImageLoader $imageLoader;
     private Layout $layout;
     private ParsingCss $parsingCss;
-    private ParsingHtml $parsingHtml;
+    private HtmlContent $htmlContent;
     private TcpdfProxy $pdf;
     private ?DebugInterface $debug = null;
 
@@ -90,14 +90,14 @@ class PageRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        ParsingHtml $parsingHtml,
+        HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
         ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
-        $this->parsingHtml = $parsingHtml;
+        $this->htmlContent = $htmlContent;
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->imageLoader = $imageLoader;
@@ -342,7 +342,7 @@ class PageRenderer
         $this->saveState();
 
         // the footer is at the bottom of the page
-        $size = $this->layout->measure($this->parsingHtml->getLevel($this->parsingHtml->position));
+        $size = $this->layout->measure($this->htmlContent->getLevel($this->htmlContent->position));
         $this->pdf->SetY($this->pdf->getH() - $size->height - $this->layout->defaultBottom - 0.01);
 
         $this->openStyle('page_footer_sub', $properties);
@@ -378,7 +378,7 @@ class PageRenderer
 
         $this->layout->maxH = 0.;
 
-        $size = $this->layout->measure($this->parsingHtml->getLevel($this->parsingHtml->position));
+        $size = $this->layout->measure($this->htmlContent->getLevel($this->htmlContent->position));
         $this->layout->newPageIfNeeded($size->height);
     }
 
@@ -545,9 +545,9 @@ class PageRenderer
     private function extractCodes(string $tagName): array
     {
         $codes = [];
-        $nbCodes = count($this->parsingHtml->code);
-        for (; $this->parsingHtml->position < $nbCodes; $this->parsingHtml->position++) {
-            $node = $this->parsingHtml->code[$this->parsingHtml->position];
+        $nbCodes = count($this->htmlContent->code);
+        for (; $this->htmlContent->position < $nbCodes; $this->htmlContent->position++) {
+            $node = $this->htmlContent->code[$this->htmlContent->position];
             $codes[] = $node;
             if ($node->getName() !== $tagName) {
                 continue;

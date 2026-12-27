@@ -19,7 +19,7 @@ use Spipu\Html2Pdf\Exception\BlockException;
 use Spipu\Html2Pdf\Layout\ContentSize;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -30,7 +30,7 @@ class BlockRenderer
 {
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
-    private ParsingHtml $parsingHtml;
+    private HtmlContent $htmlContent;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
     private ?DebugInterface $debug = null;
@@ -45,13 +45,13 @@ class BlockRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        ParsingHtml $parsingHtml,
+        HtmlContent $htmlContent,
         Layout $layout,
         RectangleRenderer $rectangleRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
-        $this->parsingHtml = $parsingHtml;
+        $this->htmlContent = $htmlContent;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
     }
@@ -78,7 +78,7 @@ class BlockRenderer
             $this->cancelOpen();
             if ($isAbsolute) {
                 // it is not on the line
-                $this->parsingHtml->moveToClosingTag();
+                $this->htmlContent->moveToClosingTag();
             }
 
             return $isAbsolute;
@@ -94,7 +94,7 @@ class BlockRenderer
         $contentWidth = 0.;
         $contentHeight = 0.;
         $nbPages = 1;
-        $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
+        $codes = $this->htmlContent->getLevel($this->htmlContent->position);
         if (count($codes) > 0) {
             $size = $this->measureContent($codes);
             $contentWidth = $size->width;
@@ -184,10 +184,10 @@ class BlockRenderer
             $properties['#moveTop'] = $height / 2;
 
             // the measure of a line shares the nodes of its document: it must not change them
-            $legend = $this->parsingHtml->code[$position];
+            $legend = $this->htmlContent->code[$position];
             if ($this->layout->isForOneLine) {
                 $legend = clone $legend;
-                $this->parsingHtml->code[$position] = $legend;
+                $this->htmlContent->code[$position] = $legend;
             }
             $legend->setParam('#moveTop', - ($height / 2 + $move));
             $legend->setParam('#moveLeft', 2 - $value['border']['l']['width'] - $value['padding']['l']);
@@ -397,7 +397,7 @@ class BlockRenderer
             return false;
         }
 
-        $this->parsingHtml->moveToClosingTag();
+        $this->htmlContent->moveToClosingTag();
 
         return true;
     }
@@ -560,9 +560,9 @@ class BlockRenderer
      */
     private function findLegend(): ?int
     {
-        $nbCodes = count($this->parsingHtml->code);
-        for ($position = $this->parsingHtml->position + 1; $position < $nbCodes; $position++) {
-            $node = $this->parsingHtml->code[$position];
+        $nbCodes = count($this->htmlContent->code);
+        for ($position = $this->htmlContent->position + 1; $position < $nbCodes; $position++) {
+            $node = $this->htmlContent->code[$position];
             if ($node->getName() === 'fieldset') {
                 return null;
             }
@@ -582,7 +582,7 @@ class BlockRenderer
     private function getLegendCodes(int $position): array
     {
         $codes = [];
-        foreach ($this->parsingHtml->getLevel($position - 1) as $node) {
+        foreach ($this->htmlContent->getLevel($position - 1) as $node) {
             $codes[] = $node;
             if (($node->getName() === 'legend') && $node->isClose()) {
                 break;

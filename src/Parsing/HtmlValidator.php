@@ -45,8 +45,8 @@ class HtmlValidator
         'tr'             => ['table', 'tbody', 'tfoot', 'thead'],
     ];
 
-    // tags without closing tag
-    private const array VOID_TAGS = [
+    // tags that can be left unclosed: their closing tags are ignored
+    private const array OPTIONAL_CLOSING_TAGS = [
         'br',
         'circle',
         'col',
@@ -75,7 +75,7 @@ class HtmlValidator
 
     public function mustBeClosed(Node $node): bool
     {
-        return !in_array($node->getName(), self::VOID_TAGS, true);
+        return !in_array($node->getName(), self::OPTIONAL_CLOSING_TAGS, true);
     }
 
     /**

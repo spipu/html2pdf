@@ -20,7 +20,7 @@ use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\TableException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -33,7 +33,7 @@ class TableRenderer
 {
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
-    private ParsingHtml $parsingHtml;
+    private HtmlContent $htmlContent;
     private CssConverter $cssConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
@@ -54,14 +54,14 @@ class TableRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        ParsingHtml $parsingHtml,
+        HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
-        $this->parsingHtml = $parsingHtml;
+        $this->htmlContent = $htmlContent;
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
@@ -179,7 +179,7 @@ class TableRenderer
         }
 
         // the rows are drawn by drawGroup, on each page
-        $this->parsingHtml->position += count($this->parsingHtml->getLevel($this->parsingHtml->position));
+        $this->htmlContent->position += count($this->htmlContent->getLevel($this->htmlContent->position));
         $table['tr_curr'] += count($table[$group]['tr']);
 
         return true;
@@ -713,9 +713,9 @@ class TableRenderer
     {
         $codes = [];
         $level = 0;
-        $nbCodes = count($this->parsingHtml->code);
-        for ($position = $this->parsingHtml->measurePosition; $position < $nbCodes; $position++) {
-            $node = clone $this->parsingHtml->code[$position];
+        $nbCodes = count($this->htmlContent->code);
+        for ($position = $this->htmlContent->measurePosition; $position < $nbCodes; $position++) {
+            $node = clone $this->htmlContent->code[$position];
             $codes[] = $node;
             if (strtolower($node->getName()) !== $group) {
                 continue;
@@ -897,8 +897,8 @@ class TableRenderer
         $this->skipSpannedCells($table);
 
         if ($codes === null) {
-            $codes = $this->parsingHtml->getLevel($this->parsingHtml->measurePosition);
-            $this->parsingHtml->measurePosition += count($codes);
+            $codes = $this->htmlContent->getLevel($this->htmlContent->measurePosition);
+            $this->htmlContent->measurePosition += count($codes);
         }
 
         // the width of the cell does not include its padding and its borders

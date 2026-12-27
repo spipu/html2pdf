@@ -42,15 +42,12 @@ class HtmlParser
     }
 
     /**
-     * $previousNode last node of the previous content, null at the start of the document
-     *
      * @param Token[] $tokens
-     * @param Node|null $previousNode
      * @return Node[]
      *
      * @throws HtmlParsingException
      */
-    public function parse(array $tokens, ?Node $previousNode = null): array
+    public function parse(array $tokens): array
     {
         $this->htmlValidator->start();
         $this->isPreformatted = false;
@@ -67,7 +64,7 @@ class HtmlParser
 
         $this->htmlValidator->finish($nodes);
 
-        return $this->spaceCleaner->clean($nodes, $previousNode);
+        return $this->spaceCleaner->clean($nodes);
     }
 
     /**

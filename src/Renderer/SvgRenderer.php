@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Layout\Layout;
@@ -26,7 +26,7 @@ class SvgRenderer
 {
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
-    private ParsingHtml $parsingHtml;
+    private HtmlContent $htmlContent;
     private CssConverter $cssConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
@@ -42,14 +42,14 @@ class SvgRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        ParsingHtml $parsingHtml,
+        HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
-        $this->parsingHtml = $parsingHtml;
+        $this->htmlContent = $htmlContent;
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
@@ -398,7 +398,7 @@ class SvgRenderer
             return false;
         }
 
-        $this->parsingHtml->moveToClosingTag();
+        $this->htmlContent->moveToClosingTag();
 
         return true;
     }

@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
-use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -24,7 +24,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 class FormRenderer
 {
     private TcpdfProxy $pdf;
-    private ParsingHtml $parsingHtml;
+    private HtmlContent $htmlContent;
     private Layout $layout;
 
     private ?string $action = null;
@@ -35,10 +35,10 @@ class FormRenderer
 
     private ?array $select = null;
 
-    public function __construct(TcpdfProxy $pdf, ParsingHtml $parsingHtml, Layout $layout)
+    public function __construct(TcpdfProxy $pdf, HtmlContent $htmlContent, Layout $layout)
     {
         $this->pdf = $pdf;
-        $this->parsingHtml = $parsingHtml;
+        $this->htmlContent = $htmlContent;
         $this->layout = $layout;
     }
 
@@ -125,8 +125,8 @@ class FormRenderer
      */
     public function readText(): string
     {
-        $codes = $this->parsingHtml->getLevel($this->parsingHtml->position);
-        $this->parsingHtml->position += count($codes);
+        $codes = $this->htmlContent->getLevel($this->htmlContent->position);
+        $this->htmlContent->position += count($codes);
 
         if (count($codes) === 0) {
             return '';

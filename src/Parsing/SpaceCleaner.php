@@ -21,6 +21,7 @@ class SpaceCleaner
 {
     // the spaces next to these tags are removed
     private const array TRIMMED_TAGS = [
+        'blockquote',
         'bookmark',
         'br',
         'circle',
@@ -50,6 +51,7 @@ class SpaceCleaner
         'path',
         'polygon',
         'polyline',
+        'pre',
         'rect',
         'table',
         'td',
@@ -82,14 +84,14 @@ class SpaceCleaner
     ];
 
     /**
-     * $previousNode last node of the previous content: the first text can continue its line. Null at the start of the document
+     * The given texts are modified directly, they are not copied
      *
      * @param Node[] $nodes
-     * @param Node|null $previousNode
      * @return Node[] without the empty texts
      */
-    public function clean(array $nodes, ?Node $previousNode): array
+    public function clean(array $nodes): array
     {
+        $previousNode = null;
         $cleanedNodes = [];
         foreach ($nodes as $index => $node) {
             if ($node->isText()) {

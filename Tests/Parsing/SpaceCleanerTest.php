@@ -23,18 +23,12 @@ class SpaceCleanerTest extends TestCase
 {
     /**
      * @param string[] $nodes
-     * @param string|null $previous
      * @param string[] $expected
      */
     #[DataProvider('nodesProvider')]
-    public function testClean(array $nodes, ?string $previous, array $expected): void
+    public function testClean(array $nodes, array $expected): void
     {
-        $previousNode = null;
-        if ($previous !== null) {
-            $previousNode = $this->createNode($previous);
-        }
-
-        $result = (new SpaceCleaner())->clean(array_map([$this, 'createNode'], $nodes), $previousNode);
+        $result = (new SpaceCleaner())->clean(array_map([$this, 'createNode'], $nodes));
 
         $this->assertSame(
             $expected,
@@ -43,23 +37,26 @@ class SpaceCleanerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string[], string|null, string[]}>
+     * @return array<string, array{string[], string[]}>
      */
     public static function nodesProvider(): array
     {
         return [
-            'nothing'                       => [[], null, []],
-            'start of the document'         => [[' a '], null, ['a ']],
-            'after a text'                  => [[' a '], 'text', [' a ']],
-            'after a line break'            => [[' a '], '<br>', ['a ']],
-            'after an inline tag'           => [[' a '], '<b>', [' a ']],
-            'around a block'                => [['a ', '<div>', ' b ', '<div>', ' c'], null, ['a', '<div>', 'b', '<div>', 'c']],
-            'around an image'               => [['a ', '<img>', ' b'], null, ['a ', '<img>', ' b']],
-            'space moved in an inline tag'  => [['a ', '<b>', 'b', '<b>'], null, ['a', '<b>', ' b', '<b>']],
-            'space moved to the next text'  => [['a ', '<b>', '<i>', ' b'], null, ['a', '<b>', '<i>', ' b']],
-            'space moved without next text' => [['a ', '<b>', '<b>'], null, ['a', '<b>', '<b>']],
-            'space alone before a tag'      => [[' ', '<b>', 'b'], 'text', ['<b>', ' b']],
-            'text with only spaces'         => [['<div>', ' ', '<div>'], null, ['<div>', '<div>']],
+            'nothing'                       => [[], []],
+            'start of the content'          => [[' a '], ['a ']],
+            'after a line break'            => [['<br>', ' a '], ['<br>', 'a ']],
+            'after an inline tag'           => [['<b>', ' a '], ['<b>', ' a ']],
+            'around a blockquote and a pre' => [
+                ['a ', '<blockquote>', ' b ', '<pre>', ' c'],
+                ['a', '<blockquote>', 'b', '<pre>', 'c'],
+            ],
+            'around a block'                => [['a ', '<div>', ' b ', '<div>', ' c'], ['a', '<div>', 'b', '<div>', 'c']],
+            'around an image'               => [['a ', '<img>', ' b'], ['a ', '<img>', ' b']],
+            'space moved in an inline tag'  => [['a ', '<b>', 'b', '<b>'], ['a', '<b>', ' b', '<b>']],
+            'space moved to the next text'  => [['a ', '<b>', '<i>', ' b'], ['a', '<b>', '<i>', ' b']],
+            'space moved without next text' => [['a ', '<b>', '<b>'], ['a', '<b>', '<b>']],
+            'space alone before a tag'      => [['<img>', ' ', '<b>', 'b'], ['<img>', '<b>', ' b']],
+            'text with only spaces'         => [['<div>', ' ', '<div>'], ['<div>', '<div>']],
         ];
     }
 

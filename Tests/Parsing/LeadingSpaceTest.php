@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
- * The spaces at the start of a content are written only if they continue the line of the previous content
+ * The spaces at the start of a content are never written
  */
 class LeadingSpaceTest extends AbstractTest
 {
@@ -59,9 +59,7 @@ class LeadingSpaceTest extends AbstractTest
             'style alone, then a page'       => [[self::STYLE . "\n", '<page>Hello</page>'], ['Hello']],
             'after a block'                  => [['<p>Hello</p>', "\nWorld"], ['Hello', 'World']],
             'after a line break tag'         => [['Hello<br>', "\nWorld"], ['Hello', 'World']],
-            'after a text'                   => [['Hello', ' World'], ['Hello', ' World']],
-            'after an inline tag'            => [['<b>Hello</b>', ' World'], ['Hello', ' World']],
-            'after a text and a style alone' => [['Hello', self::STYLE, ' World'], ['Hello', ' World']],
+            'after a text'                   => [['Hello', ' World'], ['Hello', 'World']],
         ];
     }
 }
