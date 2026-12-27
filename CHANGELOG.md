@@ -148,6 +148,7 @@ All notable changes to this project will be documented in this file.
   * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
   * the `$parsingCss` and `$parsingHtml` properties of `Html2Pdf` are now protected: they are internal to the parsing of the HTML code
+  * the `previewHTML` method of `Html2Pdf` is removed: it displayed the HTML without the pages and the layout of the PDF, and without any security check. Generate the PDF to see the result
   * the constructors of `SvgExtension` and of the SVG tags no longer have any parameter
   * the class constants now have a native type: an exception that extends `Html2PdfException` must declare `const int ERROR_CODE`
   * the `getLastValue` method of `Parsing\Css` is replaced by `getLastBackground`, the background was the only value read with it

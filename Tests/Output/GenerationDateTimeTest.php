@@ -76,16 +76,4 @@ class GenerationDateTimeTest extends AbstractTest
         $this->assertSame($dateTime->getTimestamp(), $object->getTcpdf()->getDocCreationTimestamp());
         $this->assertSame($dateTime->getTimestamp(), $object->getTcpdf()->getDocModificationTimestamp());
     }
-
-    public function testPreviewHtmlMarkersDisplayTheFixedDateTime(): void
-    {
-        $object = $this->getObject();
-        $object->setGenerationDateTime(new DateTimeImmutable('2027-07-14 12:45:30'));
-
-        ob_start();
-        $object->previewHTML('<page>[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]</page>');
-        $result = ob_get_clean();
-
-        $this->assertStringContainsString('14/07/2027 12:45:30', $result);
-    }
 }

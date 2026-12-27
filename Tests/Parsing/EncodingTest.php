@@ -130,16 +130,6 @@ class EncodingTest extends TestCase
         $this->assertSame($contents[0], $contents[1]);
     }
 
-    public function testPreview(): void
-    {
-        ob_start();
-        (new Html2Pdf('P', 'A4', 'fr', 'ISO-8859-15'))->previewHTML("<p>caf\xE9</p>");
-        $result = (string) ob_get_clean();
-
-        $this->assertStringContainsString('charset=UTF-8', $result);
-        $this->assertStringContainsString('<p>café</p>', $result);
-    }
-
     /**
      * Get the drawing commands of all the pages
      */
