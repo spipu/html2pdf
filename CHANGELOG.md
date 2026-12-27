@@ -111,6 +111,8 @@ All notable changes to this project will be documented in this file.
   * the internal tags `write`, `page_header_sub`, `page_footer_sub`, `thead_sub` and `tfoot_sub` can no longer be used in the HTML: they raise an `HtmlParsingException` like any unknown tag, instead of a PHP error for `write`
   * the attributes `num`, `sub_li` and `allwidth` of the HTML are ignored like any unknown attribute, instead of raising a PHP error or changing the display
   * the sub Html2Pdf objects used to measure the tables and the blocks are released after use
+  * a `0` in the position of the `background` CSS property is kept: `url(a.png) no-repeat 0 10px` placed the image at 10px and centered it, and `0 0`, `10px 0` or a position written before the image were ignored ([#856](https://github.com/spipu/html2pdf/pull/856)) - thanks to @basil-k-aji-dev
+  * a background position with a single `0`, like `background-position: 0`, or with several spaces between its values, is no longer ignored
   * a background image with a width or a height of 0 is ignored, instead of raising a PHP error with `background-size` or repeating the image endlessly
   * an infinite `background-size`, like `1e999%`, is ignored like any invalid value
 

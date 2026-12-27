@@ -154,6 +154,9 @@ class CssConverterTest extends CssConverterTestCase
             'zero x'          => ['0 10mm', true, [0., 10.]],
             'zero y'          => ['10mm 0px', true, [10., 0.]],
             'zero x and y'    => ['0 0', true, [0., 0.]],
+            'zero alone'      => ['0', true, [0., '50%']],
+            'several spaces'  => ["0  \t 10mm ", true, [0., 10.]],
+            'empty'           => ['', false, null],
             'unknown'         => ['big 10mm', false, [0., 10.]],
             'too many values' => ['1mm 2mm 3mm', false, null],
         ];
@@ -174,6 +177,8 @@ class CssConverterTest extends CssConverterTestCase
             'zero x'            => ['url(a.png) no-repeat 0 10mm', [0., 10.]],
             'zero y'            => ['url(a.png) 10mm 0', [10., 0.]],
             'image at the end'  => ['5mm 10mm url(a.png)', [5., 10.]],
+            'zero alone'        => ['url(a.png) no-repeat 0', [0., '50%']],
+            'several spaces'    => ["#FF0000  0 \t 10mm", [0., 10.]],
         ];
     }
 }

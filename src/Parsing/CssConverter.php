@@ -204,10 +204,10 @@ class CssConverter
 
             // remove if from the css properties
             $css = preg_replace($text, '', $css);
-            $css = preg_replace('/[\s]+/', ' ', $css);
         }
 
-        // protect some spaces
+        // one space between the values, and protect the spaces after the commas
+        $css = preg_replace('/[\s]+/', ' ', $css);
         $css = preg_replace('/,[\s]+/', ',', $css);
 
         $css = explode(' ', trim($css));
@@ -235,7 +235,10 @@ class CssConverter
                     $value['repeat'] = $repeat;
                     // else => it could only be a position
                 } else {
-                    $pos.= ($pos !== '' ? ' ' : '').$val;
+                    if ($pos !== '') {
+                        $pos .= ' ';
+                    }
+                    $pos .= $val;
                 }
             }
         }
@@ -285,11 +288,11 @@ class CssConverter
     {
         $res = false;
 
-        $css = explode(' ', $css);
+        $css = explode(' ', trim((string) preg_replace('/[\s]+/', ' ', $css)));
 
         // we must have 2 values. if 0 or >2 : error. if 1 => put center for 2
         if (count($css)<2) {
-            if (!$css[0]) {
+            if ($css[0] === '') {
                 return null;
             }
             $css[1] = 'center';
