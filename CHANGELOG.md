@@ -50,6 +50,8 @@ All notable changes to this project will be documented in this file.
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
+  * a call to `writeHTML()` with only a `style` or `link` tag followed by a line break no longer creates an empty page before the next `page` tag
+  * the first line of a content without `page` tag no longer starts with a space when there is a line break before it, for example after a `style` tag
   * the float of an image is no longer used on the next page by a paragraph that ends there ([#477](https://github.com/spipu/html2pdf/issues/477)) - thanks to @Bruno93160
   * a paragraph just after a floating image placed after a line break is no longer written over the image
   * the lines of a paragraph that starts next to a floating image go back to the left under the image, instead of keeping the margin of the image

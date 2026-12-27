@@ -76,6 +76,9 @@ class Html
      */
     public array $code = [];
 
+    // last node of the previous contents: the text of a new content can continue its line
+    protected ?Node $lastNode = null;
+
     public int $position = 0;        // current position in the code
     public int $measurePosition = 0; // current position in the code, while the cells of a table are measured
 
@@ -202,11 +205,13 @@ class Html
                 continue;
             }
 
-            // if the tag before the text is a tag to clean => ltrim on the text
-            if ($k>0) {
-                if (in_array($actions[$k - 1]->getName(), $tagsToClean, true)) {
-                    $actions[$k]->setParam('#txt', ltrim($actions[$k]->getParam('#txt')));
-                }
+            // if the text starts the document, or if the tag before it is a tag to clean => ltrim on the text
+            $previousNode = $this->lastNode;
+            if ($k > 0) {
+                $previousNode = $actions[$k - 1];
+            }
+            if (($previousNode === null) || in_array($previousNode->getName(), $tagsToClean, true)) {
+                $actions[$k]->setParam('#txt', ltrim($actions[$k]->getParam('#txt')));
             }
 
             if ($k < $nb - 1) {
@@ -252,6 +257,9 @@ class Html
         $this->verifyMustContain($actions, 'tfoot', 'tr');
 
         $this->code = array_values($actions);
+        if ($this->code !== []) {
+            $this->lastNode = end($this->code);
+        }
     }
 
     /**
