@@ -26,6 +26,7 @@ use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\Html as ParsingHtml;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
+use Spipu\Html2Pdf\Parsing\HtmlParser;
 use Spipu\Html2Pdf\Parsing\Marker;
 use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Parsing\TagParser;
@@ -47,6 +48,7 @@ class Html2Pdf
 {
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
+    protected HtmlParser $htmlParser;
     protected ImageLoader $imageLoader;
     protected HtmlLexer $lexer;
     protected Layout $layout;
@@ -121,7 +123,8 @@ class Html2Pdf
         $this->setDefaultFont(null);
 
         $this->lexer = new HtmlLexer();
-        $this->parsingHtml = new Parsing\Html($textParser, $this->marker);
+        $this->htmlParser = new HtmlParser($textParser);
+        $this->parsingHtml = new ParsingHtml();
 
         $this->layout = new Layout();
         $this->initLayout();
@@ -431,9 +434,10 @@ class Html2Pdf
 
     public function writeHTML(string $html): self
     {
-        $html = $this->parsingHtml->prepareHtml($this->convertToUtf8($html));
+        $html = $this->marker->replace($this->convertToUtf8($html));
         $html = $this->parsingCss->extractStyle($html);
-        $this->parsingHtml->parse($this->lexer->tokenize($html));
+        $nodes = $this->htmlParser->parse($this->lexer->tokenize($html), $this->parsingHtml->getLastNode());
+        $this->parsingHtml->setContent($nodes);
         $this->_makeHTMLcode();
 
         return $this;
@@ -441,7 +445,7 @@ class Html2Pdf
 
     public function previewHTML(string $html): void
     {
-        $html = $this->parsingHtml->prepareHtml($this->convertToUtf8($html));
+        $html = $this->marker->replace($this->convertToUtf8($html));
 
         $html = preg_replace('/<page([^>]*)>/isU', '<hr>Page : $1<hr><div$1>', $html);
         $html = preg_replace('/<page_header([^>]*)>/isU', '<hr>Page Header : $1<hr><div$1>', $html);

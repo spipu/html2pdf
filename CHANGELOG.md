@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
+  * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, which keeps only the content being drawn
   * add the `Renderer\ImageLoader` class, shared by a document and its sub objects, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
