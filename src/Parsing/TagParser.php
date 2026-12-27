@@ -199,10 +199,15 @@ class TagParser
     public function extractTagAttributes(string $code): array
     {
         $param = [];
+        // one pass from left to right: each value is consumed with its quotes, so its content is never read as an attribute
         preg_match_all('/([a-zA-Z0-9_-]+)=(?|\s*"([^"]*)"|\s*\'([^\']*)\'|([^"\'\s>]+))/is', $code, $match);
         $amountMatch = count($match[0]);
         for ($k = 0; $k < $amountMatch; $k++) {
-            $param[trim(strtolower($match[1][$k]))] = trim($match[2][$k]);
+            $name = trim(strtolower($match[1][$k]));
+            // like in HTML, the first value of a repeated attribute is kept
+            if (!array_key_exists($name, $param)) {
+                $param[$name] = trim($match[2][$k]);
+            }
         }
 
         foreach ($this->extractBooleanAttributes($code) as $name) {

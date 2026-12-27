@@ -85,6 +85,8 @@ All notable changes to this project will be documented in this file.
   * a `div` or a `draw` tag with `position: absolute` and `margin: auto` no longer moves the text that follows it
   * a `double` border is no longer distorted on the sides with only one rounded corner, and its rounded corners have two curves instead of a full one
   * the top margin of a `pre` tag, and its font size in percent, are no longer applied twice
+  * an attribute is no longer read inside the value of another attribute: `<a href="page.php?width=300">` no longer gets a width, `data-height="40"` no longer gives a height, and a `data:` URI ending with `=` no longer adds an attribute ([#857](https://github.com/spipu/html2pdf/pull/857)) - thanks to @basil-k-aji-dev
+  * like in HTML, the first value of a repeated attribute is kept (the last one between quotes was kept, even after a value without quotes)
   * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
   * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`
   * the `start` attribute of the `ol` tag is used (only the `start` CSS property was)

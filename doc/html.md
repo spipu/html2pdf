@@ -35,6 +35,8 @@ For example, `<table><td>text</td></table>` throws `The tag [td] must be in a [t
 
 Write the attributes without spaces around the `=`: `rowspan="2"`. An attribute written `rowspan = 2` is not read.
 
+Like in HTML, when an attribute is written twice in a tag, only its first value is kept: `<td width="20" width="80">` is 20 pixels wide.
+
 ## JavaScript
 
 The JavaScript is not executed, and a `<script>` tag throws an `HtmlParsingException`. A content drawn by JavaScript, like a map or a chart, must be given as an image.

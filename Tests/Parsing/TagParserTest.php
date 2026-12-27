@@ -50,6 +50,10 @@ class TagParserTest extends TagParserTestCase
             ['href="page.php?width=300&id=5"', ['href' => 'page.php?width=300&id=5']],
             ["alt='a=b' title=\"c='d'\"", ['alt' => 'a=b', 'title' => "c='d'"]],
             ['data-height="40" title="a"', ['data-height' => '40', 'title' => 'a']],
+            ['src="data:image/png;base64,AA=="', ['src' => 'data:image/png;base64,AA==']],
+            ['width="20" width="10"', ['width' => '20']],
+            ['width=10 width="20"', ['width' => '10']],
+            ["width='10' width=20", ['width' => '10']],
         ];
     }
 
@@ -145,7 +149,14 @@ class TagParserTest extends TagParserTestCase
 
         $result = $this->parser->analyzeTag('<a href="page.php?width=300">');
         $this->assertSame('page.php?width=300', $result->getParam('href'));
-        $this->assertSame(null, $result->getStyle('width'));
+        $this->assertNull($result->getStyle('width'));
+
+        $result = $this->parser->analyzeTag('<div title="width=300" data-height="40">');
+        $this->assertNull($result->getStyle('width'));
+        $this->assertNull($result->getStyle('height'));
+
+        $result = $this->parser->analyzeTag('<td width="20" width="80">');
+        $this->assertSame('20px', $result->getStyle('width'));
 
         $result = $this->parser->analyzeTag('<input type="text" value="my value" class="my_class" />');
         $this->assertSame('text', $result->getParam('type'));
@@ -172,10 +183,10 @@ class TagParserTest extends TagParserTestCase
 
         $result = $this->parser->analyzeTag('<my_tag color="red">');
         $this->assertSame('red', $result->getParam('color'));
-        $this->assertSame(null, $result->getStyle('color'));
+        $this->assertNull($result->getStyle('color'));
 
         $result = $this->parser->analyzeTag('<font color="red">');
-        $this->assertSame(null, $result->getParam('color'));
+        $this->assertNull($result->getParam('color'));
         $this->assertSame('red', $result->getStyle('color'));
     }
 
