@@ -60,6 +60,7 @@ All notable changes to this project will be documented in this file.
   * a `draw` tag in a table, a `div`, a list or a `nobreak`, or that starts a new line or a new page, no longer raises an `HtmlParsingException` on its SVG tags
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
+  * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
   * `setTestIsImage()` and `setFallbackImage()` called after a first measure of a table or a block are also used by the next measures, instead of the previous values
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
@@ -90,6 +91,7 @@ All notable changes to this project will be documented in this file.
   * a `double` border is no longer distorted on the sides with only one rounded corner, and its rounded corners have two curves instead of a full one
   * the top margin of a `pre` tag, and its font size in percent, are no longer applied twice
   * an attribute is no longer read inside the value of another attribute: `<a href="page.php?width=300">` no longer gets a width, `data-height="40"` no longer gives a height, and a `data:` URI ending with `=` no longer adds an attribute ([#857](https://github.com/spipu/html2pdf/pull/857)) - thanks to @basil-k-aji-dev
+  * a `<` or a `>` in the value of an attribute between quotes, like `<bookmark title="a > b">`, no longer cuts the tag: the bookmark disappeared, the end of the tag was written in the document, or an `HtmlParsingException` was raised. Like in HTML, a value whose quote is not closed now goes up to the next quote
   * like in HTML, the first value of a repeated attribute is kept (the last one between quotes was kept, even after a value without quotes)
   * the `checked`, `multiple` and `readonly` attributes can be used without value, like `<input checked>` (they were ignored)
   * the `readonly` attribute of the `input` and `textarea` tags is used whatever its value (only `readonly="true"` was), except `false` and `0`

@@ -89,6 +89,24 @@ class HtmlLexerTest extends TestCase
                     ['txt', 'end', -1],
                 ]
             ],
+            'tag characters in the values' => [
+                "<a title=\"1 > 0\" name = '<b>\n'>2 < 3</a><i>",
+                [
+                    ['code', "<a title=\"1 > 0\" name = '<b>\n'>", 1],
+                    ['txt', '2 < 3', -1],
+                    ['code', '</a>', 2],
+                    ['code', '<i>', 2],
+                ]
+            ],
+            'quotes that are not around a value' => [
+                "<a title=it's \">text \"b\" <i class=\"c>end",
+                [
+                    ['code', "<a title=it's \">", 1],
+                    ['txt', 'text "b" ', -1],
+                    ['code', '<i class="c>', 1],
+                    ['txt', 'end', -1],
+                ]
+            ],
             'comment on several lines' => [
                 "<a><!-- line 1\nline 2\nline 3 -->\n<b>test",
                 [

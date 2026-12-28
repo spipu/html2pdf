@@ -142,7 +142,7 @@ class IndexRenderer
     private function cutTitle(string $title, float $maxWidth): string
     {
         while (($title !== '') && ($this->pdf->GetStringWidth($title) >= $maxWidth)) {
-            $title = substr($title, 0, -1);
+            $title = mb_substr($title, 0, -1, 'UTF-8');
         }
 
         return $title;

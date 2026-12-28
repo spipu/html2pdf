@@ -55,6 +55,20 @@ class IndexRendererTest extends AbstractTest
     }
 
     /**
+     * A character is never cut in the middle: TCPDF writes nothing for an invalid UTF-8 text
+     */
+    public function testLongTitleWithAccents(): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><bookmark title="'.str_repeat('é', 200).'" level="0"></bookmark>content</page>');
+        $object->createIndex('Summary');
+
+        // the core fonts are written in Latin-1
+        $this->assertMatchesRegularExpression('/\[\(\xE9{20,199}\)\]/', $object->output('test.pdf', 'S'));
+    }
+
+    /**
      * TCPDF does not check the type of the titles given to its Bookmark method
      */
     public function testBookmarkWithNumber(): void
