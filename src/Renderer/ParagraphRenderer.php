@@ -269,7 +269,7 @@ class ParagraphRenderer
 
         $maxX = $this->pdf->getW() - $right;
         $firstY = $this->pdf->GetY() + $this->parsingCss->value['margin']['t'] + $this->parsingCss->value['padding']['t'];
-        $nextY = $firstY + $this->parsingCss->getLineHeight() * 0.1;
+        $nextY = $firstY + $this->parsingCss->getLineHeight() * Layout::INDENT_HEIGHT_RATIO;
 
         $this->layout->pageMargins[$this->layout->getMarginKey($firstY)] = [$left + $indent, $maxX];
         $this->layout->pageMargins[$this->layout->getMarginKey($nextY)] = [$left, $maxX];

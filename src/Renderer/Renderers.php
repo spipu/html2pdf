@@ -56,7 +56,7 @@ class Renderers
 
         $this->page = new PageRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $imageLoader);
         $this->link = new LinkRenderer($pdf, $parsingCss);
-        $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link);
+        $this->text = new TextRenderer($pdf, $parsingCss, $htmlContent, $layout, $this->page, $this->link);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
         $this->index = new IndexRenderer($pdf, $layout);
         $this->form = new FormRenderer($pdf, $htmlContent, $layout);

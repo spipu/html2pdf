@@ -376,19 +376,8 @@ class PageRenderer
             return;
         }
 
-        $this->layout->maxH = 0.;
-
         $size = $this->layout->measure($this->htmlContent->getLevel($this->htmlContent->position));
         $this->layout->newPageIfNeeded($size->height);
-    }
-
-    public function closeNoBreak(): void
-    {
-        if ($this->layout->isForOneLine) {
-            return;
-        }
-
-        $this->layout->maxH = 0.;
     }
 
     /**

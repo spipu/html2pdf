@@ -36,11 +36,11 @@ class BlockRenderer
     private ?DebugInterface $debug = null;
 
     /**
-     * Word spacing of the line that contains each opened block
+     * State of the line that contains each opened block, to continue it after the block
      *
-     * @var float[]
+     * @var array<int, array{wordSpacing: float, finalSpacePosition: int|null}>
      */
-    private array $wordSpacings = [];
+    private array $savedLines = [];
 
     public function __construct(
         TcpdfProxy $pdf,
@@ -135,7 +135,10 @@ class BlockRenderer
         }
 
         $this->moveToBlock($properties, $tagName, $width, $height);
-        $this->wordSpacings[] = $this->pdf->getWordSpacing();
+        $this->savedLines[] = [
+            'wordSpacing'        => $this->pdf->getWordSpacing(),
+            'finalSpacePosition' => $this->layout->finalSpacePosition,
+        ];
         $this->startRotation($width, $height);
         $this->drawBackground();
 
@@ -229,9 +232,12 @@ class BlockRenderer
         $this->layout->loadMargins();
 
         // the line continues after the block, with its own spacing
-        $wordSpacing = (float) array_pop($this->wordSpacings);
-        if (!$newLineAfter && ($wordSpacing !== $this->pdf->getWordSpacing())) {
-            $this->pdf->setWordSpacing($wordSpacing);
+        $line = array_pop($this->savedLines);
+        if (!$newLineAfter) {
+            $this->layout->finalSpacePosition = $line['finalSpacePosition'];
+            if ($line['wordSpacing'] !== $this->pdf->getWordSpacing()) {
+                $this->pdf->setWordSpacing($line['wordSpacing']);
+            }
         }
 
         if ($newPageAfter) {

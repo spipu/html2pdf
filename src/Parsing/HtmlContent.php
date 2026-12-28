@@ -19,15 +19,18 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class HtmlContent
 {
-    // tags written inside a line of text: a word can continue in them, see getGluedCodes()
-    private const array INLINE_TAGS = [
+    // tags written inside a line of text: they draw nothing, and a word can continue in them
+    public const array INLINE_TAGS = [
         'a',
+        'address',
         'b',
         'big',
+        'bookmark',
         'cite',
         'code',
         'del',
         'em',
+        'figure',
         'font',
         'i',
         'ins',
@@ -97,6 +100,24 @@ class HtmlContent
         }
 
         return $codes;
+    }
+
+    /**
+     * Like in getGluedCodes(), but backward: the text at this position continues the last word of the previous one
+     */
+    public function isInWord(int $position): bool
+    {
+        for ($index = $position - 1; $index >= 0; $index--) {
+            $node = $this->code[$index];
+            if ($node->isText()) {
+                return !str_ends_with($node->getParam('#txt'), ' ');
+            }
+            if (!in_array($node->getName(), self::INLINE_TAGS, true)) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /**

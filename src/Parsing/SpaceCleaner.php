@@ -19,15 +19,18 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class SpaceCleaner
 {
+    // the spaces before, in and after these tags follow each other
+    private const array CROSSED_TAGS = [...HtmlContent::INLINE_TAGS, 'nobreak'];
+
     // the spaces next to these tags are removed
     private const array TRIMMED_TAGS = [
         'blockquote',
-        'bookmark',
         'br',
         'circle',
         'div',
         'draw',
         'ellipse',
+        'end_last_page',
         'fieldset',
         'form',
         'g',
@@ -62,28 +65,9 @@ class SpaceCleaner
         'ul',
     ];
 
-    // the space before these tags is moved into the next text
-    private const array SPACE_MOVED_TAGS = [
-        'address',
-        'b',
-        'big',
-        'cite',
-        'em',
-        'font',
-        'i',
-        'ins',
-        'label',
-        's',
-        'samp',
-        'small',
-        'span',
-        'strong',
-        'sub',
-        'sup',
-        'u',
-    ];
-
     /**
+     * Like in HTML, several spaces are only one, the first one, even with inline tags between them, and the spaces at the
+     * start and at the end of a block or of a line are removed.
      * The given texts are modified directly, they are not copied
      *
      * @param Node[] $nodes
@@ -91,56 +75,45 @@ class SpaceCleaner
      */
     public function clean(array $nodes): array
     {
-        $previousNode = null;
-        $cleanedNodes = [];
-        foreach ($nodes as $index => $node) {
+        $isAfterSpace = true;
+        $lastText = null; // last text of the line, if it is followed only by inline tags
+        foreach ($nodes as $node) {
             if ($node->isText()) {
-                $this->trimText($node, $previousNode, $nodes[$index + 1] ?? null);
-                $this->moveFinalSpace($nodes, $index);
+                $this->cleanStart($node, $isAfterSpace);
+                if ($node->getParam('#txt') !== '') {
+                    $isAfterSpace = str_ends_with($node->getParam('#txt'), ' ');
+                    $lastText = $node;
+                }
+                continue;
             }
 
-            if (!$node->isText() || ($node->getParam('#txt') !== '')) {
-                $cleanedNodes[] = $node;
+            if (in_array($node->getName(), self::CROSSED_TAGS, true)) {
+                continue;
             }
-            $previousNode = $node;
+
+            $isAfterSpace = in_array($node->getName(), self::TRIMMED_TAGS, true);
+            if ($isAfterSpace) {
+                $this->cleanEnd($lastText);
+            }
+            $lastText = null;
         }
 
-        return $cleanedNodes;
+        return array_values(
+            array_filter($nodes, static fn (Node $node): bool => !$node->isText() || ($node->getParam('#txt') !== ''))
+        );
     }
 
-    private function trimText(Node $text, ?Node $previousNode, ?Node $nextNode): void
+    private function cleanStart(Node $text, bool $isAfterSpace): void
     {
-        if (($previousNode === null) || in_array($previousNode->getName(), self::TRIMMED_TAGS, true)) {
+        if ($isAfterSpace) {
             $text->setParam('#txt', ltrim($text->getParam('#txt')));
         }
-
-        if (($nextNode !== null) && in_array($nextNode->getName(), self::TRIMMED_TAGS, true)) {
-            $text->setParam('#txt', rtrim($text->getParam('#txt')));
-        }
     }
 
-    /**
-     * @param Node[] $nodes
-     */
-    private function moveFinalSpace(array $nodes, int $index): void
+    private function cleanEnd(?Node $text): void
     {
-        $nextNode = $nodes[$index + 1] ?? null;
-        if (($nextNode === null) || !in_array($nextNode->getName(), self::SPACE_MOVED_TAGS, true)) {
-            return;
-        }
-
-        $text = $nodes[$index]->getParam('#txt');
-        if (!str_ends_with($text, ' ')) {
-            return;
-        }
-        $nodes[$index]->setParam('#txt', rtrim($text));
-
-        $nbNodes = count($nodes);
-        for ($nextIndex = $index + 2; $nextIndex < $nbNodes; $nextIndex++) {
-            if ($nodes[$nextIndex]->isText()) {
-                $nodes[$nextIndex]->setParam('#txt', ' '.ltrim($nodes[$nextIndex]->getParam('#txt')));
-                return;
-            }
+        if ($text !== null) {
+            $text->setParam('#txt', rtrim($text->getParam('#txt')));
         }
     }
 }

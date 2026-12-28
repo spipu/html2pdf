@@ -80,6 +80,17 @@ All notable changes to this project will be documented in this file.
   * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
   * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
+  * the spaces around the inline tags, like `<b>` or `<u>`, follow the rules of HTML:
+    * the space before a tag stays before it: in `a <u>word</u>`, it is no longer underlined, and it has the size of its own font
+    * several spaces separated by tags are only one: in `a <u> word</u>`, only the first one is kept
+    * the spaces at the start and at the end of a line are removed, even with inline tags between them and the start or the end, like in `<br> <i> <b>text</b></i>`
+  * a word written in several inline tags and larger than its block is no longer cut: it goes over the margin, like in HTML
+  * a text that follows an element that takes all the line goes to the next line: it was written out of the page
+  * a text next to an image with `float` that leaves no space, or a word too large for this space, starts under the image, instead of going over the margin
+  * the text of a block without width, in a table cell without width, uses the width of the page, instead of one word per line, or of one line that goes out of the page: `<td><div>two words</div>text</td>`
+  * the spaces around a `nobreak` or a `bookmark` tag are the ones of HTML, and a word glued to a `bookmark` is no longer cut
+  * a block in a `nobreak` tag, or just after it, is no longer written over the text of the line before it: `text<nobreak><div>block</div></nobreak>`
+  * a space after a word larger than its block no longer adds an empty line
   * an image with `position: absolute` is no longer on the line of its text, like the other absolute tags: it moved the text that followed it, and could go to the next line
   * an image with `position: absolute` or `relative`, and `right` or `bottom`, is placed with its real size, instead of going out of its parent when its `width` or its `height` is not given, or is limited by `max-width` or `max-height`
   * the borders and the paddings of an image are around it: the borders were not drawn, and both enlarged the image instead

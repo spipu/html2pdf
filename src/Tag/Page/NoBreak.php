@@ -32,8 +32,6 @@ class NoBreak extends AbstractRendererTag
 
     public function close(array $properties): bool
     {
-        $this->renderers->getPage()->closeNoBreak();
-
         return true;
     }
 }

@@ -278,9 +278,6 @@ class ImageRenderer
     /**
      * An absolute image is not on the line: what follows continues from the position before it
      *
-     * @param string|null $source
-     * @param float $width
-     * @param float $height
      * @param array<string, float> $innerMargins
      *
      * @throws ImageException
@@ -302,11 +299,6 @@ class ImageRenderer
     /**
      * Draw the image cut on its rounded corners, and its borders
      *
-     * @param string|null $source
-     * @param float $posX
-     * @param float $posY
-     * @param float $width
-     * @param float $height
      * @param array<string, float> $innerMargins
      *
      * @throws ImageException

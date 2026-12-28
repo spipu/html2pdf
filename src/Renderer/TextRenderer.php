@@ -17,6 +17,7 @@ namespace Spipu\Html2Pdf\Renderer;
 use Spipu\Html2Pdf\Exception\LongSentenceException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -26,6 +27,7 @@ class TextRenderer
 {
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
+    private HtmlContent $htmlContent;
     private Layout $layout;
     private PageRenderer $pageRenderer;
     private LinkRenderer $linkRenderer;
@@ -34,12 +36,14 @@ class TextRenderer
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
+        HtmlContent $htmlContent,
         Layout $layout,
         PageRenderer $pageRenderer,
         LinkRenderer $linkRenderer
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
+        $this->htmlContent = $htmlContent;
         $this->layout = $layout;
         $this->pageRenderer = $pageRenderer;
         $this->linkRenderer = $linkRenderer;
@@ -75,12 +79,12 @@ class TextRenderer
         $maxX = 0.;
         [$left, $right] = $this->layout->getLineMargins($this->pdf->GetY());
         $finalSpace = 0.;
-        if ($this->isFinalSpaceIgnored($words)) {
+        if ($this->isEndingWithSpace($words)) {
             $finalSpace = $space;
         }
 
         // while the text does not fit on the current line, write the words that fit on it
-        while ((count($words) > 0) && $this->isTooLong($words, $width + $gluedWidth - $finalSpace, $right, $space)) {
+        while ((count($words) > 0) && $this->isTooLong($words, $width + $gluedWidth - $finalSpace, $right)) {
             $line = $this->extractLine($words, $space, $left, $right, $gluedWidth);
             $position += strlen($line['text']);
             $width -= $line['width'];
@@ -88,11 +92,14 @@ class TextRenderer
             if ($line['text'] !== '') {
                 $cellWidth = $line['width'] + $this->getStretching($line['text']);
                 $this->writeCell($line['text'], min($this->getCellWidth($cellWidth), $right - $left));
-                $maxX = max($maxX, $this->pdf->GetX());
+                $maxX = max($maxX, min($this->pdf->GetX(), $right));
             }
             $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
 
-            if (count($words) === 0) {
+            // the space at the end of the line does not start a new one
+            if ($this->joinWords($words) === '') {
+                $this->addToLine($line);
+                $words = [];
                 break;
             }
 
@@ -108,11 +115,7 @@ class TextRenderer
             }
 
             if ($this->layout->isForOneLine) {
-                $this->layout->maxE += $line['nbWords'];
-                if ($line['text'] !== '') {
-                    $this->layout->nbSpacings += $this->countSpaces($line['text']);
-                    $this->layout->nbFinalSpacings = 0;
-                }
+                $this->addToLine($line);
                 $this->layout->maxX = max($this->layout->maxX, $maxX);
                 return null;
             }
@@ -129,20 +132,7 @@ class TextRenderer
 
         // the last words fit on the line
         if (count($words) > 0) {
-            $lastText = $this->joinWords($words);
-            $width += $this->getStretching($lastText);
-            $this->writeCell($lastText, $this->getCellWidth($width));
-            $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
-            $this->layout->maxE += count($words);
-            $this->layout->nbSpacings += $this->countSpaces($lastText);
-
-            // a text with only a space does not change the end of the line
-            if (trim($lastText, ' ') !== '') {
-                $this->layout->nbFinalSpacings = 0;
-            }
-            if ($finalSpace > 0.) {
-                $this->layout->nbFinalSpacings++;
-            }
+            $this->writeEnd($words, $width, $space);
         }
 
         $endX = $this->pdf->GetX();
@@ -151,10 +141,42 @@ class TextRenderer
             $endX -= $finalSpace;
         }
 
-        $this->layout->maxX = max($this->layout->maxX, $maxX, $endX);
+        // a word that goes over the margin does not enlarge its block
+        $this->layout->maxX = max($this->layout->maxX, $maxX, min($endX, $right));
         $this->layout->maxY = max($this->layout->maxY, $this->pdf->GetY() + $this->getTextHeight());
 
         return true;
+    }
+
+    /**
+     * Write the last words of the text, that fit on the line
+     */
+    private function writeEnd(array $words, float $width, float $space): void
+    {
+        $text = $this->joinWords($words);
+        $this->writeEndCell($text, $width + $this->getStretching($text), $space);
+        $this->layout->maxH = max($this->layout->maxH, $this->parsingCss->getLineHeight());
+
+        $this->addToLine(['text' => $text, 'width' => $width, 'nbWords' => count($words)]);
+        if ($this->isEndingWithSpace($words)) {
+            $this->layout->nbFinalSpacings++;
+        }
+    }
+
+    /**
+     * Count the words and the spaces of the current line
+     *
+     * @param array{text: string, width: float, nbWords: int} $line
+     */
+    private function addToLine(array $line): void
+    {
+        $this->layout->maxE += $line['nbWords'];
+        $this->layout->nbSpacings += $this->countSpaces($line['text']);
+
+        // a text with only a space does not change the end of the line
+        if (trim($line['text'], ' ') !== '') {
+            $this->layout->nbFinalSpacings = 0;
+        }
     }
 
     /**
@@ -223,40 +245,31 @@ class TextRenderer
     /**
      * $width width of the words, without the stretching of a justified line
      */
-    private function isTooLong(array $words, float $width, float $right, float $space): bool
+    private function isTooLong(array $words, float $width, float $right): bool
     {
-        $posX = $this->pdf->GetX();
-
-        // the previous text of a justified line can end after the margin, with a space and its stretching
-        $end = $this->layout->getLineEnd($right);
-        if ($posX >= $end + $space + $this->pdf->getWordSpacing()) {
+        $text = $this->joinWords($words);
+        if ($this->isEndingWithSpace($words)) {
+            $text = rtrim($text, ' ');
+        }
+        if ($text === '') {
             return false;
         }
 
+        $posX = $this->pdf->GetX();
+        $end = $this->layout->getLineEnd($right);
         if ($posX + $width > $end) {
             return true;
-        }
-
-        $text = $this->joinWords($words);
-        if ($this->isFinalSpaceIgnored($words)) {
-            $text = rtrim($text, ' ');
         }
 
         return ($posX + $width + $this->getStretching($text) > $end);
     }
 
     /**
-     * In a text on the right, centered or justified, a space at the end of a line is not used to align it: it can go over the margin.
-     * It happens before an image that starts the next line
+     * Like in HTML, a space at the end of a line can go over the margin
      */
-    private function isFinalSpaceIgnored(array $words): bool
+    private function isEndingWithSpace(array $words): bool
     {
-        if (end($words)['text'] !== '') {
-            return false;
-        }
-
-        // the text-align is not used to measure a line
-        return $this->layout->isForOneLine || in_array($this->parsingCss->value['text-align'], ['right', 'center', 'justify'], true);
+        return (end($words)['text'] === '');
     }
 
     /**
@@ -288,16 +301,39 @@ class TextRenderer
             $nbWords++;
         }
 
-        // a word larger than a full line is written anyway
-        $glued = ((count($words) === 1) ? $gluedWidth : 0.);
-        if (($nbWords === 0) && ($left + $words[0]['width'] + $glued >= $right)) {
+        if (($nbWords === 0) && $this->isWordForced($words, $left, $right, $gluedWidth)) {
             $word = array_shift($words);
-            $text = $word['text'];
-            $width = $word['width'];
-            $nbWords = 1;
+
+            return ['text' => $word['text'], 'width' => $word['width'], 'nbWords' => 1];
         }
 
         return ['text' => $text, 'width' => $width, 'nbWords' => $nbWords];
+    }
+
+    /**
+     * Like in HTML, a line is not cut inside a word: a word larger than a full line is alone on its line, and goes over the margin
+     */
+    private function isWordForced(array $words, float $left, float $right, float $gluedWidth): bool
+    {
+        if ($words[0]['text'] === '') {
+            return false;
+        }
+
+        $isLineStart = ($this->layout->maxH === 0.);
+        if (!$isLineStart) {
+            return $this->htmlContent->isInWord($this->htmlContent->position);
+        }
+
+        if ($this->layout->hasWiderLineBelow($this->pdf->GetY())) {
+            return false;
+        }
+
+        $glued = 0.;
+        if (count($words) === 1) {
+            $glued = $gluedWidth;
+        }
+
+        return ($left + $words[0]['width'] + $glued >= $right);
     }
 
     /**
@@ -330,6 +366,24 @@ class TextRenderer
         }
 
         return 'L';
+    }
+
+    /**
+     * Write the end of a text. If it is the end of the line too, its final space is not drawn: it would be underlined
+     */
+    private function writeEndCell(string $text, float $width, float $space): void
+    {
+        if (!str_ends_with($text, ' ') || ($this->layout->finalSpacePosition !== $this->htmlContent->position)) {
+            $this->writeCell($text, $this->getCellWidth($width));
+            return;
+        }
+
+        $endX = $this->pdf->GetX() + $width;
+        $visibleText = substr($text, 0, -1);
+        if ($visibleText !== '') {
+            $this->writeCell($visibleText, $width - $space - $this->pdf->getWordSpacing());
+        }
+        $this->pdf->SetX($endX);
     }
 
     private function writeCell(string $text, float $width): void

@@ -529,6 +529,7 @@ class Html2Pdf
         $wMax = $rx-$lx;
         $this->layout->currentH = 0.;
         $this->layout->currentAscent = 0.;
+        $this->layout->finalSpacePosition = null;
 
         // nothing is drawn: the line can stay on the left
         if ($this->layout->isMeasuring() || $this->layout->isForOneLine) {
@@ -557,6 +558,7 @@ class Html2Pdf
 
         // for each element of the parsing => load the action
         $res = null;
+        $lastTextPosition = null;
         $amountHtmlCodes = count($sub->htmlContent->code);
         for ($sub->htmlContent->position; $sub->htmlContent->position < $amountHtmlCodes; $sub->htmlContent->position++) {
             $action = $sub->htmlContent->code[$sub->htmlContent->position];
@@ -564,6 +566,13 @@ class Html2Pdf
             if (!$res) {
                 break;
             }
+            if ($action->isText()) {
+                $lastTextPosition = $sub->htmlContent->position;
+            }
+        }
+
+        if ($sub->layout->nbFinalSpacings > 0) {
+            $this->layout->finalSpacePosition = $lastTextPosition;
         }
 
         $w = $sub->layout->maxX;
@@ -655,12 +664,13 @@ class Html2Pdf
         }
 
         // calculate the width to use
-        if ($this->parsingCss->value['width']) {
-            $margin = $this->parsingCss->value['padding']['l'] + $this->parsingCss->value['padding']['r'];
-            $margin+= $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
-            $margin = $this->pdf->getW() - $this->parsingCss->value['width'] + $margin;
+        $margin = $this->parsingCss->value['padding']['l'] + $this->parsingCss->value['padding']['r'];
+        $margin += $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
+        if ($this->parsingCss->value['width'] > 0) {
+            $margin += $this->pdf->getW() - $this->parsingCss->value['width'];
         } else {
-            $margin = $this->layout->marginLeft + $this->layout->marginRight;
+            // the width is not known in a cell without width: it is negative, once the margins are removed
+            $margin += $this->layout->marginLeft + $this->layout->marginRight;
         }
 
         // clone the sub object

@@ -26,6 +26,9 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class Layout
 {
+    // the margins of the first line of an indented paragraph are used only on this part of its height
+    public const float INDENT_HEIGHT_RATIO = 0.1;
+
     private const float ROUNDING = 0.01; // in mm
 
     public bool $isTableMeasure = false;     // the cells of a table (or a list) are being measured, before drawing them
@@ -35,6 +38,9 @@ class Layout
     public bool $isInFooter = false;
     public bool $isNewPageNeeded = false;    // the space after a block did not fit: the next element starts a new page
     public bool $isAfterFloat = false;       // we are just after a float
+
+    // position in the code of the text that ends the current line with a space: like in HTML, this space is not drawn
+    public ?int $finalSpacePosition = null;
 
     // used when only a line is measured, to justify it
     public bool $isLineFull = false;         // the next tag does not fit on the line
@@ -453,6 +459,22 @@ class Layout
             }
         }
         ksort($this->pageMargins);
+    }
+
+    /**
+     * Next to a float, a line under it has more space. It is not the case of the first line of an indented paragraph
+     */
+    public function hasWiderLineBelow(float $posY): bool
+    {
+        $key = $this->getMarginKey($posY + $this->parsingCss->getLineHeight() * self::INDENT_HEIGHT_RATIO);
+        [$left, $right] = $this->getLineMargins($posY);
+        foreach ($this->pageMargins as $marginY => [$nextLeft, $nextRight]) {
+            if (($marginY > $key) && ($nextRight - $nextLeft > $right - $left + self::ROUNDING)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

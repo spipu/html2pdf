@@ -32,7 +32,7 @@ class SpaceCleanerTest extends TestCase
 
         $this->assertSame(
             $expected,
-            array_map(static fn (Node $node): string => $node->getParam('#txt') ?? '<'.$node->getName().'>', $result)
+            array_map([$this, 'getValue'], $result)
         );
     }
 
@@ -45,25 +45,44 @@ class SpaceCleanerTest extends TestCase
             'nothing'                       => [[], []],
             'start of the content'          => [[' a '], ['a ']],
             'after a line break'            => [['<br>', ' a '], ['<br>', 'a ']],
-            'after an inline tag'           => [['<b>', ' a '], ['<b>', ' a ']],
+            'after an inline tag'           => [['a', '<b>', ' b '], ['a', '<b>', ' b ']],
+            'inline tag at the start'       => [['<b>', ' a '], ['<b>', 'a ']],
+            'inline tags after a br'        => [['a', '<br>', ' ', '<i>', ' ', '<b>', ' b'], ['a', '<br>', '<i>', '<b>', 'b']],
+            'link after a br'               => [['<br>', ' ', '<a>', ' a', '</a>', ' b'], ['<br>', '<a>', 'a', '</a>', ' b']],
+            'image after an inline tag'     => [['<br>', '<b>', ' ', '<img>', ' a'], ['<br>', '<b>', '<img>', ' a']],
             'around a blockquote and a pre' => [
                 ['a ', '<blockquote>', ' b ', '<pre>', ' c'],
                 ['a', '<blockquote>', 'b', '<pre>', 'c'],
             ],
             'around a block'                => [['a ', '<div>', ' b ', '<div>', ' c'], ['a', '<div>', 'b', '<div>', 'c']],
             'around an image'               => [['a ', '<img>', ' b'], ['a ', '<img>', ' b']],
-            'space moved in an inline tag'  => [['a ', '<b>', 'b', '<b>'], ['a', '<b>', ' b', '<b>']],
-            'space moved to the next text'  => [['a ', '<b>', '<i>', ' b'], ['a', '<b>', '<i>', ' b']],
-            'space moved without next text' => [['a ', '<b>', '<b>'], ['a', '<b>', '<b>']],
-            'space alone before a tag'      => [['<img>', ' ', '<b>', 'b'], ['<img>', '<b>', ' b']],
+            'space before an inline tag'    => [['a ', '<b>', 'b', '</b>'], ['a ', '<b>', 'b', '</b>']],
+            'spaces around an inline tag'   => [['a ', '<b>', ' b ', '</b>', ' c'], ['a ', '<b>', 'b ', '</b>', 'c']],
+            'spaces between inline tags'    => [['a ', '<b>', ' ', '<i>', ' b'], ['a ', '<b>', '<i>', 'b']],
+            'space alone before a tag'      => [['<img>', ' ', '<b>', 'b'], ['<img>', ' ', '<b>', 'b']],
+            'inline tags before a br'       => [['a', '<b>', ' b ', '</b>', ' ', '<br>'], ['a', '<b>', ' b', '</b>', '<br>']],
+            'only a space before a br'      => [['<img>', '<b>', ' ', '</b>', '<br>'], ['<img>', '<b>', '</b>', '<br>']],
+            'image between two spaces'      => [['a ', '<b>', '<img>', ' b ', '<div>'], ['a ', '<b>', '<img>', ' b', '<div>']],
+            'spaces around a bookmark'      => [['a ', '<bookmark>', '</bookmark>', ' b'], ['a ', '<bookmark>', '</bookmark>', 'b']],
+            'bookmark after a br'           => [['<br>', '<bookmark>', '</bookmark>', ' a'], ['<br>', '<bookmark>', '</bookmark>', 'a']],
+            'spaces around a nobreak'       => [['a ', '<nobreak>', ' b ', '</nobreak>', ' c'], ['a ', '<nobreak>', 'b ', '</nobreak>', 'c']],
             'text with only spaces'         => [['<div>', ' ', '<div>'], ['<div>', '<div>']],
         ];
+    }
+
+    private function getValue(Node $node): string
+    {
+        if ($node->isText()) {
+            return $node->getParam('#txt');
+        }
+
+        return ($node->isClose() ? '</' : '<') . $node->getName() . '>';
     }
 
     private function createNode(string $value): Node
     {
         if (str_starts_with($value, '<')) {
-            return new Node(trim($value, '<>'), [], false);
+            return new Node(trim($value, '</>'), [], str_starts_with($value, '</'));
         }
 
         return new Node(Node::TEXT, ['#txt' => $value], false);
