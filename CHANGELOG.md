@@ -80,6 +80,7 @@ All notable changes to this project will be documented in this file.
   * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
   * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
+  * an image with `position: absolute` or `relative`, and `right` or `bottom`, is placed with its real size, instead of going out of its parent when its `width` or its `height` is not given, or is limited by `max-width` or `max-height`
   * the borders and the paddings of an image are around it: the borders were not drawn, and both enlarged the image instead
   * the content of a block with `overflow: hidden` and a `border-radius`, or of a `draw` tag with a `border-radius`, is cut on the rounded corners, instead of going out of them
   * a `border-radius` with two values, like `8mm 0`, uses the first one for the top left and bottom right corners like in CSS, instead of the two top corners

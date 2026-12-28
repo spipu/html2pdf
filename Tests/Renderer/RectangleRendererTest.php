@@ -90,10 +90,13 @@ class RectangleRendererTest extends AbstractTest
     {
         $object = $this->getObject();
         $object->getTcpdf()->setCompression(false);
-        $object->writeHTML('<page><draw style="width:30mm;height:20mm;border-radius:50%"></draw></page>');
+        $object->writeHTML('<page><draw style="width:30mm;height:20mm;border:solid 2mm red;border-radius:5mm"></draw></page>');
 
-        $this->assertSame(1, preg_match('/q (.*) h W n/', $object->output('test.pdf', 'S'), $clip));
-        $this->assertSame(4, substr_count($clip[1], ' c'));
+        $this->assertSame(1, preg_match('/q ([\d.]+) [\d.]+ m (.*) h W n/', $object->output('test.pdf', 'S'), $clip));
+        $this->assertSame(4, substr_count($clip[2], ' c'));
+
+        // the page has no margin: the path starts after the border of 2 mm and the internal radius of 3 mm
+        $this->assertEqualsWithDelta(5., (float) $clip[1] * 25.4 / 72, 0.02);
     }
 
     /**

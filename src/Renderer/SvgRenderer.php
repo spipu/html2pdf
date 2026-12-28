@@ -30,6 +30,7 @@ class SvgRenderer
     private CssConverter $cssConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
+    private BorderCalculator $borderCalculator;
     private ?DebugInterface $debug = null;
 
     /**
@@ -45,7 +46,8 @@ class SvgRenderer
         HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
-        RectangleRenderer $rectangleRenderer
+        RectangleRenderer $rectangleRenderer,
+        BorderCalculator $borderCalculator
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -53,6 +55,7 @@ class SvgRenderer
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
+        $this->borderCalculator = $borderCalculator;
     }
 
     public function setDebug(?DebugInterface $debug): void
@@ -111,12 +114,7 @@ class SvgRenderer
             $value['y'],
             (float) $value['width'],
             (float) $value['height'],
-            [
-                'l' => (float) $border['l']['width'],
-                't' => (float) $border['t']['width'],
-                'r' => (float) $border['r']['width'],
-                'b' => (float) $border['b']['width'],
-            ]
+            $this->borderCalculator->getWidths($border)
         );
         $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $width);
         $this->pdf->SetXY($posX, $posY);

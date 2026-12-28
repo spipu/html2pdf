@@ -98,6 +98,30 @@ class ImageRendererTest extends AbstractTest
         ];
     }
 
+    /**
+     * The position on the right depends on the real size of the image, with its borders
+     */
+    #[DataProvider('rightProvider')]
+    public function testRight(string $style): void
+    {
+        $result = $this->getContent($this->getImage('border:solid 1mm red;'.$style));
+
+        // the page has a width of 210 mm, with margins of 5 mm
+        $this->assertSame(1, preg_match('/q ([\d.]+) 0 0 [\d.]+ ([\d.]+) [\d.]+ cm \/I\d+ Do Q/', $result, $match));
+        $this->assertEqualsWithDelta(204., ((float) $match[1] + (float) $match[2]) / self::PT_PER_MM, 0.02);
+    }
+
+    public static function rightProvider(): array
+    {
+        return [
+            'float' => ['float:right;width:30mm;height:20mm'],
+            'absolute' => ['position:absolute;right:0;width:30mm;height:20mm'],
+            'absolute without width' => ['position:absolute;right:0;height:20mm'],
+            'absolute without size' => ['position:absolute;right:0'],
+            'absolute with a max-width' => ['position:absolute;right:0;width:50mm;max-width:30mm'],
+        ];
+    }
+
     public function testBorderIsDrawn(): void
     {
         $html = $this->getImage('width:30mm;height:20mm;border:solid 1mm #FF0000');

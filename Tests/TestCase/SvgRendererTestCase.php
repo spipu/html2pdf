@@ -10,6 +10,7 @@ use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\HtmlContent;
+use Spipu\Html2Pdf\Renderer\BorderCalculator;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
 use Spipu\Html2Pdf\Renderer\RectangleRenderer;
 use Spipu\Html2Pdf\Renderer\SvgRenderer;
@@ -27,13 +28,16 @@ abstract class SvgRendererTestCase extends TestCase
 
         $layout = new Layout();
 
+        $borderCalculator = new BorderCalculator();
+
         $this->svgRenderer = new SvgRenderer(
             $tcpdfProxy,
             $this->createStub(ParsingCss::class),
             $this->createStub(HtmlContent::class),
             $cssConverter,
             $layout,
-            new RectangleRenderer($tcpdfProxy, $layout, new ImageLoader(new FileLoader(new Security())))
+            new RectangleRenderer($tcpdfProxy, $layout, $borderCalculator, new ImageLoader(new FileLoader(new Security()))),
+            $borderCalculator
         );
     }
 }

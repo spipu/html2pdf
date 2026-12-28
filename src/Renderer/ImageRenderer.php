@@ -26,6 +26,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
  */
 class ImageRenderer
 {
+    private BorderCalculator $borderCalculator;
     private ImageLoader $imageLoader;
     private Layout $layout;
     private LinkRenderer $linkRenderer;
@@ -39,6 +40,7 @@ class ImageRenderer
         Layout $layout,
         LinkRenderer $linkRenderer,
         RectangleRenderer $rectangleRenderer,
+        BorderCalculator $borderCalculator,
         ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
@@ -46,6 +48,7 @@ class ImageRenderer
         $this->layout = $layout;
         $this->linkRenderer = $linkRenderer;
         $this->rectangleRenderer = $rectangleRenderer;
+        $this->borderCalculator = $borderCalculator;
         $this->imageLoader = $imageLoader;
     }
 
@@ -76,13 +79,10 @@ class ImageRenderer
         $innerMargins = $this->getInnerMargins();
         $width += $innerMargins['l'] + $innerMargins['r'];
         $height += $innerMargins['t'] + $innerMargins['b'];
-        if ($this->parsingCss->value['width']) {
-            $this->parsingCss->value['width'] += $innerMargins['l'] + $innerMargins['r'];
-        }
-        if ($this->parsingCss->value['height']) {
-            $this->parsingCss->value['height'] += $innerMargins['t'] + $innerMargins['b'];
-        }
 
+        // the position depends on the real size, not only on the one of the CSS style
+        $this->parsingCss->value['width'] = $width;
+        $this->parsingCss->value['height'] = $height;
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
@@ -133,7 +133,7 @@ class ImageRenderer
     private function removeBox(): void
     {
         foreach (['l', 't', 'r', 'b'] as $side) {
-            $this->parsingCss->value['border'][$side]['width'] = 0;
+            $this->parsingCss->value['border'][$side] = $this->parsingCss->readBorder('none');
             $this->parsingCss->value['padding'][$side] = 0;
         }
         foreach (['tl', 'tr', 'br', 'bl'] as $corner) {
@@ -148,11 +148,9 @@ class ImageRenderer
      */
     private function getInnerMargins(): array
     {
-        $value = $this->parsingCss->value;
-
-        $margins = [];
-        foreach (['l', 't', 'r', 'b'] as $side) {
-            $margins[$side] = (float) $value['border'][$side]['width'] + (float) $value['padding'][$side];
+        $margins = $this->borderCalculator->getWidths($this->parsingCss->value['border']);
+        foreach ($this->parsingCss->value['padding'] as $side => $padding) {
+            $margins[$side] += (float) $padding;
         }
 
         return $margins;
@@ -274,6 +272,13 @@ class ImageRenderer
     /**
      * Draw the image cut on its rounded corners, and its borders
      *
+     * @param string|null $source
+     * @param float $posX
+     * @param float $posY
+     * @param float $width
+     * @param float $height
+     * @param array<string, float> $innerMargins
+     *
      * @throws ImageException
      * @throws HtmlParsingException
      * @throws RemoteFileException
@@ -281,7 +286,7 @@ class ImageRenderer
     private function drawWithBorders(?string $source, float $posX, float $posY, float $width, float $height, array $innerMargins): void
     {
         $border = $this->parsingCss->value['border'];
-        $isRounded = $this->rectangleRenderer->isRounded($border);
+        $isRounded = $this->borderCalculator->isRounded($border);
         if ($isRounded) {
             $this->rectangleRenderer->startInnerClipping($border, $posX, $posY, $width, $height, $innerMargins);
         }

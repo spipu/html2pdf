@@ -20,6 +20,13 @@ use Spipu\Html2Pdf\Security\FileLoader;
 
 class Css
 {
+    protected const RADIUS_CORNERS = [
+        'border-top-left-radius' => 'tl',
+        'border-top-right-radius' => 'tr',
+        'border-bottom-right-radius' => 'br',
+        'border-bottom-left-radius' => 'bl',
+    ];
+
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
     protected TagParser $tagParser;
@@ -999,29 +1006,13 @@ class Css
                     if (count($valH)<1 || count($valH)>4) {
                         break;
                     }
-                    if (!isset($valH[1])) {
-                        $valH[1] = $valH[0];
-                    }
-                    if (!isset($valH[2])) {
-                        $valH[2] = $valH[0];
-                    }
-                    if (!isset($valH[3])) {
-                        $valH[3] = $valH[1];
-                    }
+                    $valH = $this->completeRadius($valH);
                     if (isset($val[1])) {
                         $valV = $this->cssConverter->convertToRadius(trim($val[1]));
                         if (count($valV)<1 || count($valV)>4) {
                             break;
                         }
-                        if (!isset($valV[1])) {
-                            $valV[1] = $valV[0];
-                        }
-                        if (!isset($valV[2])) {
-                            $valV[2] = $valV[0];
-                        }
-                        if (!isset($valV[3])) {
-                            $valV[3] = $valV[1];
-                        }
+                        $valV = $this->completeRadius($valV);
                     } else {
                         $valV = $valH;
                     }
@@ -1034,35 +1025,14 @@ class Css
                     break;
 
                 case 'border-top-left-radius':
-                    $val = $this->cssConverter->convertToRadius($val);
-                    if (count($val)<1 || count($val)>2) {
-                        break;
-                    }
-                    $this->value['border']['radius']['tl'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
-                    break;
-
                 case 'border-top-right-radius':
-                    $val = $this->cssConverter->convertToRadius($val);
-                    if (count($val)<1 || count($val)>2) {
-                        break;
-                    }
-                    $this->value['border']['radius']['tr'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
-                    break;
-
                 case 'border-bottom-right-radius':
-                    $val = $this->cssConverter->convertToRadius($val);
-                    if (count($val)<1 || count($val)>2) {
-                        break;
-                    }
-                    $this->value['border']['radius']['br'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
-                    break;
-
                 case 'border-bottom-left-radius':
                     $val = $this->cssConverter->convertToRadius($val);
                     if (count($val)<1 || count($val)>2) {
                         break;
                     }
-                    $this->value['border']['radius']['bl'] = [$val[0], isset($val[1]) ? $val[1] : $val[0]];
+                    $this->value['border']['radius'][self::RADIUS_CORNERS[$property]] = [$val[0], $val[1] ?? $val[0]];
                     break;
 
                 case 'border-top':
@@ -1444,6 +1414,22 @@ class Css
         }
 
         return false;
+    }
+
+    /**
+     * Complete the radius of the corners, in the order tl, tr, br, bl: a missing one is the one of the opposite corner
+     *
+     * @param array<int, float|string> $radius from 1 to 4 values
+     *
+     * @return array<int, float|string>
+     */
+    protected function completeRadius(array $radius): array
+    {
+        $radius[1] ??= $radius[0];
+        $radius[2] ??= $radius[0];
+        $radius[3] ??= $radius[1];
+
+        return $radius;
     }
 
     public function readBorder(string $css): array
