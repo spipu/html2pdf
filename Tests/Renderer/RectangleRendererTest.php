@@ -58,6 +58,71 @@ class RectangleRendererTest extends AbstractTest
     }
 
     /**
+     * Like in CSS, the missing values are the ones of the opposite corners
+     */
+    #[DataProvider('shortRadiusProvider')]
+    public function testShortRadius(string $short, string $full): void
+    {
+        $style = 'border:solid 1mm red;border-radius:';
+
+        // the curves of the corners
+        preg_match_all('/^.* c.*$/m', $this->getBlock($style . $full), $expected);
+        preg_match_all('/^.* c.*$/m', $this->getBlock($style . $short), $result);
+
+        $this->assertNotEmpty($expected[0]);
+        $this->assertSame($expected[0], $result[0]);
+    }
+
+    public static function shortRadiusProvider(): array
+    {
+        return [
+            'one value' => ['4mm', '4mm 4mm 4mm 4mm'],
+            'two values' => ['4mm 6mm', '4mm 6mm 4mm 6mm'],
+            'three values' => ['4mm 6mm 8mm', '4mm 6mm 8mm 6mm'],
+            'two values in each direction' => ['4mm 6mm / 5mm 7mm', '4mm 6mm 4mm 6mm / 5mm 7mm 5mm 7mm'],
+        ];
+    }
+
+    /**
+     * The drawing is cut on the internal side of the rounded corners
+     */
+    public function testRoundedDraw(): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><draw style="width:30mm;height:20mm;border-radius:50%"></draw></page>');
+
+        $this->assertSame(1, preg_match('/q (.*) h W n/', $object->output('test.pdf', 'S'), $clip));
+        $this->assertSame(4, substr_count($clip[1], ' c'));
+    }
+
+    /**
+     * The content of a block with a hidden overflow is cut on the internal side of its rounded corners
+     */
+    #[DataProvider('hiddenOverflowProvider')]
+    public function testHiddenOverflow(string $style, int $nbCurves): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><div style="width:30mm;height:20mm;overflow:hidden;'.$style.'">text</div></page>');
+
+        $this->assertSame(1, preg_match('/q (.*) h W n/', $object->output('test.pdf', 'S'), $clip));
+        $this->assertSame($nbCurves, substr_count($clip[1], ' c'));
+    }
+
+    public static function hiddenOverflowProvider(): array
+    {
+        return [
+            'square' => ['', 0],
+            'distance' => ['border-radius:8mm', 4],
+            'percentage' => ['border-radius:50%', 4],
+            'one corner' => ['border-radius:8mm 0 0 0', 1],
+            'radius bigger than the border and the padding' => ['border-radius:8mm;border:solid 1mm red;padding:2mm', 4],
+            'radius smaller than the border and the padding' => ['border-radius:2mm;border:solid 1mm red;padding:2mm', 0],
+        ];
+    }
+
+    /**
      * With a radius smaller than the border, only the external side of the corner is a curve
      */
     public function testDoubleBorderWithASmallRadius(): void

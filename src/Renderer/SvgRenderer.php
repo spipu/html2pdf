@@ -105,7 +105,19 @@ class SvgRenderer
         $this->parsingCss->value['width'] = $width;
         $this->parsingCss->value['height'] = $height;
 
-        $this->pdf->clippingPathStart($posX, $posY, $width, $height);
+        $this->rectangleRenderer->startInnerClipping(
+            $border,
+            $value['x'],
+            $value['y'],
+            (float) $value['width'],
+            (float) $value['height'],
+            [
+                'l' => (float) $border['l']['width'],
+                't' => (float) $border['t']['width'],
+                'r' => (float) $border['r']['width'],
+                'b' => (float) $border['b']['width'],
+            ]
+        );
         $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $width);
         $this->pdf->SetXY($posX, $posY);
 

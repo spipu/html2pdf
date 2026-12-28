@@ -31,18 +31,21 @@ class ImageRenderer
     private LinkRenderer $linkRenderer;
     private ParsingCss $parsingCss;
     private TcpdfProxy $pdf;
+    private RectangleRenderer $rectangleRenderer;
 
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
         Layout $layout,
         LinkRenderer $linkRenderer,
+        RectangleRenderer $rectangleRenderer,
         ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->layout = $layout;
         $this->linkRenderer = $linkRenderer;
+        $this->rectangleRenderer = $rectangleRenderer;
         $this->imageLoader = $imageLoader;
     }
 
@@ -61,14 +64,27 @@ class ImageRenderer
         $this->parsingCss->save();
         $this->parsingCss->value['width'] = 0;
         $this->parsingCss->value['height'] = 0;
-        $this->parsingCss->value['border'] = ['type' => 'none', 'width' => 0, 'color' => [0, 0, 0]];
-        $this->parsingCss->value['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null, 'size' => null];
         $this->parsingCss->analyse('img', $properties);
-        $this->parsingCss->setPosition();
-        $this->parsingCss->fontSet();
+        if (isset($properties['#sub_li'])) {
+            $this->removeBox();
+        }
 
         $image = $this->imageLoader->getImage(str_replace('&amp;', '&', $properties['src']));
         [$width, $height] = $this->getSize($image['width'], $image['height']);
+
+        // the borders and the paddings are around the image
+        $innerMargins = $this->getInnerMargins();
+        $width += $innerMargins['l'] + $innerMargins['r'];
+        $height += $innerMargins['t'] + $innerMargins['b'];
+        if ($this->parsingCss->value['width']) {
+            $this->parsingCss->value['width'] += $innerMargins['l'] + $innerMargins['r'];
+        }
+        if ($this->parsingCss->value['height']) {
+            $this->parsingCss->value['height'] += $innerMargins['t'] + $innerMargins['b'];
+        }
+
+        $this->parsingCss->setPosition();
+        $this->parsingCss->fontSet();
 
         if (!$this->moveToImage($width, $height)) {
             return false;
@@ -85,7 +101,7 @@ class ImageRenderer
         $posX = $this->getAlignedX($posX, $lineY, $width);
 
         if (!$this->layout->isMeasuring()) {
-            $this->drawFile($image['src'], $posX, $posY, $width, $height);
+            $this->drawWithBorders($image['src'], $posX, $posY, $width, $height, $innerMargins);
         }
 
         $margin = $this->parsingCss->value['margin'];
@@ -109,6 +125,37 @@ class ImageRenderer
         }
 
         return true;
+    }
+
+    /**
+     * The image of a bullet has the style of its cell, that already draws the borders and adds the paddings
+     */
+    private function removeBox(): void
+    {
+        foreach (['l', 't', 'r', 'b'] as $side) {
+            $this->parsingCss->value['border'][$side]['width'] = 0;
+            $this->parsingCss->value['padding'][$side] = 0;
+        }
+        foreach (['tl', 'tr', 'br', 'bl'] as $corner) {
+            $this->parsingCss->value['border']['radius'][$corner] = [0, 0];
+        }
+    }
+
+    /**
+     * Border and padding of the image
+     *
+     * @return array<string, float>
+     */
+    private function getInnerMargins(): array
+    {
+        $value = $this->parsingCss->value;
+
+        $margins = [];
+        foreach (['l', 't', 'r', 'b'] as $side) {
+            $margins[$side] = (float) $value['border'][$side]['width'] + (float) $value['padding'][$side];
+        }
+
+        return $margins;
     }
 
     /**
@@ -222,6 +269,36 @@ class ImageRenderer
         $margin = $this->parsingCss->value['margin'];
 
         return $parentX + $parentWidth - $width - $margin['r'] - $margin['l'];
+    }
+
+    /**
+     * Draw the image cut on its rounded corners, and its borders
+     *
+     * @throws ImageException
+     * @throws HtmlParsingException
+     * @throws RemoteFileException
+     */
+    private function drawWithBorders(?string $source, float $posX, float $posY, float $width, float $height, array $innerMargins): void
+    {
+        $border = $this->parsingCss->value['border'];
+        $isRounded = $this->rectangleRenderer->isRounded($border);
+        if ($isRounded) {
+            $this->rectangleRenderer->startInnerClipping($border, $posX, $posY, $width, $height, $innerMargins);
+        }
+
+        $imageX = $posX + $innerMargins['l'];
+        $imageY = $posY + $innerMargins['t'];
+        $imageWidth = $width - $innerMargins['l'] - $innerMargins['r'];
+        $imageHeight = $height - $innerMargins['t'] - $innerMargins['b'];
+
+        $this->drawFile($source, $imageX, $imageY, $imageWidth, $imageHeight);
+
+        if ($isRounded) {
+            $this->pdf->clippingPathStop();
+        }
+
+        $noBackground = ['color' => null, 'image' => null];
+        $this->rectangleRenderer->draw($posX, $posY, $width, $height, $border, 0., $noBackground);
     }
 
     /**

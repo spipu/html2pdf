@@ -139,18 +139,23 @@ class BlockRenderer
         $this->startRotation($width, $height);
         $this->drawBackground();
 
+        if ($overflow) {
+            $this->rectangleRenderer->startInnerClipping(
+                $this->parsingCss->value['border'],
+                $this->parsingCss->value['x'],
+                $this->parsingCss->value['y'],
+                (float) $this->parsingCss->value['width'],
+                (float) $this->parsingCss->value['height'],
+                $margins
+            );
+        }
+
         $this->parsingCss->value['width'] -= $margins['l'] + $margins['r'];
         $this->parsingCss->value['height'] -= $margins['t'] + $margins['b'];
 
         $areaWidth = $this->parsingCss->value['width'];
         if ($overflow) {
             $areaWidth = $overflowWidth - ($margins['l'] + $margins['r']);
-            $this->pdf->clippingPathStart(
-                $this->parsingCss->value['x'] + $margins['l'],
-                $this->parsingCss->value['y'] + $margins['t'],
-                $this->parsingCss->value['width'],
-                $this->parsingCss->value['height']
-            );
             $this->parsingCss->value['x'] += $this->getOverflowCorrection($contentWidth);
         }
 

@@ -70,6 +70,9 @@ class CssConverterTest extends CssConverterTestCase
             ['100mm  10mm ',    [100, 10]],
             ['100mm 10cm 10mm', [100, 10]],
             ['1mm 2mm 3mm 4mm', [1, 2, 3, 4]],
+            ['50%',             ['50%']],
+            ['10% 5mm',         ['10%', 5]],
+            ['abc%',            []],
         ];
     }
 

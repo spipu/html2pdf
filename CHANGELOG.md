@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
   * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
   * add the `page_watermark` tag: a text written on each page, centered and rotated, over or under the content, with the `opacity` CSS property, see [doc/page.md](doc/page.md) ([#476](https://github.com/spipu/html2pdf/issues/476)) - thanks to @yamcomnet
   * add the `RemoteFileException` exception, raised when a remote file can not be loaded, with the reason in its message: the HTTP status, like `HTTP status 404`, or the connection error (DNS, refused connection, SSL certificate, timeout...), see [doc/exception.md](doc/exception.md) ([#484](https://github.com/spipu/html2pdf/issues/484)) - thanks to @joostdevries112
+  * the `border-radius` CSS properties are used on the `img` tags, and accept percentages on all the tags: `border-radius: 50%` draws a round image ([#491](https://github.com/spipu/html2pdf/issues/491)) - thanks to @Dsimon24
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
@@ -79,6 +80,10 @@ All notable changes to this project will be documented in this file.
   * a `div` or a `draw` tag with `display: inline` is aligned with the text of its line when `text-align` is `right` or `center`, instead of going out of its parent
   * an image with `float: left` is on the left of its parent when `text-align` is `right` or `center`
   * a space at the end of a line, before an image that starts the next line or before a closing tag like `</a>`, no longer moves this line when `text-align` is `right` or `center`
+  * the borders and the paddings of an image are around it: the borders were not drawn, and both enlarged the image instead
+  * the content of a block with `overflow: hidden` and a `border-radius`, or of a `draw` tag with a `border-radius`, is cut on the rounded corners, instead of going out of them
+  * a `border-radius` with two values, like `8mm 0`, uses the first one for the top left and bottom right corners like in CSS, instead of the two top corners
+  * a `border-radius` too big for its block is reduced like in CSS, instead of giving distorted corners
   * an image that starts a new line no longer gives to this line the height of the previous one
   * a list has the width of its parent, or its own `width`, with its borders and its paddings and the ones of its `li` tags: it was up to several millimeters too wide or too narrow, and could enlarge its parent
   * a cell with a `width` in percent and a padding, or a `li` tag with a padding, is no longer higher than its content: its text was measured in a narrower width

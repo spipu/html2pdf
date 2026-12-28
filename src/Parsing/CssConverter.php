@@ -90,23 +90,22 @@ class CssConverter
 
     public function convertToRadius(string $css): array
     {
-        $css = explode(' ', $css);
-
-        foreach ($css as $k => $v) {
-            $v = trim($v);
-            if ($v !== '') {
-                $v = $this->convertToMM($v, 0);
-                if ($v !== null) {
-                    $css[$k] = $v;
-                } else {
-                    unset($css[$k]);
-                }
-            } else {
-                unset($css[$k]);
+        $values = [];
+        foreach (explode(' ', $css) as $value) {
+            $value = trim($value);
+            $distance = $this->convertToMM($value);
+            if ($distance === null) {
+                continue;
             }
+
+            if (str_ends_with($value, '%')) {
+                $values[] = $value;
+                continue;
+            }
+            $values[] = $distance;
         }
 
-        return array_values($css);
+        return $values;
     }
 
     /**

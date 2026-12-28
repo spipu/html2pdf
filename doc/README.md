@@ -31,7 +31,8 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
   * Always put the content in `<page>` tags. The `<html>`, `<head>` and `<body>` tags throw an `HtmlParsingException`: give only the content of the body.
   * The JavaScript is not executed, and a `<script>` tag raises an `HtmlParsingException`. A content drawn by JavaScript, like a map or a chart, must be given as an image: export it in the browser (as a PNG file or a `data:image/png;base64,...` URI), then use it in an `<img>` tag.
   * for borders: it is advised that they are like `solid 1mm #000000`
-  * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `blockquote`, `fieldset`, `legend`, `pre`, `p` and `li` (not on the headings `h1` to `h6`)
+  * for rounded corners, use the `border-radius` CSS property, with a distance or a percentage: `<img src="photo.jpg" style="width: 30mm; height: 30mm; border-radius: 50%">` draws a round image
+  * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `blockquote`, `fieldset`, `legend`, `pre`, `p`, `li` and `img` (not on the headings `h1` to `h6`)
   * for background images, use the `background-image`, `background-repeat`, `background-position` and `background-size` CSS properties (see the example `background`):
 
      * `background-size` accepts `auto` (default), `contain`, `cover`, or a width and an optional height, like `50mm`, `50%`, `30mm 20mm` or `auto 20mm`

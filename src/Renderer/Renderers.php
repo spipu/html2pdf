@@ -56,10 +56,10 @@ class Renderers
         $this->link = new LinkRenderer($pdf, $parsingCss);
         $this->text = new TextRenderer($pdf, $parsingCss, $layout, $this->page, $this->link);
         $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
-        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $imageLoader);
         $this->index = new IndexRenderer($pdf, $layout);
         $this->form = new FormRenderer($pdf, $htmlContent, $layout);
         $this->rectangle = new RectangleRenderer($pdf, $layout, $imageLoader);
+        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $this->rectangle, $imageLoader);
         $this->block = new BlockRenderer($pdf, $parsingCss, $htmlContent, $layout, $this->rectangle);
         $this->paragraph = new ParagraphRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
         $this->svg = new SvgRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle);

@@ -1003,7 +1003,7 @@ class Css
                         $valH[1] = $valH[0];
                     }
                     if (!isset($valH[2])) {
-                        $valH = [$valH[0], $valH[0], $valH[1], $valH[1]];
+                        $valH[2] = $valH[0];
                     }
                     if (!isset($valH[3])) {
                         $valH[3] = $valH[1];
@@ -1017,7 +1017,7 @@ class Css
                             $valV[1] = $valV[0];
                         }
                         if (!isset($valV[2])) {
-                            $valV = [$valV[0], $valV[0], $valV[1], $valV[1]];
+                            $valV[2] = $valV[0];
                         }
                         if (!isset($valV[3])) {
                             $valV[3] = $valV[1];
@@ -1186,6 +1186,9 @@ class Css
         // the padding and the borders of a cell are added to its size by the table
         $isCell = in_array($tagName, ['th', 'td'], true);
 
+        // the ones of an image are added to its size by its renderer
+        $isContentSize = ($isCell || ($tagName === 'img'));
+
         // correction on the width (quick box)
         if ($noWidth
             && in_array($tagName, ['div', 'blockquote', 'fieldset'], true)
@@ -1206,7 +1209,7 @@ class Css
                 if ($this->value['width']<0) {
                     $this->value['width']=0;
                 }
-            } elseif (!$isCell) {
+            } elseif (!$isContentSize) {
                 if ($this->value['width']) {
                     // the fields of a form have no border: TCPDF draws its own one
                     $this->value['width'] += ($this->value['border']['l']['width'] ?? 0.) + ($this->value['border']['r']['width'] ?? 0.);
@@ -1219,7 +1222,7 @@ class Css
                 }
             }
         }
-        if ($this->value['height'] && !$isCell) {
+        if ($this->value['height'] && !$isContentSize) {
             $this->value['height'] += ($this->value['border']['b']['width'] ?? 0.) + ($this->value['border']['t']['width'] ?? 0.);
             if ($this->value['padding']['b']) {
                 $this->value['height'] += $this->value['padding']['b'];

@@ -9,6 +9,9 @@
 .div6 { border: solid 5mm black; border-left: none; border-right: none; border-radius: 5mm; -moz-border-radius: 5mm; }
 .div7 { border: solid 5mm black; border-left: none; border-top: none; border-radius: 5mm;   -moz-border-radius: 5mm; }
 .div8 { border-radius: 8mm; -moz-border-radius: 8mm; border-left: solid 2mm #660000; border-top: solid 1mm #006600; border-right: solid 2mm #000066; border-bottom: solid 4mm #004444;}
+.round { width: 30mm; height: 30mm; border-radius: 50%; }
+.photo { width: 40mm; border: solid 1mm #006600; padding: 1mm; border-radius: 5mm; }
+.hidden { width: 50mm; height: 30mm; border: solid 1mm #006600; border-radius: 8mm; overflow: hidden; }
 -->
 </style>
 <page>
@@ -20,4 +23,17 @@
     <div class="div div6">Exemple de div</div>
     <div class="div div7">Exemple de div</div>
     <div class="div div8">Exemple de div</div>
+    <br>
+    <table>
+        <tr>
+            <td style="width: 45mm">Image ronde</td>
+            <td style="width: 55mm">Image avec bordure</td>
+            <td style="width: 60mm">Div avec overflow: hidden</td>
+        </tr>
+        <tr>
+            <td><img class="round" src="./res/tcpdf_logo.jpg" alt=""></td>
+            <td><img class="photo" src="./res/tcpdf_logo.jpg" alt=""></td>
+            <td><div class="hidden"><img src="./res/tcpdf_logo.jpg" alt="" style="width: 60mm; height: 30mm"></div></td>
+        </tr>
+    </table>
 </page>

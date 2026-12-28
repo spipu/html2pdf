@@ -44,6 +44,129 @@ class RectangleRenderer
     }
 
     /**
+     * Get the radius in mm of each corner of a rectangle, null for a square corner.
+     * Like in CSS, the radius are reduced together when they are too big for the rectangle
+     *
+     * @return array<string, float[]|null>
+     */
+    protected function getRadius(array $border, float $width, float $height): array
+    {
+        $radius = [];
+        foreach (['tl', 'tr', 'br', 'bl'] as $corner) {
+            $radius[$corner] = [
+                $this->convertRadius($border['radius'][$corner][0], $width),
+                $this->convertRadius($border['radius'][$corner][1], $height),
+            ];
+            if (($radius[$corner][0] <= 0) || ($radius[$corner][1] <= 0)) {
+                $radius[$corner] = [0., 0.];
+            }
+        }
+
+        $ratio = min(
+            $this->getRadiusRatio($width, $radius['tl'][0] + $radius['tr'][0]),
+            $this->getRadiusRatio($width, $radius['bl'][0] + $radius['br'][0]),
+            $this->getRadiusRatio($height, $radius['tl'][1] + $radius['bl'][1]),
+            $this->getRadiusRatio($height, $radius['tr'][1] + $radius['br'][1])
+        );
+
+        foreach ($radius as $corner => [$horizontal, $vertical]) {
+            $radius[$corner] = null;
+            if (($horizontal > 0) && ($ratio > 0)) {
+                $radius[$corner] = [$horizontal * $ratio, $vertical * $ratio];
+            }
+        }
+
+        return $radius;
+    }
+
+    public function isRounded(array $border): bool
+    {
+        foreach ($border['radius'] as $values) {
+            if (((float) $values[0] > 0) && ((float) $values[1] > 0)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Hide what is drawn outside the inner area of a rectangle, with its rounded corners.
+     * To end with TcpdfProxy::clippingPathStop()
+     *
+     * @param array $border
+     * @param float $x
+     * @param float $y
+     * @param float $width
+     * @param float $height
+     * @param array<string, float> $margins distances between the sides of the rectangle and of its inner area: l, t, r and b
+     */
+    public function startInnerClipping(array $border, float $x, float $y, float $width, float $height, array $margins): void
+    {
+        $radius = $this->reduceRadius($this->getRadius($border, $width, $height), $margins);
+
+        $this->pdf->clippingPathStart(
+            $x + $margins['l'],
+            $y + $margins['t'],
+            $width - $margins['l'] - $margins['r'],
+            $height - $margins['t'] - $margins['b'],
+            $radius['tl'],
+            $radius['tr'],
+            $radius['bl'],
+            $radius['br']
+        );
+    }
+
+    /**
+     * Get the radius of the corners of an area that is inside a rectangle
+     *
+     * @param array<string, float[]|null> $radius
+     * @param array<string, float> $margins distances between the sides of the rectangle and of the area: l, t, r and b
+     *
+     * @return array<string, float[]|null>
+     */
+    protected function reduceRadius(array $radius, array $margins): array
+    {
+        foreach ($radius as $corner => $values) {
+            if ($values === null) {
+                continue;
+            }
+
+            // the corner tl is on the sides t and l
+            $horizontal = $values[0] - $margins[$corner[1]];
+            $vertical = $values[1] - $margins[$corner[0]];
+
+            $radius[$corner] = null;
+            if (($horizontal > 0) && ($vertical > 0)) {
+                $radius[$corner] = [$horizontal, $vertical];
+            }
+        }
+
+        return $radius;
+    }
+
+    /**
+     * $radius distance in mm, or percentage of the side
+     */
+    protected function convertRadius(float|string $radius, float $side): float
+    {
+        if (is_string($radius)) {
+            return (float) $radius * $side / 100.;
+        }
+
+        return $radius;
+    }
+
+    protected function getRadiusRatio(float $side, float $sumRadius): float
+    {
+        if ($sumRadius <= $side) {
+            return 1.;
+        }
+
+        return max(0., $side / $sumRadius);
+    }
+
+    /**
      * $margin external margin of the rectangle
      *
      * @throws ImageException
@@ -69,53 +192,19 @@ class RectangleRenderer
         $w-= $margin*2;
         $h-= $margin*2;
 
-        // get the radius of the border
-        $outTL = $border['radius']['tl'];
-        $outTR = $border['radius']['tr'];
-        $outBR = $border['radius']['br'];
-        $outBL = $border['radius']['bl'];
-
-        // prepare the out radius
-        $outTL = ($outTL[0] && $outTL[1]) ? $outTL : null;
-        $outTR = ($outTR[0] && $outTR[1]) ? $outTR : null;
-        $outBR = ($outBR[0] && $outBR[1]) ? $outBR : null;
-        $outBL = ($outBL[0] && $outBL[1]) ? $outBL : null;
-
-        // prepare the in radius
-        $inTL = $outTL;
-        $inTR = $outTR;
-        $inBR = $outBR;
-        $inBL = $outBL;
-
-        if (is_array($inTL)) {
-            $inTL[0]-= $border['l']['width'];
-            $inTL[1]-= $border['t']['width'];
-        }
-        if (is_array($inTR)) {
-            $inTR[0]-= $border['r']['width'];
-            $inTR[1]-= $border['t']['width'];
-        }
-        if (is_array($inBR)) {
-            $inBR[0]-= $border['r']['width'];
-            $inBR[1]-= $border['b']['width'];
-        }
-        if (is_array($inBL)) {
-            $inBL[0]-= $border['l']['width'];
-            $inBL[1]-= $border['b']['width'];
-        }
-
-        if (!is_array($inTL) || $inTL[0]<=0 || $inTL[1]<=0) {
-            $inTL = null;
-        }
-        if (!is_array($inTR) || $inTR[0]<=0 || $inTR[1]<=0) {
-            $inTR = null;
-        }
-        if (!is_array($inBR) || $inBR[0]<=0 || $inBR[1]<=0) {
-            $inBR = null;
-        }
-        if (!is_array($inBL) || $inBL[0]<=0 || $inBL[1]<=0) {
-            $inBL = null;
-        }
+        // the external and internal radius of the corners
+        $outRadius = $this->getRadius($border, $w, $h);
+        $inRadius = $this->reduceRadius(
+            $outRadius,
+            [
+                'l' => (float) $border['l']['width'],
+                't' => (float) $border['t']['width'],
+                'r' => (float) $border['r']['width'],
+                'b' => (float) $border['b']['width'],
+            ]
+        );
+        ['tl' => $outTL, 'tr' => $outTR, 'br' => $outBR, 'bl' => $outBL] = $outRadius;
+        ['tl' => $inTL, 'tr' => $inTR, 'br' => $inBR, 'bl' => $inBL] = $inRadius;
 
         // prepare the background color
         $pdfStyle = '';
