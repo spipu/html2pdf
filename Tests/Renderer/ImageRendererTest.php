@@ -122,6 +122,45 @@ class ImageRendererTest extends AbstractTest
         ];
     }
 
+    /**
+     * An absolute image is not on the line: the text around it does not move
+     */
+    #[DataProvider('absoluteProvider')]
+    public function testAbsolute(string $html, string $style): void
+    {
+        $image = $this->getImage('position:absolute;top:50mm;width:30mm;height:10mm;'.$style);
+
+        $expected = $this->getContent(sprintf($html, ''));
+        $result = $this->getContent(sprintf($html, $image));
+
+        $this->assertSame([[30., 10.]], $this->getImageSizes($result));
+        $this->assertSame($this->getTextCoordinates($expected), $this->getTextCoordinates($result));
+    }
+
+    public static function absoluteProvider(): array
+    {
+        return [
+            'start of the line' => ['%s|', 'left:50mm'],
+            'after a text' => ['text<br>%s|', 'left:50mm'],
+            'on the right' => ['text<br>%s|', 'right:0'],
+            'float is not used' => ['text<br>%s|', 'left:50mm;float:right'],
+            'in a cell' => ['<table><tr><td>%s|</td></tr></table>', 'left:50mm'],
+            'in a centered text' => ['<div style="width:100mm;text-align:center">%s|</div>', 'left:50mm'],
+            'after a div' => ['<div style="position:relative;border:solid 1mm red">%s</div>|', 'left:0'],
+        ];
+    }
+
+    public function testSeveralAbsolute(): void
+    {
+        $style = 'position:absolute;right:0;width:30mm;height:10mm;';
+        $images = $this->getImage($style.'top:0').$this->getImage($style.'top:20mm');
+        $result = $this->getContent('<div style="position:relative;width:150mm;height:80mm">'.$images.'</div>');
+
+        $this->assertSame(2, preg_match_all('/q [\d.]+ 0 0 [\d.]+ ([\d.]+) ([\d.]+) cm \/I\d+ Do Q/', $result, $matches));
+        $this->assertSame($matches[1][0], $matches[1][1]);
+        $this->assertEqualsWithDelta(20., ((float) $matches[2][0] - (float) $matches[2][1]) / self::PT_PER_MM, 0.02);
+    }
+
     public function testBorderIsDrawn(): void
     {
         $html = $this->getImage('width:30mm;height:20mm;border:solid 1mm #FF0000');
@@ -177,6 +216,16 @@ class ImageRendererTest extends AbstractTest
         }
 
         return array_values(array_unique($sizes, SORT_REGULAR));
+    }
+
+    /**
+     * @return string[] X and Y of the text |
+     */
+    private function getTextCoordinates(string $content): array
+    {
+        $this->assertSame(1, preg_match('/([\d.]+) ([\d.]+) Td \[\(\|\)\]/', $content, $match));
+
+        return [$match[1], $match[2]];
     }
 
     private function getTextPosition(string $content): float

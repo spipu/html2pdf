@@ -86,6 +86,12 @@ class ImageRenderer
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
+        if ($this->parsingCss->value['position'] === 'absolute') {
+            $this->drawAbsolute($image['src'], $width, $height, $innerMargins);
+
+            return true;
+        }
+
         if (!$this->moveToImage($width, $height)) {
             return false;
         }
@@ -267,6 +273,30 @@ class ImageRenderer
         $margin = $this->parsingCss->value['margin'];
 
         return $parentX + $parentWidth - $width - $margin['r'] - $margin['l'];
+    }
+
+    /**
+     * An absolute image is not on the line: what follows continues from the position before it
+     *
+     * @param string|null $source
+     * @param float $width
+     * @param float $height
+     * @param array<string, float> $innerMargins
+     *
+     * @throws ImageException
+     * @throws HtmlParsingException
+     * @throws RemoteFileException
+     */
+    private function drawAbsolute(?string $source, float $width, float $height, array $innerMargins): void
+    {
+        $value = $this->parsingCss->value;
+        if (!$this->layout->isMeasuring()) {
+            $this->drawWithBorders($source, $value['x'], $value['y'], $width, $height, $innerMargins);
+        }
+
+        $this->pdf->SetXY($value['xc'], $value['yc']);
+        $this->parsingCss->load();
+        $this->parsingCss->fontSet();
     }
 
     /**
