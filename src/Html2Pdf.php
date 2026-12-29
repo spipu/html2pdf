@@ -17,61 +17,48 @@ namespace Spipu\Html2Pdf;
 use DateTimeImmutable;
 use Spipu\Html2Pdf\Debug\Debug;
 use Spipu\Html2Pdf\Debug\DebugInterface;
+use Spipu\Html2Pdf\Document\Document;
+use Spipu\Html2Pdf\Document\SubDocumentFactory;
+use Spipu\Html2Pdf\Exception\AlreadyStartedException;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Extension\Core;
 use Spipu\Html2Pdf\Extension\ExtensionInterface;
-use Spipu\Html2Pdf\Layout\ContentSize;
-use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\HtmlParser;
 use Spipu\Html2Pdf\Parsing\Marker;
-use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
-use Spipu\Html2Pdf\Renderer\Renderers;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Security\SecurityInterface;
 use Spipu\Html2Pdf\Tag\TagProcessor;
 use Spipu\Html2Pdf\Translation\Locale;
 use ValueError;
-use WeakReference;
 
 require_once dirname(__FILE__) . '/config/tcpdf.config.php';
 
 class Html2Pdf
 {
     protected CssConverter $cssConverter;
+    protected Document $document;
     protected FileLoader $fileLoader;
-    protected HtmlContent $htmlContent;
     protected HtmlParser $htmlParser;
     protected ImageLoader $imageLoader;
     protected HtmlLexer $lexer;
-    protected Layout $layout;
     protected Marker $marker;
     protected ParsingCss $parsingCss;
     protected TcpdfProxy $pdf;
     protected SecurityInterface $security;
-    protected Renderers $renderers;
-    protected TagProcessor $tagProcessor;
-    protected bool $testTdInOnePage = true;
+    protected SubDocumentFactory $subDocumentFactory;
 
     protected ?DebugInterface $debug = null;
-    static protected ?Html2Pdf $_subobj = null; // cloned for each sub Html2Pdf: faster than creating one
 
-    protected string $_lang = 'fr';       // locale of the messages
     protected string $_encoding = 'UTF-8';  // charset encoding of the input HTML, everything else is in UTF-8
-
-    protected ?int $_pdfa = null;
-
-    protected ?string $_defaultFont = null; // default font to use, is the asked font does not exist
-
-    protected int $_sentenceMaxLines = 1000;
+    protected bool $isStarted = false; // the conversion has started: the settings can no longer be changed
 
     /**
      * $orientation page orientation, same as TCPDF
@@ -91,15 +78,9 @@ class Html2Pdf
         array $margins = [5, 5, 5, 8],
         ?int $pdfa = null
     ) {
-        $this->_lang         = strtolower($lang);
-        $this->_pdfa         = $pdfa;
         $this->setEncoding($encoding);
 
-        Locale::load($this->_lang);
-
-        // forget the sub object of a previous document not cleaned (after an exception for example):
-        // it would measure this document with the security service and the file loader of the previous one
-        self::$_subobj = null;
+        Locale::load(strtolower($lang));
 
         $this->security = new Security();
         $this->fileLoader = new FileLoader($this->security);
@@ -112,7 +93,7 @@ class Html2Pdf
         $this->cssConverter = new CssConverter();
         $textParser = new TextParser();
 
-        $this->parsingCss = new Parsing\Css(
+        $this->parsingCss = new ParsingCss(
             $this->pdf,
             new TagParser($textParser),
             $this->cssConverter,
@@ -120,19 +101,22 @@ class Html2Pdf
         );
         $this->parsingCss->fontSet();
 
-        $this->setDefaultFont(null);
-
         $this->lexer = new HtmlLexer();
         $this->htmlParser = new HtmlParser($textParser);
-        $this->htmlContent = new HtmlContent();
 
-        $this->layout = new Layout();
-        $this->initLayout();
-        $this->tagProcessor = new TagProcessor();
-        $this->initRenderers();
-        $this->layout->setDefaultMargins($margins);
-        $this->layout->setPageMargins([]);
-        $this->renderers->getPage()->setFormat($format, $orientation);
+        $this->subDocumentFactory = new SubDocumentFactory($this->cssConverter, $this->fileLoader, $this->imageLoader, $pdfa);
+        $this->document = new Document(
+            $this->pdf,
+            $this->parsingCss,
+            $this->cssConverter,
+            new TagProcessor(),
+            $this->fileLoader,
+            $this->imageLoader,
+            $this->subDocumentFactory
+        );
+        $this->document->getLayout()->setDefaultMargins($margins);
+        $this->document->getLayout()->setPageMargins([]);
+        $this->document->getRenderers()->getPage()->setFormat($format, $orientation);
 
         $this->addExtension(new Core\PageExtension());
         $this->addExtension(new Core\HtmlExtension());
@@ -163,22 +147,16 @@ class Html2Pdf
     }
 
     /**
-     * Only used to create a sub Html2Pdf from self::$_subobj
+     * Two objects must not share the same document
      */
-    public function __clone(): void
+    protected function __clone(): void
     {
-        $this->pdf = clone $this->pdf;
-        $this->htmlContent = clone $this->htmlContent;
-        $this->parsingCss = clone $this->parsingCss;
-        $this->parsingCss->setPdfParent($this->pdf);
-        $this->layout = clone $this->layout;
-        $this->initLayout();
-        $this->tagProcessor = clone $this->tagProcessor;
-        $this->initRenderers();
     }
 
     public function setSecurityService(SecurityInterface $security): self
     {
+        $this->checkNotStarted(__FUNCTION__);
+
         $this->security = $security;
         $this->fileLoader->setSecurityService($security);
 
@@ -192,23 +170,26 @@ class Html2Pdf
 
     public function setSentenceMaxLines(int $nbLines): self
     {
-        $this->_sentenceMaxLines = $nbLines;
-        $this->renderers->getText()->setSentenceMaxLines($nbLines);
+        $this->checkNotStarted(__FUNCTION__);
+
+        $this->document->getRenderers()->getText()->setSentenceMaxLines($nbLines);
 
         return $this;
     }
 
     public function getSentenceMaxLines(): int
     {
-        return $this->_sentenceMaxLines;
+        return $this->document->getRenderers()->getText()->getSentenceMaxLines();
     }
 
     /**
      * Set the generation date and time of the document, used by the automatic footer, the [[date_*]] markers
-     * of the HTML and the PDF metadata ; to call before writeHTML()
+     * of the HTML and the PDF metadata
      */
     public function setGenerationDateTime(DateTimeImmutable $dateTime): self
     {
+        $this->checkNotStarted(__FUNCTION__);
+
         $this->pdf->setGenerationDateTime($dateTime);
         $this->marker->setCurrentDate($dateTime);
 
@@ -240,30 +221,33 @@ class Html2Pdf
     }
 
     /**
-     * Add an extension, before the first call to writeHTML()
+     * Add an extension
      *
-     * @throws Html2PdfException
+     * @throws AlreadyStartedException
      */
     public function addExtension(ExtensionInterface $extension): void
     {
-        $this->tagProcessor->addExtension($extension);
+        $this->checkNotStarted(__FUNCTION__);
+
+        $this->document->getTagProcessor()->addExtension($extension);
     }
 
     public function getNbPages(): int
     {
-        return $this->renderers->getPage()->getNumber();
+        return $this->document->getRenderers()->getPage()->getNumber();
     }
 
     public function setModeDebug(?DebugInterface $debugObject = null): self
     {
+        $this->checkNotStarted(__FUNCTION__);
+
         if (is_null($debugObject)) {
             $this->debug = new Debug();
         } else {
             $this->debug = $debugObject;
         }
         $this->debug->start();
-        $this->renderers->setDebug($this->debug);
-        $this->tagProcessor->setDebug($this->debug);
+        $this->document->setDebug($this->debug);
 
         return $this;
     }
@@ -273,8 +257,9 @@ class Html2Pdf
      */
     public function setTestTdInOnePage(bool $mode = true): self
     {
-        $this->testTdInOnePage = $mode;
-        $this->renderers->getTable()->setTestTdInOnePage($mode);
+        $this->checkNotStarted(__FUNCTION__);
+
+        $this->document->getRenderers()->getTable()->setTestTdInOnePage($mode);
 
         return $this;
     }
@@ -284,6 +269,8 @@ class Html2Pdf
      */
     public function setTestIsImage(bool $mode = true): self
     {
+        $this->checkNotStarted(__FUNCTION__);
+
         $this->imageLoader->setTestIsImage($mode);
 
         return $this;
@@ -295,7 +282,8 @@ class Html2Pdf
      */
     public function setDefaultFont(?string $default = null): self
     {
-        $this->_defaultFont = $default;
+        $this->checkNotStarted(__FUNCTION__);
+
         $this->parsingCss->setDefaultFont($default);
 
         return $this;
@@ -306,6 +294,8 @@ class Html2Pdf
      */
     public function setFallbackImage(?string $fallback): self
     {
+        $this->checkNotStarted(__FUNCTION__);
+
         $this->imageLoader->setFallbackImage($fallback);
 
         return $this;
@@ -349,7 +339,7 @@ class Html2Pdf
         ?string $fontName = null,
         ?string $marginTop = null
     ): void {
-        $this->renderers->getIndex()->draw(
+        $this->document->getRenderers()->getIndex()->draw(
             $this->convertToUtf8($title),
             $sizeTitle,
             $sizeBookmark,
@@ -366,8 +356,8 @@ class Html2Pdf
      */
     public function clean(): self
     {
-        self::$_subobj = null;
-        $this->renderers->getTable()->clean();
+        $this->subDocumentFactory->clean();
+        $this->document->getRenderers()->getTable()->clean();
         $this->fileLoader->clean();
 
         Locale::clean();
@@ -434,10 +424,11 @@ class Html2Pdf
 
     public function writeHTML(string $html): self
     {
+        $this->isStarted = true;
+
         $html = $this->marker->replace($this->convertToUtf8($html));
         $html = $this->parsingCss->extractStyle($html);
-        $this->htmlContent->code = $this->htmlParser->parse($this->lexer->tokenize($html));
-        $this->_makeHTMLcode();
+        $this->document->execute($this->htmlParser->parse($this->lexer->tokenize($html)));
 
         return $this;
     }
@@ -489,349 +480,14 @@ class Html2Pdf
     }
 
     /**
-     * init a sub Html2Pdf. do not use it directly. Only the method createSubHTML must use it
-     */
-    public function initSubHtml(
-        string|array $format,
-        string $orientation,
-        float $margin,
-        int $page,
-        array $listLevels,
-        ?int $myLastPageGroup,
-        int $myLastPageGroupNb
-    ): void {
-        $this->layout->isSubDocument = true;
-
-        $this->parsingCss->setOnlyLeft();
-
-        $this->renderers->getPage()->addPage($format, $orientation, null, null, ($myLastPageGroup !== null));
-
-        $this->layout->saveMargins(0., 0., $margin);
-        $this->renderers->getList()->setLevels($listLevels);
-
-        $this->renderers->getPage()->setNumber($page);
-        $this->pdf->setMyLastPageGroup($myLastPageGroup);
-        $this->pdf->setMyLastPageGroupNb($myLastPageGroupNb);
-        $this->pdf->SetXY(0, 0);
-        $this->parsingCss->fontSet();
-    }
-
-    /**
-     * calculate the start position of the next line,  depending on the text-align
+     * The settings are used by the whole document: they can not be changed once a part of it is converted
      *
-     * $curr position in the text of the first character of the new line, if new line in the write of a text
-     * $fromCurrentTag the line starts with the current tag, and not after it
+     * @throws AlreadyStartedException
      */
-    protected function _setNewPositionForNewLine(?int $curr = null, bool $fromCurrentTag = false): void
+    protected function checkNotStarted(string $method): void
     {
-        [$lx, $rx] = $this->layout->getLineMargins($this->pdf->GetY());
-        $this->pdf->SetX($lx);
-        $wMax = $rx-$lx;
-        $this->layout->currentH = 0.;
-        $this->layout->currentAscent = 0.;
-        $this->layout->finalSpacePosition = null;
-
-        // nothing is drawn: the line can stay on the left
-        if ($this->layout->isMeasuring() || $this->layout->isForOneLine) {
-            $this->pdf->setWordSpacing(0.);
-            return;
+        if ($this->isStarted) {
+            throw new AlreadyStartedException('The method '.$method.'() must be called before the first call to writeHTML()');
         }
-
-        $sub = $this->createSubHTML();
-        $sub->layout->saveMargins(0., 0., $sub->pdf->getW()-$wMax);
-        $sub->layout->isForOneLine = true;
-        $sub->htmlContent->position = $this->htmlContent->position;
-        // the nodes are shared with this document: a node must be cloned before being modified
-        $sub->htmlContent->code = $this->htmlContent->code;
-
-        // if $curr => adapt the current position of the parsing
-        if ($curr !== null && $sub->htmlContent->code[$this->htmlContent->position]->isText()) {
-            $node = clone $sub->htmlContent->code[$this->htmlContent->position];
-            $txt = str_replace('[[page_cu]]', (string) $sub->pdf->getMyNumPage($this->renderers->getPage()->getNumber()), $node->getParam('#txt'));
-            $node->setParam('#txt', substr($txt, $curr));
-            $sub->htmlContent->code[$this->htmlContent->position] = $node;
-        } elseif (!$fromCurrentTag) {
-            $sub->htmlContent->position++;
-            // the spaces at the start of the next text are not written after a float
-            $sub->layout->isAfterFloat = $this->layout->isAfterFloat;
-        }
-
-        // for each element of the parsing => load the action
-        $res = null;
-        $lastTextPosition = null;
-        $amountHtmlCodes = count($sub->htmlContent->code);
-        for ($sub->htmlContent->position; $sub->htmlContent->position < $amountHtmlCodes; $sub->htmlContent->position++) {
-            $action = $sub->htmlContent->code[$sub->htmlContent->position];
-            $res = $sub->_executeAction($action);
-            if (!$res) {
-                break;
-            }
-            if ($action->isText()) {
-                $lastTextPosition = $sub->htmlContent->position;
-            }
-        }
-
-        if ($sub->layout->nbFinalSpacings > 0) {
-            $this->layout->finalSpacePosition = $lastTextPosition;
-        }
-
-        $w = $sub->layout->maxX;
-        $h = $sub->layout->maxH;
-
-        // number of spacings to justify the line, if it is not the last one: the text or the next tag continues on the next line
-        $nbSpacings = 0;
-        if (($res === null) || $sub->layout->isLineFull) {
-            $nbSpacings = $sub->layout->nbSpacings - $sub->layout->nbFinalSpacings;
-        }
-
-        // adapt the start of the line, depending on the text-align
-        if ($this->parsingCss->value['text-align'] === 'center') {
-            $this->pdf->SetX(($rx+$this->pdf->GetX()-$w)*0.5-0.01);
-        } elseif ($this->parsingCss->value['text-align'] === 'right') {
-            $this->pdf->SetX($rx-$w-0.01);
-        } else {
-            $this->pdf->SetX($lx);
-        }
-
-        $this->layout->currentH = $h;
-        $this->layout->currentAscent = $sub->layout->maxAscent;
-
-        // if justify => set the word spacing
-        if ($this->parsingCss->value['text-align'] === 'justify' && $nbSpacings > 0) {
-            $this->pdf->setWordSpacing(($wMax - $w) / $nbSpacings);
-        } else {
-            $this->pdf->setWordSpacing(0.);
-        }
-    }
-
-    /**
-     * prepare self::$_subobj, with the settings of this object
-     */
-    protected function _prepareSubObj(): void
-    {
-        self::$_subobj = new Html2Pdf(
-            $this->renderers->getPage()->getOrientation(),
-            $this->renderers->getPage()->getFormat(),
-            $this->_lang,
-            'UTF-8',
-            [$this->layout->defaultLeft,$this->layout->defaultTop,$this->layout->defaultRight,$this->layout->defaultBottom],
-            $this->_pdfa
-        );
-
-        self::$_subobj->setSentenceMaxLines($this->_sentenceMaxLines);
-        self::$_subobj->setTestTdInOnePage($this->testTdInOnePage);
-        self::$_subobj->setDefaultFont($this->_defaultFont);
-        self::$_subobj->parsingCss->css            = &$this->parsingCss->css;
-        self::$_subobj->parsingCss->cssKeys        = &$this->parsingCss->cssKeys;
-
-        foreach ($this->tagProcessor->getExtensions() as $extension) {
-            self::$_subobj->addExtension($extension);
-        }
-
-        // clone font from the original PDF
-        self::$_subobj->pdf->cloneFontFrom($this->pdf);
-
-        // remove the link to the parent
-        self::$_subobj->parsingCss->setPdfParent(null);
-
-        self::$_subobj->setSecurityService($this->getSecurityService());
-
-        // share the loaders, so that each remote file is loaded once for the whole document,
-        // and that the images are tested like in the main document
-        self::$_subobj->setLoaders($this->fileLoader, $this->imageLoader);
-    }
-
-    /**
-     * Use the loaders of the main document
-     */
-    protected function setLoaders(FileLoader $fileLoader, ImageLoader $imageLoader): void
-    {
-        $this->fileLoader = $fileLoader;
-        $this->imageLoader = $imageLoader;
-        $this->parsingCss->setFileLoader($fileLoader);
-        $this->renderers->setFileLoader($fileLoader);
-        $this->renderers->setImageLoader($imageLoader);
-    }
-
-    /**
-     * create a sub Html2Pdf, to measure a content
-     */
-    protected function createSubHTML(): Html2Pdf
-    {
-        // prepare the subObject, if never prepare before
-        if (self::$_subobj === null) {
-            $this->_prepareSubObj();
-        }
-
-        // calculate the width to use
-        $margin = $this->parsingCss->value['padding']['l'] + $this->parsingCss->value['padding']['r'];
-        $margin += $this->parsingCss->value['border']['l']['width'] + $this->parsingCss->value['border']['r']['width'];
-        if ($this->parsingCss->value['width'] > 0) {
-            $margin += $this->pdf->getW() - $this->parsingCss->value['width'];
-        } else {
-            // the width is not known in a cell without width: it is negative, once the margins are removed
-            $margin += $this->layout->marginLeft + $this->layout->marginRight;
-        }
-
-        // clone the sub object
-        $subHtml = clone self::$_subobj;
-        $subHtml->parsingCss->table = $this->parsingCss->table;
-        $subHtml->parsingCss->value = $this->parsingCss->value;
-        $subHtml->initSubHtml(
-            $this->renderers->getPage()->getFormat(),
-            $this->renderers->getPage()->getOrientation(),
-            $margin,
-            $this->renderers->getPage()->getNumber(),
-            $this->renderers->getList()->getLevels(),
-            $this->pdf->getMyLastPageGroup(),
-            $this->pdf->getMyLastPageGroupNb()
-        );
-
-        return $subHtml;
-    }
-
-    /**
-     * execute some actions, outside of the current parsing
-     *
-     * @param Node[] $codes
-     */
-    protected function executeCodes(array $codes): void
-    {
-        $oldPosition = $this->htmlContent->position;
-        $oldCode = $this->htmlContent->code;
-
-        $this->htmlContent->code = $codes;
-        $this->_makeHTMLcode();
-
-        $this->htmlContent->position = $oldPosition;
-        $this->htmlContent->code = $oldCode;
-    }
-
-    /**
-     * measure a content with a sub Html2Pdf, without drawing it
-     *
-     * @param Node[] $codes
-     */
-    protected function measureContent(array $codes): ContentSize
-    {
-        $sub = $this->createSubHTML();
-        $sub->htmlContent->code = $codes;
-        $sub->_makeHTMLcode();
-        return new ContentSize($sub->layout->maxX, $sub->layout->maxY, $sub->pdf->getPage());
-    }
-
-    /**
-     * create the renderers of this object, and use them to execute the tags
-     */
-    protected function initRenderers(): void
-    {
-        $this->renderers = new Renderers(
-            $this->pdf,
-            $this->parsingCss,
-            $this->htmlContent,
-            $this->cssConverter,
-            $this->layout,
-            $this->fileLoader,
-            $this->imageLoader
-        );
-        $this->renderers->setDebug($this->debug);
-        $this->renderers->getTable()->setTestTdInOnePage($this->testTdInOnePage);
-        $this->renderers->getText()->setSentenceMaxLines($this->_sentenceMaxLines);
-
-        $this->tagProcessor->setDocument($this->pdf, $this->parsingCss, $this->cssConverter, $this->renderers);
-        $this->tagProcessor->setDebug($this->debug);
-    }
-
-    /**
-     * link the layout to this object. The reference is weak: the sub Html2Pdf must be released as soon as they are not used
-     */
-    protected function initLayout(): void
-    {
-        $self = WeakReference::create($this);
-
-        $this->layout->init(
-            $this->pdf,
-            $this->parsingCss,
-            static function (?int $curr) use ($self): void {
-                $self->get()->renderers->getPage()->addPage(null, null, null, $curr);
-            },
-            static function (?int $curr, bool $fromCurrentTag = false) use ($self): void {
-                $self->get()->_setNewPositionForNewLine($curr, $fromCurrentTag);
-            },
-            static fn (array $codes): ContentSize => $self->get()->measureContent($codes),
-            static function (array $codes) use ($self): void {
-                $self->get()->executeCodes($codes);
-            }
-        );
-    }
-
-    /**
-     * execute the actions to convert the html
-     */
-    protected function _makeHTMLcode(): void
-    {
-        $amountHtmlCode = count($this->htmlContent->code);
-
-        for ($this->htmlContent->position=0; $this->htmlContent->position<$amountHtmlCode; $this->htmlContent->position++) {
-            $action = $this->htmlContent->code[$this->htmlContent->position];
-
-            // if it is a opening of table / ul / ol
-            if (in_array($action->getName(), ['table', 'ul', 'ol'], true) && !$action->isClose()) {
-                // the tags are executed twice: to measure the cells, then to draw them
-                $this->layout->isTableMeasure = true;
-
-                $tagOpen = $action->getName();
-
-                // save the actual pos on the parsing
-                $this->htmlContent->measurePosition = $this->htmlContent->position;
-
-                // foreach elements, while we are in the opened tag
-                while (isset($this->htmlContent->code[$this->htmlContent->measurePosition]) && !($this->htmlContent->code[$this->htmlContent->measurePosition]->getName() === $tagOpen && $this->htmlContent->code[$this->htmlContent->measurePosition]->isClose())) {
-                    $this->_executeAction($this->htmlContent->code[$this->htmlContent->measurePosition]);
-                    $this->htmlContent->measurePosition++;
-                }
-
-                // execute the closure of the tag
-                if (isset($this->htmlContent->code[$this->htmlContent->measurePosition])) {
-                    $this->_executeAction($this->htmlContent->code[$this->htmlContent->measurePosition]);
-                }
-
-                $this->layout->isTableMeasure = false;
-            }
-
-            $this->_executeAction($action);
-        }
-    }
-
-    protected function _executeAction(Node $action): ?bool
-    {
-        if (!$this->renderers->getPage()->isStarted() && ($action->getName() !== 'page') && !$action->isClose()) {
-            $this->layout->newPage();
-        }
-
-        if ($this->layout->isNewPageNeeded && ($action->getName() !== 'page')) {
-            $this->layout->isNewPageNeeded = false;
-            $this->layout->newPage();
-        }
-
-        if ($action->isText()) {
-            $this->layout->previousClosedTag = null;
-
-            $text = $action->getParam('#txt');
-            $gluedWidth = 0.;
-            if (($text !== '') && !str_ends_with($text, ' ') && !$action->getParam('#glued', false)) {
-                $gluedCodes = $this->htmlContent->getGluedCodes($this->htmlContent->position);
-                if ($gluedCodes !== []) {
-                    $gluedWidth = $this->layout->measure($gluedCodes)->width;
-                }
-            }
-
-            return $this->renderers->getText()->write($text, $gluedWidth);
-        }
-
-        $res = $this->tagProcessor->execute($action);
-        $this->layout->previousClosedTag = ($action->isClose() ? strtolower($action->getName()) : null);
-
-        return $res;
     }
 }

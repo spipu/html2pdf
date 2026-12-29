@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
   * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
   * add the `page_watermark` tag: a text written on each page, centered and rotated, over or under the content, with the `opacity` CSS property, see [doc/page.md](doc/page.md) ([#476](https://github.com/spipu/html2pdf/issues/476)) - thanks to @yamcomnet
   * add the `RemoteFileException` exception, raised when a remote file can not be loaded, with the reason in its message: the HTTP status, like `HTTP status 404`, or the connection error (DNS, refused connection, SSL certificate, timeout...), see [doc/exception.md](doc/exception.md) ([#484](https://github.com/spipu/html2pdf/issues/484)) - thanks to @joostdevries112
+  * add the `AlreadyStartedException` exception, raised when a setting is changed after the first call to `writeHTML()`, see [doc/exception.md](doc/exception.md)
   * the `border-radius` CSS properties are used on the `img` tags, and accept percentages on all the tags: `border-radius: 50%` draws a round image ([#491](https://github.com/spipu/html2pdf/issues/491)) - thanks to @Dsimon24
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
@@ -21,11 +22,12 @@ All notable changes to this project will be documented in this file.
   * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
   * add native return types and parameter types on the methods, when the type is always the same
   * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
+  * add the `Document\Document` class (execution of the tags, measure of the lines and of the contents) and the `Document\SubDocumentFactory` class, extracted from `Html2Pdf`
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
   * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, renamed `Parsing\HtmlContent`, which keeps only the content being drawn
-  * add the `Renderer\ImageLoader` class, shared by a document and its sub objects, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
+  * add the `Renderer\ImageLoader` class, shared by a document and its sub documents, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
   * add the extension `Core\BlockExtension`, for the `div`, `blockquote`, `fieldset`, `legend` and `pre` tags
@@ -62,7 +64,7 @@ All notable changes to this project will be documented in this file.
   * an empty `textarea` or `option` tag no longer raises a fatal error ([#454](https://github.com/spipu/html2pdf/issues/454)) - thanks to @arnoschaefer and @master-23
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
   * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
-  * `setTestIsImage()` and `setFallbackImage()` called after a first measure of a table or a block are also used by the next measures, instead of the previous values
+  * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
@@ -156,7 +158,7 @@ All notable changes to this project will be documented in this file.
   * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
-  * `addExtension()` called after a first `writeHTML()` now throws an `Html2PdfException`, instead of adding an extension that was never used: add the extensions before writing the HTML
+  * `addExtension()`, `setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()`, `setModeDebug()`, `setSecurityService()`, `setSentenceMaxLines()`, `setTestIsImage()` and `setTestTdInOnePage()` called after a first `writeHTML()` now throw an `AlreadyStartedException`: call them before writing the HTML, see [doc/methods.md](doc/methods.md)
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the `$pdfa` parameter of the `Html2Pdf` constructor is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
@@ -167,6 +169,7 @@ All notable changes to this project will be documented in this file.
   * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)
+  * an `Html2Pdf` object can no longer be cloned, and its `initSubHtml` method is removed: they were only used internally to measure a content. Create a new object for each document
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`
   * the `previewHTML` method of `Html2Pdf` is removed: it displayed the HTML without the pages and the layout of the PDF, and without any security check. Generate the PDF to see the result
 

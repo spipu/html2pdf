@@ -54,6 +54,11 @@ class TextRenderer
         $this->sentenceMaxLines = $sentenceMaxLines;
     }
 
+    public function getSentenceMaxLines(): int
+    {
+        return $this->sentenceMaxLines;
+    }
+
     /**
      * $gluedWidth width of the next texts glued to the last word, without space between them: the word and its end
      * must fit together on a line

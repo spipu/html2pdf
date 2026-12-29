@@ -25,7 +25,7 @@ use Spipu\Html2Pdf\Security\SecurityInterface;
  * because a redirection would bypass the check. A remote file that can not be loaded raises an exception.
  * A remote image is saved in a temporary local file, deleted by clean(), so that the PDF engine never loads it again
  * by itself.
- * The same loader is shared by a document and its sub objects.
+ * The same loader is shared by a document and its sub documents.
  */
 class FileLoader
 {

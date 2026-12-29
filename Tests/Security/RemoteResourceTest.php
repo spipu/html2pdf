@@ -77,7 +77,7 @@ class RemoteResourceTest extends AbstractTest
         $url = self::$server->getUrl('/logo.png');
         self::$server->resetRequests();
 
-        // a table is measured by sub objects before being drawn by the main document
+        // a table is measured by sub documents before being drawn by the main document
         $this->html2pdf->writeHTML(
             '<table><tr><td><img src="' . $url . '"></td><td><img src="' . $url . '"></td></tr></table>'
             . '<div style="background-image: url(' . $url . ')">Hello</div>'

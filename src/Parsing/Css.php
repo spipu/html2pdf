@@ -29,11 +29,10 @@ class Css
 
     protected CssConverter $cssConverter;
     protected FileLoader $fileLoader;
+    protected TcpdfProxy $pdf;
     protected TagParser $tagParser;
 
-    protected ?TcpdfProxy $pdf = null;
-
-    protected bool $onlyLeft = false;       // flag if we are in a sub Html2Pdf => only "text-align:left" is used
+    protected bool $onlyLeft = false;       // flag if we are in a sub document => only "text-align:left" is used
     protected ?string $defaultFont = null; // default font to use if the asked font does not exist
 
     public array $value = [];   // current values
@@ -50,23 +49,17 @@ class Css
         $this->fileLoader = $fileLoader;
         $this->cssConverter = $cssConverter;
         $this->init();
-        $this->setPdfParent($pdf);
+        $this->setPdf($pdf);
         $this->tagParser = $tagParser;
     }
 
-    public function setFileLoader(FileLoader $fileLoader): self
-    {
-        $this->fileLoader = $fileLoader;
-        return $this;
-    }
-
-    public function setPdfParent(?TcpdfProxy $pdf): void
+    public function setPdf(TcpdfProxy $pdf): void
     {
         $this->pdf = $pdf;
     }
 
     /**
-     * Use only "text-align:left", because we are in a sub Html2Pdf
+     * Use only "text-align:left", because we are in a sub document
      */
     public function setOnlyLeft(): void
     {

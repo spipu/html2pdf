@@ -27,7 +27,7 @@ class TextRendererTest extends AbstractTest
     {
         $object = $this->getObject();
         $object->writeHTML('<page>text</page>');
-        $layout = (new \ReflectionProperty($object, 'layout'))->getValue($object);
+        $layout = (new \ReflectionProperty($object, 'document'))->getValue($object)->getLayout();
 
         // one word by line: with one of these numbers of lines, the last word is alone on the second page
         $word = str_repeat('w', 75);
@@ -106,7 +106,7 @@ class TextRendererTest extends AbstractTest
     {
         $object = $this->getObject();
         $object->writeHTML('<page>text</page>');
-        $layout = (new \ReflectionProperty($object, 'layout'))->getValue($object);
+        $layout = (new \ReflectionProperty($object, 'document'))->getValue($object)->getLayout();
 
         $codes = [];
         for ($index = 0; $index < 4; $index++) {

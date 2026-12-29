@@ -40,11 +40,6 @@ class RectangleRenderer
         $this->imageLoader = $imageLoader;
     }
 
-    public function setImageLoader(ImageLoader $imageLoader): void
-    {
-        $this->imageLoader = $imageLoader;
-    }
-
     /**
      * Hide what is drawn outside the inner area of a rectangle, with its rounded corners.
      * To end with TcpdfProxy::clippingPathStop()

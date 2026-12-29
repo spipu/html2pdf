@@ -81,6 +81,11 @@ class TableRenderer
         $this->testTdInOnePage = $mode;
     }
 
+    public function isTestTdInOnePage(): bool
+    {
+        return $this->testTdInOnePage;
+    }
+
     public function clean(): void
     {
         $this->tables = [];

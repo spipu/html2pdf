@@ -23,7 +23,7 @@ use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
- * All the renderers of a document. Each Html2Pdf object has its own ones: the sub objects that measure a content
+ * All the renderers of a document. Each document has its own ones: the sub documents that measure a content
  * must not change the state of the main document.
  */
 class Renderers
@@ -77,18 +77,6 @@ class Renderers
         $this->page->setDebug($debug);
         $this->svg->setDebug($debug);
         $this->table->setDebug($debug);
-    }
-
-    public function setFileLoader(FileLoader $fileLoader): void
-    {
-        $this->cert->setFileLoader($fileLoader);
-    }
-
-    public function setImageLoader(ImageLoader $imageLoader): void
-    {
-        $this->image->setImageLoader($imageLoader);
-        $this->page->setImageLoader($imageLoader);
-        $this->rectangle->setImageLoader($imageLoader);
     }
 
     public function getBarcode(): BarcodeRenderer

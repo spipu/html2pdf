@@ -16,6 +16,7 @@ TableException | 4 | | Occurs if the content of a TD does not fit on only one pa
 LocaleException | 5 | <ul><li>getLocalCode</li></ul> | Occurs if the asked language does not exist, or if its file can not be read
 BlockException | 6 | | Occurs if a block (`div`, `blockquote`, `fieldset`, `legend`, `pre`) does not fit on only one page
 RemoteFileException | 7 | <ul><li>getUrl</li></ul> | Occurs if a remote file (image, background image, stylesheet) can not be loaded, with the reason in the message: the HTTP status, like `HTTP status 404`, or the connection error given by PHP (DNS, refused connection, SSL certificate, timeout...)
+AlreadyStartedException | 8 | | Occurs if a setting is changed after the first call to `writeHTML()`, see [Useful Methods](./methods.md)
 
 ## Exception Format
 

@@ -159,7 +159,7 @@ Then, you can add your extension to Html2Pdf with the following method:
 $html2pdf->addExtension(new \Example\Html2Pdf\Extension\MyExtension());
 ```
 
-The extensions must be added before the first call to `writeHTML()`: after it, `addExtension()` throws an `Html2PdfException`.
+The extensions must be added before the first call to `writeHTML()`: after it, `addExtension()` throws an `AlreadyStartedException`.
 
 The following core extensions are automatically added to Html2pdf:
 

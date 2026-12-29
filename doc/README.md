@@ -19,6 +19,7 @@
   * [Useful Methods](./methods.md)
   * [Tcpdf Methods](./tcpdf_methods.md)
   * [Security / Blind SSRF](./security.md)
+  * [Architecture](./architecture.md)
 
 ## Strict HTML
 

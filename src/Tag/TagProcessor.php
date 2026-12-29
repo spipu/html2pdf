@@ -63,26 +63,9 @@ class TagProcessor
         $this->debug = $debug;
     }
 
-    /**
-     * The tags of the extensions are loaded by the first tag that is written: an extension added after would be ignored
-     *
-     * @throws Html2PdfException
-     */
     public function addExtension(ExtensionInterface $extension): void
     {
-        if ($this->tags !== null) {
-            throw new Html2PdfException('An extension must be added before the first call to writeHTML()');
-        }
-
         $this->extensions[strtolower($extension->getName())] = $extension;
-    }
-
-    /**
-     * @return ExtensionInterface[]
-     */
-    public function getExtensions(): array
-    {
-        return $this->extensions;
     }
 
     /**

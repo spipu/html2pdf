@@ -22,7 +22,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
  * Where we are in the document, and where the next element goes: used area, margins, line breaks, page breaks,
- * and measure of a content before drawing it. Each Html2Pdf object has its own one.
+ * and measure of a content before drawing it. Each document has its own one.
  */
 class Layout
 {
@@ -32,8 +32,8 @@ class Layout
     private const float ROUNDING = 0.01; // in mm
 
     public bool $isTableMeasure = false;     // the cells of a table (or a list) are being measured, before drawing them
-    public bool $isSubDocument = false;      // we are in a sub Html2Pdf, used to measure a content
-    public bool $isForOneLine = false;       // we are in a sub Html2Pdf, used to measure the next line only: the tags that end the line return false
+    public bool $isSubDocument = false;      // we are in a sub document, used to measure a content
+    public bool $isForOneLine = false;       // we are in a sub document, used to measure the next line only: the tags that end the line return false
     public bool $isInOverflow = false;
     public bool $isInFooter = false;
     public bool $isNewPageNeeded = false;    // the space after a block did not fit: the next element starts a new page
@@ -95,7 +95,7 @@ class Layout
     private Closure $execute;
 
     /**
-     * Link the layout to its Html2Pdf object
+     * Link the layout to its document
      *
      * $newPage   function (?int $curr): void             create a new page, with its background, header and footer
      * $startLine function (?int $curr, bool $fromCurrentTag): void

@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
- * The content of these tags, or the next line, is measured by a sub Html2Pdf before being drawn
+ * The content of these tags, or the next line, is measured by a sub document before being drawn
  */
 class DrawInContainerTest extends AbstractTest
 {

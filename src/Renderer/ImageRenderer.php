@@ -52,11 +52,6 @@ class ImageRenderer
         $this->imageLoader = $imageLoader;
     }
 
-    public function setImageLoader(ImageLoader $imageLoader): void
-    {
-        $this->imageLoader = $imageLoader;
-    }
-
     /**
      * @throws ImageException
      * @throws HtmlParsingException

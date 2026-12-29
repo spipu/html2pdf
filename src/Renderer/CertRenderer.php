@@ -45,11 +45,6 @@ class CertRenderer
         $this->fileLoader = $fileLoader;
     }
 
-    public function setFileLoader(FileLoader $fileLoader): void
-    {
-        $this->fileLoader = $fileLoader;
-    }
-
     /**
      * @throws HtmlParsingException
      */

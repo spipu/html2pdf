@@ -108,11 +108,6 @@ class PageRenderer
         $this->debug = $debug;
     }
 
-    public function setImageLoader(ImageLoader $imageLoader): void
-    {
-        $this->imageLoader = $imageLoader;
-    }
-
     /**
      * Set the format to use for the next pages
      */

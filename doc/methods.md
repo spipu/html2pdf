@@ -2,6 +2,20 @@
 
 [back](./README.md)
 
+## Settings
+
+The settings are used by the whole document. These methods must be called before the first call to `writeHTML()`, otherwise they throw an `AlreadyStartedException`:
+
+  * `addExtension()`
+  * `setDefaultFont()`
+  * `setFallbackImage()`
+  * `setGenerationDateTime()`
+  * `setModeDebug()`
+  * `setSecurityService()`
+  * `setSentenceMaxLines()`
+  * `setTestIsImage()`
+  * `setTestTdInOnePage()`
+
 ## Image Must Exist
 
 By default, if you try to use an image that Html2Pdf can not read, it will throw an `ImageException`,
@@ -78,8 +92,6 @@ By default, it is the date and time of the creation of the Html2Pdf object. You 
 ```php
 $html2pdf->setGenerationDateTime(new \DateTimeImmutable('2027-07-14 12:45:30'));
 ```
-
-This method must be called before any call to `writeHTML()`: the markers are replaced when the HTML is written.
 
 The footer and the markers display the date and time in the timezone of the given object. The PDF metadata use the default timezone of PHP: it is the same moment, possibly written with another offset.
 

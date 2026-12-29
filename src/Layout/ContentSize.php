@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Layout;
 
 /**
- * Size of a content measured by a sub Html2Pdf, in mm
+ * Size of a content measured by a sub document, in mm
  */
 class ContentSize
 {

@@ -23,7 +23,7 @@ use Spipu\Html2Pdf\Security\FileLoader;
  * Load the images to draw (img tags, background images of the blocks and of the pages), with the rule of the
  * images that can not be loaded: an exception, or, if their existence is not tested, the fallback image for an img
  * tag, a gray area if there is none, and nothing for a background image.
- * The same loader is shared by a document and its sub objects.
+ * The same loader is shared by a document and its sub documents.
  */
 class ImageLoader
 {
