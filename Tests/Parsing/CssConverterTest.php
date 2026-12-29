@@ -77,37 +77,51 @@ class CssConverterTest extends CssConverterTestCase
     }
 
     #[DataProvider('convertToColorProvider')]
-    public function testConvertToColor(string $css, bool $expectedRes, array $expectedColor): void
+    public function testConvertToColor(string $css, ?array $expected): void
     {
-        $res = true;
-        $resultColor = $this->cssConverter->convertToColor($css, $res);
-
-        $this->assertEquals($expectedRes, $res);
-        $this->assertEquals(count($expectedColor), count($resultColor));
-
-        for ($i = 0; $i < count($resultColor); $i++) {
-            if (is_null($expectedColor[$i])) {
-                $this->assertNull($resultColor[$i]);
-            } else {
-                $this->assertEquals($expectedColor[$i], $resultColor[$i]);
-            }
-        }
+        $this->assertEqualsWithDelta($expected, $this->cssConverter->convertToColor($css), 0.001);
     }
 
     public static function convertToColorProvider(): array
     {
         return [
-            ['transparent',              true,  [null, null, null]],
-            ['aliceblue',                true,  [ 240,  248,  255]],
-            ['#F0A050',                  true,  [ 240,  160,   80]],
-            ['#FA5',                     true,  [ 255,  170,   85]],
-            ['rgb(  50, 100, 150)',      true,  [  50,  100,  150]],
-            ['rgb( 10%, 20%, 30%)',      true,  [25.5,   51, 76.5]],
-            ['rgb( 0.2, 0.4, 0.6)',      true,  [  51,  102,  153]],
-            ['cmyk(255, 255, 255, 255)', true,  [ 100,  100,  100, 100]],
-            ['cmyk(10%, 20%, 30%, 40%)', true,  [  10,   20,   30,  40]],
-            ['cmyk(0.2, 0.4, 0.6, 0.8)', true,  [  20,   40,   60,  80]],
-            ['blakc',                    false, [   0,    0,    0]],
+            ['transparent',                 [null, null, null]],
+            ['aliceblue',                   [240, 248, 255]],
+            [' AliceBlue ',                 [240, 248, 255]],
+            ['#F0A050',                     [240, 160, 80]],
+            ['#FA5',                        [255, 170, 85]],
+            ['rgb(  50, 100, 150)',         [50, 100, 150]],
+            ['rgb( 10%, 20%, 30%)',         [25.5, 51, 76.5]],
+            ['rgb( 0.2, 0.4, 0.6)',         [51, 102, 153]],
+            ['rgba(50, 100, 150, 1)',       [50, 100, 150]],
+            ['rgba(255, 0, 0, 0.5)',        [255, 127.5, 127.5]],
+            ['RGBA(255,0,0,50%)',           [255, 127.5, 127.5]],
+            ['rgba(0, 0, 0, .1)',           [229.5, 229.5, 229.5]],
+            ['rgba(255, 0, 0, 0)',          [null, null, null]],
+            ['rgba(255, 0, 0, 2)',          [255, 0, 0]],
+            ['cmyk(255, 255, 255, 255)',    [100, 100, 100, 100]],
+            ['cmyk(10%, 20%, 30%, 40%)',    [10, 20, 30, 40]],
+            ['cmyk(0.2, 0.4, 0.6, 0.8)',    [20, 40, 60, 80]],
+            ['blakc',                       null],
+            ['inherit',                     null],
+            ['#12',                         null],
+            ['rgb(1, 2)',                   null],
+            ['',                            null],
+        ];
+    }
+
+    #[DataProvider('convertBackgroundColorProvider')]
+    public function testConvertBackgroundColor(string $css, ?array $expected): void
+    {
+        $this->assertSame($expected, $this->cssConverter->convertBackgroundColor($css, [1., 2., 3.]));
+    }
+
+    public static function convertBackgroundColorProvider(): array
+    {
+        return [
+            'color'       => ['red', [255., 0., 0.]],
+            'transparent' => ['transparent', null],
+            'ignored'     => ['blakc', [1., 2., 3.]],
         ];
     }
 

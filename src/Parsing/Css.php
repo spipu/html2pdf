@@ -535,13 +535,13 @@ class Css
         $styles = array_merge($styles, $param['style']);
 
         if (isset($styles['stroke'])) {
-            $this->value['svg']['stroke']       = $this->cssConverter->convertToColor($styles['stroke'], $res);
+            $this->value['svg']['stroke']       = $this->cssConverter->convertToColor($styles['stroke']) ?? $this->value['svg']['stroke'];
         }
         if (isset($styles['stroke-width'])) {
             $this->value['svg']['stroke-width'] = $this->cssConverter->convertToMM($styles['stroke-width']);
         }
         if (isset($styles['fill'])) {
-            $this->value['svg']['fill']         = $this->cssConverter->convertToColor($styles['fill'], $res);
+            $this->value['svg']['fill']         = $this->cssConverter->convertToColor($styles['fill']) ?? $this->value['svg']['fill'];
         }
         if (isset($styles['fill-opacity']) && is_numeric($styles['fill-opacity'])) {
             $this->value['svg']['fill-opacity'] = (float) $styles['fill-opacity'];
@@ -680,8 +680,7 @@ class Css
                     break;
 
                 case 'color':
-                    $res = null;
-                    $this->value['color'] = $this->cssConverter->convertToColor($val, $res);
+                    $this->value['color'] = $this->cssConverter->convertToColor($val) ?? $this->value['color'];
                     if ($tagName === 'hr') {
                         $this->value['border']['l']['color'] = $this->value['color'];
                         $this->value['border']['t']['color'] = $this->value['color'];
@@ -879,14 +878,9 @@ class Css
                     break;
 
                 case 'border-color':
-                    $res = false;
-                    $val = preg_replace('/,[\s]+/', ',', $val);
-                    $val = explode(' ', $val);
+                    $val = explode(' ', preg_replace('/,\s+/', ',', $val));
                     foreach ($val as $valK => $valV) {
-                            $val[$valK] = $this->cssConverter->convertToColor($valV, $res);
-                        if (!$res) {
-                            $val[$valK] = null;
-                        }
+                        $val[$valK] = $this->cssConverter->convertToColor($valV);
                     }
                     $this->duplicateBorder($val);
                     if (is_array($val[0])) {
@@ -905,33 +899,29 @@ class Css
                     break;
 
                 case 'border-top-color':
-                    $res = false;
-                    $val = $this->cssConverter->convertToColor($val, $res);
-                    if ($res) {
+                    $val = $this->cssConverter->convertToColor($val);
+                    if ($val !== null) {
                         $this->value['border']['t']['color'] = $val;
                     }
                     break;
 
                 case 'border-right-color':
-                    $res = false;
-                    $val = $this->cssConverter->convertToColor($val, $res);
-                    if ($res) {
+                    $val = $this->cssConverter->convertToColor($val);
+                    if ($val !== null) {
                         $this->value['border']['r']['color'] = $val;
                     }
                     break;
 
                 case 'border-bottom-color':
-                    $res = false;
-                    $val = $this->cssConverter->convertToColor($val, $res);
-                    if ($res) {
+                    $val = $this->cssConverter->convertToColor($val);
+                    if ($val !== null) {
                         $this->value['border']['b']['color'] = $val;
                     }
                     break;
 
                 case 'border-left-color':
-                    $res = false;
-                    $val = $this->cssConverter->convertToColor($val, $res);
-                    if ($res) {
+                    $val = $this->cssConverter->convertToColor($val);
+                    if ($val !== null) {
                         $this->value['border']['l']['color'] = $val;
                     }
                     break;
@@ -1045,7 +1035,10 @@ class Css
                     break;
 
                 case 'background-color':
-                    $this->value['background']['color'] = $this->cssConverter->convertBackgroundColor($val);
+                    $this->value['background']['color'] = $this->cssConverter->convertBackgroundColor(
+                        $val,
+                        $this->value['background']['color']
+                    );
                     break;
 
                 case 'background-image':
@@ -1435,7 +1428,7 @@ class Css
         $width = $this->cssConverter->convertToMM('1pt');
         $color = [0, 0, 0];
 
-        $css = explode(' ', $css);
+        $css = explode(' ', preg_replace('/,\s+/', ',', $css));
         foreach ($css as $k => $v) {
             $v = trim($v);
             if ($v !== '') {
@@ -1446,7 +1439,6 @@ class Css
         }
         $css = array_values($css);
 
-        $res = null;
         foreach ($css as $value) {
             // if no border => return none
             if ($value === 'none' || $value === 'hidden') {
@@ -1464,10 +1456,7 @@ class Css
                 $type = $value;
             // else, it could be the color
             } else {
-                $tmp = $this->cssConverter->convertToColor($value, $res);
-                if ($res) {
-                    $color = $tmp;
-                }
+                $color = $this->cssConverter->convertToColor($value) ?? $color;
             }
         }
 
@@ -1521,20 +1510,7 @@ class Css
         for ($k = 0; $k < $amountMatch; $k++) {
             $names = strtolower(trim($match[1][$k]));
 
-            $styles = trim($match[2][$k]);
-
-            $styles = explode(';', $styles);
-
-            $css = [];
-            foreach ($styles as $style) {
-                $tmp = explode(':', $style);
-                if (count($tmp) > 1) {
-                    $cod = $tmp[0];
-                    unset($tmp[0]);
-                    $tmp = implode(':', $tmp);
-                    $css[trim(strtolower($cod))] = trim($tmp);
-                }
-            }
+            $css = $this->tagParser->parseStyle($match[2][$k]);
 
             $names = explode(',', $names);
 

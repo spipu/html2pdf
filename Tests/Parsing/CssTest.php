@@ -39,6 +39,32 @@ class CssTest extends AbstractTest
         $this->assertStringNotContainsString(self::RED, $this->getPdf('<style>.50 {color: #FF0000}</style><span class="5">a</span>'));
     }
 
+    /**
+     * Like in HTML, a color that is not valid is ignored: the text keeps the color of its parent
+     */
+    #[DataProvider('colorProvider')]
+    public function testColor(string $style): void
+    {
+        $result = $this->getPdf('<style>.important {color: #FF0000 !important}</style><div style="color: #FF0000"><span '.$style.'>a</span></div>');
+
+        $this->assertStringContainsString(self::RED.' BT', preg_replace('/\s+/', ' ', $result));
+    }
+
+    public static function colorProvider(): array
+    {
+        return [
+            'inherit'                 => ['style="color: inherit"'],
+            'not valid'               => ['style="color: rouge"'],
+            'important'               => ['style="color: red !important"'],
+            'important in a selector' => ['class="important"'],
+        ];
+    }
+
+    public function testBorderColorWithSpaces(): void
+    {
+        $this->assertStringContainsString(self::RED, $this->getPdf('<div style="border: solid 1mm rgb(255, 0, 0)">a</div>'));
+    }
+
     #[DataProvider('positionProvider')]
     public function testEmptyPosition(string $property): void
     {

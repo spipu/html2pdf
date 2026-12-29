@@ -150,17 +150,7 @@ class TagParser
         }
 
         // reading styles: decomposition and standardization
-        $styles = explode(';', $param['style']);
-        $param['style'] = [];
-        foreach ($styles as $style) {
-            $tmp = explode(':', $style);
-            if (count($tmp) > 1) {
-                $cod = $tmp[0];
-                unset($tmp[0]);
-                $tmp = implode(':', $tmp);
-                $param['style'][trim(strtolower($cod))] = preg_replace('/[\s]+/isU', ' ', trim($tmp));
-            }
-        }
+        $param['style'] = $this->parseStyle($param['style']);
 
         // determining the level of table opening, with an added level
         if (in_array($name, ['ul', 'ol', 'table'], true) && !$close) {
@@ -191,6 +181,25 @@ class TagParser
         }
 
         return new Node($name, $param, $close, $autoclose);
+    }
+
+    /**
+     * Read the properties of a CSS rule or of a style attribute. The priority given by "!important" is not used
+     *
+     * @return array<string, string>
+     */
+    public function parseStyle(string $css): array
+    {
+        $properties = [];
+        foreach (explode(';', $css) as $declaration) {
+            $parts = explode(':', $declaration, 2);
+            if (count($parts) === 2) {
+                $value = preg_replace('/\s*!\s*important$/i', '', trim($parts[1]));
+                $properties[strtolower(trim($parts[0]))] = preg_replace('/\s/', ' ', $value);
+            }
+        }
+
+        return $properties;
     }
 
     /**

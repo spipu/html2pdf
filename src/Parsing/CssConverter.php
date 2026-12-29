@@ -109,66 +109,88 @@ class CssConverter
     }
 
     /**
-     * convert a css color to an RGB array
+     * Convert a CSS color
      *
-     * @return array (r, g, b)
+     * @return array|null [r, g, b] from 0 to 255, [c, m, y, k] from 0 to 100, [null, null, null] if transparent, null if it is not a color
      */
-    public function convertToColor(string $css, ?bool &$res): array
+    public function convertToColor(string $css): ?array
     {
-        $css = trim($css);
-        $res = true;
+        $css = strtolower(trim($css));
 
-        // if transparent => return null
-        if (strtolower($css) === 'transparent') {
+        if ($css === 'transparent') {
             return [null, null, null];
         }
 
-        // HTML color
-        if (isset($this->htmlColor[strtolower($css)])) {
-            $css = $this->htmlColor[strtolower($css)];
-            $r = floatVal(hexdec(substr($css, 0, 2)));
-            $g = floatVal(hexdec(substr($css, 2, 2)));
-            $b = floatVal(hexdec(substr($css, 4, 2)));
-            return [$r, $g, $b];
+        if (isset($this->htmlColor[$css])) {
+            return $this->convertHexColor($this->htmlColor[$css]);
         }
 
-        // like #FFFFFF
-        if (preg_match('/^#[0-9A-Fa-f]{6}$/isU', $css)) {
-            $r = floatVal(hexdec(substr($css, 1, 2)));
-            $g = floatVal(hexdec(substr($css, 3, 2)));
-            $b = floatVal(hexdec(substr($css, 5, 2)));
-            return [$r, $g, $b];
+        if (preg_match('/^#([0-9a-f]{6})$/', $css, $match)) {
+            return $this->convertHexColor($match[1]);
         }
 
-        // like #FFF
-        if (preg_match('/^#[0-9A-F]{3}$/isU', $css)) {
-            $r = floatVal(hexdec(substr($css, 1, 1).substr($css, 1, 1)));
-            $g = floatVal(hexdec(substr($css, 2, 1).substr($css, 2, 1)));
-            $b = floatVal(hexdec(substr($css, 3, 1).substr($css, 3, 1)));
-            return [$r, $g, $b];
+        // like #FA5
+        if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/', $css, $match)) {
+            return $this->convertHexColor($match[1].$match[1].$match[2].$match[2].$match[3].$match[3]);
         }
 
-        // like rgb(100, 100, 100)
-        $sub = '[\s]*([0-9%\.]+)[\s]*';
-        if (preg_match('/rgb\('.$sub.','.$sub.','.$sub.'\)/isU', $css, $match)) {
-            $r = $this->convertSubColor($match[1]);
-            $g = $this->convertSubColor($match[2]);
-            $b = $this->convertSubColor($match[3]);
-            return [$r * 255., $g * 255., $b * 255.];
+        $value = '\s*([0-9%.]+)\s*';
+        if (preg_match('/^rgba?\('.$value.','.$value.','.$value.'(?:,'.$value.')?\)$/', $css, $match)) {
+            $color = [
+                $this->convertSubColor($match[1]) * 255.,
+                $this->convertSubColor($match[2]) * 255.,
+                $this->convertSubColor($match[3]) * 255.,
+            ];
+
+            return $this->applyOpacity($color, $this->convertOpacity($match[4] ?? '1'));
         }
 
-        // like cmyk(100, 100, 100, 100)
-        $sub = '[\s]*([0-9%\.]+)[\s]*';
-        if (preg_match('/cmyk\('.$sub.','.$sub.','.$sub.','.$sub.'\)/isU', $css, $match)) {
-            $c = $this->convertSubColor($match[1]);
-            $m = $this->convertSubColor($match[2]);
-            $y = $this->convertSubColor($match[3]);
-            $k = $this->convertSubColor($match[4]);
-            return [$c * 100., $m * 100., $y * 100., $k * 100.];
+        if (preg_match('/^cmyk\('.$value.','.$value.','.$value.','.$value.'\)$/', $css, $match)) {
+            return [
+                $this->convertSubColor($match[1]) * 100.,
+                $this->convertSubColor($match[2]) * 100.,
+                $this->convertSubColor($match[3]) * 100.,
+                $this->convertSubColor($match[4]) * 100.,
+            ];
         }
 
-        $res = false;
-        return [0., 0., 0.];
+        return null;
+    }
+
+    /**
+     * @return float[]
+     */
+    protected function convertHexColor(string $hex): array
+    {
+        return array_map(static fn (string $value): float => (float) hexdec($value), str_split($hex, 2));
+    }
+
+    /**
+     * @return float from 0 to 1
+     */
+    protected function convertOpacity(string $css): float
+    {
+        $opacity = (float) $css;
+        if (str_ends_with($css, '%')) {
+            $opacity /= 100.;
+        }
+
+        return min(1., $opacity);
+    }
+
+    /**
+     * A transparent color is mixed with white: what is under it is not known
+     *
+     * @param float[] $color
+     * @param float $opacity
+     */
+    protected function applyOpacity(array $color, float $opacity): array
+    {
+        if ($opacity === 0.) {
+            return [null, null, null];
+        }
+
+        return array_map(static fn (float $value): float => $value * $opacity + 255. * (1. - $opacity), $color);
     }
 
     /**
@@ -216,15 +238,8 @@ class CssConverter
 
         foreach ($css as $val) {
             // try to parse the value as a color
-            $ok = false;
-            $color = $this->convertToColor($val, $ok);
-
-            // if ok => it is a color
-            if ($ok) {
-                $value['color'] = $color;
-                // else if transparent => no color
-            } elseif ($val === 'transparent') {
-                $value['color'] = null;
+            if ($this->convertToColor($val) !== null) {
+                $value['color'] = $this->convertBackgroundColor($val, null);
             } else {
                 // try to parse the value as a repeat
                 $repeat = $this->convertBackgroundRepeat($val);
@@ -253,16 +268,23 @@ class CssConverter
     }
 
     /**
+     * Convert a background color: null if there is nothing to draw. A value that is not a color is ignored
+     *
+     * @param string $css
+     * @param float[]|null $current color to keep if the value is ignored
      * @return float[]|null
      */
-    public function convertBackgroundColor(string $css): ?array
+    public function convertBackgroundColor(string $css, ?array $current): ?array
     {
-        $res = null;
-        if ($css === 'transparent') {
+        $color = $this->convertToColor($css);
+        if ($color === null) {
+            return $current;
+        }
+        if ($color[0] === null) {
             return null;
         }
 
-        return $this->convertToColor($css, $res);
+        return $color;
     }
 
     public function convertBackgroundImage(string $css): ?string

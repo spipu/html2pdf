@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
   * add the `RemoteFileException` exception, raised when a remote file can not be loaded, with the reason in its message: the HTTP status, like `HTTP status 404`, or the connection error (DNS, refused connection, SSL certificate, timeout...), see [doc/exception.md](doc/exception.md) ([#484](https://github.com/spipu/html2pdf/issues/484)) - thanks to @joostdevries112
   * add the `AlreadyStartedException` exception, raised when a setting is changed after the first call to `writeHTML()`, see [doc/exception.md](doc/exception.md)
   * the `border-radius` CSS properties are used on the `img` tags, and accept percentages on all the tags: `border-radius: 50%` draws a round image ([#491](https://github.com/spipu/html2pdf/issues/491)) - thanks to @Dsimon24
+  * the colors can be given with `rgba()`: the opacity mixes the color with white, and `!important` is accepted on all the CSS properties, without changing their priority, see [doc/README.md](doc/README.md)
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
@@ -65,6 +66,8 @@ All notable changes to this project will be documented in this file.
   * a font added by `addFont()` with a file, but without its bold or italic style, no longer raises a TCPDF error in a `b` or `i` tag: its regular style is used, see [doc/font.md](doc/font.md) ([#457](https://github.com/spipu/html2pdf/issues/457)) - thanks to @Sivanime
   * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
   * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
+  * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
+  * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop

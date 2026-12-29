@@ -31,6 +31,12 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
   * You have to write specific cleaned HTML code for Html2Pdf. Do not try to convert directly an already existing html page, or HTML code coming from WYSIWYG, no help will be provided in this case.
   * Always put the content in `<page>` tags. The `<html>`, `<head>` and `<body>` tags throw an `HtmlParsingException`: give only the content of the body.
   * The JavaScript is not executed, and a `<script>` tag raises an `HtmlParsingException`. A content drawn by JavaScript, like a map or a chart, must be given as an image: export it in the browser (as a PNG file or a `data:image/png;base64,...` URI), then use it in an `<img>` tag.
+  * for the colors, use a name (`red`), `#FF0000`, `#F00`, `rgb(255, 0, 0)`, `rgba(255, 0, 0, 0.5)` or `cmyk(0%, 100%, 100%, 0%)`:
+
+     * a color that is not valid is ignored, like in HTML
+     * the opacity of `rgba` mixes the color with white: what is under it is not visible
+
+  * `!important` is accepted, but it does not change the priority of the CSS rules
   * for borders: it is advised that they are like `solid 1mm #000000`
   * for rounded corners, use the `border-radius` CSS property, with a distance or a percentage: `<img src="photo.jpg" style="width: 30mm; height: 30mm; border-radius: 50%">` draws a round image
   * for padding, they are applicable only on tags `table`, `th`, `td`, `div`, `blockquote`, `fieldset`, `legend`, `pre`, `p`, `li` and `img` (not on the headings `h1` to `h6`)

@@ -664,9 +664,7 @@ class PageRenderer
 
         $background['color'] = null;
         if (isset($properties['backcolor'])) {
-            $isValid = false;
-            $color = $this->cssConverter->convertToColor($properties['backcolor'], $isValid);
-            $background['color'] = ($isValid ? $color : null);
+            $background['color'] = $this->cssConverter->convertBackgroundColor($properties['backcolor'], null);
         }
 
         return $background;
