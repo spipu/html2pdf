@@ -42,8 +42,8 @@ class Css
     ];
 
     protected CssConverter $cssConverter;
-    protected FileLoader $fileLoader;
     protected TcpdfProxy $pdf;
+    protected StylesheetLoader $stylesheetLoader;
     protected TagParser $tagParser;
 
     protected bool $onlyLeft = false;       // flag if we are in a sub document => only "text-align:left" is used
@@ -67,7 +67,7 @@ class Css
         CssConverter $cssConverter,
         FileLoader $fileLoader
     ) {
-        $this->fileLoader = $fileLoader;
+        $this->stylesheetLoader = new StylesheetLoader($fileLoader);
         $this->cssConverter = $cssConverter;
         $this->init();
         $this->setPdf($pdf);
@@ -1421,36 +1421,7 @@ class Css
         }
 
         foreach ($match[1] as $code) {
-            $tmp = $this->tagParser->extractTagAttributes($code);
-
-            // if type text/css => we keep it
-            if (isset($tmp['type']) && strtolower($tmp['type']) === 'text/css' && isset($tmp['href'])) {
-                $url = $tmp['href'];
-
-                $content = (string) $this->fileLoader->getContent($url);
-
-                // if "http://" in the url
-                if (strpos($url, 'http://') !== false) {
-                    // get the domain "http://xxx/"
-                    $url = str_replace('http://', '', $url);
-                    $url = explode('/', $url);
-                    $urlMain = 'http://'.$url[0].'/';
-
-                    // get the absolute url of the path
-                    $urlSelf = $url;
-                    unset($urlSelf[count($urlSelf)-1]);
-                    $urlSelf = 'http://'.implode('/', $urlSelf).'/';
-
-                    // adapt the url in the css content
-                    $content = preg_replace('/url\(([^\\\\][^)]*)\)/isU', 'url('.$urlSelf.'$1)', $content);
-                    $content = preg_replace('/url\((\\\\[^)]*)\)/isU', 'url('.$urlMain.'$1)', $content);
-                } else {
-                    // @TODO correction on url in absolute on a local css content
-                    // $content = preg_replace('/url\(([^)]*)\)/isU', 'url('.dirname($url).'/$1)', $content);
-                }
-
-                $style.= $content."\n";
-            }
+            $style .= $this->stylesheetLoader->load($this->tagParser->extractTagAttributes($code))."\n";
         }
 
         // extract the style tags, and remove them from the html code

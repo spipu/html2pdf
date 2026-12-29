@@ -77,6 +77,8 @@ All notable changes to this project will be documented in this file.
   * the size in percent and the `right` and `bottom` CSS properties of a `position: absolute` tag depend on its nearest parent that has a `position`, like `left` and `top`, instead of depending on its direct parent
   * an `ol` tag can start at `0` or at a negative number, with its `start` attribute, instead of starting at 1
   * a `bookmark` tag with the title `0` is no longer ignored
+  * a `link` tag with `rel="stylesheet"` and without `type` is no longer ignored
+  * the images of a remote stylesheet are loaded from its folder with `https://` too, and their full addresses, their addresses that start with `/` and their `data:` URIs are right with `http://`
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored

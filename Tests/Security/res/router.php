@@ -30,6 +30,11 @@ switch ($path) {
         echo 'div { color: #FF0000; }';
         break;
 
+    case '/css/images.css':
+        header('Content-Type: text/css');
+        echo 'div { background-image: url("../logo.png"); }';
+        break;
+
     case '/redirect':
         // the target is never requested: a redirection is refused before
         header('Location: http://not-allowed.example/logo.png', true, 302);

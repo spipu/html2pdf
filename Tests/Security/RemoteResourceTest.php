@@ -155,6 +155,20 @@ class RemoteResourceTest extends AbstractTest
     }
 
     /**
+     * The address of the image is relative to the stylesheet
+     */
+    public function testImageOfARemoteStylesheet(): void
+    {
+        self::$server->resetRequests();
+        $this->html2pdf->writeHTML(
+            '<link rel="stylesheet" href="' . self::$server->getUrl('/css/images.css') . '"><div style="width: 20mm; height: 20mm">Hello</div>'
+        );
+
+        $this->assertStringContainsString('/Subtype /Image', $this->html2pdf->output('test.pdf', 'S'));
+        $this->assertSame(1, self::$server->countRequests('/logo.png'));
+    }
+
+    /**
      * @return array<string, array{0: string}>
      */
     public static function missingRemoteFileProvider(): array

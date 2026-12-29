@@ -42,7 +42,12 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * the other selectors are ignored, like `a + b`, `a[href]` and `tr:first-child`: add a class to the tag
      * like in HTML, an id has priority over the classes, and a class over the tags. With the same priority, the last rule is used
 
-  * the CSS rules that start with `@`, like `@media`, `@import` or `@charset`, are ignored with their content: to load a CSS file, use a `<link>` tag
+  * the CSS rules that start with `@`, like `@media`, `@import` or `@charset`, are ignored with their content
+  * to load a CSS file, use a `<link>` tag: `<link rel="stylesheet" href="./main.css">`
+
+     * the images of a remote file are relative to this file, like in HTML
+     * the images of a local file are relative to the current folder of PHP, like the ones of the HTML
+
   * `!important` is accepted, but it does not change the priority of the CSS rules
   * for borders: it is advised that they are like `solid 1mm #000000`
   * for rounded corners, use the `border-radius` CSS property, with a distance or a percentage: `<img src="photo.jpg" style="width: 30mm; height: 30mm; border-radius: 50%">` draws a round image
