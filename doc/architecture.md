@@ -59,6 +59,7 @@ open div, text "Hello ", open b, text "you", close b, close div
 | the pages, the headers, the footers | `PageRenderer` |
 | the floating images | `ImageRenderer`, `Layout::addFloatMargins()` |
 | a CSS property | `Css::analyse()`, `CssConverter` |
+| the CSS selectors and the priority of the rules | `CssSelector`, `Css::getFromCSS()` |
 
 ## The shared state
 

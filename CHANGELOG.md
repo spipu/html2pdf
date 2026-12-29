@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
   * add the `AlreadyStartedException` exception, raised when a setting is changed after the first call to `writeHTML()`, see [doc/exception.md](doc/exception.md)
   * the `border-radius` CSS properties are used on the `img` tags, and accept percentages on all the tags: `border-radius: 50%` draws a round image ([#491](https://github.com/spipu/html2pdf/issues/491)) - thanks to @Dsimon24
   * the colors can be given with `rgba()`: the opacity mixes the color with white, and `!important` is accepted on all the CSS properties, without changing their priority, see [doc/README.md](doc/README.md)
+  * the CSS selectors accept several classes, like `.price.total`, the direct parent, like `table.list > tr > td`, and the `page_header` and `page_footer` tags, see [doc/README.md](doc/README.md)
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
   * add the example `position`, with the absolute and relative positions
@@ -174,6 +175,7 @@ All notable changes to this project will be documented in this file.
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
   * `addExtension()`, `setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()`, `setModeDebug()`, `setSecurityService()`, `setSentenceMaxLines()`, `setTestIsImage()` and `setTestTdInOnePage()` called after a first `writeHTML()` now throw an `AlreadyStartedException`: call them before writing the HTML, see [doc/methods.md](doc/methods.md)
+  * the CSS rules have the same priority as in HTML: an id over the classes, and a class over the tags, whatever their order. Before, the last rule was always used: `.total {color: red} td {color: blue}` gave a blue `<td class="total">`, and now gives a red one
   * the CSS rules that start with `@`, like `@media`, are ignored with their content, instead of being read without their first rule: write the rules of the PDF outside of `@media`
   * the numbers of a `rgb()` color are always from 0 to 255, like in HTML, and no longer from 0 to 1: replace `rgb(0.2, 0.4, 0.6)` by `rgb(20%, 40%, 60%)`
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`

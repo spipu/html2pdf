@@ -50,9 +50,16 @@ class Css
     protected ?string $defaultFont = null; // default font to use if the asked font does not exist
 
     public array $value = [];   // current values
-    public array $css = [];     // css values
-    public array $cssKeys = []; // css key, for the execution order
     public array $table = [];   // level history
+
+    /**
+     * CSS rules, in their order
+     *
+     * @var array<int, array{selector: CssSelector, properties: array<string, string>}>
+     */
+    protected array $rules = [];
+
+    protected int $nbTags = 0; // number of tags already identified
 
     public function __construct(
         TcpdfProxy $pdf,
@@ -116,10 +123,9 @@ class Css
     public function initStyle(): void
     {
         $this->value['id_tag']           = 'body';       // tag name
-        $this->value['id_name']          = null;         // tag - attribute name
         $this->value['id_id']            = null;         // tag - attribute id
-        $this->value['id_class']         = null;         // tag - attribute class
-        $this->value['id_lst']           = ['*'];   // tag - list of legacy
+        $this->value['id_class']         = [];           // tag - classes
+        $this->value['id_number']        = 0;            // tag - number of the tag in the document
         $this->value['mini-size']        = 1.;           // specific size report for sup, sub
         $this->value['mini-decal']       = 0;            // specific position report for sup, sub
         $this->value['font-family']      = defined('PDF_FONT_NAME_MAIN') ? PDF_FONT_NAME_MAIN : 'Arial';
@@ -492,34 +498,8 @@ class Css
      */
     public function getSvgStyle(string $tagName, array &$param): array
     {
-        $tagName = strtolower($tagName);
-        $id   = isset($param['id'])   ? strtolower(trim($param['id']))   : null;
-        if (!$id) {
-            $id   = null;
-        }
-        $name = isset($param['name']) ? strtolower(trim($param['name'])) : null;
-        if (!$name) {
-            $name = null;
-        }
+        $this->identifyTag(strtolower($tagName), $param);
 
-        $class = [];
-        $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
-        $tmp = explode(' ', $tmp);
-        foreach ($tmp as $v) {
-            $v = trim($v);
-            if ($v) {
-                $class[] = $v;
-            }
-        }
-
-        // identify the tag, and the direct styles
-        $this->value['id_tag'] = $tagName;
-        $this->value['id_name']   = $name;
-        $this->value['id_id']     = $id;
-        $this->value['id_class']  = $class;
-        $this->value['id_lst']    = [];
-        $this->value['id_lst'][] = '*';
-        $this->value['id_lst'][] = $tagName;
         if (!isset($this->value['svg'])) {
             $this->value['svg'] = [
                 'stroke'         => null,
@@ -527,19 +507,6 @@ class Css
                 'fill'           => null,
                 'fill-opacity'   => null,
             ];
-        }
-
-        if (count($class)) {
-            foreach ($class as $v) {
-                $this->value['id_lst'][] = '*.'.$v;
-                $this->value['id_lst'][] = '.'.$v;
-                $this->value['id_lst'][] = $tagName.'.'.$v;
-            }
-        }
-        if ($id) {
-            $this->value['id_lst'][] = '*#'.$id;
-            $this->value['id_lst'][] = '#'.$id;
-            $this->value['id_lst'][] = $tagName.'#'.$id;
         }
 
         // CSS style
@@ -565,59 +532,35 @@ class Css
     }
 
     /**
+     * Keep what is used by the CSS selectors to find the tag
+     */
+    protected function identifyTag(string $tagName, array $param): void
+    {
+        $id = strtolower(trim($param['id'] ?? ''));
+        if ($id === '') {
+            $id = null;
+        }
+
+        // a li is opened twice, for its row and for its cell: it is the same tag
+        if (($tagName !== 'li') || ($this->value['id_tag'] !== 'li')) {
+            $this->nbTags++;
+            $this->value['id_number'] = $this->nbTags;
+        }
+
+        $classes = str_replace('[[page_cu]]', (string) $this->pdf->getMyNumPage(), strtolower($param['class'] ?? ''));
+
+        $this->value['id_tag'] = $tagName;
+        $this->value['id_id'] = $id;
+        $this->value['id_class'] = preg_split('/\s+/', $classes, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    /**
      * Analyse the CSS properties from the HTML parsing
      */
     public function analyse(string $tagName, array &$param, ?array $legacy = null): bool
     {
         $tagName = strtolower($tagName);
-        $id   = isset($param['id'])   ? strtolower(trim($param['id']))    : null;
-        if (!$id) {
-            $id   = null;
-        }
-        $name = isset($param['name']) ? strtolower(trim($param['name']))  : null;
-        if (!$name) {
-            $name = null;
-        }
-
-        $class = [];
-        $tmp = isset($param['class']) ? strtolower(trim($param['class'])) : '';
-        $tmp = explode(' ', $tmp);
-        
-        // replace some values
-        $toReplace = [
-            '[[page_cu]]' => $this->pdf->getMyNumPage()
-        ];
-        
-        foreach ($tmp as $v) {
-            $v = trim($v);
-            if (strlen($v)>0) {
-                $v = str_replace(array_keys($toReplace), array_values($toReplace), $v);
-            }
-            if ($v) {
-                $class[] = $v;
-            }
-        }
-
-        // prepare the values, and the list of css tags to identify
-        $this->value['id_tag']   = $tagName;
-        $this->value['id_name']  = $name;
-        $this->value['id_id']    = $id;
-        $this->value['id_class'] = $class;
-        $this->value['id_lst']   = [];
-        $this->value['id_lst'][] = '*';
-        $this->value['id_lst'][] = $tagName;
-        if (count($class)) {
-            foreach ($class as $v) {
-                $this->value['id_lst'][] = '*.'.$v;
-                $this->value['id_lst'][] = '.'.$v;
-                $this->value['id_lst'][] = $tagName.'.'.$v;
-            }
-        }
-        if ($id) {
-            $this->value['id_lst'][] = '*#'.$id;
-            $this->value['id_lst'][] = '#'.$id;
-            $this->value['id_lst'][] = $tagName.'#'.$id;
-        }
+        $this->identifyTag($tagName, $param);
 
         // get the css styles from class
         $styles = $this->getFromCSS();
@@ -1252,83 +1195,27 @@ class Css
     }
 
     /**
-     * Get the CSS properties of the current tag
+     * Get the CSS properties of the current tag. Like in HTML, a rule is replaced by the ones with a higher priority,
+     * and by the next ones with the same priority
      */
     protected function getFromCSS(): array
     {
-        $styles = [];
-
-        // list of the selectors to get in the CSS files
-        $getit  = [];
-
-        // get the list of the selectors of each tags
-        $lst = [];
-        $lst[] = $this->value['id_lst'];
-        for ($i=count($this->table)-1; $i>=0; $i--) {
-            $lst[] = $this->table[$i]['id_lst'];
+        // the style of a tag can be saved several times
+        $tags = [];
+        foreach ([...$this->table, $this->value] as $value) {
+            $tags[$value['id_number']] = $value;
         }
+        $tags = array_values($tags);
 
-        // foreach selectors in the CSS files, verify if it match with the list of selectors
-        foreach ($this->cssKeys as $key => $num) {
-            // PHP converts the numeric keys of an array into integers
-            if ($this->getReccursiveStyle((string) $key, $lst)) {
-                $getit[$key] = $num;
+        $found = [];
+        foreach ($this->rules as $rule) {
+            if ($rule['selector']->matches($tags)) {
+                $found[$rule['selector']->getPriority()][] = $rule['properties'];
             }
         }
+        ksort($found);
 
-        if (count($getit)) {
-            // get them, but in the definition order, because of priority
-            asort($getit);
-            foreach ($getit as $key => $val) {
-                $styles = array_merge($styles, $this->css[$key]);
-            }
-        }
-
-        return $styles;
-    }
-
-    /**
-     * Identify if the selector $key match with the list of tag selectors
-     *
-     * $key CSS selector to analyse
-     * $lst list of the selectors of each tags
-     * $next next step of parsing the selector
-     */
-    protected function getReccursiveStyle(string $key, array $lst, ?string $next = null): bool
-    {
-        // if next step
-        if ($next !== null) {
-            // we remove this step
-            if ($next) {
-                $key = trim(substr($key, 0, -strlen($next)));
-            }
-            array_shift($lst);
-
-            // if no more step to identify => return false
-            if (!count($lst)) {
-                return false;
-            }
-        }
-
-        // for each selector of the current step
-        foreach ($lst[0] as $name) {
-            // if selector = key => ok
-            if ($key === $name) {
-                return true;
-            }
-
-            // if the end of the key = the selector and the next step is ok => ok
-            if (substr($key, -strlen(' '.$name)) === ' '.$name && $this->getReccursiveStyle($key, $lst, $name)) {
-                return true;
-            }
-        }
-
-        // if we are not in the first step, we analyse the sub steps (the pareng tag of the current tag)
-        if ($next !== null && $this->getReccursiveStyle($key, $lst, '')) {
-            return true;
-        }
-
-        return false;
+        return array_merge(...array_merge(...$found));
     }
 
     /**
@@ -1502,30 +1389,15 @@ class Css
 
         $amountMatch = count($match[0]);
         for ($k = 0; $k < $amountMatch; $k++) {
-            $names = strtolower(trim($match[1][$k]));
-
             $css = $this->tagParser->parseStyle($match[2][$k]);
 
-            $names = explode(',', $names);
-
-            foreach ($names as $name) {
-                $name = trim($name);
-
-                // if a selector with something like :hover => continue
-                if (strpos($name, ':') !== false) {
-                    continue;
+            foreach (explode(',', $match[1][$k]) as $name) {
+                $selector = CssSelector::create($name);
+                if ($selector !== null) {
+                    $this->rules[] = ['selector' => $selector, 'properties' => $css];
                 }
-
-                if (!isset($this->css[$name])) {
-                    $this->css[$name] = $css;
-                } else {
-                    $this->css[$name] = array_merge($this->css[$name], $css);
-                }
-
             }
         }
-
-        $this->cssKeys = array_flip(array_keys($this->css));
     }
 
     /**

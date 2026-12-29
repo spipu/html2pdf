@@ -311,7 +311,7 @@ class PageRenderer
         }
 
         $this->saveState();
-        $this->openStyle('page_header_sub', $properties);
+        $this->openStyle('page_header', $properties);
         $this->layout->startLine();
 
         return true;
@@ -332,7 +332,7 @@ class PageRenderer
         $size = $this->layout->measure($this->htmlContent->getLevel($this->htmlContent->position));
         $this->pdf->SetY($this->pdf->getH() - $size->height - $this->layout->defaultBottom - 0.01);
 
-        $this->openStyle('page_footer_sub', $properties);
+        $this->openStyle('page_footer', $properties);
         $this->layout->startLine();
 
         return true;

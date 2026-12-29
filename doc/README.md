@@ -36,6 +36,12 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * a color that is not valid is ignored, like in HTML
      * the opacity of `rgba` mixes the color with white: what is under it is not visible
 
+  * for the CSS selectors, use the tags, the classes and the ids:
+
+     * they can be combined, like `td.total`, `.price.total`, `table.list td` (a `td` anywhere in the table) and `table.list > tr > td` (without the tables inside it)
+     * the other selectors are ignored, like `a + b`, `a[href]` and `tr:first-child`: add a class to the tag
+     * like in HTML, an id has priority over the classes, and a class over the tags. With the same priority, the last rule is used
+
   * the CSS rules that start with `@`, like `@media`, `@import` or `@charset`, are ignored with their content: to load a CSS file, use a `<link>` tag
   * `!important` is accepted, but it does not change the priority of the CSS rules
   * for borders: it is advised that they are like `solid 1mm #000000`

@@ -239,6 +239,62 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * Some tags are opened in several steps, like li and th: they are only one tag for the selectors
+     */
+    #[DataProvider('selectorProvider')]
+    public function testSelector(string $selector, string $html, bool $expected): void
+    {
+        $result = $this->getPdf('<style>'.$selector.' {color: #FF0000}</style><page>'.$html.'</page>');
+
+        $isRed = str_contains(preg_replace('/\s+/', ' ', $result), self::RED.' BT');
+        $this->assertSame($expected, $isRed);
+    }
+
+    public static function selectorProvider(): array
+    {
+        return [
+            ['ol > li > b', '<ol><li><b>a</b></li></ol>', true],
+            ['ul > li > ul > li', '<ul><li>a<ul><li>b</li></ul></li></ul>', true],
+            ['li li', '<ul><li>a</li></ul>', false],
+            ['table > tr > th', '<table><tr><th>a</th></tr></table>', true],
+            ['table > td', '<table><tr><td>a</td></tr></table>', false],
+            ['thead > tr > th', '<table><thead><tr><th>a</th></tr></thead><tr><td>b</td></tr></table>', true],
+            ['.list > tr > td.a.b', '<table class="list"><tr><td class="b c a">a</td></tr></table>', true],
+            ['.list > tr > td.a.b', '<table class="list"><tr><td class="a">a</td></tr></table>', false],
+            ['div > div > pre', '<div><pre>a</pre></div>', false],
+            ['page_header b', '<page_header><b>a</b></page_header>', true],
+            ['page_footer > b', '<page_footer><b>a</b></page_footer>', true],
+        ];
+    }
+
+    /**
+     * Like in HTML, the priority of a rule depends on its selector, then on its position
+     */
+    #[DataProvider('priorityProvider')]
+    public function testPriority(string $style): void
+    {
+        $result = $this->getPdf(
+            '<style>'.$style.'</style><div class="p"><span id="i" class="a b">text</span></div>'
+        );
+
+        $this->assertStringContainsString(self::RED.' BT', preg_replace('/\s+/', ' ', $result));
+    }
+
+    public static function priorityProvider(): array
+    {
+        return [
+            'last rule'              => ['.a {color: blue} .b {color: #FF0000}'],
+            'repeated rule'          => ['.a {color: blue} .b {color: blue} .a {color: #FF0000}'],
+            'id before a class'      => ['#i {color: #FF0000} .a {color: blue}'],
+            'class before a tag'     => ['.a {color: #FF0000} span {color: blue}'],
+            'two classes before one' => ['.a.b {color: #FF0000} .a {color: blue}'],
+            'parent'                 => ['.p .a {color: #FF0000} .a {color: blue}'],
+            'tag before *'           => ['span {color: #FF0000} * {color: blue}'],
+            'direct parent'          => ['div > span {color: #FF0000} span {color: blue}'],
+        ];
+    }
+
+    /**
      * The rules that start with "@" are ignored with their content, and the next rules are read
      *
      * @param string $style
@@ -251,7 +307,18 @@ class CssTest extends AbstractTest
         $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
         $css->extractStyle('<style>'.$style.'</style>');
 
-        $this->assertSame($expected, array_keys($css->css));
+        $read = [];
+        foreach (['.a', '.b', '.c', '.d'] as $selector) {
+            $properties = ['class' => substr($selector, 1), 'style' => []];
+            $css->save();
+            $css->analyse('span', $properties);
+            if ($css->value['color'] === [255., 0., 0.]) {
+                $read[] = $selector;
+            }
+            $css->load();
+        }
+
+        $this->assertSame($expected, $read);
     }
 
     public static function atRuleProvider(): array
@@ -265,8 +332,8 @@ class CssTest extends AbstractTest
             'font'       => ['@font-face { font-family: x; src: url(x.ttf) }.a{color: red}', ['.a']],
             'compact'    => ['.a{color:red}@media print{.b{color:red}}@page{margin:0}.c{color:red}', ['.a', '.c']],
             'in a value' => ['.a {background: url(http://me@example.com/a.png); color: red} .b {color: red}', ['.a', '.b']],
-            'in a data'  => ['.a {font-family: "x"; background: url("@media.png")} .b {color: red}', ['.a', '.b']],
-            'not closed' => ['.a {color: red} @media print { .b {color: red}', ['.a', '@media print']],
+            'in a data'  => ['.a {font-family: "x"; background: url("@media.png"); color: red} .b {color: red}', ['.a', '.b']],
+            'not closed' => ['.a {color: red} @media print { .b {color: red}', ['.a']],
         ];
     }
 
