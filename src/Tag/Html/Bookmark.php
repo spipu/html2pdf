@@ -28,7 +28,7 @@ class Bookmark extends AbstractTag
         $title = trim($properties['title'] ?? '');
         $level = max(0, (int) ($properties['level'] ?? 0));
 
-        if ($title) {
+        if ($title !== '') {
             $this->pdf->Bookmark($title, $level, -1);
         }
 

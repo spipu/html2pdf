@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class IndexRendererTest extends AbstractTest
@@ -66,6 +67,29 @@ class IndexRendererTest extends AbstractTest
 
         // the core fonts are written in Latin-1
         $this->assertMatchesRegularExpression('/\[\(\xE9{20,199}\)\]/', $object->output('test.pdf', 'S'));
+    }
+
+    #[DataProvider('titleProvider')]
+    public function testBookmarkTitle(string $attributes, int $expected): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML('<page><bookmark '.$attributes.' level="0"></bookmark>content</page>');
+        $object->createIndex('Summary');
+
+        // each line of the index ends with the page number
+        $this->assertSame($expected, substr_count($object->output('test.pdf', 'S'), '[(p. 1)]'));
+    }
+
+    public static function titleProvider(): array
+    {
+        return [
+            'text'    => ['title="chapter"', 1],
+            'zero'    => ['title="0"', 1],
+            'empty'   => ['title=""', 0],
+            'spaces'  => ['title="  "', 0],
+            'missing' => ['', 0],
+        ];
     }
 
     /**
