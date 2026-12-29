@@ -56,6 +56,8 @@ All notable changes to this project will be documented in this file.
   * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
   * the `thead` and the `tfoot` of a table no longer have the style of the `tr` and of the `tbody` next to them on the page: they are the same on all the pages
+  * the border and the background of a table are around all its cells when its first row has fewer cells than the other ones: some cells were outside
+  * a `colspan` larger than the number of columns ends at the last column, like in HTML, instead of raising PHP warnings or enlarging the table
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
   * a call to `writeHTML()` with only a `style` or `link` tag followed by a line break no longer creates an empty page before the next `page` tag

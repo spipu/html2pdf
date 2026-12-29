@@ -57,6 +57,50 @@ class TableCellSizeCalculatorTest extends TestCase
     }
 
     /**
+     * The columns are the ones of the longest row
+     */
+    public function testShortFirstRow(): void
+    {
+        $cases = [
+            [$this->getCell(10., 5.)],
+            [$this->getCell(15., 5.), $this->getCell(20., 5.), $this->getCell(30., 5.)],
+        ];
+        $corr = [
+            [[0, 0, 1, 1]],
+            [[0, 1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1]],
+        ];
+
+        $this->assertEqualsWithDelta(65., (new TableCellSizeCalculator())->calculate($cases, $corr), 0.00001);
+        $this->assertEqualsWithDelta([15.], array_column($cases[0], 'w'), 0.00001);
+        $this->assertEqualsWithDelta([15., 20., 30.], array_column($cases[1], 'w'), 0.00001);
+    }
+
+    /**
+     * A colspan ends at the last column in which a cell starts, whatever the order of the rows
+     */
+    public function testTooLargeColspan(): void
+    {
+        $spanned = [$this->getCell(12., 5.)];
+        $row = [$this->getCell(10., 5.), $this->getCell(20., 5.)];
+
+        $cases = [$spanned, $row];
+        $corr = [
+            [[0, 0, 5, 1], '', '', '', ''],
+            [[0, 1, 1, 1], [1, 1, 1, 1]],
+        ];
+        $this->assertEqualsWithDelta(30., (new TableCellSizeCalculator())->calculate($cases, $corr), 0.00001);
+        $this->assertEqualsWithDelta([30.], array_column($cases[0], 'w'), 0.00001);
+
+        $cases = [$row, $spanned];
+        $corr = [
+            [[0, 0, 1, 1], [1, 0, 1, 1]],
+            [[0, 1, 5, 1], '', '', '', ''],
+        ];
+        $this->assertEqualsWithDelta(30., (new TableCellSizeCalculator())->calculate($cases, $corr), 0.00001);
+        $this->assertEqualsWithDelta([30.], array_column($cases[1], 'w'), 0.00001);
+    }
+
+    /**
      * The cell next to a rowspan is moved to the right
      */
     public function testRowspan(): void

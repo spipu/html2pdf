@@ -496,7 +496,7 @@ class TableRenderer
 
     private function stopTableMeasure(array &$table): void
     {
-        $this->cellSizeCalculator->calculate($table['cases'], $table['corr']);
+        $width = $this->cellSizeCalculator->calculate($table['cases'], $table['corr']);
 
         foreach (['thead', 'tfoot'] as $group) {
             $table[$group]['height'] = 0;
@@ -505,10 +505,7 @@ class TableRenderer
             }
         }
 
-        $table['width'] = $table['margins']['l'] + $table['margins']['r'];
-        foreach ($table['cases'][0] ?? [] as $cell) {
-            $table['width'] += $cell['w'];
-        }
+        $table['width'] = $table['margins']['l'] + $table['margins']['r'] + $width;
 
         $freeWidth = ($this->parsingCss->getOldValues()['width'] ?: $this->layout->getAvailableWidth()) - $table['width'];
         if (($freeWidth > 0) && ($table['align'] === 'center')) {

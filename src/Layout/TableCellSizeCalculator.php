@@ -22,19 +22,22 @@ class TableCellSizeCalculator
     /**
      * $cases properties of each TR/TD, updated with the calculated sizes
      * $corr link between the grid of the table and the TR/TD, for the colspan and the rowspan
+     *
+     * @return float sum of the widths of the columns
      */
-    public function calculate(array &$cases, array &$corr): void
+    public function calculate(array &$cases, array $corr): float
     {
         if (!isset($corr[0])) {
-            return;
+            return 0.;
         }
 
         $amountCorr = count($corr);
-        $amountCorr0 = count($corr[0]);
+        $nbColumns = $this->countColumns($corr);
+        $corr = $this->limitColspans($corr, $nbColumns);
 
         // for each cell without colspan, we get the max width for each column
         $sw = [];
-        for ($x=0; $x<$amountCorr0; $x++) {
+        for ($x=0; $x<$nbColumns; $x++) {
             $m = 0.;
             $found = false;
             for ($y=0; $y<$amountCorr; $y++) {
@@ -58,11 +61,10 @@ class TableCellSizeCalculator
         }
 
         // for each cell with colspan, we adapt the width of each column
-        for ($x=0; $x<$amountCorr0; $x++) {
+        for ($x=0; $x<$nbColumns; $x++) {
             for ($y=0; $y<$amountCorr; $y++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][2]>1) {
                     // sum the max width of each column in colspan
-                    // if  you have an error here, it is because you have not the same number of columns on each row...
                     $s = 0.;
                     for ($i=0; $i<$corr[$y][$x][2]; $i++) {
                         $s+= $sw[$x+$i];
@@ -79,7 +81,7 @@ class TableCellSizeCalculator
         }
 
         // set the new width, for each cell
-        for ($x=0; $x<$amountCorr0; $x++) {
+        for ($x=0; $x<$nbColumns; $x++) {
             for ($y=0; $y<$amountCorr; $y++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x])) {
                     // without colspan
@@ -101,7 +103,7 @@ class TableCellSizeCalculator
         $sh = [];
         for ($y=0; $y<$amountCorr; $y++) {
             $m = 0.;
-            for ($x=0; $x<$amountCorr0; $x++) {
+            for ($x=0; $x<$nbColumns; $x++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][3] === 1) {
                     $m = max($m, $cases[$corr[$y][$x][1]][$corr[$y][$x][0]]['h']);
                 }
@@ -111,7 +113,7 @@ class TableCellSizeCalculator
 
         // for each cell with rowspan, we adapt the height of each line
         for ($y=0; $y<$amountCorr; $y++) {
-            for ($x=0; $x<$amountCorr0; $x++) {
+            for ($x=0; $x<$nbColumns; $x++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x]) && $corr[$y][$x][3]>1) {
                     // sum the max height of each line in rowspan
                     $s = 0.;
@@ -131,7 +133,7 @@ class TableCellSizeCalculator
 
         // set the new height, for each cell
         for ($y=0; $y<$amountCorr; $y++) {
-            for ($x=0; $x<$amountCorr0; $x++) {
+            for ($x=0; $x<$nbColumns; $x++) {
                 if (isset($corr[$y][$x]) && is_array($corr[$y][$x])) {
                     // without rowspan
                     if ($corr[$y][$x][3] === 1) {
@@ -158,5 +160,40 @@ class TableCellSizeCalculator
                 }
             }
         }
+
+        return array_sum($sw);
+    }
+
+    /**
+     * Like in HTML, a colspan does not create a column: the last column is the last one in which a cell starts
+     */
+    private function countColumns(array $corr): int
+    {
+        $nbColumns = 0;
+        foreach ($corr as $row) {
+            foreach ($row as $x => $cell) {
+                if (is_array($cell)) {
+                    $nbColumns = max($nbColumns, $x + 1);
+                }
+            }
+        }
+
+        return $nbColumns;
+    }
+
+    /**
+     * A cell ends at the last column
+     */
+    private function limitColspans(array $corr, int $nbColumns): array
+    {
+        foreach ($corr as $y => $row) {
+            foreach ($row as $x => $cell) {
+                if (is_array($cell)) {
+                    $corr[$y][$x][2] = min($cell[2], $nbColumns - $x);
+                }
+            }
+        }
+
+        return $corr;
     }
 }
