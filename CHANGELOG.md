@@ -69,6 +69,7 @@ All notable changes to this project will be documented in this file.
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
   * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
   * the images of the `background`, `background-image` and `list-style-image` CSS properties can be `data:` URIs, like `url(data:image/png;base64,...)` (they were ignored), and their address can be written with quotes or spaces, like `url('photo.jpg')`, instead of throwing an `ImageException`
+  * the CSS rule that follows a `@charset` or `@import` rule is no longer lost
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored
@@ -169,6 +170,7 @@ All notable changes to this project will be documented in this file.
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
   * `addExtension()`, `setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()`, `setModeDebug()`, `setSecurityService()`, `setSentenceMaxLines()`, `setTestIsImage()` and `setTestTdInOnePage()` called after a first `writeHTML()` now throw an `AlreadyStartedException`: call them before writing the HTML, see [doc/methods.md](doc/methods.md)
+  * the CSS rules that start with `@`, like `@media`, are ignored with their content, instead of being read without their first rule: write the rules of the PDF outside of `@media`
   * the numbers of a `rgb()` color are always from 0 to 255, like in HTML, and no longer from 0 to 1: replace `rgb(0.2, 0.4, 0.6)` by `rgb(20%, 40%, 60%)`
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is

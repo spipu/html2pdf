@@ -187,6 +187,38 @@ class CssTest extends AbstractTest
         return $css->value;
     }
 
+    /**
+     * The rules that start with "@" are ignored with their content, and the next rules are read
+     *
+     * @param string $style
+     * @param string[] $expected
+     */
+    #[DataProvider('atRuleProvider')]
+    public function testAtRule(string $style, array $expected): void
+    {
+        $object = $this->getObject();
+        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
+        $css->extractStyle('<style>'.$style.'</style>');
+
+        $this->assertSame($expected, array_keys($css->css));
+    }
+
+    public static function atRuleProvider(): array
+    {
+        return [
+            'charset'    => ['@charset "UTF-8"; .a {color: red} .b {color: red}', ['.a', '.b']],
+            'two rules'  => ["@charset \"UTF-8\";\n@import url(x.css);\n.a {color: red}", ['.a']],
+            'media'      => ['.a {color: red} @media print { .b {color: red} .c {color: red} } .d {color: red}', ['.a', '.d']],
+            'empty'      => ['@media print {} .a {color: red}', ['.a']],
+            'nested'     => ['@supports (x: y) { @media print { .a {color: red} } .b {color: red} } .c {color: red}', ['.c']],
+            'font'       => ['@font-face { font-family: x; src: url(x.ttf) }.a{color: red}', ['.a']],
+            'compact'    => ['.a{color:red}@media print{.b{color:red}}@page{margin:0}.c{color:red}', ['.a', '.c']],
+            'in a value' => ['.a {background: url(http://me@example.com/a.png); color: red} .b {color: red}', ['.a', '.b']],
+            'in a data'  => ['.a {font-family: "x"; background: url("@media.png")} .b {color: red}', ['.a', '.b']],
+            'not closed' => ['.a {color: red} @media print { .b {color: red}', ['.a', '@media print']],
+        ];
+    }
+
     #[DataProvider('positionProvider')]
     public function testEmptyPosition(string $property): void
     {

@@ -1452,6 +1452,12 @@ class Css
             $this->throwRegexErrorException();
         }
 
+        // the at-rules are ignored, with their content: @charset "UTF-8"; @media print { p { color: red } }
+        $code = preg_replace('/(?:^ ?|(?<=[};])|(?<=[};] ))@[^{};]++(?:;|(\{(?:[^{}]++|(?1))*+\}))/', '', $code);
+        if ($code === null) {
+            $this->throwRegexErrorException();
+        }
+
         // split each CSS code "selector { value }"
         preg_match_all('/([^{}]+){([^}]*)}/isU', $code, $match);
 
