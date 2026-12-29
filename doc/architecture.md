@@ -53,7 +53,7 @@ open div, text "Hello ", open b, text "you", close b, close div
 | the cut of the lines, the justification | `TextRenderer::write()`, `Document::startLine()` |
 | the spaces between the words and the tags | `SpaceCleaner` |
 | a `div`, a `fieldset`, a `pre` | `BlockRenderer` |
-| the tables | `TableRenderer`, `TableCellSizeCalculator` |
+| the tables | `TableRenderer`, `TableGrid` (place of the cells), `TableCellSizeCalculator` |
 | the lists | `ListRenderer`: a list is drawn as a table with two columns, the bullet and the content |
 | the borders and the backgrounds | `RectangleRenderer`, `BorderCalculator` |
 | the pages, the headers, the footers | `PageRenderer` |
