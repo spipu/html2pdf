@@ -69,6 +69,9 @@ All notable changes to this project will be documented in this file.
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
+  * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored
+  * the `text-align`, `text-decoration` and `text-transform` CSS properties ignore `inherit` and the values that are not valid, instead of removing the style of the parent, and `text-align` accepts `start` and `end`
+  * the values of the `font-weight`, `font-style`, `text-transform` and `text-decoration` CSS properties can be written in upper case
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop

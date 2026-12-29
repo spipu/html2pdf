@@ -68,12 +68,51 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * Like in HTML, a value that is not valid is ignored: the tag keeps the style of its parent
+     */
+    #[DataProvider('inheritedStyleProvider')]
+    public function testStyleOfTheParent(string $property, string $value, string $name, bool|string $expected): void
+    {
+        $parent = $property.': '.$value;
+
+        $this->assertSame($expected, $this->analyseStyle($parent, $property.': inherit')[$name]);
+        $this->assertSame($expected, $this->analyseStyle($parent, $property.': abc')[$name]);
+    }
+
+    public static function inheritedStyleProvider(): array
+    {
+        return [
+            ['font-style', 'italic', 'font-italic', true],
+            ['font-weight', 'bold', 'font-bold', true],
+            ['text-align', 'center', 'text-align', 'center'],
+            ['text-decoration', 'underline', 'font-underline', true],
+            ['text-transform', 'uppercase', 'text-transform', 'uppercase'],
+        ];
+    }
+
+    public function testLogicalAlignment(): void
+    {
+        $this->assertSame('left', $this->analyseStyle('text-align: center', 'text-align: start')['text-align']);
+        $this->assertSame('right', $this->analyseStyle('text-align: end')['text-align']);
+    }
+
+    public function testUpperCaseKeywords(): void
+    {
+        $css = $this->analyseStyle('text-transform: Uppercase; text-decoration: Underline Line-Through');
+
+        $this->assertSame('uppercase', $css['text-transform']);
+        $this->assertTrue($css['font-underline']);
+        $this->assertTrue($css['font-linethrough']);
+        $this->assertFalse($css['font-overline']);
+    }
+
+    /**
      * Width of the top, right, bottom and left borders, in mm
      */
     #[DataProvider('borderProvider')]
     public function testBorderWidth(string $style, array $expected): void
     {
-        $border = $this->getBorder('border: solid 1mm red; '.$style);
+        $border = $this->analyseStyle('border: solid 1mm red; '.$style)['border'];
 
         $this->assertEqualsWithDelta(
             $expected,
@@ -103,7 +142,7 @@ class CssTest extends AbstractTest
 
     public function testBorderStyles(): void
     {
-        $border = $this->getBorder('border: solid 1mm red; border-style: double dotted; border-left-style: dashed');
+        $border = $this->analyseStyle('border: solid 1mm red; border-style: double dotted; border-left-style: dashed')['border'];
 
         $this->assertSame(
             ['double', 'dotted', 'double', 'dashed'],
@@ -111,14 +150,21 @@ class CssTest extends AbstractTest
         );
     }
 
-    private function getBorder(string $style): array
+    /**
+     * Get the style of a tag, from the style attributes of its parents and of itself
+     */
+    private function analyseStyle(string ...$styles): array
     {
         $object = $this->getObject();
         $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
-        $properties = ['style' => (new TagParser(new TextParser()))->parseStyle($style)];
-        $css->analyse('div', $properties);
+        $tagParser = new TagParser(new TextParser());
+        foreach ($styles as $style) {
+            $properties = ['style' => $tagParser->parseStyle($style)];
+            $css->save();
+            $css->analyse('div', $properties);
+        }
 
-        return $css->value['border'];
+        return $css->value;
     }
 
     #[DataProvider('positionProvider')]

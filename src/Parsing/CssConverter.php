@@ -109,6 +109,43 @@ class CssConverter
     }
 
     /**
+     * The fonts have only two weights: like in a browser, the bold one is used from 600
+     *
+     * @return bool|null true for bold, null if the value is not valid
+     */
+    public function convertFontWeight(string $css): ?bool
+    {
+        $css = strtolower(trim($css));
+        if (in_array($css, ['bold', 'bolder'], true)) {
+            return true;
+        }
+        if (in_array($css, ['lighter', 'normal'], true)) {
+            return false;
+        }
+        if (!is_numeric($css) || ((float) $css < 1.) || ((float) $css > 1000.)) {
+            return null;
+        }
+
+        return ((float) $css >= 600.);
+    }
+
+    /**
+     * @return bool|null true for italic, null if the value is not valid
+     */
+    public function convertFontStyle(string $css): ?bool
+    {
+        $css = strtolower(trim($css));
+        if (in_array($css, ['italic', 'oblique'], true)) {
+            return true;
+        }
+        if ($css === 'normal') {
+            return false;
+        }
+
+        return null;
+    }
+
+    /**
      * Convert a CSS color
      *
      * @return array|null [r, g, b] from 0 to 255, [c, m, y, k] from 0 to 100, [null, null, null] if transparent, null if it is not a color

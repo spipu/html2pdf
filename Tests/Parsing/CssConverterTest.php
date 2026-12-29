@@ -76,6 +76,51 @@ class CssConverterTest extends CssConverterTestCase
         ];
     }
 
+    #[DataProvider('convertFontWeightProvider')]
+    public function testConvertFontWeight(string $css, ?bool $expected): void
+    {
+        $this->assertSame($expected, $this->cssConverter->convertFontWeight($css));
+    }
+
+    public static function convertFontWeightProvider(): array
+    {
+        return [
+            ['bold',    true],
+            [' Bold ',  true],
+            ['bolder',  true],
+            ['600',     true],
+            ['700',     true],
+            ['1000',    true],
+            ['normal',  false],
+            ['lighter', false],
+            ['400',     false],
+            ['599',     false],
+            ['inherit', null],
+            ['gras',    null],
+            ['0',       null],
+            ['1001',    null],
+            ['',        null],
+        ];
+    }
+
+    #[DataProvider('convertFontStyleProvider')]
+    public function testConvertFontStyle(string $css, ?bool $expected): void
+    {
+        $this->assertSame($expected, $this->cssConverter->convertFontStyle($css));
+    }
+
+    public static function convertFontStyleProvider(): array
+    {
+        return [
+            ['italic',  true],
+            [' Italic', true],
+            ['oblique', true],
+            ['normal',  false],
+            ['inherit', null],
+            ['',        null],
+        ];
+    }
+
     #[DataProvider('convertToColorProvider')]
     public function testConvertToColor(string $css, ?array $expected): void
     {

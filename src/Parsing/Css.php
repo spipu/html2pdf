@@ -661,15 +661,18 @@ class Css
                     break;
 
                 case 'font-weight':
-                    $this->value['font-bold'] = ($val === 'bold');
+                    $this->value['font-bold'] = $this->cssConverter->convertFontWeight($val) ?? $this->value['font-bold'];
                     break;
 
                 case 'font-style':
-                    $this->value['font-italic'] = ($val === 'italic');
+                    $this->value['font-italic'] = $this->cssConverter->convertFontStyle($val) ?? $this->value['font-italic'];
                     break;
 
                 case 'text-decoration':
-                    $val = explode(' ', $val);
+                    $val = explode(' ', strtolower($val));
+                    if (array_intersect($val, ['line-through', 'none', 'overline', 'underline']) === []) {
+                        break;
+                    }
                     $this->value['font-underline']   = (in_array('underline', $val, true));
                     $this->value['font-overline']    = (in_array('overline', $val, true));
                     $this->value['font-linethrough'] = (in_array('line-through', $val, true));
@@ -680,10 +683,10 @@ class Css
                     break;
 
                 case 'text-transform':
-                    if (!in_array($val, ['none', 'capitalize', 'uppercase', 'lowercase'], true)) {
-                        $val = 'none';
+                    $val = strtolower($val);
+                    if (in_array($val, ['capitalize', 'lowercase', 'none', 'uppercase'], true)) {
+                        $this->value['text-transform'] = $val;
                     }
-                    $this->value['text-transform']  = $val;
                     break;
 
                 case 'font-size':
@@ -705,10 +708,10 @@ class Css
 
                 case 'text-align':
                     $val = strtolower($val);
-                    if (!in_array($val, ['left', 'right', 'center', 'justify', 'li_right'], true)) {
-                        $val = 'left';
+                    $val = ['start' => 'left', 'end' => 'right'][$val] ?? $val;
+                    if (in_array($val, ['center', 'justify', 'left', 'li_right', 'right'], true)) {
+                        $this->value['text-align'] = $val;
                     }
-                    $this->value['text-align'] = $val;
                     break;
 
                 case 'vertical-align':
