@@ -952,7 +952,7 @@ class Css
                     break;
 
                 case 'start':
-                    $this->value[$property] = intval($val);
+                    $this->value[$property] = $val;
                     break;
 
                 default:

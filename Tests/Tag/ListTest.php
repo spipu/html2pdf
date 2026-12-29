@@ -176,7 +176,13 @@ class ListTest extends AbstractTest
             'attribute'           => ['start="5"', '5.'],
             'style'               => ['style="start: 5"', '5.'],
             'style and attribute' => ['start="5" style="start: 9"', '9.'],
+            'zero'                => ['start="0"', '0.'],
+            'zero in the style'   => ['style="start: 0"', '0.'],
+            'negative'            => ['start="-2"', '-2.'],
+            'decimal'             => ['start="2.7"', '2.'],
             'invalid'             => ['start="abc"', '1.'],
+            'invalid style'       => ['style="start: abc"', '1.'],
+            'empty'               => ['start=""', '1.'],
         ];
     }
 
@@ -192,6 +198,10 @@ class ListTest extends AbstractTest
             ['lower-alpha', 703, 'aaa.'],
             ['lower-roman', 1994, 'mcmxciv.'],
             ['upper-roman', 48, 'XLVIII.'],
+            ['decimal', 0, '0.'],
+            ['lower-alpha', 0, '0.'],
+            ['upper-alpha', -3, '-3.'],
+            ['lower-roman', 0, '0.'],
         ];
     }
 }

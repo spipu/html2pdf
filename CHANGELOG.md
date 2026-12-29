@@ -75,6 +75,7 @@ All notable changes to this project will be documented in this file.
   * the `left` CSS property is used when `right` is given too, and the `top` one when `bottom` is given too, even with a value of `0`: the block was on the right or on the bottom
   * a `div`, `blockquote`, `fieldset` or `pre` tag with `position: absolute` and without width is stretched between its `left` and `right` CSS properties, like in HTML, and between `top` and `bottom` without height
   * the size in percent and the `right` and `bottom` CSS properties of a `position: absolute` tag depend on its nearest parent that has a `position`, like `left` and `top`, instead of depending on its direct parent
+  * an `ol` tag can start at `0` or at a negative number, with its `start` attribute, instead of starting at 1
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored

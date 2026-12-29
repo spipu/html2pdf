@@ -95,7 +95,7 @@ class ListRenderer
         $this->levels[] = [
             'style' => $this->getStyle($tagName, $this->parsingCss->value['list-style-type']),
             'image' => $this->cssConverter->convertImage($this->parsingCss->value['list-style-image']),
-            'index' => max(0, (int) $start - 1),
+            'index' => $this->getFirstNumber((string) $start) - 1,
         ];
 
         return true;
@@ -194,6 +194,18 @@ class ListRenderer
     }
 
     /**
+     * Like in HTML, a list starts at 1 if its first number is not valid
+     */
+    private function getFirstNumber(string $start): int
+    {
+        if (!preg_match('/^\s*[+-]?\d+/', $start, $match)) {
+            return 1;
+        }
+
+        return (int) $match[0];
+    }
+
+    /**
      * Get the tag to draw as bullet, with its properties and its style
      *
      * @param array{style: string, image: string|null, index: int} $level
@@ -254,6 +266,10 @@ class ListRenderer
 
     private function convertToAlpha(int $number): string
     {
+        if ($number < 1) {
+            return (string) $number;
+        }
+
         $result = '';
         while ($number > 0) {
             // there is no zero: a = 1, z = 26, aa = 27
