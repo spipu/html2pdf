@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\Node;
 
 /**
@@ -27,6 +28,7 @@ class ListRenderer
     private const string BULLET_PADDING = '1mm';
 
     private ParsingCss $parsingCss;
+    private CssConverter $cssConverter;
     private Layout $layout;
     private TableRenderer $tableRenderer;
 
@@ -37,10 +39,12 @@ class ListRenderer
 
     public function __construct(
         ParsingCss $parsingCss,
+        CssConverter $cssConverter,
         Layout $layout,
         TableRenderer $tableRenderer
     ) {
         $this->parsingCss = $parsingCss;
+        $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->tableRenderer = $tableRenderer;
     }
@@ -90,7 +94,7 @@ class ListRenderer
 
         $this->levels[] = [
             'style' => $this->getStyle($tagName, $this->parsingCss->value['list-style-type']),
-            'image' => $this->getImage($this->parsingCss->value['list-style-image']),
+            'image' => $this->cssConverter->convertImage($this->parsingCss->value['list-style-image']),
             'index' => max(0, (int) $start - 1),
         ];
 
@@ -310,17 +314,5 @@ class ListRenderer
         }
 
         return (($tagName === 'ol') ? 'decimal' : 'disc');
-    }
-
-    /**
-     * Get the url of the image to use as bullet, null if there is none
-     */
-    private function getImage(string $image): ?string
-    {
-        if (!preg_match('/^url\(([^)]+)\)$/isU', trim($image), $match)) {
-            return null;
-        }
-
-        return $match[1];
     }
 }

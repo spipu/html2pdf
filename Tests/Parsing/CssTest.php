@@ -151,6 +151,26 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * The ";" of an address does not end the declaration
+     */
+    #[DataProvider('imageProvider')]
+    public function testImageInTheStyle(string $html): void
+    {
+        $data = base64_encode(file_get_contents(dirname(__DIR__) . '/Image/res/logo.png'));
+
+        $this->assertStringContainsString('/Subtype /Image', $this->getPdf(sprintf($html, 'data:image/png;base64,'.$data)));
+    }
+
+    public static function imageProvider(): array
+    {
+        return [
+            'attribute' => ['<div style="width: 20mm; background-image: url(%s); height: 20mm">a</div>'],
+            'style tag' => ['<style>div {width: 20mm; background: url(\'%s\') no-repeat; height: 20mm}</style><div>a</div>'],
+            'bullet'    => ['<ul style="list-style-image: url(%s)"><li>a</li></ul>'],
+        ];
+    }
+
+    /**
      * Get the style of a tag, from the style attributes of its parents and of itself
      */
     private function analyseStyle(string ...$styles): array

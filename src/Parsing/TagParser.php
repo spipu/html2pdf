@@ -195,8 +195,11 @@ class TagParser
      */
     public function parseStyle(string $css): array
     {
+        // the ";" of an url does not end the declaration: url(data:image/png;base64,...)
+        preg_match_all('/(?:url\([^)]*+\)|[^;u]++|u)++/i', $css, $match);
+
         $properties = [];
-        foreach (explode(';', $css) as $declaration) {
+        foreach ($match[0] as $declaration) {
             $parts = explode(':', $declaration, 2);
             if (count($parts) === 2) {
                 $value = preg_replace('/\s*!\s*important$/i', '', trim($parts[1]));

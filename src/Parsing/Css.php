@@ -930,7 +930,7 @@ class Css
                     break;
 
                 case 'background-image':
-                    $this->value['background']['image'] = $this->cssConverter->convertBackgroundImage($val);
+                    $this->value['background']['image'] = $this->cssConverter->convertImage($val);
                     break;
 
                 case 'background-position':

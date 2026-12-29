@@ -68,6 +68,7 @@ All notable changes to this project will be documented in this file.
   * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
   * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
+  * the images of the `background`, `background-image` and `list-style-image` CSS properties can be `data:` URIs, like `url(data:image/png;base64,...)` (they were ignored), and their address can be written with quotes or spaces, like `url('photo.jpg')`, instead of throwing an `ImageException`
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored

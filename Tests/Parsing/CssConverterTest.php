@@ -173,6 +173,26 @@ class CssConverterTest extends CssConverterTestCase
         ];
     }
 
+    #[DataProvider('convertImageProvider')]
+    public function testConvertImage(string $css, ?string $expected): void
+    {
+        $this->assertSame($expected, $this->cssConverter->convertImage($css));
+    }
+
+    public static function convertImageProvider(): array
+    {
+        return [
+            'no quote'      => ['url(a b.png)', 'a b.png'],
+            'simple quotes' => ["url('a.png')", 'a.png'],
+            'double quotes' => ['URL( "a.png" )', 'a.png'],
+            'data'          => ['url(data:image/png;base64,AA+/==)', 'data:image/png;base64,AA+/=='],
+            'none'          => ['none', null],
+            'empty'         => ['url()', null],
+            'empty quotes'  => ["url('')", null],
+            'not an url'    => ['a.png', null],
+        ];
+    }
+
     #[DataProvider('convertBackgroundSizeProvider')]
     public function testConvertBackgroundSize(string $css, string|array|null $expected): void
     {

@@ -269,9 +269,9 @@ class CssConverter
     public function convertBackground(string $css, array &$value): void
     {
         // is there an image ?
-        $text = '/url\(([^)]*)\)/isU';
+        $text = '/url\([^)]*+\)/i';
         if (preg_match($text, $css, $match)) {
-            $value['image'] = $this->convertBackgroundImage($match[0]);
+            $value['image'] = $this->convertImage($match[0]);
 
             // remove if from the css properties
             $css = preg_replace($text, '', $css);
@@ -337,17 +337,23 @@ class CssConverter
         return $color;
     }
 
-    public function convertBackgroundImage(string $css): ?string
+    /**
+     * Convert the image of a background or of a bullet
+     *
+     * @return string|null path or address of the image, null if there is none
+     */
+    public function convertImage(string $css): ?string
     {
-        if ($css === 'none') {
+        if (!preg_match('/^url\(([^)]*+)\)$/i', trim($css), $match)) {
             return null;
         }
 
-        if (preg_match('/^url\(([^)]*)\)$/isU', $css, $match)) {
-            return $match[1];
+        $image = trim($match[1], " '\"");
+        if ($image === '') {
+            return null;
         }
 
-        return null;
+        return $image;
     }
 
     /**

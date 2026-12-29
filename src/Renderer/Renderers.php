@@ -67,7 +67,7 @@ class Renderers
         $this->svg = new SvgRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle, $borderCalculator);
         $this->cert = new CertRenderer($pdf, $parsingCss, $layout, $this->block, $fileLoader);
         $this->table = new TableRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle);
-        $this->list = new ListRenderer($parsingCss, $layout, $this->table);
+        $this->list = new ListRenderer($parsingCss, $cssConverter, $layout, $this->table);
     }
 
     public function setDebug(?DebugInterface $debug): void

@@ -1,4 +1,6 @@
 <?php
+$imageData = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/off.png'));
+
 $sections = [
     'Couleur et bords arrondis' => [
         'background-color: #DDDDAA',
@@ -25,6 +27,11 @@ $sections = [
         'background: url(./res/logo.gif) no-repeat center center; background-size: auto 8mm',
         'background-image: url(./res/logo.gif); background-size: 25% 5mm',
     ],
+    'Adresse de l\'image : avec des guillemets, ou avec les données de l\'image' => [
+        "background: url('./res/off.png') no-repeat center center",
+        "background: url($imageData) no-repeat center center",
+        "background-image: url('$imageData'); background-repeat: repeat-x",
+    ],
 ];
 ?>
 <style type="text/css">
@@ -45,7 +52,7 @@ h2                   { font-size: 12pt; color: #000077; margin: 3mm 0 0 0; }
 <?php foreach ($styles as $style) { ?>
             <td>
                 <div class="block" style="<?php echo $style; ?>"></div>
-                <?php echo str_replace('; ', ';<br>', str_replace('./res/', '', htmlspecialchars($style))); ?>
+                <?php echo str_replace(['./res/', $imageData, '; '], ['', 'data:image/png;base64,...', ';<br>'], htmlspecialchars($style)); ?>
 
             </td>
 <?php } ?>
