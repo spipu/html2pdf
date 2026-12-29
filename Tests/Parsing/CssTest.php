@@ -188,6 +188,57 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * Position and size of a block in an absolute one of 100 mm x 50 mm: left, right, width, top, bottom, height
+     */
+    #[DataProvider('sidesProvider')]
+    public function testOppositeSides(string $style, array $expected): void
+    {
+        $css = $this->analyseStyle('position: absolute; width: 100mm; height: 50mm', $style);
+
+        $values = [];
+        foreach (['left', 'right', 'width', 'top', 'bottom', 'height'] as $name) {
+            $values[] = $css[$name];
+        }
+        $this->assertEqualsWithDelta($expected, $values, 0.05);
+    }
+
+    public static function sidesProvider(): array
+    {
+        $size = 'width: 40mm; height: 10mm; ';
+
+        return [
+            'left and right'        => ['position: absolute; '.$size.'left: 0; right: 0', [0, null, 40, null, null, 10]],
+            'top and bottom'        => ['position: absolute; '.$size.'top: 0; bottom: 5mm', [null, null, 40, 0, null, 10]],
+            'only right and bottom' => ['position: absolute; '.$size.'right: 0; bottom: 0', [null, 0, 40, null, 0, 10]],
+            'relative'              => ['position: relative; '.$size.'left: 5mm; right: 5mm', [5, null, 40, null, null, 10]],
+            'stretched width'       => ['position: absolute; left: 0; right: 10mm', [0, null, 90, null, null, 0]],
+            'stretched height'      => ['position: absolute; width: 40mm; top: 5mm; bottom: 0', [null, null, 40, 5, null, 45]],
+            'margins'               => ['position: absolute; left: 0; right: 0; margin: 0 10mm 0 5mm', [0, null, 85, null, null, 0]],
+            'border and padding'    => ['position: absolute; left: 0; right: 0; border: solid 1mm; padding: 2mm', [0, null, 100, null, null, 0]],
+            'no space'              => ['position: absolute; left: 60mm; right: 60mm', [60, null, 0, null, null, 0]],
+            'turned'                => ['position: absolute; rotate: 90; left: 0; right: 0', [0, null, 0, null, null, 0]],
+        ];
+    }
+
+    /**
+     * The parent without position, between the two blocks, is not used
+     */
+    public function testSizeOfTheParentWithPosition(): void
+    {
+        $parents = ['position: relative; width: 100mm; height: 50mm', 'width: 30mm; height: 20mm'];
+
+        $css = $this->analyseStyle(...$parents, ...['left: 0; right: 0; top: 0; bottom: 0; position: absolute']);
+        $this->assertEqualsWithDelta([100, 50], [$css['width'], $css['height']], 0.05);
+
+        // the position is written after the width that depends on it
+        $css = $this->analyseStyle(...$parents, ...['width: 50%; height: 50%; position: absolute']);
+        $this->assertEqualsWithDelta([50, 25], [$css['width'], $css['height']], 0.05);
+
+        $css = $this->analyseStyle(...$parents, ...['width: 50%; height: 50%']);
+        $this->assertEqualsWithDelta([15, 10], [$css['width'], $css['height']], 0.05);
+    }
+
+    /**
      * The rules that start with "@" are ignored with their content, and the next rules are read
      *
      * @param string $style

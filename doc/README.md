@@ -48,6 +48,12 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * the size can not be given in the `background` property
      * example: `<div style="width: 80mm; height: 40mm; background: url(photo.jpg) no-repeat center center; background-size: cover">`
 
+  * for the positions, use the `position` (`absolute` or `relative`), `left`, `right`, `top` and `bottom` CSS properties (see the example `position`):
+
+     * an `absolute` block is placed in its nearest parent that has a `position`: add `position: relative` to the parent to use
+     * without width, it is stretched between `left` and `right`, and without height between `top` and `bottom`
+     * with a width, `left` is used and not `right`, and with a height, `top` is used and not `bottom`
+
   * A default font can be specified, if the requested font does not exist or if no font is specified: `$html2pdf->setDefaultFont('Arial');`
   * The possibility to protect your PDF is present, see [Tcpdf Methods](./tcpdf_methods.md).
   * Some tests can be enabled (true) or disabled (false):

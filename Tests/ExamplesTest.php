@@ -244,6 +244,14 @@ class ExamplesTest extends TestCase
     }
 
     /**
+     * test: position
+     */
+    public function testPosition(): void
+    {
+        $this->launchExample('position');
+    }
+
+    /**
      * test: qrcode
      */
     public function testQrcode(): void

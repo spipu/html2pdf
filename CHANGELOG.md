@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
   * the colors can be given with `rgba()`: the opacity mixes the color with white, and `!important` is accepted on all the CSS properties, without changing their priority, see [doc/README.md](doc/README.md)
   * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
+  * add the example `position`, with the absolute and relative positions
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
   * the "Powered by TCPDF" link that TCPDF writes at the bottom of the last page is no longer added
   * the documentation and the examples always put the content in `page` tags
@@ -70,6 +71,9 @@ All notable changes to this project will be documented in this file.
   * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
   * the images of the `background`, `background-image` and `list-style-image` CSS properties can be `data:` URIs, like `url(data:image/png;base64,...)` (they were ignored), and their address can be written with quotes or spaces, like `url('photo.jpg')`, instead of throwing an `ImageException`
   * the CSS rule that follows a `@charset` or `@import` rule is no longer lost
+  * the `left` CSS property is used when `right` is given too, and the `top` one when `bottom` is given too, even with a value of `0`: the block was on the right or on the bottom
+  * a `div`, `blockquote`, `fieldset` or `pre` tag with `position: absolute` and without width is stretched between its `left` and `right` CSS properties, like in HTML, and between `top` and `bottom` without height
+  * the size in percent and the `right` and `bottom` CSS properties of a `position: absolute` tag depend on its nearest parent that has a `position`, like `left` and `top`, instead of depending on its direct parent
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored

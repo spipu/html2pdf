@@ -648,6 +648,11 @@ class Css
         $correctWidth = false;
         $noWidth = true;
 
+        // the position is read first: the values in percent depend on it
+        if (isset($styles['position'])) {
+            $styles = ['position' => $styles['position']] + $styles;
+        }
+
         // read all the css styles
         foreach ($styles as $property => $val) {
             switch ($property) {
@@ -1091,14 +1096,40 @@ class Css
             $this->value['right']   = $this->cssConverter->convertToMM($this->value['right'], $this->getLastWidth(true));
         }
 
-        if ($this->value['top'] && $this->value['bottom'] && $this->value['height']) {
-            $this->value['bottom']  = null;
-        }
-        if ($this->value['left'] && $this->value['right'] && $this->value['width']) {
-            $this->value['right']   = null;
-        }
+        $this->placeBetweenSides($tagName);
 
         return $return;
+    }
+
+    /**
+     * Like in HTML, an absolute block without size is stretched between its opposite sides, except if it is turned.
+     * In the other cases, the left and the top are used, and not the right and the bottom
+     */
+    protected function placeBetweenSides(string $tagName): void
+    {
+        $isStretched = (
+            ($this->value['position'] === 'absolute')
+            && in_array($tagName, ['blockquote', 'div', 'fieldset', 'pre'], true)
+            && !in_array($this->value['rotate'], [90, 270], true)
+        );
+
+        if (($this->value['left'] !== null) && ($this->value['right'] !== null)) {
+            if ($isStretched && !$this->value['width']) {
+                $margins = $this->value['margin']['l'] + $this->value['margin']['r'];
+                $width = $this->getLastWidth(true) - $this->value['left'] - $this->value['right'] - $margins;
+                $this->value['width'] = max(0., $width);
+            }
+            $this->value['right'] = null;
+        }
+
+        if (($this->value['top'] !== null) && ($this->value['bottom'] !== null)) {
+            if ($isStretched && !$this->value['height']) {
+                $margins = $this->value['margin']['t'] + $this->value['margin']['b'];
+                $height = $this->getLastHeight(true) - $this->value['top'] - $this->value['bottom'] - $margins;
+                $this->value['height'] = max(0., $height);
+            }
+            $this->value['bottom'] = null;
+        }
     }
 
     /**
@@ -1124,6 +1155,14 @@ class Css
     }
 
     /**
+     * Like in HTML, the size of an absolute tag depends on its nearest parent that has a position, and not on the other ones
+     */
+    protected function isContainer(array $parent): bool
+    {
+        return (($this->value['position'] !== 'absolute') || ($parent['position'] !== null));
+    }
+
+    /**
      * Get the width of the parent, with its padding and border if mode is true
      *
      * @return float width in mm
@@ -1131,7 +1170,7 @@ class Css
     public function getLastWidth(bool $mode = false): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
-            if ($this->table[$k]['width']) {
+            if ($this->table[$k]['width'] && $this->isContainer($this->table[$k])) {
                 $w = $this->table[$k]['width'];
                 if ($mode) {
                     $w+= $this->table[$k]['border']['l']['width'] + $this->table[$k]['padding']['l'] + 0.02;
@@ -1151,7 +1190,7 @@ class Css
     public function getLastHeight(bool $mode = false): float
     {
         for ($k=count($this->table)-1; $k>=0; $k--) {
-            if ($this->table[$k]['height']) {
+            if ($this->table[$k]['height'] && $this->isContainer($this->table[$k])) {
                 $h = $this->table[$k]['height'];
                 if ($mode) {
                     $h+= $this->table[$k]['border']['t']['width'] + $this->table[$k]['padding']['t'] + 0.02;
