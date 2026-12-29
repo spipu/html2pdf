@@ -29,7 +29,10 @@ use Spipu\Html2Pdf\Security\SecurityInterface;
  */
 class FileLoader
 {
-    private const array REMOTE_SCHEMES = ['http', 'https'];
+    private const array REMOTE_SCHEMES = [
+        'http',
+        'https',
+    ];
     private const string DATA_URI_PREFIX = '#^data:image/[^;]+;base64,#';
     private const string TEMPORARY_FILE_PREFIX = 'html2pdf_';
 

@@ -22,12 +22,18 @@ class Security implements SecurityInterface
     /**
      * Port used when the URL does not give one, by scheme
      */
-    protected const array DEFAULT_PORTS = ['http' => 80, 'https' => 443];
+    protected const array DEFAULT_PORTS = [
+        'http' => 80,
+        'https' => 443,
+    ];
 
     /**
      * First characters with a special meaning for TCPDF: "@" image data, "*" external stream loaded by TCPDF itself
      */
-    protected const array TCPDF_PREFIXES = ['@', '*'];
+    protected const array TCPDF_PREFIXES = [
+        '@',
+        '*',
+    ];
 
     /**
      * @var string[]

@@ -24,7 +24,10 @@ class HtmlParser
     private const string TAB = '        ';
 
     // the spaces and the line breaks of these tags are kept
-    private const array PREFORMATTED_TAGS = ['code', 'pre'];
+    private const array PREFORMATTED_TAGS = [
+        'code',
+        'pre',
+    ];
 
     private HtmlValidator $htmlValidator;
     private SpaceCleaner $spaceCleaner;

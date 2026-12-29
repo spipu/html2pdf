@@ -22,7 +22,11 @@ use Spipu\Html2Pdf\Tests\AbstractTest;
  */
 class AddedFontTest extends AbstractTest
 {
-    private const array FONT_FILES = ['dejavusans.ctg.z', 'dejavusans.php', 'dejavusans.z'];
+    private const array FONT_FILES = [
+        'dejavusans.ctg.z',
+        'dejavusans.php',
+        'dejavusans.z',
+    ];
 
     private string $fontDirectory;
 

@@ -20,7 +20,10 @@ namespace Spipu\Html2Pdf\Parsing;
 class SpaceCleaner
 {
     // the spaces before, in and after these tags follow each other
-    private const array CROSSED_TAGS = [...HtmlContent::INLINE_TAGS, 'nobreak'];
+    private const array CROSSED_TAGS = [
+        ...HtmlContent::INLINE_TAGS,
+        'nobreak',
+    ];
 
     // the spaces next to these tags are removed
     private const array TRIMMED_TAGS = [

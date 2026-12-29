@@ -20,7 +20,21 @@ use Spipu\Html2Pdf\Security\FileLoader;
 
 class Css
 {
-    protected const RADIUS_CORNERS = [
+    protected const array BORDER_SIDES = [
+        'top' => 't',
+        'right' => 'r',
+        'bottom' => 'b',
+        'left' => 'l',
+    ];
+
+    protected const array BORDER_TYPES = [
+        'dashed',
+        'dotted',
+        'double',
+        'solid',
+    ];
+
+    protected const array RADIUS_CORNERS = [
         'border-top-left-radius' => 'tl',
         'border-top-right-radius' => 'tr',
         'border-bottom-right-radius' => 'br',
@@ -831,147 +845,26 @@ class Css
                     $this->value['border']['l'] = $val;
                     break;
 
-                case 'border-style':
-                    $val = explode(' ', $val);
-                    foreach ($val as $valK => $valV) {
-                        if (!in_array($valV, ['solid', 'dotted', 'dashed'], true)) {
-                            $val[$valK] = null;
-                        }
-                    }
-                    $this->duplicateBorder($val);
-                    if ($val[0]) {
-                        $this->value['border']['t']['type'] = $val[0];
-                    }
-                    if ($val[1]) {
-                        $this->value['border']['r']['type'] = $val[1];
-                    }
-                    if ($val[2]) {
-                        $this->value['border']['b']['type'] = $val[2];
-                    }
-                    if ($val[3]) {
-                        $this->value['border']['l']['type'] = $val[3];
-                    }
-                    break;
-
-                case 'border-top-style':
-                    if (in_array($val, ['solid', 'dotted', 'dashed'], true)) {
-                        $this->value['border']['t']['type'] = $val;
-                    }
-                    break;
-
-                case 'border-right-style':
-                    if (in_array($val, ['solid', 'dotted', 'dashed'], true)) {
-                        $this->value['border']['r']['type'] = $val;
-                    }
-                    break;
-
-                case 'border-bottom-style':
-                    if (in_array($val, ['solid', 'dotted', 'dashed'], true)) {
-                        $this->value['border']['b']['type'] = $val;
-                    }
-                    break;
-
-                case 'border-left-style':
-                    if (in_array($val, ['solid', 'dotted', 'dashed'], true)) {
-                        $this->value['border']['l']['type'] = $val;
-                    }
-                    break;
-
                 case 'border-color':
-                    $val = explode(' ', preg_replace('/,\s+/', ',', $val));
-                    foreach ($val as $valK => $valV) {
-                        $val[$valK] = $this->cssConverter->convertToColor($valV);
-                    }
-                    $this->duplicateBorder($val);
-                    if (is_array($val[0])) {
-                        $this->value['border']['t']['color'] = $val[0];
-                    }
-                    if (is_array($val[1])) {
-                        $this->value['border']['r']['color'] = $val[1];
-                    }
-                    if (is_array($val[2])) {
-                        $this->value['border']['b']['color'] = $val[2];
-                    }
-                    if (is_array($val[3])) {
-                        $this->value['border']['l']['color'] = $val[3];
-                    }
-
+                case 'border-style':
+                case 'border-width':
+                    $this->setBorders(substr($property, strlen('border-')), $val);
                     break;
 
                 case 'border-top-color':
-                    $val = $this->cssConverter->convertToColor($val);
-                    if ($val !== null) {
-                        $this->value['border']['t']['color'] = $val;
-                    }
-                    break;
-
-                case 'border-right-color':
-                    $val = $this->cssConverter->convertToColor($val);
-                    if ($val !== null) {
-                        $this->value['border']['r']['color'] = $val;
-                    }
-                    break;
-
-                case 'border-bottom-color':
-                    $val = $this->cssConverter->convertToColor($val);
-                    if ($val !== null) {
-                        $this->value['border']['b']['color'] = $val;
-                    }
-                    break;
-
-                case 'border-left-color':
-                    $val = $this->cssConverter->convertToColor($val);
-                    if ($val !== null) {
-                        $this->value['border']['l']['color'] = $val;
-                    }
-                    break;
-
-                case 'border-width':
-                    $val = explode(' ', $val);
-                    foreach ($val as $valK => $valV) {
-                            $val[$valK] = $this->cssConverter->convertToMM($valV, 0);
-                    }
-                    $this->duplicateBorder($val);
-                    if ($val[0]) {
-                        $this->value['border']['t']['width'] = $val[0];
-                    }
-                    if ($val[1]) {
-                        $this->value['border']['r']['width'] = $val[1];
-                    }
-                    if ($val[2]) {
-                        $this->value['border']['b']['width'] = $val[2];
-                    }
-                    if ($val[3]) {
-                        $this->value['border']['l']['width'] = $val[3];
-                    }
-                    break;
-
+                case 'border-top-style':
                 case 'border-top-width':
-                    $val = $this->cssConverter->convertToMM($val, 0);
-                    if ($val) {
-                        $this->value['border']['t']['width'] = $val;
-                    }
-                    break;
-
+                case 'border-right-color':
+                case 'border-right-style':
                 case 'border-right-width':
-                    $val = $this->cssConverter->convertToMM($val, 0);
-                    if ($val) {
-                        $this->value['border']['r']['width'] = $val;
-                    }
-                    break;
-
+                case 'border-bottom-color':
+                case 'border-bottom-style':
                 case 'border-bottom-width':
-                    $val = $this->cssConverter->convertToMM($val, 0);
-                    if ($val) {
-                        $this->value['border']['b']['width'] = $val;
-                    }
-                    break;
-
+                case 'border-left-color':
+                case 'border-left-style':
                 case 'border-left-width':
-                    $val = $this->cssConverter->convertToMM($val, 0);
-                    if ($val) {
-                        $this->value['border']['l']['width'] = $val;
-                    }
+                    [, $side, $name] = explode('-', $property);
+                    $this->setBorder(self::BORDER_SIDES[$side], $name, $val);
                     break;
 
                 case 'border-collapse':
@@ -1019,19 +912,11 @@ class Css
                     break;
 
                 case 'border-top':
-                    $this->value['border']['t'] = $this->readBorder($val);
-                    break;
-
                 case 'border-right':
-                    $this->value['border']['r'] = $this->readBorder($val);
-                    break;
-
                 case 'border-bottom':
-                    $this->value['border']['b'] = $this->readBorder($val);
-                    break;
-
                 case 'border-left':
-                    $this->value['border']['l'] = $this->readBorder($val);
+                    $side = self::BORDER_SIDES[substr($property, strlen('border-'))];
+                    $this->value['border'][$side] = $this->readBorder($val);
                     break;
 
                 case 'background-color':
@@ -1123,6 +1008,8 @@ class Css
                     break;
             }
         }
+
+        $this->removeBordersWithoutStyle();
 
         $return = true;
 
@@ -1452,7 +1339,7 @@ class Css
             if ($tmp !== null) {
                 $width = $tmp;
             // else, it could be the type
-            } elseif (in_array($value, ['solid', 'dotted', 'dashed', 'double'], true)) {
+            } elseif (in_array($value, self::BORDER_TYPES, true)) {
                 $type = $value;
             // else, it could be the color
             } else {
@@ -1466,6 +1353,65 @@ class Css
         }
 
         return ['type' => $type, 'width' => $width, 'color' => $color];
+    }
+
+    /**
+     * Set a property of the four borders
+     *
+     * $name color, style or width
+     * $css from 1 to 4 values: top, right, bottom and left
+     */
+    protected function setBorders(string $name, string $css): void
+    {
+        $values = explode(' ', preg_replace(['/,\s+/', '/\s+/'], [',', ' '], $css));
+        $this->duplicateBorder($values);
+
+        foreach (array_values(self::BORDER_SIDES) as $index => $side) {
+            $this->setBorder($side, $name, $values[$index]);
+        }
+    }
+
+    /**
+     * Set a property of one border. A value that is not valid is ignored
+     */
+    protected function setBorder(string $side, string $name, string $css): void
+    {
+        switch ($name) {
+            case 'color':
+                $color = $this->cssConverter->convertToColor($css);
+                if ($color !== null) {
+                    $this->value['border'][$side]['color'] = $color;
+                }
+                break;
+
+            case 'style':
+                if (in_array($css, ['hidden', 'none'], true)) {
+                    $this->value['border'][$side]['type'] = 'none';
+                }
+                if (in_array($css, self::BORDER_TYPES, true)) {
+                    $this->value['border'][$side]['type'] = $css;
+                }
+                break;
+
+            case 'width':
+                $width = $this->cssConverter->convertToMM($css);
+                if (($width !== null) && ($width >= 0.) && !str_ends_with($css, '%')) {
+                    $this->value['border'][$side]['width'] = $width;
+                }
+                break;
+        }
+    }
+
+    /**
+     * Like in HTML, a border without style has no width, whatever the order of the properties
+     */
+    protected function removeBordersWithoutStyle(): void
+    {
+        foreach (self::BORDER_SIDES as $side) {
+            if (($this->value['border'][$side]['type'] ?? '') === 'none') {
+                $this->value['border'][$side]['width'] = 0;
+            }
+        }
     }
 
     /**

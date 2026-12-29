@@ -22,10 +22,17 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 class HtmlValidator
 {
     // tags of a full HTML page: Html2Pdf reads only the content of the body, in page tags
-    private const array FULL_PAGE_TAGS = ['body', 'head', 'html'];
+    private const array FULL_PAGE_TAGS = [
+        'body',
+        'head',
+        'html',
+    ];
 
     // tags that must contain at least one of these tags
-    private const array REQUIRED_CHILDREN = ['thead' => 'tr', 'tfoot' => 'tr'];
+    private const array REQUIRED_CHILDREN = [
+        'thead' => 'tr',
+        'tfoot' => 'tr',
+    ];
 
     // tags that are used only in one of these parent tags
     private const array REQUIRED_PARENTS = [

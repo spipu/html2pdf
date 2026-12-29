@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spipu\Html2Pdf\Parsing\TagParser;
+use Spipu\Html2Pdf\Parsing\TextParser;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class CssTest extends AbstractTest
@@ -63,6 +65,60 @@ class CssTest extends AbstractTest
     public function testBorderColorWithSpaces(): void
     {
         $this->assertStringContainsString(self::RED, $this->getPdf('<div style="border: solid 1mm rgb(255, 0, 0)">a</div>'));
+    }
+
+    /**
+     * Width of the top, right, bottom and left borders, in mm
+     */
+    #[DataProvider('borderProvider')]
+    public function testBorderWidth(string $style, array $expected): void
+    {
+        $border = $this->getBorder('border: solid 1mm red; '.$style);
+
+        $this->assertEqualsWithDelta(
+            $expected,
+            [$border['t']['width'], $border['r']['width'], $border['b']['width'], $border['l']['width']],
+            0.001
+        );
+    }
+
+    public static function borderProvider(): array
+    {
+        return [
+            'no width'               => ['border-width: 0', [0, 0, 0, 0]],
+            'no width on a side'     => ['border-top-width: 0', [0, 1, 1, 1]],
+            'two widths'             => ['border-width: 2mm 0', [2, 0, 2, 0]],
+            'three widths'           => ['border-width: 2mm  0  3mm', [2, 0, 3, 0]],
+            'width not valid'        => ['border-width: abc', [1, 1, 1, 1]],
+            'width in percent'       => ['border-width: 50%', [1, 1, 1, 1]],
+            'negative width'         => ['border-width: -1mm', [1, 1, 1, 1]],
+            'no style'               => ['border-style: none', [0, 0, 0, 0]],
+            'hidden'                 => ['border-style: hidden', [0, 0, 0, 0]],
+            'no style on a side'     => ['border-left-style: none', [1, 1, 1, 0]],
+            'width after no style'   => ['border-style: none; border-width: 2mm', [0, 0, 0, 0]],
+            'style after no style'   => ['border-style: none; border-top-style: solid', [1, 0, 0, 0]],
+            'style not valid'        => ['border-style: abc', [1, 1, 1, 1]],
+        ];
+    }
+
+    public function testBorderStyles(): void
+    {
+        $border = $this->getBorder('border: solid 1mm red; border-style: double dotted; border-left-style: dashed');
+
+        $this->assertSame(
+            ['double', 'dotted', 'double', 'dashed'],
+            [$border['t']['type'], $border['r']['type'], $border['b']['type'], $border['l']['type']]
+        );
+    }
+
+    private function getBorder(string $style): array
+    {
+        $object = $this->getObject();
+        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
+        $properties = ['style' => (new TagParser(new TextParser()))->parseStyle($style)];
+        $css->analyse('div', $properties);
+
+        return $css->value['border'];
     }
 
     #[DataProvider('positionProvider')]
