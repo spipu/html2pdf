@@ -13,7 +13,7 @@ $html2pdf->getTcpdf()->...
 You can change how your PDF document will be displayed, with the `SetDisplayMode` method:
 
 ```php
-$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
+$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4');
 $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
 $html2pdf->writeHTML($htmlContent);
 $html2pdf->output();
@@ -32,7 +32,7 @@ $mode | UseNone | A name object specifying how the document should be displayed 
 You can change the document information, with the following methods:
 
 ```php
-$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en');
+$html2pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4');
 $html2pdf->getTcpdf()->SetAuthor('LAST-NAME Frist-Name');
 $html2pdf->getTcpdf()->SetTitle('My Pdf Document');
 $html2pdf->getTcpdf()->SetSubject('it will be about something important');

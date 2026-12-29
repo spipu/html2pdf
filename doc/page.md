@@ -61,16 +61,14 @@ backimgx | center | x position of the image on the page background: left / cente
 backimgy | middle | y position of the image on the page background: top / middle / bottom / value with unit (mm, px, pt, % )
 backimgw | 100% | width on the image on the page background: value with unit (mm, px, pt, % )
 
-You can add a light footer by using the attribute footer. It takes semicolon-separated values, for example `footer="date;time;page"`:
+To write the date or the page number on each page, use the `page_footer` tag with the [markers](./methods.md#markers):
 
-Value| Description
------|-------------
-page | display the current page
-date | display the generation date
-time | display the generation time
-form | display a disclamer about form compatibility
-
-The date and time can be fixed with the `setGenerationDateTime` method (see [Useful Methods](./methods.md)).
+```html
+<page backbottom="10mm">
+    <page_footer>[[date_d]]/[[date_m]]/[[date_y]] - Page [[page_cu]]/[[page_nb]]</page_footer>
+    Page Content
+</page>
+```
 
 ### explanation
 
@@ -80,7 +78,6 @@ It allows to define, for the entire html code included within the layout :
   * background image, with its position and size (backimg, backimgx, backimgy, backimgw)
   * the background color (backcolor)
   * orientation (orientation) and format (format)
-  * simple automatic footer (footer)
   * a header and a footer complex HTML (using tags page_header and page_footer).
 
 It does not limit it-self to one final page of the PDF, but to a set of pages.
@@ -185,7 +182,7 @@ Here's a little explanation of different margins:
 ```
 
 ```php
-$pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'en', 'UTF-8', [mL, mT, mR, mB]); 
+$pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'UTF-8', [mL, mT, mR, mB]); 
 $pdf->writeHTML($htmlContent); 
 $pdf->output(); 
 ```

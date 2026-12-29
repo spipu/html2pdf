@@ -36,7 +36,6 @@ use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Security\SecurityInterface;
 use Spipu\Html2Pdf\Tag\TagProcessor;
-use Spipu\Html2Pdf\Translation\Locale;
 use ValueError;
 
 require_once dirname(__FILE__) . '/config/tcpdf.config.php';
@@ -63,7 +62,6 @@ class Html2Pdf
     /**
      * $orientation page orientation, same as TCPDF
      * $format the format used for pages, same as TCPDF
-     * $lang lang: fr, en, it...
      * $encoding charset encoding of the input HTML, converted into UTF-8
      * $margins default margins in mm (left, top, right, bottom)
      * $pdfa PDF/A version (1 or 3), null for a standard PDF
@@ -73,21 +71,17 @@ class Html2Pdf
     public function __construct(
         string $orientation = 'P',
         string|array $format = 'A4',
-        string $lang = 'fr',
         string $encoding = 'UTF-8',
         array $margins = [5, 5, 5, 8],
         ?int $pdfa = null
     ) {
         $this->setEncoding($encoding);
 
-        Locale::load(strtolower($lang));
-
         $this->security = new Security();
         $this->fileLoader = new FileLoader($this->security);
         $this->imageLoader = new ImageLoader($this->fileLoader);
         $this->marker = new Marker();
         $this->pdf = new TcpdfProxy($orientation, $format, $pdfa);
-        $this->pdf->setMarker($this->marker);
         $this->setGenerationDateTime(new DateTimeImmutable());
 
         $this->cssConverter = new CssConverter();
@@ -183,8 +177,7 @@ class Html2Pdf
     }
 
     /**
-     * Set the generation date and time of the document, used by the automatic footer, the [[date_*]] markers
-     * of the HTML and the PDF metadata
+     * Set the generation date and time of the document, used by the [[date_*]] markers and the PDF metadata
      */
     public function setGenerationDateTime(DateTimeImmutable $dateTime): self
     {
@@ -213,7 +206,7 @@ class Html2Pdf
     }
 
     /**
-     * Get the markers [[code]] replaced in the HTML and in the automatic footer
+     * Get the markers [[code]] replaced in the HTML
      */
     public function getMarker(): Marker
     {
@@ -359,8 +352,6 @@ class Html2Pdf
         $this->subDocumentFactory->clean();
         $this->document->getRenderers()->getTable()->clean();
         $this->fileLoader->clean();
-
-        Locale::clean();
 
         return $this;
     }

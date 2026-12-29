@@ -42,25 +42,12 @@ class GenerationDateTimeTest extends AbstractTest
         $this->assertSame($dateTime, $object->getGenerationDateTime());
     }
 
-    public function testFooterDisplaysTheFixedDateTime(): void
-    {
-        $object = $this->getObject();
-        $object->getTcpdf()->setCompression(false);
-        $object->setGenerationDateTime(new DateTimeImmutable('2027-07-14 12:45:30'));
-        $object->writeHTML('<page footer="date;time">Hello</page>');
-
-        $result = $object->output('test.pdf', 'S');
-
-        $this->assertStringContainsString('14/07/2027', $result);
-        $this->assertStringContainsString('12:45', $result);
-    }
-
     public function testHtmlMarkersDisplayTheFixedDateTime(): void
     {
         $object = $this->getObject();
         $object->getTcpdf()->setCompression(false);
         $object->setGenerationDateTime(new DateTimeImmutable('2027-07-14 12:45:30'));
-        $object->writeHTML('<page>[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]</page>');
+        $object->writeHTML('<page><page_footer>[[date_d]]/[[date_m]]/[[date_y]] [[date_h]]:[[date_i]]:[[date_s]]</page_footer></page>');
 
         $result = $object->output('test.pdf', 'S');
 

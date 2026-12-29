@@ -20,7 +20,7 @@ try {
     include dirname(__FILE__).'/res/qrcode.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('P', 'A4');
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
     $html2pdf->writeHTML($content);
     $html2pdf->output('qrcode.pdf');

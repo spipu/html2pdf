@@ -20,7 +20,7 @@ try {
     include dirname(__FILE__).'/res/example14.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('P', 'A4');
     $html2pdf->setTestIsImage(false);
     $html2pdf->setFallbackImage('./res/off.png');
     $html2pdf->writeHTML($content);

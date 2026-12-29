@@ -135,7 +135,7 @@ $html2pdf->createIndex('Index', 14, 10, true, true);
 ```
 
 ```php
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4','en');
+$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4');
 $html2pdf->writeHTML($html);
 $html2pdf->createIndex('Summary', 25, 12, true, true);
 $html2pdf->output();
@@ -228,7 +228,7 @@ $html2pdf->output();
 ```
 
 ```php
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4','en');
+$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4');
 $html2pdf->writeHTML($html);
 $html2pdf->createIndex('Summary', 25, 12, false, true, 1);
 $html2pdf->output();

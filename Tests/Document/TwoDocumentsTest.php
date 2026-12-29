@@ -33,7 +33,7 @@ class TwoDocumentsTest extends TestCase
         $this->assertCount(4, $expected);
 
         $document = $this->startDocument();
-        $other = new Html2Pdf('P', 'A5', 'en');
+        $other = new Html2Pdf('P', 'A5');
         $other->writeHTML(self::TABLE);
         $document->writeHTML(self::TABLE);
 
@@ -49,13 +49,13 @@ class TwoDocumentsTest extends TestCase
         $security = new Security();
         $security->addAllowedDirectory($directory);
 
-        $document = new Html2Pdf('P', 'A5', 'en');
+        $document = new Html2Pdf('P', 'A5');
         $document->setSecurityService($security);
         $document->writeHTML(self::TABLE);
 
         $otherSecurity = new Security();
         $otherSecurity->addAllowedDirectory(__DIR__);
-        $other = new Html2Pdf('P', 'A5', 'en');
+        $other = new Html2Pdf('P', 'A5');
         $other->setSecurityService($otherSecurity);
         $other->writeHTML(self::TABLE);
 
@@ -66,7 +66,7 @@ class TwoDocumentsTest extends TestCase
 
     private function startDocument(): Html2Pdf
     {
-        $document = new Html2Pdf('P', 'A5', 'en');
+        $document = new Html2Pdf('P', 'A5');
         $document->getTcpdf()->setCompression(false);
         $document->writeHTML('<style>.big { font-size: 40px }</style>' . self::TABLE);
 

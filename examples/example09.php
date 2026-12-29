@@ -23,7 +23,7 @@ try {
     include dirname(__FILE__).'/res/example09.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('P', 'A4');
     $html2pdf->getSecurityService()->addAllowedHost('html2pdf-dev.lxd');
     $html2pdf->writeHTML($content);
     $html2pdf->output('example09.pdf');

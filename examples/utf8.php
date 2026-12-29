@@ -17,7 +17,7 @@ use Spipu\Html2Pdf\Exception\ExceptionFormatter;
 
 
 try {
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('P', 'A4');
 
     $content = file_get_contents(dirname(__FILE__) . '/res/utf8.txt');
     $content = '<page style="font-family: freeserif"><br />'.nl2br($content).'</page>';

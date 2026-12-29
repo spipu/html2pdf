@@ -11,7 +11,7 @@ input, textarea, select
     font-size: 11pt;
 }
 </style>
-<page footer="form,date,time">
+<page>
     <h1>Test de formulaire</h1><br>
     <br>
     <form>

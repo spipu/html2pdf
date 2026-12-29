@@ -5,7 +5,12 @@ tr    { vertical-align: top; }
 td    { vertical-align: top; }
 -->
 </style>
-<page backcolor="#FEFEFE" backimg="./res/bas_page.png" backimgx="center" backimgy="bottom" backimgw="100%" backtop="0" backbottom="30mm" footer="date;time;page" style="font-size: 12pt">
+<page backcolor="#FEFEFE" backimg="./res/bas_page.png" backimgx="center" backimgy="bottom" backimgw="100%" backtop="0" backbottom="34mm" style="font-size: 12pt">
+    <page_footer>
+        <div style="width: 100%; text-align: right; font-size: 8pt; font-style: italic">
+            Document généré le [[date_d]]/[[date_m]]/[[date_y]] à [[date_h]]:[[date_i]] - Page [[page_cu]]/[[page_nb]]
+        </div>
+    </page_footer>
     <bookmark title="Lettre" level="0" ></bookmark>
     <table cellspacing="0" style="width: 100%; text-align: center; font-size: 14px">
         <tr>

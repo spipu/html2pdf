@@ -83,7 +83,6 @@ $html2pdf->setModeDebug($debug);
 
 The generation date and time is used by:
 
-  * the automatic footer of the pages (attribute `footer` of the `page` tag)
   * the date markers `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]` (see [Markers](#markers))
   * the creation and modification dates of the PDF metadata
 
@@ -93,13 +92,13 @@ By default, it is the date and time of the creation of the Html2Pdf object. You 
 $html2pdf->setGenerationDateTime(new \DateTimeImmutable('2027-07-14 12:45:30'));
 ```
 
-The footer and the markers display the date and time in the timezone of the given object. The PDF metadata use the default timezone of PHP: it is the same moment, possibly written with another offset.
+The markers display the date and time in the timezone of the given object. The PDF metadata use the default timezone of PHP: it is the same moment, possibly written with another offset.
 
 The current value can be read with `getGenerationDateTime()`.
 
 ## Markers
 
-Markers `[[code]]` are replaced in the HTML and in the automatic footer:
+Markers `[[code]]` are replaced in the HTML:
 
   * `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]`: the generation date and time
   * `[[page_cu]]`, `[[page_nb]]`: the current page and the number of pages. In a text split on several pages, `[[page_cu]]` is always the page on which the text starts

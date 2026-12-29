@@ -22,7 +22,7 @@ use Spipu\Html2Pdf\Html2Pdf;
 
 class EncodingTest extends TestCase
 {
-    private const string HTML = '<page footer="page"><p>café  noir : 10 € &euro;</p>'
+    private const string HTML = '<page><page_footer>[[page_cu]] été</page_footer><p>café  noir : 10 € &euro;</p>'
         .'<table><tr><td style="text-transform: uppercase">été œuvre</td></tr></table><pre>là</pre></page>';
 
     /**
@@ -33,7 +33,7 @@ class EncodingTest extends TestCase
     {
         $expected = $this->getContent(new Html2Pdf(), self::HTML);
         $this->assertStringContainsString('[(caf', $expected);
-        $object = new Html2Pdf('P', 'A4', 'fr', $encoding);
+        $object = new Html2Pdf('P', 'A4', $encoding);
 
         $this->assertSame($expected, $this->getContent($object, mb_convert_encoding(self::HTML, $encoding, 'UTF-8')));
     }
@@ -55,7 +55,7 @@ class EncodingTest extends TestCase
         $this->expectException(Html2PdfException::class);
         $this->expectExceptionMessage('The encoding [unknown] is not supported');
 
-        new Html2Pdf('P', 'A4', 'fr', 'unknown');
+        new Html2Pdf('P', 'A4', 'unknown');
     }
 
     /**
@@ -67,7 +67,7 @@ class EncodingTest extends TestCase
         $this->expectException(Html2PdfException::class);
         $this->expectExceptionMessage('The encoding ['.$encoding.'] is not supported');
 
-        new Html2Pdf('P', 'A4', 'fr', $encoding);
+        new Html2Pdf('P', 'A4', $encoding);
     }
 
     public static function refusedEncodingProvider(): array
@@ -92,7 +92,7 @@ class EncodingTest extends TestCase
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('The text ['.$expected.'] is not valid in UTF-8');
 
-        $this->getContent(new Html2Pdf('P', 'A4', 'fr', $encoding), $html);
+        $this->getContent(new Html2Pdf('P', 'A4', $encoding), $html);
     }
 
     public static function invalidTextProvider(): array
@@ -122,7 +122,7 @@ class EncodingTest extends TestCase
     {
         $contents = [];
         foreach (['UTF-8', 'ISO-8859-15'] as $encoding) {
-            $object = new Html2Pdf('P', 'A4', 'fr', $encoding);
+            $object = new Html2Pdf('P', 'A4', $encoding);
             $object->createIndex(mb_convert_encoding('Résumé', $encoding, 'UTF-8'));
             $contents[] = $this->getContent($object, '<page>text</page>');
         }

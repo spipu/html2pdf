@@ -196,7 +196,7 @@ class ImageRendererTest extends AbstractTest
 
     private function getContent(string $html): string
     {
-        $object = new Html2Pdf('P', 'A4', 'en');
+        $object = new Html2Pdf('P', 'A4');
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>'.$html.'</page>');
 

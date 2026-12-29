@@ -16,7 +16,7 @@ use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\ExceptionFormatter;
 
 try {
-    $html2pdf = new Html2Pdf('P', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('P', 'A4', 'UTF-8', [5, 5, 5, 4]);
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
     $documentDate = $html2pdf->getGenerationDateTime();
 

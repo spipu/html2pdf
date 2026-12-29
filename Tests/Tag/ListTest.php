@@ -87,7 +87,7 @@ class ListTest extends AbstractTest
     public function testNoEmptyPageAfterAList(string $after): void
     {
         for ($nbItems = 40; $nbItems <= 90; $nbItems++) {
-            $object = new Html2Pdf('P', 'A4', 'fr', 'UTF-8', [0, 0, 0, 0]);
+            $object = new Html2Pdf('P', 'A4', 'UTF-8', [0, 0, 0, 0]);
             $object->getTcpdf()->setCompression(false);
             $html = '<style>li { padding-bottom: 2mm; }</style><page><ul>' . str_repeat('<li>line</li>', $nbItems) . '</ul>';
             $object->writeHTML($html . $after);

@@ -20,7 +20,7 @@ try {
     include dirname(__FILE__).'/res/svg_tiger.php';
     $content = ob_get_clean();
 
-    $html2pdf = new Html2Pdf('L', 'A4', 'fr');
+    $html2pdf = new Html2Pdf('L', 'A4');
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
     $html2pdf->writeHTML($content);
     $html2pdf->output('svg_tiger.pdf');

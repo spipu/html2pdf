@@ -16,8 +16,6 @@ namespace Spipu\Html2Pdf\Pdf;
 
 use DateTimeImmutable;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Parsing\Marker;
-use Spipu\Html2Pdf\Translation\Locale;
 use TCPDF;
 
 class TcpdfProxy extends TCPDF
@@ -28,10 +26,7 @@ class TcpdfProxy extends TCPDF
     // nb of segment to build an arc with bezier curv
     protected const int ARC_NB_SEGMENT = 8;
 
-    protected Marker $marker;
-
     protected DateTimeImmutable $generationDateTime;
-    protected array $_footerParam = [];
     protected array $_transf = [];
     protected ?int $_myLastPageGroup = null;
     protected int $_myLastPageGroupNb = 0;
@@ -65,24 +60,8 @@ class TcpdfProxy extends TCPDF
         // no "Powered by TCPDF" link at the bottom of the last page
         $this->tcpdflink = false;
 
-        // prepare the automatic footer
-        $this->SetMyFooter();
-
         $this->setCellPaddings(0, 0, 0, 0);
         $this->setCellMargins(0, 0, 0, 0);
-    }
-
-    /**
-     * Set the parameters for the automatic footer
-     *
-     * $page display the page number
-     * $date display the date
-     * $time display the time
-     * $form display a warning abour forms
-     */
-    public function SetMyFooter(bool $page = false, bool $date = false, bool $time = false, bool $form = false): void
-    {
-        $this->_footerParam = ['page' => $page, 'date' => $date, 'time' => $time, 'form' => $form];
     }
 
     /**
@@ -102,14 +81,6 @@ class TcpdfProxy extends TCPDF
     }
 
     /**
-     * Set the markers to replace in the automatic footer
-     */
-    public function setMarker(Marker $marker): void
-    {
-        $this->marker = $marker;
-    }
-
-    /**
      * This function is call automatically by TCPDF at the end of a page
      * It takes no parameters
      */
@@ -117,37 +88,6 @@ class TcpdfProxy extends TCPDF
     {
         if ($this->watermark !== null) {
             $this->drawWatermark($this->watermark);
-        }
-
-        $txt = '';
-        if ($this->_footerParam['form']) {
-            $txt = Locale::get('pdf05');
-        }
-        if ($this->_footerParam['date'] && $this->_footerParam['time']) {
-            $txt.= ($txt ? ' - ' : '').Locale::get('pdf03');
-        }
-        if ($this->_footerParam['date'] && !$this->_footerParam['time']) {
-            $txt.= ($txt ? ' - ' : '').Locale::get('pdf01');
-        }
-        if (!$this->_footerParam['date'] && $this->_footerParam['time']) {
-            $txt.= ($txt ? ' - ' : '').Locale::get('pdf02');
-        }
-        if ($this->_footerParam['page']) {
-            $txt.= ($txt ? ' - ' : '').Locale::get('pdf04');
-        }
-
-        if (strlen($txt)>0) {
-            // replace some values
-            $txt = $this->marker->replace($txt);
-            $toReplace = [
-                '[[page_cu]]' => $this->getMyNumPage(),
-                '[[page_nb]]' => $this->getMyAliasNbPages(),
-            ];
-            $txt = str_replace(array_keys($toReplace), array_values($toReplace), $txt);
-
-            parent::SetY(-11);
-            $this->SetFont('helvetica', 'I', 8);
-            $this->Cell(0, 10, $txt, 0, 0, 'R');
         }
     }
 
