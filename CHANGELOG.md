@@ -67,6 +67,7 @@ All notable changes to this project will be documented in this file.
   * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
   * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
+  * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined in black
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored
@@ -167,6 +168,7 @@ All notable changes to this project will be documented in this file.
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
   * `addExtension()`, `setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()`, `setModeDebug()`, `setSecurityService()`, `setSentenceMaxLines()`, `setTestIsImage()` and `setTestTdInOnePage()` called after a first `writeHTML()` now throw an `AlreadyStartedException`: call them before writing the HTML, see [doc/methods.md](doc/methods.md)
+  * the numbers of a `rgb()` color are always from 0 to 255, like in HTML, and no longer from 0 to 1: replace `rgb(0.2, 0.4, 0.6)` by `rgb(20%, 40%, 60%)`
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
   * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
   * the `$pdfa` parameter of the `Html2Pdf` constructor is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`

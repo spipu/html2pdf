@@ -174,9 +174,9 @@ class CssConverter
         $value = '\s*([0-9%.]+)\s*';
         if (preg_match('/^rgba?\('.$value.','.$value.','.$value.'(?:,'.$value.')?\)$/', $css, $match)) {
             $color = [
-                $this->convertSubColor($match[1]) * 255.,
-                $this->convertSubColor($match[2]) * 255.,
-                $this->convertSubColor($match[3]) * 255.,
+                $this->convertRgbValue($match[1]),
+                $this->convertRgbValue($match[2]),
+                $this->convertRgbValue($match[3]),
             ];
 
             return $this->applyOpacity($color, $this->convertOpacity($match[4] ?? '1'));
@@ -228,6 +228,19 @@ class CssConverter
         }
 
         return array_map(static fn (float $value): float => $value * $opacity + 255. * (1. - $opacity), $color);
+    }
+
+    /**
+     * @return float from 0 to 255
+     */
+    protected function convertRgbValue(string $css): float
+    {
+        $value = (float) $css;
+        if (str_ends_with($css, '%')) {
+            $value *= 2.55;
+        }
+
+        return min(255., $value);
     }
 
     /**
