@@ -613,6 +613,7 @@ class TableRenderer
         $table['td_x'] = $table['margins']['l'] + $table['curr_x'];
         $table['td_y'] = $table['margins']['t'] + $table['curr_y'];
         $table['style_value'] = $this->parsingCss->value;
+        $table['style_level'] = count($this->parsingCss->table);
 
         $this->drawTableBackground($table, 0.);
     }
@@ -685,7 +686,7 @@ class TableRenderer
     }
 
     /**
-     * Draw the thead or the tfoot, if there is one
+     * Draw the thead or the tfoot, if there is one. It can be drawn once a row is opened: it must not have its style
      */
     private function drawGroup(array &$table, string $group): void
     {
@@ -701,7 +702,10 @@ class TableRenderer
         $table['td_curr'] = 0;
 
         $this->drawnGroup = $group;
-        $this->layout->execute($table[$group]['code']);
+        $this->parsingCss->executeWithParentStyle(
+            $table['style_level'],
+            fn () => $this->layout->execute($table[$group]['code'])
+        );
         $this->drawnGroup = $oldGroup;
 
         $table['tr_curr'] = $oldRow;

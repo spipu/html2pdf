@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Parsing;
 
+use Closure;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Security\FileLoader;
@@ -381,6 +382,33 @@ class Css
         if (count($this->table)) {
             $this->value = array_pop($this->table);
         }
+    }
+
+    /**
+     * Do an action with the style of a parent of the current tag, then use again the style of the current tag
+     *
+     * $level number of styles saved before the one of the parent
+     */
+    public function executeWithParentStyle(int $level, Closure $action): void
+    {
+        // the parent is the current tag
+        if (!isset($this->table[$level])) {
+            $action();
+            return;
+        }
+
+        $value = $this->value;
+        $table = $this->table;
+
+        $this->value = $table[$level];
+        $this->table = array_slice($table, 0, $level);
+        $this->fontSet();
+
+        $action();
+
+        $this->value = $value;
+        $this->table = $table;
+        $this->fontSet();
     }
 
     /**

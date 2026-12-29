@@ -55,6 +55,7 @@ All notable changes to this project will be documented in this file.
   * a block (`div`, `blockquote`, `fieldset`, `pre`...) in a cell or in a block with `text-align: right` or `center` stays in its parent, instead of being moved out of it
   * a table with a `thead` in the `thead` of another table no longer loses its rows, and is no longer covered by the next rows (the same for `tfoot`)
   * the `thead` and the `tfoot` of a table without any other row are displayed, and the text after the table is no longer written over them
+  * the `thead` and the `tfoot` of a table no longer have the style of the `tr` and of the `tbody` next to them on the page: they are the same on all the pages
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
   * a call to `writeHTML()` with only a `style` or `link` tag followed by a line break no longer creates an empty page before the next `page` tag

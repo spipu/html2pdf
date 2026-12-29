@@ -295,4 +295,31 @@ class TableTest extends AbstractTest
 
         return $matches[0];
     }
+
+    /**
+     * The thead and the tfoot are drawn once a row is opened: they do not have its style, nor the one of its tbody
+     */
+    public function testGroupsWithoutTheStyleOfTheRows(): void
+    {
+        $object = new Html2Pdf('P', [100, 60]);
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML(
+            '<style>table > thead > tr > th {text-transform: uppercase}</style><page><table>'
+            . '<thead><tr><th>head</th></tr></thead><tfoot><tr><td>foot</td></tr></tfoot><tbody style="font-size: 12pt">'
+            . str_repeat('<tr style="color: #FF0000; font-size: 14pt; font-style: italic"><td>row</td></tr>', 20) . '</tbody></table></page>'
+        );
+        $this->assertGreaterThan(1, $object->getNbPages());
+        $result = preg_replace('/\s+/', ' ', $object->output('test.pdf', 'S'));
+
+        // the color, then the position and the text
+        preg_match_all('/([\d.]+ [\d.]+ [\d.]+ rg|[\d.]+ g) BT 0 Tr [\d.]+ w ET BT [\d.]+ [\d.]+ Td \[\((HEAD|foot|row)\)\]/', $result, $matches);
+        $colors = [];
+        foreach ($matches[2] as $index => $text) {
+            $colors[$text][$matches[1][$index]] = true;
+        }
+
+        $this->assertSame(['1.000000 0.000000 0.000000 rg'], array_keys($colors['row']));
+        $this->assertSame(['0.000000 0.000000 0.000000 rg'], array_keys($colors['HEAD']));
+        $this->assertSame(['0.000000 0.000000 0.000000 rg'], array_keys($colors['foot']));
+    }
 }

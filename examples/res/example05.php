@@ -25,6 +25,18 @@ td.col1
     text-align: right;
 }
 
+tbody
+{
+    color: #333399;
+}
+
+tr.important
+{
+    color: #993333;
+    font-size: 16px;
+    font-style: italic;
+}
+
 end_last_page div
 {
     border: solid 1mm red;
@@ -60,10 +72,11 @@ end_last_page div
                 <th>Colonne 3</th>
             </tr>
         </thead>
+        <tbody>
     <?php
     for ($k=0; $k<50; $k++) {
     ?>
-    <tr>
+    <tr<?php echo (($k % 5 === 0) ? ' class="important"' : ''); ?>>
         <td><?php echo $k; ?></td>
         <td>test de texte assez long pour engendrer des retours à la ligne automatique...</td>
         <td>test de texte assez long pour engendrer des retours à la ligne automatique...</td>
@@ -72,6 +85,7 @@ end_last_page div
     <?php
     }
     ?>
+        </tbody>
         <tfoot>
             <tr>
                 <th colspan="4" style="font-size: 16px;">
