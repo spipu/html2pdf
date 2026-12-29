@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests\Tag;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class PageTest extends AbstractTest
@@ -117,5 +119,41 @@ class PageTest extends AbstractTest
         $object->writeHTML($html);
 
         return $object->output('test.pdf', 'S');
+    }
+
+    /**
+     * The first line of the page is measured after the header, the footer and the watermark
+     */
+    #[DataProvider('alignProvider')]
+    public function testFirstLineAfterTheHeader(string $align): void
+    {
+        $format = '<page backtop="30mm" backbottom="30mm" style="text-align: '.$align.'">%s'
+            . 'some <span style="font-size: 16pt">big</span> words'.str_repeat(' word', 40).'<br>end</page>';
+        $header = '<page_header style="font-size: 20pt">h</page_header><page_footer style="font-size: 20pt">f</page_footer>'
+            . '<page_watermark>w</page_watermark>';
+
+        $expected = $this->getContentTexts(sprintf($format, ''));
+        $this->assertNotSame([], $expected);
+        $this->assertSame($expected, $this->getContentTexts(sprintf($format, $header)));
+    }
+
+    public static function alignProvider(): array
+    {
+        return [['left'], ['center'], ['right'], ['justify']];
+    }
+
+    /**
+     * Texts of more than one character, with their position
+     *
+     * @return string[]
+     */
+    private function getContentTexts(string $html): array
+    {
+        $object = new Html2Pdf();
+        $object->getTcpdf()->setCompression(false);
+        $object->writeHTML($html);
+        preg_match_all('/[\d.]+ [\d.]+ Td \[\([^)]{2,}\)\] TJ/', $object->output('test.pdf', 'S'), $matches);
+
+        return $matches[0];
     }
 }

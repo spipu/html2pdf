@@ -90,7 +90,7 @@ It is possible to reuse the layout of the previous tag page using property pages
 
 It allows you to use complex HTML as the header of the current page.
 
-Its definition must necessarily be located just after the opening of the `<page>` tag.
+It must be at the start of the `<page>` tag, before its content, and only once: written later, it is not on the previous pages.
 
 It can contain any valid HTML.
 
@@ -102,7 +102,7 @@ You can use `css` and `class` attribute on this specific tag.
 
 It allows you to use complex HTML as the footer of the current page.
 
-Its definition must necessarily be located just after the opening of the `<page>` tag.
+It must be at the start of the `<page>` tag, before its content, and only once: written later, it is not on the previous pages.
 
 It can contain any valid HTML.
 
@@ -114,7 +114,7 @@ You can use `css` and `class` attribute on this specific tag.
 
 It allows you to write a text as a watermark on each page, like `CONFIDENTIAL` or `COPY`.
 
-Its definition must necessarily be located just after the opening of the `<page>` tag, with the `<page_header>` and `<page_footer>` tags.
+It must be at the start of the `<page>` tag, before its content, and only once: written later, it is not on the previous pages, with the `<page_header>` and `<page_footer>` tags.
 
 It can only contain a text on one line, without any tag. The text is always centered on the page.
 

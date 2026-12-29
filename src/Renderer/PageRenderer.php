@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
+use Closure;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Layout\Layout;
@@ -254,7 +255,7 @@ class PageRenderer
         }
 
         $this->headerCodes = $this->extractCodes('page_header');
-        $this->drawHeader();
+        $this->drawThenMeasureLine($this->drawHeader(...));
 
         return true;
     }
@@ -269,7 +270,7 @@ class PageRenderer
         }
 
         $this->footerCodes = $this->extractCodes('page_footer');
-        $this->drawFooter();
+        $this->drawThenMeasureLine($this->drawFooter(...));
 
         return true;
     }
@@ -296,7 +297,7 @@ class PageRenderer
         if ($text !== '') {
             $this->watermark = $this->convertWatermark($text, $properties);
         }
-        $this->drawWatermark();
+        $this->drawThenMeasureLine($this->drawWatermark(...));
 
         return true;
     }
@@ -490,6 +491,20 @@ class PageRenderer
 
         $this->pdf->drawWatermark($watermark);
         $this->parsingCss->fontSet();
+    }
+
+    /**
+     * The line measured when the page was opened stopped on this tag: once it is drawn, the line that follows must be measured again
+     */
+    private function drawThenMeasureLine(Closure $draw): void
+    {
+        $isLineStart = ($this->layout->maxH === 0.);
+
+        $draw();
+
+        if ($isLineStart) {
+            $this->layout->startLine();
+        }
     }
 
     private function drawHeader(): void

@@ -85,6 +85,7 @@ All notable changes to this project will be documented in this file.
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored
   * the `text-align`, `text-decoration` and `text-transform` CSS properties ignore `inherit` and the values that are not valid, instead of removing the style of the parent, and `text-align` accepts `start` and `end`
   * the values of the `font-weight`, `font-style`, `text-transform` and `text-decoration` CSS properties can be written in upper case
+  * the first line of a page after a `page_header`, `page_footer` or `page_watermark` tag has the right alignment and the right height: it was not justified, moved to the next line when it was aligned on the right, and lower when the text of the header was big
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
   * an invalid `span` attribute on a `col` tag no longer causes an endless loop
