@@ -352,63 +352,47 @@ class CssConverter
     }
 
     /**
-     * @return array|null (x, y), or null if the position is not valid
+     * @param string $css one or two values. The keywords can be in any order, but a distance is horizontal, then vertical
+     *
+     * @return array|null (x, y): in mm, or in percent like 50%. Null if the position is not valid
      */
     public function convertBackgroundPosition(string $css): ?array
     {
-        $css = explode(' ', trim((string) preg_replace('/[\s]+/', ' ', $css)));
-
-        // we must have 2 values. if 0 or >2 : error. if 1 => put center for 2
-        if (count($css)<2) {
-            if ($css[0] === '') {
-                return null;
-            }
-            $css[1] = 'center';
+        $values = preg_split('/\s+/', strtolower($css), -1, PREG_SPLIT_NO_EMPTY);
+        if (count($values) === 1) {
+            $values[] = 'center';
         }
-        if (count($css)>2) {
+        if (count($values) !== 2) {
             return null;
         }
 
-        $x = 0.;
-        $y = 0.;
+        $horizontal = ['left' => '0%', 'center' => '50%', 'right' => '100%'];
+        $vertical = ['top' => '0%', 'center' => '50%', 'bottom' => '100%'];
 
-        if ($css[0] === 'left') {
-            $x = '0%';
-        } elseif ($css[0] === 'center') {
-            $x = '50%';
-        } elseif ($css[0] === 'right') {
-            $x = '100%';
-        } elseif ($css[0] === 'top') {
-            $y = '0%';
-        } elseif ($css[0] === 'bottom') {
-            $y = '100%';
-        } elseif (preg_match('/^[-]?[0-9\.]+%$/isU', $css[0])) {
-            $x = $css[0];
-        } elseif ($this->convertToMM($css[0]) !== null) {
-            $x = $this->convertToMM($css[0]);
-        } else {
-            return null;
+        // like "top left", or "top center"
+        if (isset($vertical[$values[0]], $horizontal[$values[1]])) {
+            $values = array_reverse($values);
         }
 
-        if ($css[1] === 'left') {
-            $x = '0%';
-        } elseif ($css[1] === 'right') {
-            $x = '100%';
-        } elseif ($css[1] === 'top') {
-            $y = '0%';
-        } elseif ($css[1] === 'center') {
-            $y = '50%';
-        } elseif ($css[1] === 'bottom') {
-            $y = '100%';
-        } elseif (preg_match('/^[-]?[0-9\.]+%$/isU', $css[1])) {
-            $y = $css[1];
-        } elseif ($this->convertToMM($css[1]) !== null) {
-            $y = $this->convertToMM($css[1]);
-        } else {
+        $x = $horizontal[$values[0]] ?? $this->convertPosition($values[0]);
+        $y = $vertical[$values[1]] ?? $this->convertPosition($values[1]);
+        if (($x === null) || ($y === null)) {
             return null;
         }
 
         return [$x, $y];
+    }
+
+    /**
+     * @return float|string|null distance in mm, or percentage. Null if the position is not valid
+     */
+    protected function convertPosition(string $css): float|string|null
+    {
+        if (preg_match('/^-?[0-9.]+%$/', $css)) {
+            return $css;
+        }
+
+        return $this->convertToMM($css);
     }
 
     /**

@@ -73,7 +73,8 @@ All notable changes to this project will be documented in this file.
   * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
   * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
-  * a `background-position` that is not valid is ignored, instead of being partly used
+  * a `background-position` that is not valid, like `top 5mm`, is ignored like in HTML, instead of being partly used
+  * the `top`, `bottom`, `top center`, `bottom center`, `center left` and `center right` values of the `background-position` CSS property are right: the image was not centered
   * a `border` with a negative width is ignored like in HTML, instead of being drawn next to the block and moving its text
   * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
   * the images of the `background`, `background-image` and `list-style-image` CSS properties can be `data:` URIs, like `url(data:image/png;base64,...)` (they were ignored), and their address can be written with quotes or spaces, like `url('photo.jpg')`, instead of throwing an `ImageException`

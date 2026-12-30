@@ -233,6 +233,18 @@ class CssConverterTest extends CssConverterTestCase
     {
         return [
             'keywords'        => ['right bottom', ['100%', '100%']],
+            'reversed'        => ['Bottom left', ['0%', '100%']],
+            'top'             => ['top', ['50%', '0%']],
+            'bottom'          => ['bottom', ['50%', '100%']],
+            'left'            => ['left', ['0%', '50%']],
+            'center'          => ['center', ['50%', '50%']],
+            'top center'      => ['top center', ['50%', '0%']],
+            'center bottom'   => ['center bottom', ['50%', '100%']],
+            'center right'    => ['center right', ['100%', '50%']],
+            'distance first'  => ['5mm top', [5., '0%']],
+            'percentages'     => ['20% -5%', ['20%', '-5%']],
+            'vertical first'  => ['top 5mm', null],
+            'same direction'  => ['left right', null],
             'distances'       => ['5mm 10mm', [5., 10.]],
             'zero x'          => ['0 10mm', [0., 10.]],
             'zero y'          => ['10mm 0px', [10., 0.]],
