@@ -11,14 +11,16 @@
  */
 require_once dirname(__FILE__).'/../vendor/autoload.php';
 
-use Spipu\Html2Pdf\Html2Pdf;
-use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\ExceptionFormatter;
+use Spipu\Html2Pdf\Exception\Html2PdfException;
+use Spipu\Html2Pdf\Html2PdfFactory;
+use Spipu\Html2Pdf\Model\Config;
 
 try {
-    $html2pdf = new Html2Pdf('P', 'A4', 'UTF-8', [5, 5, 5, 4]);
+    $config = (new Config())->setMargins([5, 5, 5, 4]);
+    $html2pdf = (new Html2PdfFactory())->create($config);
     $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
-    $documentDate = $html2pdf->getGenerationDateTime();
+    $documentDate = $config->getGenerationDateTime();
 
     // get the HTML
     ob_start();
@@ -29,8 +31,6 @@ try {
     $html2pdf->writeHTML($content);
     $html2pdf->output('example07.pdf');
 } catch (Html2PdfException $e) {
-    $html2pdf->clean();
-
     $formatter = new ExceptionFormatter($e);
     echo $formatter->getHtmlMessage();
 }

@@ -16,7 +16,6 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Model\BorderSide;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\BorderRenderer;
@@ -24,14 +23,6 @@ use Spipu\Html2Pdf\Renderer\BorderRenderer;
 class BorderRendererTest extends TestCase
 {
     private const float DELTA = 0.00001;
-
-    /**
-     * The configuration of TCPDF must be loaded before its class
-     */
-    public static function setUpBeforeClass(): void
-    {
-        class_exists(Html2Pdf::class);
-    }
 
     /**
      * The dashes start from the middle of the side, and the last ones end with it

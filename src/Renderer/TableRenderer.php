@@ -18,6 +18,7 @@ use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\TableException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\ContentSize;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Model\Node;
@@ -40,6 +41,7 @@ class TableRenderer
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
     private TableCellSizeCalculator $cellSizeCalculator;
+    private Config $config;
     private ?DebugInterface $debug = null;
 
     /**
@@ -51,7 +53,6 @@ class TableRenderer
 
     private ?ContentSize $cellContentSize = null;
     private ?string $drawnGroup = null;
-    private bool $testTdInOnePage = true;
 
     public function __construct(
         TcpdfProxy $pdf,
@@ -60,7 +61,8 @@ class TableRenderer
         CssConverter $cssConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer,
-        TableCellSizeCalculator $cellSizeCalculator
+        TableCellSizeCalculator $cellSizeCalculator,
+        Config $config
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -69,29 +71,12 @@ class TableRenderer
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->cellSizeCalculator = $cellSizeCalculator;
+        $this->config = $config;
     }
 
     public function setDebug(?DebugInterface $debug): void
     {
         $this->debug = $debug;
-    }
-
-    /**
-     * Test that the content of each TD fits on one page
-     */
-    public function setTestTdInOnePage(bool $mode): void
-    {
-        $this->testTdInOnePage = $mode;
-    }
-
-    public function isTestTdInOnePage(): bool
-    {
-        return $this->testTdInOnePage;
-    }
-
-    public function clean(): void
-    {
-        $this->tables = [];
     }
 
     /**
@@ -835,7 +820,7 @@ class TableRenderer
      */
     private function saveCellSize(Table $table, TableCell $cell): void
     {
-        if ($this->testTdInOnePage && ($this->cellContentSize->nbPages > 1)) {
+        if ($this->config->isCellOnOnePageRequired() && ($this->cellContentSize->nbPages > 1)) {
             throw new TableException('The content of the TD tag does not fit on only one page');
         }
 

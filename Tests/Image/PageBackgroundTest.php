@@ -44,7 +44,7 @@ class PageBackgroundTest extends AbstractTest
 
     public function testMissingPageBackgroundNotTested(): void
     {
-        $this->getObject()->setTestIsImage(false);
+        $this->startDocument($this->createConfig()->setImageRequired(false));
         $result = $this->getPdf('<page backimg="' . __DIR__ . '/res/wrong.png">Hello</page>');
 
         $this->assertStringNotContainsString('/Subtype /Image', $result);

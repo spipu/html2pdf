@@ -37,8 +37,8 @@ pagegroup | old | Specify if we are in the same page group (old) or in a new one
 hideheader | | comma-separate page numbers on which we want to hide the header
 hidefooter | | comma-separate page numbers on which we want to hide the footer
 hidewatermark | | comma-separate page numbers on which we want to hide the watermark
-orientation | | Portrait (`P` or `portrait`) or Landscape (`L`, `landscape` or `paysage`). By default, the orientation specified in the Html2Pdf constructor
-format | | Format to use. The list of the available values are [here](https://github.com/tecnickcom/TCPDF/blob/485956db63b5a225760e80fa2278bdb22eca4650/include/tcpdf_static.php#L2129). You can also give the width and the height in mm, like `100x150`. By default, the format specified in the Html2Pdf constructor
+orientation | | Portrait (`P` or `portrait`) or Landscape (`L`, `landscape` or `paysage`). By default, the orientation specified in the `Config` object
+format | | Format to use. The list of the available values are [here](https://github.com/tecnickcom/TCPDF/blob/485956db63b5a225760e80fa2278bdb22eca4650/include/tcpdf_static.php#L2129). You can also give the width and the height in mm, like `100x150`. By default, the format specified in the `Config` object
 style | | css style
 class | | css class
 
@@ -182,7 +182,8 @@ Here's a little explanation of different margins:
 ```
 
 ```php
-$pdf = new \Spipu\Html2Pdf\Html2Pdf('P', 'A4', 'UTF-8', [mL, mT, mR, mB]); 
+$config = (new \Spipu\Html2Pdf\Model\Config())->setMargins([mL, mT, mR, mB]);
+$pdf = (new \Spipu\Html2Pdf\Html2PdfFactory())->create($config);
 $pdf->writeHTML($htmlContent); 
 $pdf->output(); 
 ```

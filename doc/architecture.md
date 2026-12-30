@@ -8,7 +8,7 @@ All the classes are under the namespace `\Spipu\Html2Pdf`, in the `/src` folder.
 
 ## Overview
 
-`Html2Pdf` is the public class: the settings, `writeHTML()` and `output()`. It works in two steps: it converts the HTML into a flat list of nodes, then `Document\Document` executes these nodes one by one.
+`Html2PdfFactory` creates the documents, from their settings (`Model\Config`). `Html2Pdf` is one document: `writeHTML()` and `output()`. It works in two steps: it converts the HTML into a flat list of nodes, then `Document\Document` executes these nodes one by one.
 
 ```
 HTML
@@ -19,7 +19,7 @@ HTML
 list of Model\Node, kept in Model\HtmlContent
  |  Document\Document::execute    main loop, for each node:
  |      a text  ->  Renderer\TextRenderer
- |      a tag   ->  Tag\TagProcessor  ->  Tag\*  ->  Renderer\*
+ |      a tag   ->  Document\TagProcessor  ->  Tag\*  ->  Renderer\*
  v
 Pdf\TcpdfProxy                    TCPDF, with the drawing methods added by Html2Pdf
  |  Html2Pdf::output
@@ -39,13 +39,13 @@ open div, text "Hello ", open b, text "you", close b, close div
 
 | Folder | Role |
 |---|---|
-| `Document` | executes the nodes, and creates the sub documents that measure them |
+| `Document` | executes the nodes with the tags of the extensions, and creates the sub documents that measure them |
 | `Parsing` | reads the HTML and the CSS |
 | `Tag` | one small class for each tag: `open()` and `close()` call a renderer |
 | `Extension` | gives the list of the available tags, see [Extensions](./extension.md) |
 | `Renderer` | draws the content: this is where most of the code is |
 | `Layout` | knows where the next element goes: margins, lines, pages |
-| `Model` | the data that these classes give to each other: nodes, tables, sizes, matrices. A model never uses a class of the other folders |
+| `Model` | the data that these classes give to each other: settings, nodes, tables, sizes, matrices. A model never uses a class of the other folders |
 | `Pdf` | extends TCPDF |
 | `Security` | checks and loads the images, the stylesheets and the certificates |
 
@@ -67,8 +67,12 @@ open div, text "Hello ", open b, text "you", close b, close div
 
 A class never creates the services it needs: it receives them in its constructor. They are assembled in only two places:
 
-  * `Html2Pdf` creates the ones that read the HTML and the CSS, and that load the files
+  * `Html2PdfFactory` creates the ones that read the HTML and the CSS, and that load the files
   * `DocumentFactory` creates a document with its renderers, for the main document and for each sub document. It shares the services without state, like `CssConverter` or `BorderCalculator`
+
+The settings of the document are in `Model\Config`. The factory makes a copy of them, then the main document and its sub documents share the same object: each class reads its values when it needs them.
+
+The factory can be used for several documents: it shares only the security service, the extensions and the debugger between them. Each document, and each sub document, has its own copy of the tags that it uses (`TagProcessor::getTag()`), because a tag keeps the document that it draws and can contain itself.
 
 The classes of `Model` are only data: they are created where they are needed.
 

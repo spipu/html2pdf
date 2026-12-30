@@ -17,6 +17,7 @@ namespace Spipu\Html2Pdf\Renderer;
 use Closure;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
@@ -30,6 +31,7 @@ class PageRenderer
 {
     private CssConverter $cssConverter;
     private ImageLoader $imageLoader;
+    private Config $config;
     private Layout $layout;
     private ParsingCss $parsingCss;
     private HtmlContent $htmlContent;
@@ -44,8 +46,8 @@ class PageRenderer
      *
      * @var string|array{0: float, 1: float}
      */
-    private string|array $format = 'A4';
-    private string $orientation = 'P';
+    private string|array $format;
+    private string $orientation;
     private array $background = []; // background and margins of the page
 
     /**
@@ -94,7 +96,8 @@ class PageRenderer
         HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
-        ImageLoader $imageLoader
+        ImageLoader $imageLoader,
+        Config $config
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -102,20 +105,15 @@ class PageRenderer
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->imageLoader = $imageLoader;
+        $this->config = $config;
+
+        $this->format = $config->getFormat();
+        $this->orientation = $config->getOrientation();
     }
 
     public function setDebug(?DebugInterface $debug): void
     {
         $this->debug = $debug;
-    }
-
-    /**
-     * Set the format to use for the next pages
-     */
-    public function setFormat(string|array $format, string $orientation): void
-    {
-        $this->format = $format;
-        $this->orientation = $orientation;
     }
 
     public function getFormat(): string|array
@@ -168,7 +166,7 @@ class PageRenderer
         $this->background = $background ?? $this->background;
 
         $this->layout->resetMax();
-        $this->pdf->SetMargins($this->layout->defaultLeft, $this->layout->defaultTop, $this->layout->defaultRight);
+        $this->pdf->SetMargins($this->config->getLeftMargin(), $this->config->getTopMargin(), $this->config->getRightMargin());
 
         if ($resetPageNumber) {
             $this->pdf->startPageGroup();
@@ -334,7 +332,7 @@ class PageRenderer
 
         // the footer is at the bottom of the page
         $size = $this->layout->measure($this->htmlContent->getLevel($this->htmlContent->position));
-        $this->pdf->SetY($this->pdf->getH() - $size->height - $this->layout->defaultBottom - 0.01);
+        $this->pdf->SetY($this->pdf->getH() - $size->height - $this->config->getBottomMargin() - 0.01);
 
         $this->openStyle('page_footer', $properties);
         $this->layout->startLine();
@@ -573,16 +571,16 @@ class PageRenderer
         ];
 
         $this->setMargins(
-            $this->layout->defaultLeft,
-            $this->layout->defaultTop,
-            $this->layout->defaultRight,
-            $this->layout->defaultBottom,
+            $this->config->getLeftMargin(),
+            $this->config->getTopMargin(),
+            $this->config->getRightMargin(),
+            $this->config->getBottomMargin(),
             []
         );
-        $this->pdf->SetXY($this->layout->defaultLeft, $this->layout->defaultTop);
+        $this->pdf->SetXY($this->config->getLeftMargin(), $this->config->getTopMargin());
 
         $this->parsingCss->initStyle();
-        $this->parsingCss->style['width'] = $this->pdf->getW() - $this->layout->defaultLeft - $this->layout->defaultRight;
+        $this->parsingCss->style['width'] = $this->pdf->getW() - $this->config->getLeftMargin() - $this->config->getRightMargin();
         $this->parsingCss->parentStyles = [];
     }
 

@@ -15,16 +15,15 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class PageTest extends AbstractTest
 {
     public function testHeaderAndFooterOnEachPage(): void
     {
-        $result = $this->getPdf($this->getPage('', 3));
+        $result = $this->getPdf($this->getPage('', 3), 3);
 
-        $this->assertSame(3, $this->getObject()->getNbPages());
         $this->assertSame(3, substr_count($result, '[(header)]'));
         $this->assertSame(3, substr_count($result, '[(footer)]'));
     }
@@ -42,9 +41,8 @@ class PageTest extends AbstractTest
      */
     public function testPageSet(): void
     {
-        $result = $this->getPdf($this->getPage('', 1).'<page pageset="old">a</page><page>b</page>');
+        $result = $this->getPdf($this->getPage('', 1).'<page pageset="old">a</page><page>b</page>', 3);
 
-        $this->assertSame(3, $this->getObject()->getNbPages());
         $this->assertSame(2, substr_count($result, '[(header)]'));
     }
 
@@ -65,9 +63,7 @@ class PageTest extends AbstractTest
     public function testNoBreak(): void
     {
         $lines = str_repeat('line<br>', 60);
-        $this->getPdf('<page>'.$lines.'<nobreak>'.str_repeat('line<br>', 20).'</nobreak></page>');
-
-        $this->assertSame(2, $this->getObject()->getNbPages());
+        $this->getPdf('<page>'.$lines.'<nobreak>'.str_repeat('line<br>', 20).'</nobreak></page>', 2);
     }
 
     /**
@@ -83,7 +79,7 @@ class PageTest extends AbstractTest
 
     public function testHeaderAndFooterWithDefaultFont(): void
     {
-        $this->getObject()->setDefaultFont('courier');
+        $this->startDocument($this->createConfig()->setDefaultFont('courier'));
         $result = $this->getPdf($this->getPage('', 1));
 
         $this->assertSame(1, preg_match('/\/BaseFont \/Courier \/Name \/(F\d+)/', $result, $match));
@@ -112,11 +108,18 @@ class PageTest extends AbstractTest
         return $html.'</page>';
     }
 
-    private function getPdf(string $html): string
+    /**
+     * @param string $html HTML to convert
+     * @param int|null $nbPages expected number of pages, null to not verify it
+     */
+    private function getPdf(string $html, ?int $nbPages = null): string
     {
         $object = $this->getObject();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
+        if ($nbPages !== null) {
+            $this->assertSame($nbPages, $object->getNbPages());
+        }
 
         return $object->output('test.pdf', 'S');
     }
@@ -149,7 +152,7 @@ class PageTest extends AbstractTest
      */
     private function getContentTexts(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
         preg_match_all('/[\d.]+ [\d.]+ Td \[\([^)]{2,}\)\] TJ/', $object->output('test.pdf', 'S'), $matches);

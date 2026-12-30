@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Document;
 
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
@@ -44,7 +45,6 @@ use Spipu\Html2Pdf\Renderer\SvgTransform;
 use Spipu\Html2Pdf\Renderer\TableRenderer;
 use Spipu\Html2Pdf\Renderer\TextRenderer;
 use Spipu\Html2Pdf\Security\FileLoader;
-use Spipu\Html2Pdf\Tag\TagProcessor;
 
 /**
  * Create the main document, and the sub documents used to measure a content without drawing it.
@@ -53,6 +53,7 @@ use Spipu\Html2Pdf\Tag\TagProcessor;
 class DocumentFactory
 {
     private BorderCalculator $borderCalculator;
+    private Config $config;
     private CssConverter $cssConverter;
     private FileLoader $fileLoader;
     private ImageLoader $imageLoader;
@@ -62,18 +63,6 @@ class DocumentFactory
 
     private ?TcpdfProxy $emptyPdf = null; // cloned for each sub document: faster than creating one
 
-    private ?int $pdfa;
-
-    /**
-     * @param BorderCalculator $borderCalculator calculation of the borders
-     * @param CssConverter $cssConverter conversion of the CSS values
-     * @param FileLoader $fileLoader loader of the files, with the ones already loaded
-     * @param ImageLoader $imageLoader loader of the images
-     * @param SvgTransform $svgTransform reading of the SVG transformations
-     * @param SvgValueParser $svgValueParser reading of the SVG values
-     * @param TableCellSizeCalculator $tableCellSizeCalculator calculation of the cells
-     * @param int|null $pdfa PDF/A version (1 or 3), null for a standard PDF
-     */
     public function __construct(
         BorderCalculator $borderCalculator,
         CssConverter $cssConverter,
@@ -82,7 +71,7 @@ class DocumentFactory
         SvgTransform $svgTransform,
         SvgValueParser $svgValueParser,
         TableCellSizeCalculator $tableCellSizeCalculator,
-        ?int $pdfa
+        Config $config
     ) {
         $this->borderCalculator = $borderCalculator;
         $this->cssConverter = $cssConverter;
@@ -91,13 +80,13 @@ class DocumentFactory
         $this->svgTransform = $svgTransform;
         $this->svgValueParser = $svgValueParser;
         $this->tableCellSizeCalculator = $tableCellSizeCalculator;
-        $this->pdfa = $pdfa;
+        $this->config = $config;
     }
 
     public function create(TcpdfProxy $pdf, ParsingCss $parsingCss, TagProcessor $tagProcessor): Document
     {
         $htmlContent = new HtmlContent();
-        $layout = new Layout();
+        $layout = new Layout($this->config);
         $renderers = $this->createRenderers($pdf, $parsingCss, $htmlContent, $layout);
         $tagProcessor->setDocument($pdf, $parsingCss, $this->cssConverter, $renderers);
 
@@ -105,7 +94,7 @@ class DocumentFactory
     }
 
     /**
-     * Create a sub document with the style, the tags and the settings of its parent
+     * Create a sub document with the style and the tags of its parent
      */
     public function createSubDocument(Document $parent): Document
     {
@@ -115,22 +104,17 @@ class DocumentFactory
 
         $document = $this->create($pdf, $parsingCss, clone $parent->getTagProcessor());
 
-        $this->copySettings($parent, $document);
+        $document->getRenderers()->getList()->setLevels($parent->getRenderers()->getList()->getLevels());
         $this->startPage($parent, $document);
 
         return $document;
-    }
-
-    public function clean(): void
-    {
-        $this->emptyPdf = null;
     }
 
     private function createRenderers(TcpdfProxy $pdf, ParsingCss $parsingCss, HtmlContent $htmlContent, Layout $layout): Renderers
     {
         $svgDrawer = new SvgDrawer($pdf);
 
-        $page = new PageRenderer($pdf, $parsingCss, $htmlContent, $this->cssConverter, $layout, $this->imageLoader);
+        $page = new PageRenderer($pdf, $parsingCss, $htmlContent, $this->cssConverter, $layout, $this->imageLoader, $this->config);
         $link = new LinkRenderer($pdf, $parsingCss);
         $rectangle = new RectangleRenderer(
             $pdf,
@@ -147,7 +131,8 @@ class DocumentFactory
             $this->cssConverter,
             $layout,
             $rectangle,
-            $this->tableCellSizeCalculator
+            $this->tableCellSizeCalculator,
+            $this->config
         );
 
         return new Renderers(
@@ -175,7 +160,7 @@ class DocumentFactory
                 $this->svgValueParser
             ),
             $table,
-            new TextRenderer($pdf, $parsingCss, $htmlContent, $layout, $page, $link)
+            new TextRenderer($pdf, $parsingCss, $htmlContent, $layout, $page, $link, $this->config)
         );
     }
 
@@ -183,24 +168,11 @@ class DocumentFactory
     {
         if ($this->emptyPdf === null) {
             $page = $parent->getRenderers()->getPage();
-            $this->emptyPdf = new TcpdfProxy($page->getOrientation(), $page->getFormat(), $this->pdfa);
+            $this->emptyPdf = new TcpdfProxy($page->getOrientation(), $page->getFormat(), $this->config->getPdfa());
             $this->emptyPdf->cloneFontFrom($parent->getPdf());
         }
 
         return $this->emptyPdf;
-    }
-
-    private function copySettings(Document $parent, Document $document): void
-    {
-        $layout = $parent->getLayout();
-        $document->getLayout()->setDefaultMargins(
-            [$layout->defaultLeft, $layout->defaultTop, $layout->defaultRight, $layout->defaultBottom]
-        );
-
-        $renderers = $parent->getRenderers();
-        $document->getRenderers()->getList()->setLevels($renderers->getList()->getLevels());
-        $document->getRenderers()->getTable()->setTestTdInOnePage($renderers->getTable()->isTestTdInOnePage());
-        $document->getRenderers()->getText()->setSentenceMaxLines($renderers->getText()->getSentenceMaxLines());
     }
 
     /**

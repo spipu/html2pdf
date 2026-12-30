@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Tag\AbstractTag;
 
 class Html2PdfTest extends AbstractTest
@@ -17,9 +18,7 @@ class Html2PdfTest extends AbstractTest
         $extension->method('getName')->willReturn('test');
         $extension->method('getTags')->willReturn([$tag]);
 
-        $object = $this->getObject();
-
-        $object->addExtension($extension);
+        $object = $this->startDocument(null, null, [$extension]);
         $object->writeHTML('<div><test_tag>Hello</test_tag></div>');
 
         $this->assertTrue(true);
@@ -27,9 +26,9 @@ class Html2PdfTest extends AbstractTest
 
     public function testSecurityGoodImg(): void
     {
-        $object = $this->getObject();
-        $object->getSecurityService()->addAllowedHost('www.spipu.net');
-        $object->setTestIsImage(false);
+        $security = new Security();
+        $security->addAllowedHost('www.spipu.net');
+        $object = $this->startDocument($this->createConfig()->setImageRequired(false), $security);
         $object->writeHTML('<div><img src="https://www.spipu.net/res/logo_spipu.gif" alt="" /></div>');
         $object->writeHTML('<div><img src="/temp/test.jpg" alt="" /></div>');
         $object->writeHTML('<div><img src="c:/temp/test.jpg" alt="" /></div>');
@@ -40,9 +39,9 @@ class Html2PdfTest extends AbstractTest
 
     public function testSecurityGoodBackground(): void
     {
-        $object = $this->getObject();
-        $object->getSecurityService()->addAllowedHost('www.spipu.net');
-        $object->setTestIsImage(false);
+        $security = new Security();
+        $security->addAllowedHost('www.spipu.net');
+        $object = $this->startDocument($this->createConfig()->setImageRequired(false), $security);
         $object->writeHTML('<div><div style="background-image: url(https://www.spipu.net/res/logo_spipu.gif)" /></div>');
         $object->writeHTML('<div><div style="background-image: url(/temp/test.jpg)" /></div>');
         $object->writeHTML('<div><div style="background-image: url(c:/temp/test.jpg)" /></div>');
@@ -57,8 +56,7 @@ class Html2PdfTest extends AbstractTest
             $this->markTestSkipped('No /dev/zero on this system');
         }
 
-        $object = $this->getObject();
-        $object->setTestIsImage(false);
+        $object = $this->startDocument($this->createConfig()->setImageRequired(false));
         $object->writeHTML('<link type="text/css" rel="stylesheet" href="/dev/zero"><div><img src="/dev/zero" alt="" /></div>');
         $result = $object->output('test.pdf', 'S');
 
@@ -67,10 +65,9 @@ class Html2PdfTest extends AbstractTest
 
     public function testLocalImageOutsideAllowedDirectory(): void
     {
-        $object = $this->getObject();
-        $security = $object->getSecurityService();
-        $this->assertInstanceOf(\Spipu\Html2Pdf\Security\Security::class, $security);
+        $security = new Security();
         $security->addAllowedDirectory(__DIR__ . '/Image/res');
+        $object = $this->startDocument(null, $security);
         $object->writeHTML('<img src="' . __DIR__ . '/Image/res/logo.png" alt="" />');
 
         $this->expectException(HtmlParsingException::class);
@@ -112,8 +109,7 @@ class Html2PdfTest extends AbstractTest
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('Unauthorized local path');
 
-        $object = $this->getObject();
-        $object->setTestIsImage(false);
+        $object = $this->startDocument($this->createConfig()->setImageRequired(false));
         $object->writeHTML('<img src="*http://127.0.0.1:9/logo.png" alt="" />');
     }
 
@@ -123,8 +119,7 @@ class Html2PdfTest extends AbstractTest
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('Unauthorized path with a null byte');
 
-        $object = $this->getObject();
-        $object->setTestIsImage(false);
+        $object = $this->startDocument($this->createConfig()->setImageRequired(false));
         $object->writeHTML($html);
     }
 

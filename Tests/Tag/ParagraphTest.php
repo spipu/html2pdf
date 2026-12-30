@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -53,7 +53,7 @@ class ParagraphTest extends AbstractTest
      */
     private function getTexts(string $style): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page><p style="' . $style . '">' . str_repeat('lorem ipsum dolor sit amet ', 150) . '</p>after</page>');
 

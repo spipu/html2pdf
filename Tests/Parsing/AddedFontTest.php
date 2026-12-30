@@ -75,11 +75,20 @@ class AddedFontTest extends AbstractTest
 
     public function testMissingStyleKeepsAddedFontWithDefaultFont(): void
     {
-        $object = $this->getObject();
+        $object = $this->startDocument($this->createConfig()->setDefaultFont('courier'));
         $object->addFont('myfont', '', $this->fontDirectory . '/dejavusans.php');
-        $object->setDefaultFont('courier');
         $object->writeHTML('<p><i style="font-family: myfont">text</i></p>');
         $this->assertTrue($object->getTcpdf()->isLoadedFont('myfontI'));
         $this->assertStringStartsWith('%PDF-', $object->output('test.pdf', 'S'));
+    }
+
+    public function testFontAddedAfterAWrite(): void
+    {
+        $object = $this->getObject();
+        $object->writeHTML('<page>text</page>');
+        $object->addFont('courier', 'B');
+        $object->writeHTML('<page><table><tr><td style="font-family: courier"><b>text</b></td></tr></table></page>');
+
+        $this->assertStringContainsString('/BaseFont /Courier-Bold', $object->output('test.pdf', 'S'));
     }
 }

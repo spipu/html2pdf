@@ -20,17 +20,16 @@ use Spipu\Html2Pdf\Tests\AbstractTest;
 class DebugTest extends AbstractTest
 {
     /**
-     * test Debug Mode, Automatic
+     * test Debug Mode, with the HTML output
      */
-    public function testAutomatic(): void
+    public function testHtmlOutput(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div>Second Tag</div>';
         $html.= '<b>Third Tag</b>';
 
         ob_start();
-        $object = $this->getObject();
-        $object->setModeDebug();
+        $object = $this->startDocument(null, null, [], new Debug());
         $object->writeHTML($html);
         $pdfResult = $object->output('test.pdf', 'S');
         $debugResult = ob_get_clean();
@@ -40,9 +39,9 @@ class DebugTest extends AbstractTest
     }
 
     /**
-     * test Debug Mode, manual
+     * test Debug Mode, without the HTML output
      */
-    public function testManual(): void
+    public function testTextOutput(): void
     {
         $html = '<p>First Tag</p>';
         $html.= '<div>Second Tag</div>';
@@ -52,8 +51,7 @@ class DebugTest extends AbstractTest
         $debug = new Debug(false);
 
         ob_start();
-        $object = $this->getObject();
-        $object->setModeDebug($debug);
+        $object = $this->startDocument(null, null, [], $debug);
         $object->writeHTML($html);
         $pdfResult = $object->output('test.pdf', 'S');
         $debugResult = ob_get_clean();

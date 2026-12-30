@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -34,10 +34,9 @@ class DivTest extends AbstractTest
 
         $object = $this->getObject();
         $object->writeHTML($html);
-        $result = $object->output('test.pdf', 'S');
 
-        $this->assertNotEmpty($result);
         $this->assertSame(1, $object->getNbPages());
+        $this->assertNotEmpty($object->output('test.pdf', 'S'));
     }
 
     /**
@@ -51,10 +50,9 @@ class DivTest extends AbstractTest
 
         $object = $this->getObject();
         $object->writeHTML($html);
-        $result = $object->output('test.pdf', 'S');
 
-        $this->assertNotEmpty($result);
         $this->assertSame(2, $object->getNbPages());
+        $this->assertNotEmpty($object->output('test.pdf', 'S'));
     }
 
     /**
@@ -68,10 +66,9 @@ class DivTest extends AbstractTest
 
         $object = $this->getObject();
         $object->writeHTML($html);
-        $result = $object->output('test.pdf', 'S');
 
-        $this->assertNotEmpty($result);
         $this->assertSame(2, $object->getNbPages());
+        $this->assertNotEmpty($object->output('test.pdf', 'S'));
     }
 
 
@@ -86,10 +83,9 @@ class DivTest extends AbstractTest
 
         $object = $this->getObject();
         $object->writeHTML($html);
-        $result = $object->output('test.pdf', 'S');
 
-        $this->assertNotEmpty($result);
         $this->assertSame(3, $object->getNbPages());
+        $this->assertNotEmpty($object->output('test.pdf', 'S'));
     }
 
     /**
@@ -279,7 +275,7 @@ class DivTest extends AbstractTest
     #[DataProvider('justifiedFontProvider')]
     public function testFontOfAJustifiedLine(string $font, string $line): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML(
             '<page><div style="width:70mm;text-align:justify;font-family:' . $font . '"><u>' . $line . ' ' . str_repeat('w', 20) . '</u></div></page>'
@@ -384,7 +380,7 @@ class DivTest extends AbstractTest
      */
     private function getLines(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 
@@ -419,7 +415,7 @@ class DivTest extends AbstractTest
     #[DataProvider('floatProvider')]
     public function testPositionOfAFloatingImage(string $align, string $float): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML(
             '<page><div style="width:100mm;text-align:' . $align . '"><img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif"'
@@ -452,7 +448,7 @@ class DivTest extends AbstractTest
         $image = '<img src="' . dirname(__DIR__, 2) . '/examples/res/logo.gif" style="width:%dmm;height:5mm">';
         $html = str_replace(['SMALL', 'BIG'], [sprintf($image, 8), sprintf($image, 40)], $html);
 
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page><div style="width:70mm;text-align:justify">' . $html . ' last line</div></page>');
 
@@ -506,7 +502,7 @@ class DivTest extends AbstractTest
     {
         $content = str_replace('LOGO', dirname(__DIR__, 2) . '/examples/res/logo.gif', $content);
 
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page><div style="background:#FF0000;' . $style . '">' . $content . '</div></page>');
         $result = $object->output('test.pdf', 'S');
@@ -628,7 +624,7 @@ class DivTest extends AbstractTest
      */
     private function getSpacing(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 
@@ -654,7 +650,7 @@ class DivTest extends AbstractTest
      */
     private function getPositions(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 

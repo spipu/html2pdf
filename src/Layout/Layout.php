@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Layout;
 
 use Closure;
-use Spipu\Html2Pdf\Exception\Html2PdfException;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\ContentSize;
 use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
@@ -68,11 +68,6 @@ class Layout
     public float $maxDescent = 0.;
     public float $currentAscent = 0.;
 
-    public float $defaultLeft = 0.;
-    public float $defaultTop = 0.;
-    public float $defaultRight = 0.;
-    public float $defaultBottom = 0.;
-
     public float $marginLeft = 0.; // margins of the current page
     public float $marginTop = 0.;
     public float $marginRight = 0.;
@@ -88,12 +83,18 @@ class Layout
     private array $savedMax = [];
     private array $savedMargins = [];
 
+    private Config $config;
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
     private Closure $newPage;
     private Closure $startLine;
     private Closure $measure;
     private Closure $execute;
+
+    public function __construct(Config $config)
+    {
+        $this->config = $config;
+    }
 
     /**
      * Link the layout to its document
@@ -380,38 +381,14 @@ class Layout
     }
 
     /**
-     * set the default margins of the page, in mm (left, top, right, bottom)
-     *
-     * @throws Html2PdfException if there are not 4 margins, or if a margin is not a number
-     */
-    public function setDefaultMargins(array $margins): void
-    {
-        $margins = array_values($margins);
-
-        if (count($margins) !== 4) {
-            throw new Html2PdfException('The margins must be 4 numbers, in mm (left, top, right, bottom)');
-        }
-        foreach ($margins as $margin) {
-            if (!is_int($margin) && !is_float($margin)) {
-                throw new Html2PdfException('The margins must be 4 numbers, in mm (left, top, right, bottom)');
-            }
-        }
-
-        $this->defaultLeft   = (float) $margins[0];
-        $this->defaultTop    = (float) $margins[1];
-        $this->defaultRight  = (float) $margins[2];
-        $this->defaultBottom = (float) $margins[3];
-    }
-
-    /**
      * set the real margin, using the default margins and the page margins
      */
     public function setPageMargins(array $background): void
     {
-        $this->marginLeft   = $this->defaultLeft   + ($background['left'] ?? 0.);
-        $this->marginRight  = $this->defaultRight  + ($background['right'] ?? 0.);
-        $this->marginTop    = $this->defaultTop    + ($background['top'] ?? 0.);
-        $this->marginBottom = $this->defaultBottom + ($background['bottom'] ?? 0.);
+        $this->marginLeft   = $this->config->getLeftMargin()   + ($background['left'] ?? 0.);
+        $this->marginRight  = $this->config->getRightMargin()  + ($background['right'] ?? 0.);
+        $this->marginTop    = $this->config->getTopMargin()    + ($background['top'] ?? 0.);
+        $this->marginBottom = $this->config->getBottomMargin() + ($background['bottom'] ?? 0.);
 
         $this->pdf->SetMargins($this->marginLeft, $this->marginTop, $this->marginRight);
         $this->pdf->SetAutoPageBreak(false, $this->marginBottom);

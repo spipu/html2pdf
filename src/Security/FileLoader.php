@@ -22,7 +22,7 @@ use Spipu\Html2Pdf\Exception\RemoteFileException;
  *
  * Each path is checked by the security service. A remote file is loaded once, without following any redirection,
  * because a redirection would bypass the check. A remote file that can not be loaded raises an exception.
- * A remote image is saved in a temporary local file, deleted by clean(), so that the PDF engine never loads it again
+ * A remote image is saved in a temporary local file, deleted with this object, so that the PDF engine never loads it again
  * by itself.
  * The same loader is shared by a document and its sub documents.
  */
@@ -71,11 +71,6 @@ class FileLoader
     public function __destruct()
     {
         $this->clean();
-    }
-
-    public function setSecurityService(SecurityInterface $security): void
-    {
-        $this->security = $security;
     }
 
     /**

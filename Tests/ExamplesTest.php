@@ -43,23 +43,18 @@ class ExamplesTest extends TestCase
         // replace the good path
         $content = str_replace('dirname(__FILE__)', "'$folder'", $content);
 
-        // add the class to use
-        $content = 'use Spipu\Html2Pdf\Html2Pdf; '.$content;
+        // add the classes to use
+        $content = 'use Spipu\Html2Pdf\Html2PdfFactory; use Spipu\Html2Pdf\Model\Config; use Spipu\Html2Pdf\Security\Security; '.$content;
 
         // get the output
         $regexp = '/\$html2pdf->output\(([^\)]*)\);/';
         $replace = 'return $html2pdf->output(\'test.pdf\', \'S\');';
         $content = preg_replace($regexp, $replace, $content);
 
-        // fixed generation date and time, set just after the creation of the Html2Pdf object
-        $content = preg_replace(
-            '/(\$html2pdf\s*=\s*new Html2Pdf\([^;]*\);)/',
-            '$1 $html2pdf->setGenerationDateTime(new \DateTimeImmutable(\'' . AbstractTestCase::GENERATION_DATE_TIME . '\'));',
-            $content,
-            -1,
-            $count
-        );
-        $this->assertSame(1, $count, 'The example must create the Html2Pdf object once');
+        // fixed generation date and time, given to the Config object
+        $config = '(new Config())->setGenerationDateTime(new \DateTimeImmutable(\'' . AbstractTestCase::GENERATION_DATE_TIME . '\'))';
+        $content = str_replace(['(new Config())', '->create()'], [$config, '->create(' . $config . ')'], $content, $count);
+        $this->assertSame(1, $count, 'The example must create the document once');
 
         // TCPDF draws the QR code masks with rand(): a fixed seed gives the same PDF at each run
         mt_srand(42);

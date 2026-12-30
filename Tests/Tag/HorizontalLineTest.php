@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -26,7 +26,7 @@ class HorizontalLineTest extends AbstractTest
     #[DataProvider('widthProvider')]
     public function testWidth(string $html, float $expectedLeft, float $expectedRight): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $html . '</page>');
 

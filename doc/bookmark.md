@@ -22,7 +22,7 @@ level | 0 | Level of the bookmark, must be a positive integer. Level 0 is the ma
 You can insert an index (summary) of all bookmarks automatically, using the following function : 
 
 ```php
-$html2pdf->createIndex($title, $sizeTitle, $sizeBookmark, $bookmarkTitle, $displayPage, $onPage, $fontName, $marginTop);
+$html2pdf->createIndex($title, $titleSize, $bookmarkSize, $bookmarkTitle, $displayPage, $onPage, $fontName, $marginTop);
 ```
 
 ### parameters
@@ -30,8 +30,8 @@ $html2pdf->createIndex($title, $sizeTitle, $sizeBookmark, $bookmarkTitle, $displ
 Parameter| Default | Description
 ---------|---------|-------------
 $title | Index | index title
-$sizeTitle | 20 | font size of the index title, in pt
-$sizeBookmark | 15 | font size of the index, in pt
+$titleSize | 20 | font size of the index title, in pt
+$bookmarkSize | 15 | font size of the index, in pt
 $bookmarkTitle | true | add a bookmark for the index, at his beginning
 $displayPage | true | display the page numbers
 $onPage | null | if null : at the end of the document on a new page, else on the $onPage page
@@ -135,7 +135,7 @@ $html2pdf->createIndex('Index', 14, 10, true, true);
 ```
 
 ```php
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4');
+$html2pdf = (new \Spipu\Html2Pdf\Html2PdfFactory())->create();
 $html2pdf->writeHTML($html);
 $html2pdf->createIndex('Summary', 25, 12, true, true);
 $html2pdf->output();
@@ -228,7 +228,7 @@ $html2pdf->output();
 ```
 
 ```php
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf('P','A4');
+$html2pdf = (new \Spipu\Html2Pdf\Html2PdfFactory())->create();
 $html2pdf->writeHTML($html);
 $html2pdf->createIndex('Summary', 25, 12, false, true, 1);
 $html2pdf->output();

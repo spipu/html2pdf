@@ -18,7 +18,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
+use Spipu\Html2Pdf\Html2PdfInterface;
+use Spipu\Html2Pdf\Model\Config;
 
 class EncodingTest extends TestCase
 {
@@ -31,9 +33,9 @@ class EncodingTest extends TestCase
     #[DataProvider('encodingProvider')]
     public function testEncoding(string $encoding): void
     {
-        $expected = $this->getContent(new Html2Pdf(), self::HTML);
+        $expected = $this->getContent((new Html2PdfFactory())->create(), self::HTML);
         $this->assertStringContainsString('[(caf', $expected);
-        $object = new Html2Pdf('P', 'A4', $encoding);
+        $object = (new Html2PdfFactory())->create((new Config())->setEncoding($encoding));
 
         $this->assertSame($expected, $this->getContent($object, mb_convert_encoding(self::HTML, $encoding, 'UTF-8')));
     }
@@ -55,7 +57,7 @@ class EncodingTest extends TestCase
         $this->expectException(Html2PdfException::class);
         $this->expectExceptionMessage('The encoding [unknown] is not supported');
 
-        new Html2Pdf('P', 'A4', 'unknown');
+        (new Html2PdfFactory())->create((new Config())->setEncoding('unknown'));
     }
 
     /**
@@ -67,7 +69,7 @@ class EncodingTest extends TestCase
         $this->expectException(Html2PdfException::class);
         $this->expectExceptionMessage('The encoding ['.$encoding.'] is not supported');
 
-        new Html2Pdf('P', 'A4', $encoding);
+        (new Html2PdfFactory())->create((new Config())->setEncoding($encoding));
     }
 
     public static function refusedEncodingProvider(): array
@@ -92,7 +94,7 @@ class EncodingTest extends TestCase
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('The text ['.$expected.'] is not valid in UTF-8');
 
-        $this->getContent(new Html2Pdf('P', 'A4', $encoding), $html);
+        $this->getContent((new Html2PdfFactory())->create((new Config())->setEncoding($encoding)), $html);
     }
 
     public static function invalidTextProvider(): array
@@ -113,8 +115,8 @@ class EncodingTest extends TestCase
         $html = '<style>/* %s */ p {color: #FF0000}</style><!-- %s --><p>text</p>';
 
         $this->assertSame(
-            $this->getContent(new Html2Pdf(), sprintf($html, 'a', 'a')),
-            $this->getContent(new Html2Pdf(), sprintf($html, "caf\xE9", "caf\xE9"))
+            $this->getContent((new Html2PdfFactory())->create(), sprintf($html, 'a', 'a')),
+            $this->getContent((new Html2PdfFactory())->create(), sprintf($html, "caf\xE9", "caf\xE9"))
         );
     }
 
@@ -122,7 +124,7 @@ class EncodingTest extends TestCase
     {
         $contents = [];
         foreach (['UTF-8', 'ISO-8859-15'] as $encoding) {
-            $object = new Html2Pdf('P', 'A4', $encoding);
+            $object = (new Html2PdfFactory())->create((new Config())->setEncoding($encoding));
             $object->createIndex(mb_convert_encoding('Résumé', $encoding, 'UTF-8'));
             $contents[] = $this->getContent($object, '<page>text</page>');
         }
@@ -133,7 +135,7 @@ class EncodingTest extends TestCase
     /**
      * Get the drawing commands of all the pages
      */
-    private function getContent(Html2Pdf $object, string $html): string
+    private function getContent(Html2PdfInterface $object, string $html): string
     {
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);

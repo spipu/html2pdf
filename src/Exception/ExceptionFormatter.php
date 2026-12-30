@@ -66,7 +66,6 @@ class ExceptionFormatter
                 $data['length']    = $e->getLength();
                 break;
 
-            case AlreadyStartedException::ERROR_CODE:
             case TableException::ERROR_CODE:
             case BlockException::ERROR_CODE:
             case Html2PdfException::ERROR_CODE:

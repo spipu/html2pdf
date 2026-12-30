@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\LongSentenceException;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -31,7 +32,7 @@ class TextRenderer
     private Layout $layout;
     private PageRenderer $pageRenderer;
     private LinkRenderer $linkRenderer;
-    private int $sentenceMaxLines = 1000;
+    private Config $config;
 
     public function __construct(
         TcpdfProxy $pdf,
@@ -39,7 +40,8 @@ class TextRenderer
         HtmlContent $htmlContent,
         Layout $layout,
         PageRenderer $pageRenderer,
-        LinkRenderer $linkRenderer
+        LinkRenderer $linkRenderer,
+        Config $config
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -47,16 +49,7 @@ class TextRenderer
         $this->layout = $layout;
         $this->pageRenderer = $pageRenderer;
         $this->linkRenderer = $linkRenderer;
-    }
-
-    public function setSentenceMaxLines(int $sentenceMaxLines): void
-    {
-        $this->sentenceMaxLines = $sentenceMaxLines;
-    }
-
-    public function getSentenceMaxLines(): int
-    {
-        return $this->sentenceMaxLines;
+        $this->config = $config;
     }
 
     /**
@@ -128,7 +121,7 @@ class TextRenderer
             $this->moveToNextLine($position);
 
             $nbLines++;
-            if ($nbLines > $this->sentenceMaxLines) {
+            if ($nbLines > $this->config->getSentenceMaxLines()) {
                 throw $this->createLongSentenceException($words, $right - $left, $width);
             }
 
@@ -448,7 +441,7 @@ class TextRenderer
     private function createLongSentenceException(array $words, float $boxWidth, float $width): LongSentenceException
     {
         $exception = new LongSentenceException(
-            'The current sentence takes more than '.$this->sentenceMaxLines.' lines is the current box'
+            'The current sentence takes more than '.$this->config->getSentenceMaxLines().' lines is the current box'
         );
         $exception->setSentence($this->joinWords($words));
         $exception->setWidthBox($boxWidth);

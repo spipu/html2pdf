@@ -55,7 +55,7 @@ abstract class AbstractTag implements TagInterface
         return $this;
     }
 
-    public function setDebugObject(DebugInterface $debug): self
+    public function setDebugObject(?DebugInterface $debug): self
     {
         $this->debug = $debug;
 

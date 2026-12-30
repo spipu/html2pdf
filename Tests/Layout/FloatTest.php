@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests\Layout;
 
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -60,7 +60,7 @@ class FloatTest extends AbstractTest
     public function testParagraphLinesBelowTheFloat(): void
     {
         $text = str_repeat('word ', 300);
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page>' . $this->getImage() . '<p>' . $text . '</p></page>');
         $pdf = $object->output('test.pdf', 'S');
@@ -90,7 +90,7 @@ class FloatTest extends AbstractTest
      */
     private function getTextPositions(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
         preg_match_all('/BT ([\d.]+) [\d.]+ Td \[\((.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);

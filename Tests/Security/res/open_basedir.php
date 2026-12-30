@@ -23,8 +23,8 @@ set_error_handler(static function (int $level, string $message): bool {
     return true;
 });
 
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf();
-$html2pdf->setTestIsImage(false);
+$config = (new Spipu\Html2Pdf\Model\Config())->setImageRequired(false);
+$html2pdf = (new Spipu\Html2Pdf\Html2PdfFactory())->create($config);
 $html2pdf->writeHTML(
     '<link type="text/css" rel="stylesheet" href="' . $outsidePath . '"><img src="' . $outsidePath . '">'
 );
@@ -33,8 +33,7 @@ echo "default: done\n";
 
 $security = new Spipu\Html2Pdf\Security\Security();
 $security->addAllowedDirectory(dirname(__DIR__, 2));
-$html2pdf = new Spipu\Html2Pdf\Html2Pdf();
-$html2pdf->setSecurityService($security);
+$html2pdf = (new Spipu\Html2Pdf\Html2PdfFactory($security))->create();
 try {
     $html2pdf->writeHTML('<img src="' . $outsidePath . '">');
 } catch (Spipu\Html2Pdf\Exception\HtmlParsingException $e) {

@@ -22,7 +22,6 @@ use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\Renderers;
-use Spipu\Html2Pdf\Tag\TagProcessor;
 use WeakReference;
 
 /**

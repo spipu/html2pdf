@@ -15,7 +15,8 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class ListTest extends AbstractTest
@@ -87,7 +88,7 @@ class ListTest extends AbstractTest
     public function testNoEmptyPageAfterAList(string $after): void
     {
         for ($nbItems = 40; $nbItems <= 90; $nbItems++) {
-            $object = new Html2Pdf('P', 'A4', 'UTF-8', [0, 0, 0, 0]);
+            $object = (new Html2PdfFactory())->create((new Config())->setMargins([0, 0, 0, 0]));
             $object->getTcpdf()->setCompression(false);
             $html = '<style>li { padding-bottom: 2mm; }</style><page><ul>' . str_repeat('<li>line</li>', $nbItems) . '</ul>';
             $object->writeHTML($html . $after);
@@ -113,7 +114,7 @@ class ListTest extends AbstractTest
 
     private function getTextPositions(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
         preg_match_all('/BT ([\d.]+) [\d.]+ Td \[\((.*)\)\] TJ/', $object->output('test.pdf', 'S'), $matches, PREG_SET_ORDER);

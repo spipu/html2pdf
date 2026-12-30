@@ -14,15 +14,17 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Pdf;
 
-use DateTimeImmutable;
+use Spipu\Html2Pdf\Exception\Html2PdfException;
 use TCPDF;
+
+// the constants of the configuration must be defined before the class of TCPDF is loaded
+require_once dirname(__DIR__).'/config/tcpdf.config.php';
 
 class TcpdfProxy extends TCPDF
 {
     // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
     protected const float MY_ARC = 0.5522847498;
 
-    protected DateTimeImmutable $generationDateTime;
     protected ?int $_myLastPageGroup = null;
     protected int $_myLastPageGroupNb = 0;
     // definition file of each font family added with a file, by family name
@@ -60,19 +62,13 @@ class TcpdfProxy extends TCPDF
     }
 
     /**
-     * Set the generation date and time of the document,
-     * also used for the creation and modification dates of the PDF metadata
+     * TCPDF empties the document before throwing its exception: here, the document can still be used after an error
+     *
+     * @throws Html2PdfException
      */
-    public function setGenerationDateTime(DateTimeImmutable $dateTime): void
+    public function Error($msg): never
     {
-        $this->generationDateTime = $dateTime;
-        $this->setDocCreationTimestamp($dateTime->getTimestamp());
-        $this->setDocModificationTimestamp($dateTime->getTimestamp());
-    }
-
-    public function getGenerationDateTime(): DateTimeImmutable
-    {
-        return $this->generationDateTime;
+        throw new Html2PdfException('TCPDF ERROR: '.$msg);
     }
 
     /**

@@ -153,13 +153,36 @@ class MyExtension implements ExtensionInterface
 }
 ```
 
-Then, you can add your extension to Html2Pdf with the following method:
+Then, give your extensions to the factory. They are used by all the documents that it creates:
 
 ```php
-$html2pdf->addExtension(new \Example\Html2Pdf\Extension\MyExtension());
+$html2PdfFactory = new \Spipu\Html2Pdf\Html2PdfFactory(null, [new \Example\Html2Pdf\Extension\MyExtension()]);
+$html2pdf = $html2PdfFactory->create();
 ```
 
-The extensions must be added before the first call to `writeHTML()`: after it, `addExtension()` throws an `AlreadyStartedException`.
+The first parameter is the [security](./security.md) service, `null` for the default one.
+
+You can also add an extension later. It is used by the documents created after it:
+
+```php
+$html2PdfFactory->addExtension(new \Example\Html2Pdf\Extension\MyExtension());
+```
+
+With Symfony, the extensions can be tagged services:
+
+```yaml
+# config/services.yaml
+services:
+    _instanceof:
+        Spipu\Html2Pdf\Extension\ExtensionInterface:
+            tags: ['html2pdf.extension']
+
+    Spipu\Html2Pdf\Html2PdfFactory:
+        arguments:
+            $extensions: !tagged_iterator html2pdf.extension
+```
+
+Each document uses its own copy (`clone`) of the tags, and so does each sub document that measures a content before drawing it. So a value kept by a tag while it measures its content is not the one of the main document.
 
 The following core extensions are automatically added to Html2pdf:
 

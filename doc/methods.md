@@ -2,29 +2,17 @@
 
 [back](./README.md)
 
-## Settings
-
-The settings are used by the whole document. These methods must be called before the first call to `writeHTML()`, otherwise they throw an `AlreadyStartedException`:
-
-  * `addExtension()`
-  * `setDefaultFont()`
-  * `setFallbackImage()`
-  * `setGenerationDateTime()`
-  * `setModeDebug()`
-  * `setSecurityService()`
-  * `setSentenceMaxLines()`
-  * `setTestIsImage()`
-  * `setTestTdInOnePage()`
+The settings of a document are in the `\Spipu\Html2Pdf\Model\Config` object, given when the document is created. See [Basic Usage](./basic.md#settings) for the full list.
 
 ## Image Must Exist
 
 By default, if you try to use an image that Html2Pdf can not read, it will throw an `ImageException`,
 or a `RemoteFileException` with the reason if a remote image can not be loaded (see [doc/exception.md](./exception.md)).
 
-You can disable this test with the following method:
+You can disable this test with the following setting:
 
 ```php
-$html2pdf->setTestIsImage(false);
+$config->setImageRequired(false);
 ```
 
 If you disable the test, and if an image does not exist or can not be loaded, it will display a 16x16 grey square instead,
@@ -32,20 +20,20 @@ and a background image (`background-image` CSS property, `backimg` attribute of 
 
 ## FallBack Image
 
-If you disable the "Image Must Exist" test, you can specify a fallback image with the following method: 
+If you disable the "Image Must Exist" test, you can specify a fallback image with the following setting:
 
 ```php
-$html2pdf->setFallbackImage($imageFilename);
+$config->setFallbackImage($imageFilename);
 ```
 
 ## Can not split TD content
 
 By default, the content of a TD should not exceed one page.
 
-You can disable this protection with the following method:
+You can disable this protection with the following setting:
 
 ```php
-$html2pdf->setTestTdInOnePage(false);
+$config->setCellOnOnePageRequired(false);
 ```
 
 **WARNING**:
@@ -66,18 +54,16 @@ A `div` with a fixed height and `overflow: hidden` can have a longer content: th
 
 ## Debug Mode
 
-You can enable a debug mode by using the following method:
+The debug mode displays the time and the memory used by each step of a document, instead of creating the PDF. Give a debugger to the factory, as its third parameter:
 
 ```php
-$html2pdf->setModeDebug();
+$html2PdfFactory = new \Spipu\Html2Pdf\Html2PdfFactory(null, [], new \Spipu\Html2Pdf\Debug\Debug());
+$html2pdf = $html2PdfFactory->create();
 ```
 
-You can specify your own debugger. It must implement `\Spipu\Html2Pdf\Debug\DebugInterface`.
+The debugger is used by all the documents of the factory: finish a document before starting the next one, otherwise their measures are mixed.
 
-```php
-$debug = new \Spipu\Html2Pdf\Debug\Debug();
-$html2pdf->setModeDebug($debug);
-```
+You can use your own debugger. It must implement `\Spipu\Html2Pdf\Debug\DebugInterface`.
 
 ## Generation Date and Time
 
@@ -86,15 +72,17 @@ The generation date and time is used by:
   * the date markers `[[date_y]]`, `[[date_m]]`, `[[date_d]]`, `[[date_h]]`, `[[date_i]]`, `[[date_s]]` (see [Markers](#markers))
   * the creation and modification dates of the PDF metadata
 
-By default, it is the date and time of the creation of the Html2Pdf object. You can use a fixed date and time with the following method:
+By default, it is the date and time of the creation of the `Config` object. You can use a fixed date and time with the following setting:
 
 ```php
-$html2pdf->setGenerationDateTime(new \DateTimeImmutable('2027-07-14 12:45:30'));
+$config->setGenerationDateTime(new \DateTimeImmutable('2027-07-14 12:45:30'));
 ```
+
+Like the other settings, it can not be changed once the document is created. Create a new `Config` object for each document: the documents that share the same one have the same date.
 
 The markers display the date and time in the timezone of the given object. The PDF metadata use the default timezone of PHP: it is the same moment, possibly written with another offset.
 
-The current value can be read with `getGenerationDateTime()`.
+It can be read with `$config->getGenerationDateTime()`.
 
 ## Markers
 
@@ -113,11 +101,10 @@ The HTML `Client: [[client]]` is then written `Client: Dupont`.
 
 ## Version
 
-You can get the current Html2Pdf version with the following methods:
+The version of the library is in a constant:
 
 ```php
-$html2pdf->getVersion();
-$html2pdf->getVersionAsArray();
+echo \Spipu\Html2Pdf\Html2Pdf::VERSION;
 ```
 
 [back](./README.md)

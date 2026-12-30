@@ -17,6 +17,7 @@ namespace Spipu\Html2Pdf\Renderer;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
@@ -27,30 +28,13 @@ use Spipu\Html2Pdf\Security\FileLoader;
  */
 class ImageLoader
 {
+    private Config $config;
     private FileLoader $fileLoader;
 
-    private bool $testIsImage = true;
-    private ?string $fallbackImage = null;
-
-    public function __construct(FileLoader $fileLoader)
+    public function __construct(FileLoader $fileLoader, Config $config)
     {
         $this->fileLoader = $fileLoader;
-    }
-
-    /**
-     * Test if the images exist
-     */
-    public function setTestIsImage(bool $mode): void
-    {
-        $this->testIsImage = $mode;
-    }
-
-    /**
-     * Image to use instead of the missing ones in the img tags, when their existence is not tested
-     */
-    public function setFallbackImage(?string $fallbackImage): void
-    {
-        $this->fallbackImage = $fallbackImage;
+        $this->config = $config;
     }
 
     /**
@@ -69,20 +53,21 @@ class ImageLoader
             return ['src' => $source, 'width' => $infos[0], 'height' => $infos[1]];
         }
 
-        if ($this->testIsImage) {
+        if ($this->config->isImageRequired()) {
             throw $this->createException('Unable to get the size of the image', $source);
         }
 
-        if (!$this->fallbackImage) {
+        $fallbackImage = $this->config->getFallbackImage();
+        if (!$fallbackImage) {
             return ['src' => null, 'width' => 16, 'height' => 16];
         }
 
-        $infos = $this->fileLoader->getImageSize($this->fallbackImage);
+        $infos = $this->fileLoader->getImageSize($fallbackImage);
         if ($infos === null) {
-            throw $this->createException('Unable to get the size of the fallback image', $this->fallbackImage);
+            throw $this->createException('Unable to get the size of the fallback image', $fallbackImage);
         }
 
-        return ['src' => $this->fallbackImage, 'width' => $infos[0], 'height' => $infos[1]];
+        return ['src' => $fallbackImage, 'width' => $infos[0], 'height' => $infos[1]];
     }
 
     /**
@@ -97,7 +82,7 @@ class ImageLoader
     public function getBackgroundImageSize(string $source): ?array
     {
         $infos = $this->getImageSize($source);
-        if (($infos === null) && $this->testIsImage) {
+        if (($infos === null) && $this->config->isImageRequired()) {
             throw $this->createException('Unable to get the size of the image', $source);
         }
 
@@ -114,7 +99,7 @@ class ImageLoader
     public function getImageFile(string $source): ?string
     {
         $file = $this->fileLoader->getImageFile($source);
-        if (($file === null) && $this->testIsImage) {
+        if (($file === null) && $this->config->isImageRequired()) {
             throw $this->createException('Unable to load the image', $source);
         }
 
@@ -135,7 +120,7 @@ class ImageLoader
         try {
             return $this->fileLoader->getImageSize($source);
         } catch (RemoteFileException $exception) {
-            if ($this->testIsImage) {
+            if ($this->config->isImageRequired()) {
                 throw $exception;
             }
         }

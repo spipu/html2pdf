@@ -15,7 +15,8 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class TableTest extends AbstractTest
@@ -77,7 +78,7 @@ class TableTest extends AbstractTest
      */
     private function assertSize(float $width, float $height, string $html): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
 
@@ -169,7 +170,7 @@ class TableTest extends AbstractTest
      */
     public function testHighHeader(): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->writeHTML(
             '<page><table><thead><tr><td style="height:200mm">header</td></tr></thead><tr><td style="height:100mm">row</td></tr></table></page>'
         );
@@ -270,7 +271,7 @@ class TableTest extends AbstractTest
 
     public function testBlockDrawInAnAlignedText(): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page><div style="text-align:right"><draw style="width:9mm;height:5mm;background:#FF0000"></draw></div></page>');
 
@@ -287,7 +288,7 @@ class TableTest extends AbstractTest
      */
     private function getTexts(string $html): array
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
 
@@ -301,7 +302,7 @@ class TableTest extends AbstractTest
      */
     public function testGroupsWithoutTheStyleOfTheRows(): void
     {
-        $object = new Html2Pdf('P', [100, 60]);
+        $object = (new Html2PdfFactory())->create((new Config())->setFormat([100, 60]));
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML(
             '<style>table > thead > tr > th {text-transform: uppercase}</style><page><table>'

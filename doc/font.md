@@ -81,10 +81,10 @@ The CSS classes of the icon fonts (`<i class="fa fa-envelope"></i>`) do not work
 
 ## Setting the default font
 
-You can set the default font to use with the following method:
+You can set the default font to use with the following setting:
 
 ```php
-$html2pdf->setDefaultFont($default);
+$config->setDefaultFont($default);
 ```
 
 [back](./README.md)

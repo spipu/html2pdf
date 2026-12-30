@@ -111,9 +111,9 @@ class FormTest extends AbstractTest
     {
         $result = $this->getPdf('<table><tr><td><input type="text"></td><td><input type="text"></td></tr></table>');
 
-        $this->assertStringContainsString('/T (champs_pdf_1)', $result);
-        $this->assertStringContainsString('/T (champs_pdf_2)', $result);
-        $this->assertStringNotContainsString('/T (champs_pdf_3)', $result);
+        $this->assertStringContainsString('/T (pdf_field_1)', $result);
+        $this->assertStringContainsString('/T (pdf_field_2)', $result);
+        $this->assertStringNotContainsString('/T (pdf_field_3)', $result);
     }
 
     /**

@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
@@ -28,13 +29,11 @@ class ImageLoaderTest extends TestCase
 {
     private const string MISSING_IMAGE = __DIR__ . '/res/missing.png';
 
-    private function getLoader(bool $testIsImage, ?string $fallbackImage = null): ImageLoader
+    private function getLoader(bool $imageRequired, ?string $fallbackImage = null): ImageLoader
     {
-        $loader = new ImageLoader(new FileLoader(new Security()));
-        $loader->setTestIsImage($testIsImage);
-        $loader->setFallbackImage($fallbackImage);
+        $config = (new Config())->setImageRequired($imageRequired)->setFallbackImage($fallbackImage);
 
-        return $loader;
+        return new ImageLoader(new FileLoader(new Security()), $config);
     }
 
     private function getImagePath(): string

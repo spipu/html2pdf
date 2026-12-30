@@ -9,11 +9,10 @@ All notable changes to this project will be documented in this file.
   * add the `background-size` CSS property: `contain`, `cover`, or a width and a height (`50mm`, `50%`, `auto 20mm`...), see [doc/README.md](doc/README.md) ([#716](https://github.com/spipu/html2pdf/issues/716), [#793](https://github.com/spipu/html2pdf/pull/793)) - thanks to @kevinglier
   * add the `page_watermark` tag: a text written on each page, centered and rotated, over or under the content, with the `opacity` CSS property, see [doc/page.md](doc/page.md) ([#476](https://github.com/spipu/html2pdf/issues/476)) - thanks to @yamcomnet
   * add the `RemoteFileException` exception, raised when a remote file can not be loaded, with the reason in its message: the HTTP status, like `HTTP status 404`, or the connection error (DNS, refused connection, SSL certificate, timeout...), see [doc/exception.md](doc/exception.md) ([#484](https://github.com/spipu/html2pdf/issues/484)) - thanks to @joostdevries112
-  * add the `AlreadyStartedException` exception, raised when a setting is changed after the first call to `writeHTML()`, see [doc/exception.md](doc/exception.md)
   * the `border-radius` CSS properties are used on the `img` tags, and accept percentages on all the tags: `border-radius: 50%` draws a round image ([#491](https://github.com/spipu/html2pdf/issues/491)) - thanks to @Dsimon24
   * the colors can be given with `rgba()`: the opacity mixes the color with white, and `!important` is accepted on all the CSS properties, without changing their priority, see [doc/README.md](doc/README.md)
   * the CSS selectors accept several classes, like `.price.total`, the direct parent, like `table.list > tr > td`, and the `page_header` and `page_footer` tags, see [doc/README.md](doc/README.md)
-  * the HTML is converted into UTF-8 from the `$encoding` given to the constructor, and the document is always in UTF-8
+  * the HTML is converted into UTF-8 from the encoding given to `Config::setEncoding()`, and the document is always in UTF-8
   * add the example `background`, with the background CSS properties
   * add the example `position`, with the absolute and relative positions
   * add the example `watermark`, an invoice on two pages with a header, a footer and a watermark
@@ -25,10 +24,12 @@ All notable changes to this project will be documented in this file.
   * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
   * add native return types and parameter types on the methods, when the type is always the same
   * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
+  * add the `Html2PdfFactory` class, that creates the documents, and the `Model\Config` class, that contains their settings. The factory can be a service of an application, for example with Symfony, see [doc/basic.md](doc/basic.md)
+  * add the `Html2PdfFactoryInterface` and `Html2PdfInterface` interfaces
   * add the `Document\Document` class (execution of the tags, measure of the lines and of the contents) and the `Document\DocumentFactory` class, extracted from `Html2Pdf`
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
-  * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
+  * add the `Document\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
   * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, renamed `Model\HtmlContent`, which keeps only the content being drawn
   * add the `Renderer\ImageLoader` class, shared by a document and its sub documents, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
@@ -178,32 +179,44 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking changes
 
+  * a document is created by `Html2PdfFactory`, and no longer by the constructor of `Html2Pdf`. Its settings are in a `Config` object, see [doc/basic.md](doc/basic.md):
+    * `new Html2Pdf()` becomes `(new Html2PdfFactory())->create()`
+    * `new Html2Pdf('L', 'A5', 'fr', true, 'UTF-8', $margins, 3)` becomes `(new Html2PdfFactory())->create((new Config())->setOrientation('L')->setFormat('A5')->setMargins($margins)->setPdfa(3))`
+    * `$html2pdf->setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()` and `setSentenceMaxLines()` become the same methods of `Config`
+    * `$html2pdf->setTestIsImage()` becomes `$config->setImageRequired()`, and `$html2pdf->setTestTdInOnePage()` becomes `$config->setCellOnOnePageRequired()`
+    * `$html2pdf->setModeDebug($debug)` becomes `new Html2PdfFactory(null, [], $debug)`, with `new Debug()` for the default debugger
+    * `$html2pdf->setSecurityService($security)` becomes `new Html2PdfFactory($security)`, and `$html2pdf->getSecurityService()` becomes `$factory->getSecurityService()`
+    * `$html2pdf->addExtension($extension)` becomes `new Html2PdfFactory(null, [$extension])` or `$factory->addExtension($extension)`
+    * `$html2pdf->clean()` is removed: a document is released with its variable, even after an error
+  * the errors of TCPDF, like an unknown font or a file that can not be saved, throw an `Html2PdfException`, and no longer an `Exception`. The document is no longer emptied by the error: it can be sent somewhere else
+  * a document is closed by its output: after it, the methods of `Html2Pdf` throw an `Html2PdfException`. To send the PDF several times, use the `FI` or `FD` destination, or keep the content given by the `S` one, see [doc/basic.md](doc/basic.md)
+  * the `$lang` and `$unicode` parameters of the `Html2Pdf` constructor are removed, without replacement
+  * the `getVersion` and `getVersionAsArray` methods of `Html2Pdf` are removed: use the constant `Html2Pdf::VERSION`
   * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
-  * the `$lang` and `$unicode` parameters of the `Html2Pdf` constructor are removed: replace `new Html2Pdf('P', 'A4', 'fr')` by `new Html2Pdf('P', 'A4')`, and `new Html2Pdf('P', 'A4', 'fr', true, 'UTF-8', $margins)` by `new Html2Pdf('P', 'A4', 'UTF-8', $margins)`
   * the `footer` attribute of the `page` tag is removed, with the translated texts of its automatic footer, the `Locale` class and the `LocaleException` exception: write your own text in a `page_footer` tag, like `<page_footer>[[date_d]]/[[date_m]]/[[date_y]] - Page [[page_cu]]/[[page_nb]]</page_footer>`, see [doc/page.md](doc/page.md)
-  * the `$margins` parameter of the `Html2Pdf` constructor only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
+  * `Config::setMargins()` only accepts an array of exactly 4 numbers in mm (left, top, right, bottom): replace a single number like `0` by `[0, 0, 0, 0]`, and give the 4 values (the right and bottom margins are no longer completed); a missing value or a value that is not a number (like `'1cm'` or `'10'`) now throws an `Html2PdfException` instead of giving a null margin
   * a `td` or `th` tag with a fixed `width` or `height` is smaller: its padding and its borders are added once, like for a `div`, instead of twice. `<td style="width: 20mm; padding: 5mm">` is 30 mm wide instead of 40 mm, and each column without padding in its style loses 0.5 mm, because of the default padding of 1px. The widths in percent do not change: check the documents that must be precise, like labels or pre-printed forms
   * a `div`, `blockquote`, `fieldset`, `legend` or `pre` tag that does not fit on one page now throws a `BlockException`, like a `td` tag, instead of being displayed with a wrong width, border and margin: put the long contents directly in the `page` tag, or in `p`, `ul`, `ol` or `table` tags
   * a tag used only in some parent tags now throws an `HtmlParsingException` like `The tag [td] must be in a [tr] tag` when its direct parent is another tag: `td` and `th` in `tr`, `tr` in `table`, `thead`, `tbody` or `tfoot`, `thead`, `tbody`, `tfoot` and `colgroup` in `table`, `col` in `table` or `colgroup`, `li` in `ul` or `ol`, `option` in `select`, `legend` in `fieldset`, `page_header`, `page_footer` and `page_watermark` in `page`. Before, some of them raised a PHP `TypeError`, and the others were displayed or ignored without any message
   * a `div`, `blockquote`, `fieldset` or `cert` tag after a text now starts on a new line, instead of staying on the line of the text and going out of the page: add `display: inline` to its style to keep it on the line
-  * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right `$encoding` to the constructor
-  * an unknown `$encoding` now throws an `Html2PdfException`, like the formats that are not text encodings and could create tags that were escaped: `7bit`, `8bit`, `BASE64`, `HTML-ENTITIES`, `Quoted-Printable`, `UTF-7` and `UUENCODE`
+  * a text that is not valid in UTF-8 now throws an `HtmlParsingException`, instead of disappearing from the PDF: give the right encoding to `Config::setEncoding()`
+  * an unknown encoding now throws an `Html2PdfException`, like the formats that are not text encodings and could create tags that were escaped: `7bit`, `8bit`, `BASE64`, `HTML-ENTITIES`, `Quoted-Printable`, `UTF-7` and `UUENCODE`
   * a file name with a scheme, like `phar://` or `php://`, given to the `output` method with a `F` destination now throws an `Html2PdfException`: give a local path
-  * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `setTestIsImage(false)`, a remote image that can not be loaded is still replaced like a missing local file
-  * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `setTestIsImage(false)` to ignore it
+  * a remote file that can not be loaded now throws a `RemoteFileException` with the reason: before, an image raised an `ImageException` without the reason, and the background image of a `page` tag and the stylesheet of a `link` tag were ignored. With `Config::setImageRequired(false)`, a remote image that can not be loaded is still replaced like a missing local file
+  * a background image of a `page` tag (`backimg`) that can not be loaded now throws an `ImageException`, like the other images, instead of being ignored: fix its path, or use `Config::setImageRequired(false)` to ignore it
   * a full HTML page now throws an `HtmlParsingException` on its `html`, `head` or `body` tag, instead of being converted (the `body` became a `page` tag, with the `style` and `link` tags of the page before it, in the reverse order): give only the content of the body, in `page` tags, see [doc/html.md](doc/html.md)
   * each call to `writeHTML()` must contain full pages, in `page` tags: the spaces at the start of its content are removed, so a text split between two calls, like `Hello` then ` World`, is written `HelloWorld`. Give the whole content of a page in one call
-  * `addExtension()`, `setDefaultFont()`, `setFallbackImage()`, `setGenerationDateTime()`, `setModeDebug()`, `setSecurityService()`, `setSentenceMaxLines()`, `setTestIsImage()` and `setTestTdInOnePage()` called after a first `writeHTML()` now throw an `AlreadyStartedException`: call them before writing the HTML, see [doc/methods.md](doc/methods.md)
   * the CSS rules have the same priority as in HTML: an id over the classes, and a class over the tags, whatever their order. Before, the last rule was always used: `.total {color: red} td {color: blue}` gave a blue `<td class="total">`, and now gives a red one
   * the CSS rules that start with `@`, like `@media`, are ignored with their content, instead of being read without their first rule: write the rules of the PDF outside of `@media`
   * the numbers of a `rgb()` color are always from 0 to 255, like in HTML, and no longer from 0 to 1: replace `rgb(0.2, 0.4, 0.6)` by `rgb(20%, 40%, 60%)`
   * a background image that needs more than 10000 repeated images in its block is no longer drawn, to keep the PDF small and fast to generate: use a bigger image or a bigger `background-size`
-  * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the `$encoding` is
-  * the `$pdfa` parameter of the `Html2Pdf` constructor is now `?int`, `null` by default: give the PDF/A version (1 or 3), or `null` for a standard PDF; `false` is refused when the calling file uses `strict_types`
+  * the texts given to the TCPDF methods (`getTcpdf()`) and to the markers must be in UTF-8, whatever the encoding of the HTML is
+  * the PDF/A version is `null` for a standard PDF, and no longer `false`
   * the left padding of a `li` tag moves only its text, once, and no longer its bullet: with `padding-left: 2mm`, the text is moved by 2 mm instead of 6 mm, and the other `li` tags of the list are not moved
-  * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
+  * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, and `setDebugObject()` accepts `null`, see [doc/extension.md](doc/extension.md)
   * the methods of the abstract classes of the tags and of the extensions now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): custom tags and extensions that override these methods must declare compatible types
-  * the first parameter of the `createIndex` method is renamed `$title` (it was `$titre`): update the calls that use named arguments
+  * the `$titre`, `$sizeTitle` and `$sizeBookmark` parameters of the `createIndex` method are renamed `$title`, `$titleSize` and `$bookmarkSize`: update the calls that use named arguments
+  * the form fields without `name` are named `pdf_field_1`, `pdf_field_2`..., instead of `champs_pdf_1`: give a `name` to the fields that you read
   * the `Node` and `Token` classes are moved from `Spipu\Html2Pdf\Parsing` to `Spipu\Html2Pdf\Model`, with the other classes that only contain data
   * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`

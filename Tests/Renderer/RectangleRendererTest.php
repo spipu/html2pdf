@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class RectangleRendererTest extends AbstractTest
@@ -228,7 +228,7 @@ class RectangleRendererTest extends AbstractTest
 
     private function getBlock(string $style): string
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML('<page><div style="' . $style . ';width:70mm;height:30mm"></div></page>');
 

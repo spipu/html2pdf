@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Parsing;
 
 use Closure;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\CssSelector;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -48,6 +49,7 @@ class Css
         'border-bottom-left-radius' => 'bl',
     ];
 
+    protected Config $config;
     protected CssConverter $cssConverter;
     protected CssSelectorParser $selectorParser;
     protected TcpdfProxy $pdf;
@@ -55,7 +57,6 @@ class Css
     protected TagParser $tagParser;
 
     protected bool $onlyLeft = false;       // flag if we are in a sub document => only "text-align:left" is used
-    protected ?string $defaultFont = null; // default font to use if the asked font does not exist
 
     public array $style = [];        // style of the current tag
     public array $parentStyles = []; // styles of its parents, from the first one to the nearest one
@@ -74,8 +75,10 @@ class Css
         TagParser $tagParser,
         CssConverter $cssConverter,
         CssSelectorParser $selectorParser,
-        StylesheetLoader $stylesheetLoader
+        StylesheetLoader $stylesheetLoader,
+        Config $config
     ) {
+        $this->config = $config;
         $this->selectorParser = $selectorParser;
         $this->stylesheetLoader = $stylesheetLoader;
         $this->cssConverter = $cssConverter;
@@ -106,21 +109,6 @@ class Css
         return $this->parentStyles[count($this->parentStyles) - 1] ?? $this->style;
     }
 
-   /**
-    * Define the Default Font to use, if the font does not exist, or if no font asked.
-    * If null: Arial for no font asked, and error for a font that does not exist.
-    * Return the old default font-family
-    */
-    public function setDefaultFont(?string $default = null): ?string
-    {
-        $old = $this->defaultFont;
-        $this->defaultFont = $default;
-        if ($default) {
-            $this->style['font-family'] = $default;
-        }
-        return $old;
-    }
-
     protected function init(): void
     {
         $this->parentStyles = [];
@@ -137,8 +125,8 @@ class Css
         $this->style['mini-size']        = 1.;           // specific size report for sup, sub
         $this->style['mini-decal']       = 0;            // specific position report for sup, sub
         $this->style['font-family']      = defined('PDF_FONT_NAME_MAIN') ? PDF_FONT_NAME_MAIN : 'Arial';
-        if (($this->defaultFont !== null) && ($this->defaultFont !== '')) {
-            $this->style['font-family'] = $this->defaultFont;
+        if ($this->config->getDefaultFont()) {
+            $this->style['font-family'] = $this->config->getDefaultFont();
         }
         $this->style['font-bold']        = false;
         $this->style['font-italic']      = false;
@@ -267,7 +255,7 @@ class Css
         // font style
         $style = $b.$i;
 
-        if ($this->defaultFont) {
+        if ($this->config->getDefaultFont()) {
             if ($family === 'arial') {
                 $family='helvetica';
             } elseif ($family === 'symbol' || $family === 'zapfdingbats') {
@@ -276,7 +264,7 @@ class Css
 
             $fontKey = $family.$style;
             if (!$this->pdf->isLoadedFont($fontKey) && ($this->pdf->getMissingStyleFontFile($family, $style) === '')) {
-                $family = $this->defaultFont;
+                $family = $this->config->getDefaultFont();
             }
         }
 

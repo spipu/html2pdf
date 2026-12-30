@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tag;
+namespace Spipu\Html2Pdf\Document;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
@@ -43,9 +43,26 @@ class TagProcessor
     private array $extensions = [];
 
     /**
+     * Tags given by the extensions, by name. They can be shared by several documents: they are never executed
+     *
      * @var TagInterface[]|null
      */
-    private ?array $tags = null;
+    private ?array $sharedTags = null;
+
+    /**
+     * Copies of these tags for the current document, by name
+     *
+     * @var TagInterface[]
+     */
+    private array $tags = [];
+
+    /**
+     * A sub document needs its own tags: a tag keeps the document that it draws, and can contain itself
+     */
+    public function __clone(): void
+    {
+        $this->tags = [];
+    }
 
     /**
      * Set the document on which the tags are executed
@@ -77,16 +94,6 @@ class TagProcessor
     {
         $tag = $this->getTag($node);
 
-        $tag->setParsingCssObject($this->parsingCss);
-        $tag->setCssConverterObject($this->cssConverter);
-        $tag->setPdfObject($this->pdf);
-        if ($this->debug !== null) {
-            $tag->setDebugObject($this->debug);
-        }
-        if ($tag instanceof RendererAwareInterface) {
-            $tag->setRenderersObject($this->renderers);
-        }
-
         if ($node->isClose()) {
             return $tag->close($node->getParams());
         }
@@ -100,31 +107,57 @@ class TagProcessor
     private function getTag(Node $node): TagInterface
     {
         $name = $node->getName();
-        $tags = $this->getTags();
-        if (isset($tags[$name])) {
-            return $tags[$name];
+        if (isset($this->tags[$name])) {
+            return $this->tags[$name];
         }
 
-        $exception = new HtmlParsingException(
-            'The html tag ['.$name.'] is not known by Html2Pdf. '.
-            'You can create it and push it on the Html2Pdf GitHub project.'
-        );
-        $exception->setInvalidTag($name);
-        $exception->setHtmlLine($node->getLine());
+        $sharedTag = $this->getSharedTags()[$name] ?? null;
+        if ($sharedTag === null) {
+            throw $this->createUnknownTagException($node);
+        }
 
-        throw $exception;
+        $this->tags[$name] = $this->createTag($sharedTag);
+
+        return $this->tags[$name];
     }
 
     /**
-     * Get the tags of all the extensions, loaded on the first call
-     *
+     * Copy a tag, for the current document
+     */
+    private function createTag(TagInterface $sharedTag): TagInterface
+    {
+        $tag = clone $sharedTag;
+        $tag->setParsingCssObject($this->parsingCss);
+        $tag->setCssConverterObject($this->cssConverter);
+        $tag->setPdfObject($this->pdf);
+        $tag->setDebugObject($this->debug);
+        if ($tag instanceof RendererAwareInterface) {
+            $tag->setRenderersObject($this->renderers);
+        }
+
+        return $tag;
+    }
+
+    private function createUnknownTagException(Node $node): HtmlParsingException
+    {
+        $exception = new HtmlParsingException(
+            'The html tag ['.$node->getName().'] is not known by Html2Pdf. '.
+            'You can create it and push it on the Html2Pdf GitHub project.'
+        );
+        $exception->setInvalidTag($node->getName());
+        $exception->setHtmlLine($node->getLine());
+
+        return $exception;
+    }
+
+    /**
      * @return TagInterface[]
      * @throws Html2PdfException
      */
-    private function getTags(): array
+    private function getSharedTags(): array
     {
-        if ($this->tags !== null) {
-            return $this->tags;
+        if ($this->sharedTags !== null) {
+            return $this->sharedTags;
         }
 
         $tags = [];
@@ -136,8 +169,8 @@ class TagProcessor
                 $tags[strtolower($tag->getName())] = $tag;
             }
         }
-        $this->tags = $tags;
+        $this->sharedTags = $tags;
 
-        return $this->tags;
+        return $this->sharedTags;
     }
 }

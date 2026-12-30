@@ -65,14 +65,14 @@ Html2Pdf reads a strict HTML, and never repairs it like a browser: every tag mus
      * without width, it is stretched between `left` and `right`, and without height between `top` and `bottom`
      * with a width, `left` is used and not `right`, and with a height, `top` is used and not `bottom`
 
-  * A default font can be specified, if the requested font does not exist or if no font is specified: `$html2pdf->setDefaultFont('Arial');`
+  * A default font can be specified, if the requested font does not exist or if no font is specified: `$config->setDefaultFont('Arial');`, see [Basic Usage](./basic.md#settings)
   * The possibility to protect your PDF is present, see [Tcpdf Methods](./tcpdf_methods.md).
   * Some tests can be enabled (true) or disabled (false):
   
-     * `setTestIsImage` method:      test that images must exist
-     * `setTestTdInOnePage` method:  test that the contents of TDs fit on one page
+     * `setImageRequired` setting: test that images must exist
+     * `setCellOnOnePageRequired` setting: test that the contents of TDs fit on one page
 
-  * A DEBUG mode to know the resources used is present. It is activated by adding the following command just after the constructor (see [Useful Methods](./methods.md)): `$html2pdf->setModeDebug();`
+  * A DEBUG mode to know the resources used is present. It is activated by giving a debugger to the factory, see [Useful Methods](./methods.md).
   * Some specific tags have been introduced:
   
      * `<page></page>`  (CF Example 7)

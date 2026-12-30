@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
@@ -42,11 +42,15 @@ class RemoteResourceTest extends AbstractTest
 
     protected function setUp(): void
     {
-        parent::setUp();
+        $this->startDocument(null, $this->createSecurity());
+    }
 
-        $security = $this->html2pdf->getSecurityService();
-        $this->assertInstanceOf(Security::class, $security);
+    private function createSecurity(): Security
+    {
+        $security = new Security();
         $security->addAllowedHost(self::$server->getHost(), [self::$server->getPort()]);
+
+        return $security;
     }
 
     public function testRemoteImage(): void
@@ -89,7 +93,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testFailedDocumentDoesNotGiveItsSecurityToTheNextOne(): void
     {
-        // first document: allows the test server, then fails after a table, without clean()
+        // first document: allows the test server, then fails after a table
         try {
             $this->html2pdf->writeHTML(
                 '<table><tr><td><img src="' . self::$server->getUrl('/logo.png') . '"></td></tr></table>'
@@ -102,14 +106,13 @@ class RemoteResourceTest extends AbstractTest
 
         // next document: allows no host, its tables must not be measured with the previous security service
         self::$server->resetRequests();
-        $next = new Html2Pdf();
+        $next = (new Html2PdfFactory())->create();
         try {
             $next->writeHTML('<table><tr><td><img src="' . self::$server->getUrl('/logo.png?next') . '"></td></tr></table>');
             $this->fail('The image of the next document must be refused');
         } catch (HtmlParsingException $e) {
             $this->assertStringContainsString('Unauthorized path host', $e->getMessage());
         }
-        $next->clean();
 
         $this->assertSame(0, self::$server->countRequests('/logo.png'));
     }
@@ -204,7 +207,7 @@ class RemoteResourceTest extends AbstractTest
         $url = self::$server->getUrl('/missing.png');
         self::$server->resetRequests();
 
-        $this->html2pdf->setTestIsImage(false);
+        $this->startDocument($this->createConfig()->setImageRequired(false), $this->createSecurity());
         $this->html2pdf->getTcpdf()->setCompression(false);
         $this->html2pdf->writeHTML(
             '<page backimg="' . $url . '">'
@@ -221,8 +224,8 @@ class RemoteResourceTest extends AbstractTest
 
     public function testMissingRemoteImageReplacedByTheFallbackImage(): void
     {
-        $this->html2pdf->setTestIsImage(false);
-        $this->html2pdf->setFallbackImage(dirname(__DIR__) . '/Image/res/logo.png');
+        $config = $this->createConfig()->setImageRequired(false)->setFallbackImage(dirname(__DIR__) . '/Image/res/logo.png');
+        $this->startDocument($config, $this->createSecurity());
         $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/missing.png') . '">');
         $result = $this->html2pdf->output('test.pdf', 'S');
 
@@ -234,8 +237,8 @@ class RemoteResourceTest extends AbstractTest
         $this->expectException(RemoteFileException::class);
         $this->expectExceptionMessage('Unable to load the remote file [' . self::$server->getUrl('/missing.png') . ']');
 
-        $this->html2pdf->setTestIsImage(false);
-        $this->html2pdf->setFallbackImage(self::$server->getUrl('/missing.png'));
+        $config = $this->createConfig()->setImageRequired(false)->setFallbackImage(self::$server->getUrl('/missing.png'));
+        $this->startDocument($config, $this->createSecurity());
         $this->html2pdf->writeHTML('<img src="' . __DIR__ . '/res/missing.png">');
     }
 
@@ -247,7 +250,7 @@ class RemoteResourceTest extends AbstractTest
         $this->expectException(HtmlParsingException::class);
         $this->expectExceptionMessage('Unauthorized redirection');
 
-        $this->html2pdf->setTestIsImage(false);
+        $this->startDocument($this->createConfig()->setImageRequired(false), $this->createSecurity());
         $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/redirect') . '">');
     }
 
@@ -258,7 +261,7 @@ class RemoteResourceTest extends AbstractTest
 
         $security = new Security();
         $security->addAllowedHost(self::$server->getHost());
-        $this->html2pdf->setSecurityService($security);
+        $this->startDocument(null, $security);
         $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/logo.png') . '">');
     }
 }

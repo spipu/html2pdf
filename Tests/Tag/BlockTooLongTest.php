@@ -16,7 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Tag;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spipu\Html2Pdf\Exception\BlockException;
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -31,7 +31,7 @@ class BlockTooLongTest extends AbstractTest
         $this->expectExceptionCode(6);
         $this->expectExceptionMessage('The content of the ' . $expectedTag . ' tag does not fit on only one page');
 
-        (new Html2Pdf())->writeHTML('<page>' . $html . '</page>');
+        (new Html2PdfFactory())->create()->writeHTML('<page>' . $html . '</page>');
     }
 
     public static function refusedProvider(): array
@@ -86,13 +86,13 @@ class BlockTooLongTest extends AbstractTest
     {
         $this->expectException(BlockException::class);
 
-        (new Html2Pdf())->writeHTML('<page backtop="20mm" backbottom="20mm"><div style="height:245mm">text</div></page>');
+        (new Html2PdfFactory())->create()->writeHTML('<page backtop="20mm" backbottom="20mm"><div style="height:245mm">text</div></page>');
     }
 
     #[DataProvider('acceptedProvider')]
     public function testAccepted(string $html, int $expectedNbPages): void
     {
-        $object = new Html2Pdf();
+        $object = (new Html2PdfFactory())->create();
         $object->writeHTML('<page>' . $html . '</page>');
 
         $this->assertSame($expectedNbPages, $object->getNbPages());

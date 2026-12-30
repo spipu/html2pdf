@@ -17,7 +17,6 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Model\SvgMatrix;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\SvgDrawer;
@@ -41,14 +40,6 @@ class SvgDrawerTest extends TestCase
     private array $commands = [];
 
     private SvgDrawer $drawer;
-
-    /**
-     * The configuration of TCPDF must be loaded before its class
-     */
-    public static function setUpBeforeClass(): void
-    {
-        class_exists(Html2Pdf::class);
-    }
 
     protected function setUp(): void
     {

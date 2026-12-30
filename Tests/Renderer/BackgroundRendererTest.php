@@ -16,7 +16,6 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\BackgroundRenderer;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
@@ -24,14 +23,6 @@ use Spipu\Html2Pdf\Renderer\ImageLoader;
 class BackgroundRendererTest extends TestCase
 {
     private const float SCALE = 72. / 25.4; // number of points in a mm
-
-    /**
-     * The configuration of TCPDF must be loaded before its class
-     */
-    public static function setUpBeforeClass(): void
-    {
-        class_exists(Html2Pdf::class);
-    }
 
     /**
      * An image of 10 x 5 mm, in a block of 40 x 20 mm placed at (100, 200)

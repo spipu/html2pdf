@@ -27,7 +27,10 @@ interface TagInterface
 
     public function setPdfObject(TcpdfProxy $pdf): self;
 
-    public function setDebugObject(DebugInterface $debug): self;
+    /**
+     * @param DebugInterface|null $debug null if the document is not in debug mode
+     */
+    public function setDebugObject(?DebugInterface $debug): self;
 
     public function getName(): string;
 

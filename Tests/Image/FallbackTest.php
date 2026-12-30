@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Image;
 
 use Spipu\Html2Pdf\Exception\ImageException;
+use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 /**
@@ -22,11 +23,9 @@ use Spipu\Html2Pdf\Tests\AbstractTest;
  */
 class FallbackTest extends AbstractTest
 {
-    protected function setUp(): void
+    protected function createConfig(): Config
     {
-        parent::setUp();
-
-        $this->getObject()->setTestIsImage(false);
+        return parent::createConfig()->setImageRequired(false);
     }
 
     /**
@@ -42,7 +41,7 @@ class FallbackTest extends AbstractTest
 
     public function testFallback(): void
     {
-        $this->getObject()->setFallbackImage(__DIR__.'/res/logo.png');
+        $this->startDocument($this->createConfig()->setFallbackImage(__DIR__.'/res/logo.png'));
         $result = $this->getPdf('<table><tr><td><img src="/res/wrong.png"></td></tr></table>');
 
         $this->assertStringContainsString('/Subtype /Image', $result);
@@ -50,7 +49,7 @@ class FallbackTest extends AbstractTest
 
     public function testMissingFallback(): void
     {
-        $this->getObject()->setFallbackImage('/res/wrong2.png');
+        $this->startDocument($this->createConfig()->setFallbackImage('/res/wrong2.png'));
 
         $this->expectException(ImageException::class);
         $this->expectExceptionMessage('fallback image [/res/wrong2.png]');

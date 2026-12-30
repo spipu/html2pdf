@@ -35,15 +35,15 @@ Here is a HelloWorld example, that you can put on the root folder of your projec
 ```php
 require __DIR__.'/vendor/autoload.php';
 
-use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Html2PdfFactory;
 
-$html2pdf = new Html2Pdf();
+$html2pdf = (new Html2PdfFactory())->create();
 $html2pdf->writeHTML('<page><h1>HelloWorld</h1>This is my first test</page>');
 $html2pdf->output();
 ```
 
 Html2Pdf use the PSR-4 autoloader of Composer. You have just to require it. Never require manually the classes, it will not work at all. You must use the Composer functionalities.
 
-Then, you have just to use the main class `Spipu\Html2Pdf\Html2Pdf`, with the 2 main methods `writeHTML` and `output`.
+Then, you have just to create a document with `Spipu\Html2Pdf\Html2PdfFactory`, and to use its 2 main methods `writeHTML` and `output`. See [Basic Usage](./basic.md).
 
 [back](./README.md)

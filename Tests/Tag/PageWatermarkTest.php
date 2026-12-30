@@ -20,9 +20,8 @@ class PageWatermarkTest extends AbstractTest
 {
     public function testOnEachPage(): void
     {
-        $result = $this->getPdf($this->getPage('', '<page_watermark>WM</page_watermark>', 3));
+        $result = $this->getPdf($this->getPage('', '<page_watermark>WM</page_watermark>', 3), 3);
 
-        $this->assertSame(3, $this->getObject()->getNbPages());
         $this->assertSame(3, substr_count($result, '[(WM)]'));
     }
 
@@ -49,9 +48,8 @@ class PageWatermarkTest extends AbstractTest
         $html = '<page><page_watermark>WM</page_watermark>a</page>';
         $html .= '<page pageset="old">b</page>';
         $html .= '<page>c</page>';
-        $result = $this->getPdf($html);
+        $result = $this->getPdf($html, 3);
 
-        $this->assertSame(3, $this->getObject()->getNbPages());
         $this->assertSame(2, substr_count($result, '[(WM)]'));
     }
 
@@ -133,11 +131,18 @@ class PageWatermarkTest extends AbstractTest
         return $html.'</page>';
     }
 
-    private function getPdf(string $html): string
+    /**
+     * @param string $html HTML to convert
+     * @param int|null $nbPages expected number of pages, null to not verify it
+     */
+    private function getPdf(string $html, ?int $nbPages = null): string
     {
         $object = $this->getObject();
         $object->getTcpdf()->setCompression(false);
         $object->writeHTML($html);
+        if ($nbPages !== null) {
+            $this->assertSame($nbPages, $object->getNbPages());
+        }
 
         return $object->output('test.pdf', 'S');
     }

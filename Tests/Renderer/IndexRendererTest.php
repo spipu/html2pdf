@@ -127,4 +127,16 @@ class IndexRendererTest extends AbstractTest
 
         return $html;
     }
+
+    public function testChainedCalls(): void
+    {
+        $object = $this->getObject();
+        $object->getTcpdf()->setCompression(false);
+        $result = $object
+            ->writeHTML('<page><bookmark title="Chapter" level="0"></bookmark>text</page>')
+            ->createIndex('Summary', titleSize: 30, bookmarkSize: 12)
+            ->output('test.pdf', 'S');
+
+        $this->assertStringContainsString('[(Summary)]', $result);
+    }
 }

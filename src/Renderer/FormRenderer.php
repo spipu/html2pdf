@@ -66,7 +66,7 @@ class FormRenderer
     public function registerField(?string $name): string
     {
         if ($name === null) {
-            $name = 'champs_pdf_'.(count($this->fieldNames) + 1);
+            $name = 'pdf_field_'.(count($this->fieldNames) + 1);
         }
 
         $name = strtolower($name);
