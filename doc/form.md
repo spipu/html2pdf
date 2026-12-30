@@ -25,7 +25,7 @@ Tag | Field in the PDF
 
 An `input` without `type`, or with another type, is a text field.
 
-The `name` attribute identifies the field: give a different name to each field, except to the radio buttons of a group.
+The `name` attribute identifies the field: give a different name to each field, except to the radio buttons of a group. A field without `name` is named by its number in the document, like `pdf_field_3` for the third field
 
 ## Example
 

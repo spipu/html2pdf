@@ -6,6 +6,8 @@ The main method to use is `output`.
  
 It takes two not required parameters.
 
+The document is closed by its output: after it, all its methods throw an `Html2PdfException`. If the output fails, because the name is refused or the file can not be saved, the document stays open: you can call `output` again.
+
 ## Parameters
 
 Parameter| Default | Description
@@ -46,5 +48,20 @@ $pdfContent = $html2pdf->output('my_doc.pdf', 'S');
 ```
 
 Then, you can send it by email, using a Bin Attachment document.
+
+### Save the PDF on the server, and send it to the browser
+
+```php
+$html2pdf->output('/absolute/path/file_xxxx.pdf', 'FI');
+```
+
+### Get the number of pages
+
+Read it before the output, because the document is closed after it:
+
+```php
+$nbPages = $html2pdf->getNbPages();
+$html2pdf->output('my_doc.pdf');
+```
 
 [back](./README.md)

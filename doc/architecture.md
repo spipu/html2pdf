@@ -45,7 +45,7 @@ open div, text "Hello ", open b, text "you", close b, close div
 | `Extension` | gives the list of the available tags, see [Extensions](./extension.md) |
 | `Renderer` | draws the content: this is where most of the code is |
 | `Layout` | knows where the next element goes: margins, lines, pages |
-| `Model` | the data that these classes give to each other: settings, nodes, tables, sizes, matrices. A model never uses a class of the other folders |
+| `Model` | the data that these classes give to each other: settings, nodes, tables, sizes, matrices. A model never uses a class of the other folders, except the exceptions |
 | `Pdf` | extends TCPDF |
 | `Security` | checks and loads the images, the stylesheets and the certificates |
 
@@ -118,9 +118,9 @@ There are three kinds of measure:
 | a line | where does it start, and what is its height? | a sub document, that stops at the end of the line | `Layout::$isForOneLine` |
 | a table | which size does each cell have? | the document itself, that reads the table a first time without drawing it | `Layout::$isTableMeasure` |
 
-A **sub document** is another `Document` object, with its own TCPDF object, that is never output. `DocumentFactory::createSubDocument()` gives it the style, the tags and the settings of its parent. Its TCPDF object is a clone of an empty one, because creating it each time would be slow.
+A **sub document** is another `Document` object, with its own TCPDF object, that is never output. `DocumentFactory::createSubDocument()` gives it the style of its parent, and its own copy of the tags. It uses the same settings (`Model\Config`). Its TCPDF object is a clone of an empty one, because creating it each time would be slow.
 
-Each `Html2Pdf` object has its own factory, shared by its main document and all its sub documents: two PDF can be created at the same time.
+Each `Html2Pdf` object has its own `DocumentFactory`, shared by its main document and all its sub documents: two PDF can be created at the same time.
 
 `Layout::isMeasuring()` is true for a content and for a table: nothing must be drawn.
 

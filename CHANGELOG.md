@@ -189,7 +189,7 @@ All notable changes to this project will be documented in this file.
     * `$html2pdf->addExtension($extension)` becomes `new Html2PdfFactory(null, [$extension])` or `$factory->addExtension($extension)`
     * `$html2pdf->clean()` is removed: a document is released with its variable, even after an error
   * the errors of TCPDF, like an unknown font or a file that can not be saved, throw an `Html2PdfException`, and no longer an `Exception`. The document is no longer emptied by the error: it can be sent somewhere else
-  * a document is closed by its output: after it, the methods of `Html2Pdf` throw an `Html2PdfException`. To send the PDF several times, use the `FI` or `FD` destination, or keep the content given by the `S` one, see [doc/basic.md](doc/basic.md)
+  * a document is closed by its output: after it, the methods of `Html2Pdf` throw an `Html2PdfException`. Call `getNbPages()` before `output()`, and no longer after it. To send the PDF several times, use the `FI` or `FD` destination, or keep the content given by the `S` one, see [doc/basic.md](doc/basic.md)
   * the `$lang` and `$unicode` parameters of the `Html2Pdf` constructor are removed, without replacement
   * the `getVersion` and `getVersionAsArray` methods of `Html2Pdf` are removed: use the constant `Html2Pdf::VERSION`
   * the `$pdf` property of `Html2Pdf` is now protected: use `$html2pdf->getTcpdf()` to call the TCPDF methods, see [doc/tcpdf_methods.md](doc/tcpdf_methods.md)
