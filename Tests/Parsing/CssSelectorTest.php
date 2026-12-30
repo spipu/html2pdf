@@ -16,7 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Parsing\CssSelector;
+use Spipu\Html2Pdf\Parsing\CssSelectorParser;
 
 class CssSelectorTest extends TestCase
 {
@@ -34,7 +34,7 @@ class CssSelectorTest extends TestCase
     #[DataProvider('matchProvider')]
     public function testMatches(string $css, bool $expected): void
     {
-        $this->assertSame($expected, CssSelector::create($css)->matches(self::TAGS));
+        $this->assertSame($expected, (new CssSelectorParser())->parse($css)->matches(self::TAGS));
     }
 
     public static function matchProvider(): array
@@ -74,7 +74,7 @@ class CssSelectorTest extends TestCase
     #[DataProvider('notSupportedProvider')]
     public function testNotSupported(string $css): void
     {
-        $this->assertNull(CssSelector::create($css));
+        $this->assertNull((new CssSelectorParser())->parse($css));
     }
 
     public static function notSupportedProvider(): array
@@ -97,7 +97,7 @@ class CssSelectorTest extends TestCase
     #[DataProvider('priorityProvider')]
     public function testPriority(string $css, int $ids, int $classes, int $tags): void
     {
-        $this->assertSame($ids * 1000000 + $classes * 1000 + $tags, CssSelector::create($css)->getPriority());
+        $this->assertSame($ids * 1000000 + $classes * 1000 + $tags, (new CssSelectorParser())->parse($css)->getPriority());
     }
 
     public static function priorityProvider(): array

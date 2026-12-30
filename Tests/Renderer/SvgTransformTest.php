@@ -17,6 +17,7 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Renderer\SvgTransform;
 
 class SvgTransformTest extends TestCase
@@ -27,9 +28,9 @@ class SvgTransformTest extends TestCase
     #[DataProvider('transformProvider')]
     public function testTransform(string $transform, ?array $expected): void
     {
-        $result = (new SvgTransform(new CssConverter()))->getMatrix($transform, 100., 100.);
+        $result = (new SvgTransform(new CssConverter(), new SvgValueParser()))->getMatrix($transform, 100., 100.);
 
-        $this->assertArraySame($expected, $result);
+        $this->assertArraySame($expected, (($result === null) ? null : array_values(get_object_vars($result))));
     }
 
     private function assertArraySame(?array $expected, ?array $result): void

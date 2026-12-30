@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tag\Svg;
 
-use Spipu\Html2Pdf\Parsing\SvgValues;
 use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 
 class Path extends AbstractSvgTag
@@ -59,7 +58,7 @@ class Path extends AbstractSvgTag
     protected function readActions(string $path): array
     {
         // read from the end of the array: it is a lot faster on the long paths
-        $tokens = array_reverse(SvgValues::split($path));
+        $tokens = array_reverse($this->renderers->getSvg()->getValueParser()->parse($path));
 
         $actions = [];
         $name = null;

@@ -49,6 +49,7 @@ class Css
     ];
 
     protected CssConverter $cssConverter;
+    protected CssSelectorParser $selectorParser;
     protected TcpdfProxy $pdf;
     protected StylesheetLoader $stylesheetLoader;
     protected TagParser $tagParser;
@@ -74,6 +75,7 @@ class Css
         CssConverter $cssConverter,
         FileLoader $fileLoader
     ) {
+        $this->selectorParser = new CssSelectorParser();
         $this->stylesheetLoader = new StylesheetLoader($fileLoader);
         $this->cssConverter = $cssConverter;
         $this->init();
@@ -1335,7 +1337,7 @@ class Css
             $css = $this->tagParser->parseStyle($match[2][$k]);
 
             foreach (explode(',', $match[1][$k]) as $name) {
-                $selector = CssSelector::create($name);
+                $selector = $this->selectorParser->parse($name);
                 if ($selector !== null) {
                     $this->rules[] = ['selector' => $selector, 'properties' => $css];
                 }

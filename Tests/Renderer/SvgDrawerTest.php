@@ -20,6 +20,7 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\SvgDrawer;
+use Spipu\Html2Pdf\Renderer\SvgMatrix;
 use Spipu\Html2Pdf\Renderer\SvgPathDrawer;
 
 /**
@@ -77,8 +78,8 @@ class SvgDrawerTest extends TestCase
      */
     public function testTransforms(): void
     {
-        $this->drawer->addTransform([1., 0., 0., 1., 10., 0.]);
-        $this->drawer->addTransform([2., 0., 0., 2., 0., 0.]);
+        $this->drawer->addTransform(new SvgMatrix(1., 0., 0., 1., 10., 0.));
+        $this->drawer->addTransform(new SvgMatrix(2., 0., 0., 2.));
         $this->drawer->addTransform(null);
         $this->drawer->moveTo(5., 5.);
         $this->drawer->removeTransform();

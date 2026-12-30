@@ -17,14 +17,14 @@ namespace Spipu\Html2Pdf\Parsing;
 /**
  * Read the lists of values of the SVG attributes: d, points and transform
  */
-class SvgValues
+class SvgValueParser
 {
     /**
      * The separators are optional: "M10-5.5.5zm5 5" is "M 10 -5.5 .5 z m 5 5"
      *
      * @return string[] letters, and numbers with their unit
      */
-    public static function split(string $values): array
+    public function parse(string $values): array
     {
         $number = '[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?';
         preg_match_all('/('.$number.')\s*(mm|in|pt|px|%)?|[^\s,]/i', $values, $matches, PREG_SET_ORDER);

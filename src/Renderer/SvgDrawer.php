@@ -24,21 +24,12 @@ class SvgDrawer
 {
     private const int ARC_SEGMENTS = 8; // number of bezier curves used to draw an arc
 
-    private const array IDENTITY = [
-        1.,
-        0.,
-        0.,
-        1.,
-        0.,
-        0.,
-    ];
-
     private TcpdfProxy $pdf;
 
     /**
      * Matrices of the opened tags, each one with the transformations of its parents
      *
-     * @var array<int, float[]>
+     * @var SvgMatrix[]
      */
     private array $matrices = [];
 
@@ -48,11 +39,11 @@ class SvgDrawer
     }
 
     /**
-     * @param float[]|null $matrix transformation of a tag, added to the ones of its parents. Null if it has none
+     * @param SvgMatrix|null $matrix transformation of a tag, added to the ones of its parents. Null if it has none
      */
-    public function addTransform(?array $matrix): void
+    public function addTransform(?SvgMatrix $matrix): void
     {
-        $this->matrices[] = SvgTransform::multiply($this->getMatrix(), $matrix ?? self::IDENTITY);
+        $this->matrices[] = $this->getMatrix()->multiply($matrix ?? new SvgMatrix());
     }
 
     public function removeTransform(): void
@@ -237,11 +228,11 @@ class SvgDrawer
     }
 
     /**
-     * @return float[] transformations of the current tag and of its parents
+     * Transformations of the current tag and of its parents
      */
-    private function getMatrix(): array
+    private function getMatrix(): SvgMatrix
     {
-        return $this->matrices[count($this->matrices) - 1] ?? self::IDENTITY;
+        return $this->matrices[count($this->matrices) - 1] ?? new SvgMatrix();
     }
 
     /**
@@ -249,9 +240,7 @@ class SvgDrawer
      */
     private function formatPoint(float $x, float $y): string
     {
-        $matrix = $this->getMatrix();
-        $pageX = $x * $matrix[0] + $y * $matrix[2] + $matrix[4];
-        $pageY = $x * $matrix[1] + $y * $matrix[3] + $matrix[5];
+        [$pageX, $pageY] = $this->getMatrix()->transform($x, $y);
 
         return sprintf('%.2F %.2F', $pageX * $this->pdf->getK(), ($this->pdf->getH() - $pageY) * $this->pdf->getK());
     }

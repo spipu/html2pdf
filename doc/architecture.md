@@ -56,11 +56,11 @@ open div, text "Hello ", open b, text "you", close b, close div
 | the tables | `TableRenderer`, `Table` (state of a table), `TableGrid` (place of the cells), `TableCellSizeCalculator` |
 | the lists | `ListRenderer`: a list is drawn as a table with two columns, the bullet and the content |
 | the borders and the backgrounds | `RectangleRenderer`, `BorderRenderer` (sides and corners, described by `BorderSide`), `BorderCalculator` (radius), `BackgroundRenderer` |
-| the SVG drawings | `SvgRenderer` (the `draw` tag), `SvgDrawer` (style, transformations and simple shapes), `SvgPathDrawer` (lines, curves and arcs of a path), `SvgTransform` (matrix of the `transform` attribute), `SvgValues` (lists of values of the attributes), `Tag\Svg` |
+| the SVG drawings | `SvgRenderer` (the `draw` tag), `SvgDrawer` (style, transformations and simple shapes), `SvgPathDrawer` (lines, curves and arcs of a path), `SvgTransform` (reads the `transform` attribute), `SvgMatrix`, `SvgValueParser` (lists of values of the attributes), `Tag\Svg` |
 | the pages, the headers, the footers | `PageRenderer` |
 | the floating images | `ImageRenderer`, `Layout::addFloatMargins()` |
 | a CSS property | `Css::analyse()`, `CssConverter` |
-| the CSS selectors and the priority of the rules | `CssSelector`, `Css::getFromCSS()` |
+| the CSS selectors and the priority of the rules | `CssSelectorParser`, `CssSelector`, `Css::getFromCSS()` |
 
 ## The shared state
 

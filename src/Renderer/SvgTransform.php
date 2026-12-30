@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Parsing\SvgValues;
+use Spipu\Html2Pdf\Parsing\SvgValueParser;
 
 /**
  * Convert the transform attribute of the SVG tags into a matrix
@@ -23,10 +23,12 @@ use Spipu\Html2Pdf\Parsing\SvgValues;
 class SvgTransform
 {
     private CssConverter $cssConverter;
+    private SvgValueParser $valueParser;
 
-    public function __construct(CssConverter $cssConverter)
+    public function __construct(CssConverter $cssConverter, SvgValueParser $valueParser)
     {
         $this->cssConverter = $cssConverter;
+        $this->valueParser = $valueParser;
     }
 
     /**
@@ -34,16 +36,16 @@ class SvgTransform
      * @param float $width width of the drawing, in mm: the horizontal percentages depend on it
      * @param float $height height of the drawing, in mm: the vertical percentages depend on it
      *
-     * @return float[]|null matrix of the transformation, null if there is none
+     * @return SvgMatrix|null null if there is no transformation
      */
-    public function getMatrix(string $transform, float $width, float $height): ?array
+    public function getMatrix(string $transform, float $width, float $height): ?SvgMatrix
     {
         preg_match_all('/([a-z]+)\(([^)]*)\)/i', $transform, $actions, PREG_SET_ORDER);
 
         $result = null;
         foreach ($actions as [, $name, $values]) {
-            foreach ($this->getMatrices(strtolower($name), SvgValues::split($values), $width, $height) as $matrix) {
-                $result = (($result === null) ? $matrix : self::multiply($result, $matrix));
+            foreach ($this->getMatrices(strtolower($name), $this->valueParser->parse($values), $width, $height) as $matrix) {
+                $result = ($result?->multiply($matrix) ?? $matrix);
             }
         }
 
@@ -56,24 +58,20 @@ class SvgTransform
      * @param float $width width of the drawing, in mm
      * @param float $height height of the drawing, in mm
      *
-     * @return array<int, array<int, float|null>> matrices to apply, empty if the transformation is unknown
+     * @return SvgMatrix[] matrices to apply, empty if the transformation is unknown
      */
     private function getMatrices(string $name, array $values, float $width, float $height): array
     {
         switch ($name) {
             case 'scale':
                 $scaleX = (float) ($values[0] ?? 1.);
-                return [[$scaleX, 0., 0., (float) ($values[1] ?? $scaleX), 0., 0.]];
+                return [new SvgMatrix($scaleX, 0., 0., (float) ($values[1] ?? $scaleX))];
 
             case 'translate':
-                return [[
-                    1.,
-                    0.,
-                    0.,
-                    1.,
-                    $this->cssConverter->convertToMM($values[0] ?? '0', $width),
-                    $this->cssConverter->convertToMM($values[1] ?? '0', $height),
-                ]];
+                return [$this->getTranslation(
+                    (float) $this->cssConverter->convertToMM($values[0] ?? '0', $width),
+                    (float) $this->cssConverter->convertToMM($values[1] ?? '0', $height)
+                )];
 
             case 'rotate':
                 return $this->getRotationMatrices(
@@ -83,20 +81,20 @@ class SvgTransform
                 );
 
             case 'skewx':
-                return [[1., 0., tan(deg2rad((float) ($values[0] ?? 0.))), 1., 0., 0.]];
+                return [new SvgMatrix(1., 0., tan(deg2rad((float) ($values[0] ?? 0.))))];
 
             case 'skewy':
-                return [[1., tan(deg2rad((float) ($values[0] ?? 0.))), 0., 1., 0., 0.]];
+                return [new SvgMatrix(1., tan(deg2rad((float) ($values[0] ?? 0.))))];
 
             case 'matrix':
-                return [[
+                return [new SvgMatrix(
                     (float) ($values[0] ?? 0.),
                     (float) ($values[1] ?? 0.),
                     (float) ($values[2] ?? 0.),
                     (float) ($values[3] ?? 0.),
-                    $this->cssConverter->convertToMM($values[4] ?? '0', $width),
-                    $this->cssConverter->convertToMM($values[5] ?? '0', $height),
-                ]];
+                    (float) $this->cssConverter->convertToMM($values[4] ?? '0', $width),
+                    (float) $this->cssConverter->convertToMM($values[5] ?? '0', $height)
+                )];
         }
 
         return [];
@@ -107,33 +105,20 @@ class SvgTransform
      * @param float $x horizontal position of the center of the rotation, in mm
      * @param float $y vertical position of the center of the rotation, in mm
      *
-     * @return array<int, float[]>
+     * @return SvgMatrix[]
      */
     private function getRotationMatrices(float $angle, float $x, float $y): array
     {
-        $rotation = [cos($angle), sin($angle), -sin($angle), cos($angle), 0., 0.];
+        $rotation = new SvgMatrix(cos($angle), sin($angle), -sin($angle), cos($angle));
         if (($x === 0.) && ($y === 0.)) {
             return [$rotation];
         }
 
-        return [[1., 0., 0., 1., $x, $y], $rotation, [1., 0., 0., 1., -$x, -$y]];
+        return [$this->getTranslation($x, $y), $rotation, $this->getTranslation(-$x, -$y)];
     }
 
-    /**
-     * @param float[] $first matrix of the first transformation
-     * @param float[] $second matrix of the transformation to apply after it
-     *
-     * @return float[]
-     */
-    public static function multiply(array $first, array $second): array
+    private function getTranslation(float $x, float $y): SvgMatrix
     {
-        return [
-            $first[0] * $second[0] + $first[2] * $second[1],
-            $first[1] * $second[0] + $first[3] * $second[1],
-            $first[0] * $second[2] + $first[2] * $second[3],
-            $first[1] * $second[2] + $first[3] * $second[3],
-            $first[0] * $second[4] + $first[2] * $second[5] + $first[4],
-            $first[1] * $second[4] + $first[3] * $second[5] + $first[5],
-        ];
+        return new SvgMatrix(1., 0., 0., 1., $x, $y);
     }
 }

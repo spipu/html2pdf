@@ -20,6 +20,7 @@ use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 class SvgRenderer
@@ -32,6 +33,7 @@ class SvgRenderer
     private BorderCalculator $borderCalculator;
     private SvgDrawer $drawer;
     private SvgTransform $svgTransform;
+    private SvgValueParser $valueParser;
     private ?DebugInterface $debug = null;
 
     /**
@@ -57,7 +59,8 @@ class SvgRenderer
         $this->rectangleRenderer = $rectangleRenderer;
         $this->borderCalculator = $borderCalculator;
         $this->drawer = new SvgDrawer($pdf);
-        $this->svgTransform = new SvgTransform($cssConverter);
+        $this->valueParser = new SvgValueParser();
+        $this->svgTransform = new SvgTransform($cssConverter, $this->valueParser);
     }
 
     public function setDebug(?DebugInterface $debug): void
@@ -181,7 +184,7 @@ class SvgRenderer
         $this->properties = $properties;
 
         // init translate matrix : (0,0) => (x, y)
-        $this->drawer->addTransform([1., 0., 0., 1., $this->getProperty('x'), $this->getProperty('y')]);
+        $this->drawer->addTransform(new SvgMatrix(1., 0., 0., 1., $this->getProperty('x'), $this->getProperty('y')));
         $this->pdf->setAlpha(1.);
     }
 
@@ -213,6 +216,11 @@ class SvgRenderer
         return $this->drawer;
     }
 
+    public function getValueParser(): SvgValueParser
+    {
+        return $this->valueParser;
+    }
+
     /**
      * @param string $key x, y, w or h
      */
@@ -222,9 +230,9 @@ class SvgRenderer
     }
 
     /**
-     * @return float[]|null matrix of the transformation, null if there is none
+     * @return SvgMatrix|null null if there is no transformation
      */
-    public function prepareTransform(string $transform): ?array
+    public function prepareTransform(string $transform): ?SvgMatrix
     {
         return $this->svgTransform->getMatrix($transform, $this->getProperty('w'), $this->getProperty('h'));
     }

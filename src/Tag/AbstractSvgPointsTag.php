@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tag;
 
-use Spipu\Html2Pdf\Parsing\SvgValues;
-
 /**
  * SVG tags drawn from a list of points
  */
@@ -36,7 +34,7 @@ abstract class AbstractSvgPointsTag extends AbstractSvgTag
         $svg = $this->renderers->getSvg();
 
         $actions = [];
-        foreach (array_chunk(SvgValues::split($points), 2) as $point) {
+        foreach (array_chunk($svg->getValueParser()->parse($points), 2) as $point) {
             // a lone last coordinate is ignored
             if (count($point) < 2) {
                 break;

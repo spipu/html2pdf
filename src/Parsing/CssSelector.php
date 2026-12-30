@@ -19,28 +19,30 @@ namespace Spipu\Html2Pdf\Parsing;
  */
 class CssSelector
 {
+    private const int CLASS_PRIORITY = 1000;
+    private const int ID_PRIORITY = 1000000;
+
     /**
      * From the tag of the rule to its first parent
      *
      * @var array<int, array{tag: string, id: string|null, classes: string[], isChild: bool}>
      */
-    private array $parts = [];
+    private array $parts;
 
     private int $priority = 0;
 
     /**
-     * @return CssSelector|null null if the selector is not supported, like "a:hover" or "a + b"
+     * @param array<int, array{tag: string, id: string|null, classes: string[], isChild: bool}> $parts see CssSelectorParser
      */
-    public static function create(string $css): ?self
+    public function __construct(array $parts)
     {
-        $selector = new self();
-        foreach (explode(' ', preg_replace(['/\s*>\s*/', '/\s+/'], [' >', ' '], strtolower(trim($css)))) as $part) {
-            if (!$selector->addPart($part)) {
-                return null;
-            }
-        }
+        $this->parts = $parts;
 
-        return $selector;
+        foreach ($parts as $part) {
+            $this->priority += (($part['id'] !== null) ? self::ID_PRIORITY : 0);
+            $this->priority += count($part['classes']) * self::CLASS_PRIORITY;
+            $this->priority += (($part['tag'] !== '*') ? 1 : 0);
+        }
     }
 
     /**
@@ -57,36 +59,6 @@ class CssSelector
     public function matches(array $tags): bool
     {
         return $this->matchesPart(0, $tags, count($tags) - 1);
-    }
-
-    private function addPart(string $css): bool
-    {
-        if (!preg_match('/^(>?)([\w-]+|\*)?((?:[.#][^.#>+~:*\[\]()"\'=]+)*)$/', $css, $match) || (ltrim($css, '>') === '')) {
-            return false;
-        }
-        if (($match[1] === '>') && ($this->parts === [])) {
-            return false;
-        }
-
-        $part = ['tag' => ($match[2] ?: '*'), 'id' => null, 'classes' => [], 'isChild' => ($match[1] === '>')];
-        if ($part['tag'] !== '*') {
-            $this->priority++;
-        }
-
-        preg_match_all('/([.#])([^.#]+)/', $match[3], $names, PREG_SET_ORDER);
-        foreach ($names as [, $type, $name]) {
-            if ($type === '#') {
-                $part['id'] = $name;
-                $this->priority += 1000000;
-                continue;
-            }
-            $part['classes'][] = $name;
-            $this->priority += 1000;
-        }
-
-        array_unshift($this->parts, $part);
-
-        return true;
     }
 
     /**
