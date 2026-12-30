@@ -27,7 +27,7 @@ class Line extends AbstractSvgTag
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $styles['fill'] = null;
-        $this->pdf->svgSetStyle($styles);
+        $style = $this->pdf->svgSetStyle($styles);
 
         $x1 = 0.;
         if (isset($properties['x1'])) {
@@ -54,6 +54,6 @@ class Line extends AbstractSvgTag
             return;
         }
 
-        $this->pdf->svgLine($x1, $y1, $x2, $y2);
+        $this->pdf->svgLine($x1, $y1, $x2, $y2, $style);
     }
 }

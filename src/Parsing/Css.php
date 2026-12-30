@@ -479,19 +479,34 @@ class Css
         $styles = array_merge($styles, $param['style']);
 
         if (isset($styles['stroke'])) {
-            $this->value['svg']['stroke']       = $this->cssConverter->convertToColor($styles['stroke']) ?? $this->value['svg']['stroke'];
+            $this->value['svg']['stroke'] = $this->convertSvgColor($styles['stroke'], $this->value['svg']['stroke']);
         }
         if (isset($styles['stroke-width'])) {
             $this->value['svg']['stroke-width'] = $this->cssConverter->convertToMM($styles['stroke-width']);
         }
         if (isset($styles['fill'])) {
-            $this->value['svg']['fill']         = $this->cssConverter->convertToColor($styles['fill']) ?? $this->value['svg']['fill'];
+            $this->value['svg']['fill'] = $this->convertSvgColor($styles['fill'], $this->value['svg']['fill']);
         }
         if (isset($styles['fill-opacity']) && is_numeric($styles['fill-opacity'])) {
-            $this->value['svg']['fill-opacity'] = (float) $styles['fill-opacity'];
+            $this->value['svg']['fill-opacity'] = max(0., min(1., (float) $styles['fill-opacity']));
         }
 
         return $this->value['svg'];
+    }
+
+    /**
+     * @param string $css color, or none for no color
+     * @param array|null $current color to keep if the value is not valid, null if there is none
+     *
+     * @return array|null color, [null, null, null] for no color, null if it is not given
+     */
+    protected function convertSvgColor(string $css, ?array $current): ?array
+    {
+        if (strtolower($css) === 'none') {
+            $css = 'transparent';
+        }
+
+        return $this->cssConverter->convertToColor($css) ?? $current;
     }
 
     /**

@@ -18,17 +18,26 @@ use Spipu\Html2Pdf\Tag\AbstractSvgTag;
 
 class Path extends AbstractSvgTag
 {
-    // number of values read by each action
-    protected const array NB_VALUES = [
-        'A' => 7,
-        'C' => 6,
-        'H' => 1,
-        'L' => 2,
-        'M' => 2,
-        'Q' => 4,
-        'S' => 4,
-        'T' => 2,
-        'V' => 1,
+    // values read by each action: horizontal (x) or vertical (y) distance, angle, or flag
+    protected const array VALUES = [
+        'A' => ['x', 'y', 'angle', 'flag', 'flag', 'x', 'y'],
+        'C' => ['x', 'y', 'x', 'y', 'x', 'y'],
+        'H' => ['x'],
+        'L' => ['x', 'y'],
+        'M' => ['x', 'y'],
+        'Q' => ['x', 'y', 'x', 'y'],
+        'S' => ['x', 'y', 'x', 'y'],
+        'T' => ['x', 'y'],
+        'V' => ['y'],
+        'Z' => [],
+    ];
+
+    // action used by the next values, when they are given without a new action
+    protected const array NEXT_ACTIONS = [
+        'M' => 'L',
+        'm' => 'l',
+        'Z' => null,
+        'z' => null,
     ];
 
     public function getName(): string
@@ -41,132 +50,100 @@ class Path extends AbstractSvgTag
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $style = $this->pdf->svgSetStyle($styles);
 
-        $path = $properties['d'] ?? null;
+        $actions = $this->readActions($properties['d'] ?? '');
 
-        if ($path) {
-            $path = str_replace(',', ' ', $path);
-            $path = preg_replace('/([a-df-zA-DF-Z])([0-9\.\-])/', '$1 $2', $path);
-            $path = preg_replace('/([0-9\.])([a-df-zA-DF-Z])/', '$1 $2', $path);
-            $path = preg_replace('/([0-9\.])([-])([0-9\.])/', '$1 $2$3', $path);
-            $path = preg_replace('/[\s]+/', ' ', trim($path));
-            $path = preg_replace('/ ([a-z]{2})/', '$1', $path);
-            $path = preg_replace('/Z([a-zA-Z])/', 'Z $1', $path);
-
-            $path = explode(' ', $path);
-            foreach ($path as $k => $v) {
-                $path[$k] = trim($v);
-                if ($path[$k] === '') {
-                    unset($path[$k]);
-                }
-            }
-            $path = array_values($path);
-            $amountPath = count($path);
-
-            // read each actions in the path
-            $actions = [];
-            $lastAction = null; // last action found
-            for ($k=0; $k<$amountPath; true) {
-                // for this actions, we can not have multi coordinate
-                if (in_array($lastAction, ['z', 'Z'], true)) {
-                    $lastAction = null;
-                }
-
-                // read the new action (forcing if no action before)
-                if (preg_match('/^[a-z]+$/i', $path[$k]) || $lastAction === null) {
-                    $lastAction = $path[$k];
-                    $k++;
-                }
-
-                // incomplete action: stop reading, the complete actions found before are drawn
-                $nbValues = self::NB_VALUES[strtoupper($lastAction)] ?? 0;
-                if ($k + $nbValues > $amountPath) {
-                    break;
-                }
-
-                $action = [];
-                $action[] = $lastAction;
-                switch ($lastAction) {
-                    case 'C':
-                    case 'c':
-                        // x1 y1 x2 y2 x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->renderers->getSvg()->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+4], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->renderers->getSvg()->getProperty('h'));
-                        $k+= 6;
-                        break;
-
-                    case 'Q':
-                    case 'S':
-                    case 'q':
-                    case 's':
-                        // x2 y2 x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+2], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+3], $this->renderers->getSvg()->getProperty('h'));
-                        $k+= 4;
-                        break;
-
-                    case 'A':
-                    case 'a':
-                        // rx ry (angle de deviation de l'axe X) (large-arc-flag) (sweep-flag) x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
-                        $action[] = (float) $path[$k+2];
-                        $action[] = (int) ($path[$k+3] === '1');
-                        $action[] = (int) ($path[$k+4] === '1');
-                        $action[] = $this->cssConverter->convertToMM($path[$k+5], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+6], $this->renderers->getSvg()->getProperty('h'));
-                        $k+= 7;
-                        break;
-
-                    case 'M':
-                    case 'L':
-                    case 'T':
-                    case 'm':
-                    case 'l':
-                    case 't':
-                        // x y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
-                        $action[] = $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'));
-                        $k+= 2;
-                        break;
-
-                    case 'H':
-                    case 'h':
-                        // x
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w'));
-                        $k+= 1;
-                        break;
-
-                    case 'V':
-                    case 'v':
-                        // y
-                        $action[] = $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('h'));
-                        $k+= 1;
-                        break;
-
-                    case 'z':
-                    case 'Z':
-                        break;
-
-                    default:
-                        $k+= 1;
-                        break;
-                }
-                // add the action
-                $actions[] = $action;
-            }
-
-            // a value that can not be converted: nothing to draw
-            if ($this->hasNullValue($actions)) {
-                return;
-            }
-
-            $this->pdf->svgPolygon($actions, $style);
+        // a value that can not be converted: nothing to draw
+        if (($actions === []) || $this->hasNullValue($actions)) {
+            return;
         }
+
+        $this->pdf->svgPolygon($actions, $style);
+    }
+
+    /**
+     * @param string $path d attribute of the tag
+     *
+     * @return array<int, array> each action with its values. The reading stops on the first action that is not complete
+     */
+    protected function readActions(string $path): array
+    {
+        // read from the end of the array: it is a lot faster on the long paths
+        $tokens = array_reverse($this->splitPath($path));
+
+        $actions = [];
+        $name = null;
+        while ($tokens !== []) {
+            // without a new action, the values are the ones of the previous action
+            if (($name === null) || ctype_alpha(end($tokens))) {
+                $name = array_pop($tokens);
+            }
+
+            // an unknown action is refused when it is drawn
+            $types = self::VALUES[strtoupper($name)] ?? null;
+            if ($types === null) {
+                $actions[] = [$name];
+                break;
+            }
+
+            $action = [$name];
+            foreach ($types as $type) {
+                if ($tokens === []) {
+                    return $actions;
+                }
+
+                $value = array_pop($tokens);
+                // the space after a flag is optional: "0150" is "0 1 50"
+                if (($type === 'flag') && (strlen($value) > 1)) {
+                    $tokens[] = substr($value, 1);
+                    $value = $value[0];
+                }
+                $action[] = $this->convertValue($value, $type);
+            }
+            $actions[] = $action;
+
+            if (array_key_exists($name, self::NEXT_ACTIONS)) {
+                $name = self::NEXT_ACTIONS[$name];
+            }
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The separators are optional: "M10-5.5.5zm5 5" is "M 10 -5.5 .5 z m 5 5"
+     *
+     * @return string[] letters of the actions, and values with their unit
+     */
+    protected function splitPath(string $path): array
+    {
+        $number = '[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?';
+        preg_match_all('/('.$number.')\s*(mm|in|pt|px|%)?|[^\s,]/i', $path, $matches, PREG_SET_ORDER);
+
+        return array_map(
+            static fn (array $match): string => (isset($match[1]) ? $match[1].($match[2] ?? '') : $match[0]),
+            $matches
+        );
+    }
+
+    /**
+     * @param string $value value written in the path
+     * @param string $type see VALUES
+     *
+     * @return float|int|null distance in mm, angle in degrees, or 0 or 1 for a flag. Null if the value is not valid
+     */
+    protected function convertValue(string $value, string $type): float|int|null
+    {
+        switch ($type) {
+            case 'x':
+                return $this->cssConverter->convertToMM($value, $this->renderers->getSvg()->getProperty('w'));
+
+            case 'y':
+                return $this->cssConverter->convertToMM($value, $this->renderers->getSvg()->getProperty('h'));
+
+            case 'flag':
+                return (int) ($value === '1');
+        }
+
+        return (float) $value;
     }
 }

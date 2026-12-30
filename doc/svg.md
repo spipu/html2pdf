@@ -46,6 +46,13 @@ Example:
   * POLYLINE
   * G
 
+## Drawing
+
+  * the distances are in `px` by default, and can have a unit: `mm`, `in`, `pt`, `px`, or `%` of the size of the `draw` tag
+  * all the actions of the `d` attribute of the `path` tag can be used: `M`, `L`, `H`, `V`, `C`, `S`, `Q`, `T`, `A`, `Z`, and the same in lower case for the relative positions
+  * the `transform` attribute accepts `translate`, `scale`, `rotate`, `skewX`, `skewY` and `matrix`
+  * the following CSS properties are used: `fill`, `fill-opacity`, `stroke` and `stroke-width`. Use `none` for a shape without fill or without stroke
+
 ## SVG Documentation
 
 See http://www.w3.org/TR/SVG11/expanded-toc.html

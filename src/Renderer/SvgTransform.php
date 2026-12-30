@@ -50,11 +50,13 @@ class SvgTransform
     }
 
     /**
+     * Like in SVG, the values are separated by commas or by spaces
+     *
      * @return array<int, string> values by position, without the empty ones
      */
     private function splitValues(string $values): array
     {
-        return array_filter(array_map('trim', explode(',', $values)), static fn (string $value): bool => ($value !== ''));
+        return array_filter(preg_split('/\s*,\s*|\s+/', trim($values)), static fn (string $value): bool => ($value !== ''));
     }
 
     /**
@@ -123,7 +125,7 @@ class SvgTransform
             return [$rotation];
         }
 
-        return [[1., 0., 0., 1., -$x, -$y], $rotation, [1., 0., 0., 1., $x, $y]];
+        return [[1., 0., 0., 1., $x, $y], $rotation, [1., 0., 0., 1., -$x, -$y]];
     }
 
     private function multiply(array $first, array $second): array

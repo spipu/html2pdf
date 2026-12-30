@@ -46,7 +46,7 @@ class SvgTransformTest extends TestCase
             }
         }
 
-        $this->assertSame($expected, $result);
+        $this->assertEquals($expected, $result);
     }
 
     public static function transformProvider(): array
@@ -137,6 +137,22 @@ class SvgTransformTest extends TestCase
                 ]
             ],
             [
+                'translate(10mm 5mm)',
+                [
+                    1.,  0.,
+                    0.,  1.,
+                    10., 5.
+                ]
+            ],
+            [
+                " translate(\t10%  5mm ) scale(2 3)",
+                [
+                    2.,  0.,
+                    0.,  3.,
+                    10., 5.
+                ]
+            ],
+            [
                 'rotate(90)',
                 [
                     0.,  1.,
@@ -155,9 +171,9 @@ class SvgTransformTest extends TestCase
             [
                 'rotate(180, 10mm, 10mm)',
                 [
-                    -1.,    0.,
-                    0.,    -1.,
-                    -20.,  -20.
+                    -1.,   0.,
+                    0.,   -1.,
+                    20.,   20.
                 ]
             ],
             [
