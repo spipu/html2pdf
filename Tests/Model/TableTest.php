@@ -12,10 +12,10 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\Layout;
+namespace Spipu\Html2Pdf\Tests\Model;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Layout\Table;
+use Spipu\Html2Pdf\Model\Table;
 
 class TableTest extends TestCase
 {

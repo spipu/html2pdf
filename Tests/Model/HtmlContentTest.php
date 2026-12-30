@@ -12,12 +12,12 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\Parsing;
+namespace Spipu\Html2Pdf\Tests\Model;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
-use Spipu\Html2Pdf\Parsing\Node;
+use Spipu\Html2Pdf\Model\HtmlContent;
+use Spipu\Html2Pdf\Model\Node;
 
 class HtmlContentTest extends TestCase
 {

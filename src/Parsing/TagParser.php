@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Parsing;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Model\Node;
 
 class TagParser
 {

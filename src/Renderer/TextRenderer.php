@@ -16,8 +16,8 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Exception\LongSentenceException;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

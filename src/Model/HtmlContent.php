@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Parsing;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Nodes of the current content, with the current position used to draw them

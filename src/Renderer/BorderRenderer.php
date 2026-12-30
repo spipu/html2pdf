@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
+use Spipu\Html2Pdf\Model\BorderSide;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

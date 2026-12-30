@@ -16,6 +16,7 @@ namespace Spipu\Html2Pdf\Parsing;
 
 use Closure;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Model\CssSelector;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Security\FileLoader;
 

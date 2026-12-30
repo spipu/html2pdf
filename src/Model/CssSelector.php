@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Parsing;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Selector of a CSS rule: tags, classes, ids and *, combined like in "table.list > tr td.a.b"

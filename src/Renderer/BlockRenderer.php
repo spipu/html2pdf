@@ -16,11 +16,11 @@ namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\BlockException;
-use Spipu\Html2Pdf\Layout\ContentSize;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\ContentSize;
+use Spipu\Html2Pdf\Model\HtmlContent;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
-use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

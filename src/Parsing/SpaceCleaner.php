@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Parsing;
 
+use Spipu\Html2Pdf\Model\HtmlContent;
+use Spipu\Html2Pdf\Model\Node;
+
 /**
  * Clean the spaces of the texts, from the tags that surround them
  */

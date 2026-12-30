@@ -16,8 +16,9 @@ namespace Spipu\Html2Pdf\Layout;
 
 use Closure;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
+use Spipu\Html2Pdf\Model\ContentSize;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\Node;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

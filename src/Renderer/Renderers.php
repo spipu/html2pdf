@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Debug\DebugInterface;
-use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
+use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
  * All the renderers of a document. Each document has its own ones: the sub documents that measure a content

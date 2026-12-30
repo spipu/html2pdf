@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Layout;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Cell of a table: its place in the grid of the table, and its sizes in mm

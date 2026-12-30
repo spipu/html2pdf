@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Layout;
 
+use Spipu\Html2Pdf\Model\TableCell;
+use Spipu\Html2Pdf\Model\TableGrid;
+
 /**
  * Calculate the size of each cell of a table, from the size of their content
  */

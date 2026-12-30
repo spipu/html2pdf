@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Renderer;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * One side of a border, seen clockwise: its corner is at its start, and its previous side ends there.

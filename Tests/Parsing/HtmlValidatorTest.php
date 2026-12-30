@@ -17,8 +17,8 @@ namespace Spipu\Html2Pdf\Tests\Parsing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\HtmlValidator;
-use Spipu\Html2Pdf\Parsing\Node;
 
 class HtmlValidatorTest extends TestCase
 {

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Parsing;
 
+use Spipu\Html2Pdf\Model\Token;
+
 class HtmlLexer
 {
     /**

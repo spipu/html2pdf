@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Renderer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Parsing\Node;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
 class TextRendererTest extends AbstractTest

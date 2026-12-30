@@ -17,9 +17,9 @@ namespace Spipu\Html2Pdf\Tests\Renderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Model\BorderSide;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 use Spipu\Html2Pdf\Renderer\BorderRenderer;
-use Spipu\Html2Pdf\Renderer\BorderSide;
 
 class BorderRendererTest extends TestCase
 {

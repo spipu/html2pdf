@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
+use Spipu\Html2Pdf\Model\SvgMatrix;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\SvgValueParser;
 

@@ -16,7 +16,7 @@ namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Parsing\Node;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\SpaceCleaner;
 
 class SpaceCleanerTest extends TestCase

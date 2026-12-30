@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Layout;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Rows and columns of a table. A cell uses several slots of the grid if it has a colspan or a rowspan

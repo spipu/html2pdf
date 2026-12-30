@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Parsing;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Represent an DOM node in the document

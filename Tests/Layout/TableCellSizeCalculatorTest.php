@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Layout;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Layout\TableCell;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
-use Spipu\Html2Pdf\Layout\TableGrid;
+use Spipu\Html2Pdf\Model\TableCell;
+use Spipu\Html2Pdf\Model\TableGrid;
 
 class TableCellSizeCalculatorTest extends TestCase
 {

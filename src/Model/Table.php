@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Layout;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * State of a table, while it is measured then drawn. The distances are in mm

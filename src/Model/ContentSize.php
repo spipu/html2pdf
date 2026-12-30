@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Layout;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Size of a content measured by a sub document, in mm

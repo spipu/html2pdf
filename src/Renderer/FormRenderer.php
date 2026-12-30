@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
+use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

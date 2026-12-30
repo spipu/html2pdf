@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Renderer;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * Matrix of a SVG transformation. Its values have the names of the SVG specification: matrix(a, b, c, d, e, f)

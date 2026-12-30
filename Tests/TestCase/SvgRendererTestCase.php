@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\TestCase;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\HtmlContent;
+use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Renderer\BorderCalculator;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
 use Spipu\Html2Pdf\Renderer\RectangleRenderer;
 use Spipu\Html2Pdf\Renderer\SvgRenderer;
+use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 
 abstract class SvgRendererTestCase extends TestCase

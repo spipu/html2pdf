@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Parsing\Node;
 
 /**
  * Draw the lists. A list is a table with two cells on each row: the bullet, and the content of the li

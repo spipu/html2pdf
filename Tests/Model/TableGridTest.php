@@ -12,11 +12,11 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\Layout;
+namespace Spipu\Html2Pdf\Tests\Model;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Layout\TableCell;
-use Spipu\Html2Pdf\Layout\TableGrid;
+use Spipu\Html2Pdf\Model\TableCell;
+use Spipu\Html2Pdf\Model\TableGrid;
 
 class TableGridTest extends TestCase
 {

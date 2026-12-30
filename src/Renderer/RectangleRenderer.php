@@ -18,6 +18,7 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Layout\Layout;
+use Spipu\Html2Pdf\Model\BorderSide;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**

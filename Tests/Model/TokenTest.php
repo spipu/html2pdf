@@ -12,10 +12,10 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\Parsing;
+namespace Spipu\Html2Pdf\Tests\Model;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Parsing\Token;
+use Spipu\Html2Pdf\Model\Token;
 
 class TokenTest extends TestCase
 {

@@ -16,7 +16,7 @@ HTML
  |  Parsing\HtmlLexer             cuts the HTML into tokens: tags and texts
  |  Parsing\HtmlParser            converts the tokens into nodes, checks the structure, cleans the spaces
  v
-list of Parsing\Node, kept in Parsing\HtmlContent
+list of Model\Node, kept in Model\HtmlContent
  |  Document\Document::execute    main loop, for each node:
  |      a text  ->  Renderer\TextRenderer
  |      a tag   ->  Tag\TagProcessor  ->  Tag\*  ->  Renderer\*
@@ -45,6 +45,7 @@ open div, text "Hello ", open b, text "you", close b, close div
 | `Extension` | gives the list of the available tags, see [Extensions](./extension.md) |
 | `Renderer` | draws the content: this is where most of the code is |
 | `Layout` | knows where the next element goes: margins, lines, pages |
+| `Model` | the data that these classes give to each other: nodes, tables, sizes, matrices. A model never uses a class of the other folders |
 | `Pdf` | extends TCPDF |
 | `Security` | checks and loads the images, the stylesheets and the certificates |
 

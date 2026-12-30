@@ -12,9 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Layout;
-
-use Spipu\Html2Pdf\Parsing\Node;
+namespace Spipu\Html2Pdf\Model;
 
 /**
  * The thead or the tfoot of a table: it is drawn on each page

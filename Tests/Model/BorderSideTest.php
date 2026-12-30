@@ -12,11 +12,11 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\Renderer;
+namespace Spipu\Html2Pdf\Tests\Model;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Renderer\BorderSide;
+use Spipu\Html2Pdf\Model\BorderSide;
 
 class BorderSideTest extends TestCase
 {

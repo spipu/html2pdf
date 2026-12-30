@@ -29,7 +29,7 @@ All notable changes to this project will be documented in this file.
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`
-  * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, renamed `Parsing\HtmlContent`, which keeps only the content being drawn
+  * add the `Parsing\HtmlParser`, `Parsing\HtmlValidator` and `Parsing\SpaceCleaner` classes, extracted from `Parsing\Html`, renamed `Model\HtmlContent`, which keeps only the content being drawn
   * add the `Renderer\ImageLoader` class, shared by a document and its sub documents, with the rule of the images that can not be loaded, for the `img` tags and the background images of the blocks and of the pages
   * add the `RendererAwareInterface` interface and the `AbstractRendererTag` class, for the tags that use the renderers of the document, see [doc/extension.md](doc/extension.md)
   * add the extension `Core\PageExtension`, for the `page`, `page_header`, `page_footer`, `nobreak` and `end_last_page` tags
@@ -204,6 +204,7 @@ All notable changes to this project will be documented in this file.
   * the methods of `TagInterface`, `ExtensionInterface` and `DebugInterface` now declare native parameter and return types (for example `open(array $properties): bool`, `getTags(): array`, `start(): self`): custom tags, extensions and debuggers must declare the same types, see [doc/extension.md](doc/extension.md)
   * the methods of the abstract classes of the tags and of the extensions now declare native parameter and return types (for example `AbstractExtension::initTags(): array`, `AbstractSvgTag::drawSvg(array $properties): void`): custom tags and extensions that override these methods must declare compatible types
   * the first parameter of the `createIndex` method is renamed `$title` (it was `$titre`): update the calls that use named arguments
+  * the `Node` and `Token` classes are moved from `Spipu\Html2Pdf\Parsing` to `Spipu\Html2Pdf\Model`, with the other classes that only contain data
   * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the SVG methods of the PDF object (`svgSetStyle`, `svgRect`, `svgLine`, `svgEllipse`, `svgPolygon`, `doTransform`, `undoTransform`) are moved into the `SvgDrawer` and `SvgPathDrawer` classes: a custom SVG tag uses `$this->getDrawer()`
