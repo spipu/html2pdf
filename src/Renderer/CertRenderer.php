@@ -90,7 +90,7 @@ class CertRenderer
         $this->pdf->setSignature('file://'.$certificate, 'file://'.$privateKey, '', '', 2, $infos);
 
         // the area of the block displays the signature when it is clicked
-        $value = $this->parsingCss->value;
-        $this->pdf->setSignatureAppearance($value['x'], $value['y'], $value['width'], $value['height']);
+        $style = $this->parsingCss->style;
+        $this->pdf->setSignatureAppearance($style['x'], $style['y'], $style['width'], $style['height']);
     }
 }

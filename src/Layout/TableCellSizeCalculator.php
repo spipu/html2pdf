@@ -130,10 +130,11 @@ class TableCellSizeCalculator
     /**
      * Enlarge some following columns or rows, if a cell needs more place
      *
-     * @param array<int, float> $sizes
-     * @param int $first
-     * @param int $number
-     * @param float $needed
+     * @param array<int, float> $sizes sizes of all the columns or of all the rows, in mm
+     * @param int $first first column or row of the cell
+     * @param int $number number of columns or rows of the cell
+     * @param float $needed size needed by the cell, in mm
+     *
      * @return array<int, float>
      */
     private function enlarge(array $sizes, int $first, int $number, float $needed): array
@@ -152,9 +153,9 @@ class TableCellSizeCalculator
     }
 
     /**
-     * @param array<int, float> $sizes
-     * @param int $first
-     * @param int $number
+     * @param array<int, float> $sizes sizes of all the columns or of all the rows, in mm
+     * @param int $first first column or row to add
+     * @param int $number number of columns or rows to add
      */
     private function sum(array $sizes, int $first, int $number): float
     {

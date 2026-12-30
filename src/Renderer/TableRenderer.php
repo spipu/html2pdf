@@ -118,16 +118,16 @@ class TableRenderer
 
         $this->openStyle($tagName, $properties);
 
-        if ($this->parsingCss->value['margin-auto']) {
+        if ($this->parsingCss->style['margin-auto']) {
             $align = 'center';
         }
 
         // with collapse, only the cells have borders
-        if (($tagName === 'table') && ($this->parsingCss->value['border']['collapse'] ?? false)) {
+        if (($tagName === 'table') && ($this->parsingCss->style['border']['collapse'] ?? false)) {
             $properties['cellspacing'] = 0.;
             $none = $this->parsingCss->readBorder('none');
             foreach (['t', 'r', 'b', 'l'] as $side) {
-                $this->parsingCss->value['border'][$side] = $none;
+                $this->parsingCss->style['border'][$side] = $none;
             }
         }
 
@@ -152,16 +152,16 @@ class TableRenderer
         $table = $this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $this->stopTableMeasure($table);
-        }
-        if (!$this->layout->isTableMeasure) {
-            $this->stopTableDrawing($table);
-            $this->addDebugStep($properties, false);
+            $this->closeStyle();
+            return true;
         }
 
+        $this->stopTableDrawing($table);
+        $this->addDebugStep($properties, false);
         $this->closeStyle();
 
         // the next line depends on the text-align of the parent: it is already at the left
-        if (!$this->layout->isTableMeasure && ($this->parsingCss->value['text-align'] !== 'left')) {
+        if (($this->parsingCss->style['text-align'] !== 'left')) {
             $this->layout->startLine();
         }
 
@@ -182,7 +182,7 @@ class TableRenderer
         $table = $this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $table->getGroup($group)->rows = [$table->currentRow + 1];
-            $table->getGroup($group)->codes = $this->getGroupCodes($group);
+            $table->getGroup($group)->nodes = $this->getGroupNodes($group);
             return true;
         }
 
@@ -261,7 +261,7 @@ class TableRenderer
 
         $table = $this->tables[$properties['#num']];
         $table->currentRow++;
-        $table->currentCell = -1;
+        $table->currentCellIndex = -1;
 
         if ($this->layout->isTableMeasure) {
             $table->grid->addRow();
@@ -273,7 +273,7 @@ class TableRenderer
             $this->addTablePage($table);
         }
 
-        if ($table->isPageStart && ($table->thead->codes !== [])) {
+        if ($table->isPageStart && ($table->thead->nodes !== [])) {
             $table->isPageStart = false;
             $this->drawGroup($table, 'thead');
             $table->isPageStart = true;
@@ -325,9 +325,9 @@ class TableRenderer
      * @param array $properties attributes of the tag
      * @param string $tagName name of the tag displayed as a cell
      * @param bool $fillRow true if the cell takes all the width left on its row by the previous cells
-     * @param array|null $codes content of the cell to measure, the content of the current tag by default
+     * @param array|null $nodes content of the cell to measure, the content of the current tag by default
      */
-    public function openCell(array $properties, string $tagName = 'td', bool $fillRow = false, ?array $codes = null): bool
+    public function openCell(array $properties, string $tagName = 'td', bool $fillRow = false, ?array $nodes = null): bool
     {
         if ($this->layout->isForOneLine) {
             return false;
@@ -336,25 +336,25 @@ class TableRenderer
         $this->layout->maxH = 0.;
 
         $table = $this->tables[$properties['#num']];
-        $table->currentCell++;
+        $table->currentCellIndex++;
 
         $properties['cellpadding'] = $table->cellPadding.'mm';
         $properties['cellspacing'] = $table->cellSpacing.'mm';
 
         $isTableCell = in_array($tagName, ['td', 'th'], true);
         $collapse = false;
-        $legacy = null;
+        $defaultStyle = [];
         if ($isTableCell) {
             $properties = $this->addColumnStyle($table, $properties);
-            $collapse = ($this->parsingCss->value['border']['collapse'] ?? false);
+            $collapse = ($this->parsingCss->style['border']['collapse'] ?? false);
         }
 
         $this->parsingCss->save();
 
         if ($isTableCell) {
-            $legacy = $this->getLegacyStyle($table);
+            $defaultStyle = $this->getDefaultCellStyle($table);
         }
-        $hasWidth = $this->parsingCss->analyse($tagName, $properties, $legacy);
+        $hasWidth = $this->parsingCss->analyse($tagName, $properties, $defaultStyle);
 
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
@@ -364,11 +364,11 @@ class TableRenderer
         }
 
         if ($fillRow) {
-            $this->parsingCss->value['width'] = $this->getFreeWidth($table);
+            $this->parsingCss->style['width'] = $this->getFreeWidth($table);
         }
 
         if ($this->layout->isTableMeasure) {
-            $this->measureCell($table, $properties, $codes);
+            $this->measureCell($table, $properties, $nodes);
             return true;
         }
 
@@ -390,12 +390,12 @@ class TableRenderer
 
         if ($this->layout->isTableMeasure) {
             $this->saveCellSize($table, $cell);
-        }
-        if (!$this->layout->isTableMeasure) {
-            $this->layout->loadMargins();
-            $table->cellX += $cell->width;
+            $this->closeStyle();
+            return true;
         }
 
+        $this->layout->loadMargins();
+        $table->cellX += $cell->width;
         $this->closeStyle();
 
         return true;
@@ -408,7 +408,7 @@ class TableRenderer
         }
 
         $this->parsingCss->save();
-        $this->parsingCss->value['font-bold'] = true;
+        $this->parsingCss->style['font-bold'] = true;
 
         return $this->openCell($properties, 'th');
     }
@@ -442,12 +442,12 @@ class TableRenderer
     {
         $this->addDebugStep($properties, true);
 
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
         $cellSpacing = $this->cssConverter->convertToMM($properties['cellspacing'] ?? '2px') ?? 0.;
 
         $margins = [];
         foreach (['t', 'r', 'b', 'l'] as $side) {
-            $margins[$side] = $value['padding'][$side] + $value['border'][$side]['width'] + $cellSpacing * 0.5;
+            $margins[$side] = $style['padding'][$side] + $style['border'][$side]['width'] + $cellSpacing * 0.5;
         }
 
         $border = null;
@@ -467,7 +467,7 @@ class TableRenderer
 
         $this->layout->saveMargins($this->pdf->getlMargin(), $this->pdf->gettMargin(), $this->pdf->getrMargin());
 
-        $this->parsingCss->value['width'] -= $margins['l'] + $margins['r'];
+        $this->parsingCss->style['width'] -= $margins['l'] + $margins['r'];
     }
 
     private function stopTableMeasure(Table $table): void
@@ -483,7 +483,7 @@ class TableRenderer
 
         $table->width = $table->margins['l'] + $table->margins['r'] + $width;
 
-        $freeWidth = ($this->parsingCss->getOldValues()['width'] ?: $this->layout->getAvailableWidth()) - $table->width;
+        $freeWidth = ($this->parsingCss->getParentStyle()['width'] ?: $this->layout->getAvailableWidth()) - $table->width;
         if (($freeWidth > 0) && ($table->align === 'center')) {
             $table->posX += $freeWidth * 0.5;
         }
@@ -548,11 +548,11 @@ class TableRenderer
     {
         $table->currentPage = 0;
         $table->currentRow = -1;
-        $table->currentCell = -1;
+        $table->currentCellIndex = -1;
         $table->cellX = $table->margins['l'] + $table->posX;
         $table->cellY = $table->margins['t'] + $table->posY;
-        $table->style = $this->parsingCss->value;
-        $table->styleLevel = count($this->parsingCss->table);
+        $table->style = $this->parsingCss->style;
+        $table->styleLevel = count($this->parsingCss->parentStyles);
 
         $this->drawTableBackground($table, 0.);
     }
@@ -573,7 +573,7 @@ class TableRenderer
         if ($nbPages > 0) {
             $posY += $table->pageHeights[$nbPages - 1];
         }
-        $posY += $this->parsingCss->value['margin']['b'];
+        $posY += $this->parsingCss->style['margin']['b'];
 
         $this->layout->addArea($table->posX, $posY, $table->width, 0.);
         $this->pdf->SetXY($this->pdf->getlMargin(), $posY);
@@ -633,39 +633,39 @@ class TableRenderer
     private function drawGroup(Table $table, string $name): void
     {
         $group = $table->getGroup($name);
-        if ($group->codes === []) {
+        if ($group->nodes === []) {
             return;
         }
 
         $oldRow = $table->currentRow;
-        $oldCell = $table->currentCell;
+        $oldCell = $table->currentCellIndex;
         $oldGroup = $this->drawnGroup;
 
         $table->currentRow = $group->rows[0] - 1;
-        $table->currentCell = -1;
+        $table->currentCellIndex = -1;
 
         $this->drawnGroup = $name;
-        $this->parsingCss->executeWithParentStyle($table->styleLevel, fn () => $this->layout->execute($group->codes));
+        $this->parsingCss->executeWithParentStyle($table->styleLevel, fn () => $this->layout->execute($group->nodes));
         $this->drawnGroup = $oldGroup;
 
         $table->currentRow = $oldRow;
-        $table->currentCell = $oldCell;
+        $table->currentCellIndex = $oldCell;
     }
 
     /**
-     * Get the codes of the current thead or tfoot. It is renamed, to be executed only by drawGroup.
+     * Get the nodes of the current thead or tfoot. It is renamed, to be executed only by drawGroup.
      * It can contain a table with the same group: this one is not renamed
      *
      * @return Node[]
      */
-    private function getGroupCodes(string $group): array
+    private function getGroupNodes(string $group): array
     {
-        $codes = [];
+        $nodes = [];
         $level = 0;
-        $nbCodes = count($this->htmlContent->code);
-        for ($position = $this->htmlContent->measurePosition; $position < $nbCodes; $position++) {
-            $node = clone $this->htmlContent->code[$position];
-            $codes[] = $node;
+        $nbNodes = count($this->htmlContent->nodes);
+        for ($position = $this->htmlContent->measurePosition; $position < $nbNodes; $position++) {
+            $node = clone $this->htmlContent->nodes[$position];
+            $nodes[] = $node;
             if (strtolower($node->getName()) !== $group) {
                 continue;
             }
@@ -685,7 +685,7 @@ class TableRenderer
             }
         }
 
-        return $codes;
+        return $nodes;
     }
 
     /**
@@ -743,20 +743,20 @@ class TableRenderer
     /**
      * Style given by the row and the table to the cells
      */
-    private function getLegacyStyle(Table $table): array
+    private function getDefaultCellStyle(Table $table): array
     {
-        $legacy = [];
+        $defaultStyle = [];
 
         $background = $this->parsingCss->getLastBackground();
         if (($background !== null) && ($background['color'] || $background['image'])) {
-            $legacy['background'] = $background;
+            $defaultStyle['background'] = $background;
         }
 
         if ($table->border !== null) {
-            $legacy['border'] = array_fill_keys(['l', 't', 'r', 'b'], $table->border);
+            $defaultStyle['border'] = array_fill_keys(['l', 't', 'r', 'b'], $table->border);
         }
 
-        return $legacy;
+        return $defaultStyle;
     }
 
     /**
@@ -765,16 +765,16 @@ class TableRenderer
     private function collapseBorders(Table $table, bool $hasWidth): void
     {
         $isAfterRow = (($table->currentRow > 0) && !$table->isPageStart);
-        $isAfterHead = (($this->drawnGroup !== 'thead') && ($table->thead->codes !== []));
+        $isAfterHead = (($this->drawnGroup !== 'thead') && ($table->thead->nodes !== []));
         if (!$this->layout->isTableMeasure && ($isAfterRow || $isAfterHead)) {
-            $this->parsingCss->value['border']['t'] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['border']['t'] = $this->parsingCss->readBorder('none');
         }
 
-        if ($table->currentCell > 0) {
+        if ($table->currentCellIndex > 0) {
             if (!$hasWidth) {
-                $this->parsingCss->value['width'] += $this->parsingCss->value['border']['l']['width'];
+                $this->parsingCss->style['width'] += $this->parsingCss->style['border']['l']['width'];
             }
-            $this->parsingCss->value['border']['l'] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['border']['l'] = $this->parsingCss->readBorder('none');
         }
     }
 
@@ -783,11 +783,11 @@ class TableRenderer
      */
     private function getCellMargins(Table $table): array
     {
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
 
         $margins = [];
         foreach (['t', 'r', 'b', 'l'] as $side) {
-            $margins[$side] = $value['padding'][$side] + 0.5 * $table->cellSpacing + $value['border'][$side]['width'];
+            $margins[$side] = $style['padding'][$side] + 0.5 * $table->cellSpacing + $style['border'][$side]['width'];
         }
 
         return $margins;
@@ -798,8 +798,8 @@ class TableRenderer
      */
     private function getFreeWidth(Table $table): float
     {
-        $width = (float) $this->parsingCss->value['width'];
-        for ($index = 0; $index < $table->currentCell; $index++) {
+        $width = (float) $this->parsingCss->style['width'];
+        for ($index = 0; $index < $table->currentCellIndex; $index++) {
             $width -= $table->grid->getCell($table->currentRow, $index)->width;
         }
 
@@ -808,22 +808,22 @@ class TableRenderer
         return max(0., $width - $margins['l'] - $margins['r']);
     }
 
-    private function measureCell(Table $table, array $properties, ?array $codes): void
+    private function measureCell(Table $table, array $properties, ?array $nodes): void
     {
         $table->grid->addCell($properties['rowspan'] ?? 1, $properties['colspan'] ?? 1);
 
-        if ($codes === null) {
-            $codes = $this->htmlContent->getLevel($this->htmlContent->measurePosition);
-            $this->htmlContent->measurePosition += count($codes);
+        if ($nodes === null) {
+            $nodes = $this->htmlContent->getLevel($this->htmlContent->measurePosition);
+            $this->htmlContent->measurePosition += count($nodes);
         }
 
         // the width of the cell does not include its padding and its borders
         $this->parsingCss->save();
         foreach (['t', 'r', 'b', 'l'] as $side) {
-            $this->parsingCss->value['padding'][$side] = 0.;
-            $this->parsingCss->value['border'][$side]['width'] = 0.;
+            $this->parsingCss->style['padding'][$side] = 0.;
+            $this->parsingCss->style['border'][$side]['width'] = 0.;
         }
-        $this->cellContentSize = $this->layout->measure($codes);
+        $this->cellContentSize = $this->layout->measure($nodes);
         $this->parsingCss->load();
     }
 
@@ -845,8 +845,8 @@ class TableRenderer
 
         $cell->contentWidth = $this->cellContentSize->width + $margins['l'] + $margins['r'];
         $cell->contentHeight = $this->cellContentSize->height + $margins['t'] + $margins['b'];
-        $cell->width = max($cell->contentWidth, $this->parsingCss->value['width'] + $margins['l'] + $margins['r']);
-        $cell->height = max($cell->contentHeight, $this->parsingCss->value['height'] + $margins['t'] + $margins['b']);
+        $cell->width = max($cell->contentWidth, $this->parsingCss->style['width'] + $margins['l'] + $margins['r']);
+        $cell->height = max($cell->contentHeight, $this->parsingCss->style['height'] + $margins['t'] + $margins['b']);
 
         $this->cellContentSize = null;
     }
@@ -860,16 +860,16 @@ class TableRenderer
             $table->cellY,
             $cell->width,
             $cell->height,
-            $this->parsingCss->value['border'],
+            $this->parsingCss->style['border'],
             $table->cellSpacing * 0.5,
-            $this->parsingCss->value['background']
+            $this->parsingCss->style['background']
         );
 
         $margins = $this->getCellMargins($table);
-        $this->parsingCss->value['width'] = $cell->width - $margins['l'] - $margins['r'];
+        $this->parsingCss->style['width'] = $cell->width - $margins['l'] - $margins['r'];
 
         $correction = 0.;
-        switch ($this->parsingCss->value['vertical-align']) {
+        switch ($this->parsingCss->style['vertical-align']) {
             case 'bottom':
                 $correction = $cell->height - $cell->contentHeight;
                 break;
@@ -882,7 +882,7 @@ class TableRenderer
         $posX = $table->cellX + $margins['l'];
         $posY = $table->cellY + $margins['t'] + $correction;
 
-        $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $this->parsingCss->value['width']);
+        $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $this->parsingCss->style['width']);
         $this->pdf->SetXY($posX, $posY);
         $this->layout->startLine();
     }

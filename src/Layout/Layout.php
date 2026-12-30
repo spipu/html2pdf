@@ -97,12 +97,12 @@ class Layout
     /**
      * Link the layout to its document
      *
-     * @param TcpdfProxy $pdf
-     * @param ParsingCss $parsingCss
+     * @param TcpdfProxy $pdf PDF of the document
+     * @param ParsingCss $parsingCss styles of the document
      * @param Closure $newPage function (?int $curr): void, creates a new page, with its background, header and footer
      * @param Closure $startLine function (?int $curr, bool $fromCurrentTag): void, moves to the start of the line, depending on the text-align
-     * @param Closure $measure function (Node[] $codes): ContentSize, measures a content, without drawing it
-     * @param Closure $execute function (Node[] $codes): void, draws a content, outside the current parsing
+     * @param Closure $measure function (Node[] $nodes): ContentSize, measures a content, without drawing it
+     * @param Closure $execute function (Node[] $nodes): void, draws a content, outside the current parsing
      */
     public function init(
         TcpdfProxy $pdf,
@@ -180,31 +180,31 @@ class Layout
 
     private function executeWithParentStyle(Closure $action): void
     {
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
 
         $action();
 
         $this->parsingCss->save();
-        $this->parsingCss->value = $value;
+        $this->parsingCss->style = $style;
         $this->parsingCss->fontSet();
     }
 
     /**
-     * @param Node[] $codes
+     * @param Node[] $nodes nodes to execute
      */
-    public function measure(array $codes): ContentSize
+    public function measure(array $nodes): ContentSize
     {
-        return ($this->measure)($codes);
+        return ($this->measure)($nodes);
     }
 
     /**
-     * @param Node[] $codes
+     * @param Node[] $nodes nodes to execute
      */
-    public function execute(array $codes): void
+    public function execute(array $nodes): void
     {
-        ($this->execute)($codes);
+        ($this->execute)($nodes);
     }
 
     public function resetMax(): void
@@ -330,11 +330,11 @@ class Layout
      */
     public function centerElement(?float $width): void
     {
-        if (!$this->parsingCss->value['margin-auto'] || ($this->parsingCss->value['position'] === 'absolute')) {
+        if (!$this->parsingCss->style['margin-auto'] || ($this->parsingCss->style['position'] === 'absolute')) {
             return;
         }
 
-        $parentWidth = ($this->parsingCss->getOldValues()['width'] ?: $this->getAvailableWidth());
+        $parentWidth = ($this->parsingCss->getParentStyle()['width'] ?: $this->getAvailableWidth());
         if ($parentWidth > $width) {
             $this->pdf->SetX($this->pdf->GetX() + ($parentWidth - $width) * 0.5);
         }
@@ -454,7 +454,10 @@ class Layout
     /**
      * Keep the float margins of the parent below the position Y, moved by the margins of the current block
      *
-     * @param array<int, array{0: float, 1: float}> $parentMargins
+     * @param array<int, array{0: float, 1: float}> $parentMargins left and right limits of the lines of the parent, for each Y
+     * @param float $posY vertical position, in mm
+     * @param float $deltaLeft left margin of the block, in mm
+     * @param float $deltaRight right margin of the block, in mm
      */
     public function followFloatMargins(array $parentMargins, float $posY, float $deltaLeft, float $deltaRight): void
     {

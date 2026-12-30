@@ -105,15 +105,15 @@ class Document
     }
 
     /**
-     * @param Node[] $codes
+     * @param Node[] $nodes nodes to execute
      */
-    public function execute(array $codes): void
+    public function execute(array $nodes): void
     {
-        $this->htmlContent->code = $codes;
-        $nbCodes = count($codes);
+        $this->htmlContent->nodes = $nodes;
+        $nbNodes = count($nodes);
 
-        for ($this->htmlContent->position = 0; $this->htmlContent->position < $nbCodes; $this->htmlContent->position++) {
-            $node = $this->htmlContent->code[$this->htmlContent->position];
+        for ($this->htmlContent->position = 0; $this->htmlContent->position < $nbNodes; $this->htmlContent->position++) {
+            $node = $this->htmlContent->nodes[$this->htmlContent->position];
 
             // the tables and the lists are executed twice: to measure their cells, then to draw them
             if (in_array($node->getName(), ['ol', 'table', 'ul'], true) && !$node->isClose()) {
@@ -140,9 +140,9 @@ class Document
             static function (?int $curr, bool $fromCurrentTag = false) use ($self): void {
                 $self->get()->startLine($curr, $fromCurrentTag);
             },
-            static fn (array $codes): ContentSize => $self->get()->measure($codes),
-            static function (array $codes) use ($self): void {
-                $self->get()->executeOutside($codes);
+            static fn (array $nodes): ContentSize => $self->get()->measure($nodes),
+            static function (array $nodes) use ($self): void {
+                $self->get()->executeOutside($nodes);
             }
         );
     }
@@ -155,8 +155,8 @@ class Document
         $this->layout->isTableMeasure = true;
         $this->htmlContent->measurePosition = $this->htmlContent->position;
 
-        while (isset($this->htmlContent->code[$this->htmlContent->measurePosition])) {
-            $node = $this->htmlContent->code[$this->htmlContent->measurePosition];
+        while (isset($this->htmlContent->nodes[$this->htmlContent->measurePosition])) {
+            $node = $this->htmlContent->nodes[$this->htmlContent->measurePosition];
             $this->executeNode($node);
             if ($node->isClose() && ($node->getName() === $tagName)) {
                 break;
@@ -220,39 +220,39 @@ class Document
             return 0.;
         }
 
-        $gluedCodes = $this->htmlContent->getGluedCodes($this->htmlContent->position);
-        if ($gluedCodes === []) {
+        $gluedNodes = $this->htmlContent->getGluedNodes($this->htmlContent->position);
+        if ($gluedNodes === []) {
             return 0.;
         }
 
-        return $this->measure($gluedCodes)->width;
+        return $this->measure($gluedNodes)->width;
     }
 
     /**
      * Execute some nodes outside the current content, like a header
      *
-     * @param Node[] $codes
+     * @param Node[] $nodes nodes to execute
      */
-    private function executeOutside(array $codes): void
+    private function executeOutside(array $nodes): void
     {
         $oldPosition = $this->htmlContent->position;
-        $oldCode = $this->htmlContent->code;
+        $oldNodes = $this->htmlContent->nodes;
 
-        $this->execute($codes);
+        $this->execute($nodes);
 
         $this->htmlContent->position = $oldPosition;
-        $this->htmlContent->code = $oldCode;
+        $this->htmlContent->nodes = $oldNodes;
     }
 
     /**
      * Measure a content with a sub document, without drawing it
      *
-     * @param Node[] $codes
+     * @param Node[] $nodes nodes to execute
      */
-    private function measure(array $codes): ContentSize
+    private function measure(array $nodes): ContentSize
     {
         $sub = $this->subDocumentFactory->create($this);
-        $sub->execute($codes);
+        $sub->execute($nodes);
 
         return new ContentSize($sub->layout->maxX, $sub->layout->maxY, $sub->pdf->getPage());
     }
@@ -299,11 +299,11 @@ class Document
 
         // the nodes are shared with this document: a node must be cloned before being modified
         $position = $this->htmlContent->position;
-        $sub->htmlContent->code = $this->htmlContent->code;
+        $sub->htmlContent->nodes = $this->htmlContent->nodes;
         $sub->htmlContent->position = $position;
 
-        if (($curr !== null) && $this->htmlContent->code[$position]->isText()) {
-            $sub->htmlContent->code[$position] = $this->getEndOfText($this->htmlContent->code[$position], $curr);
+        if (($curr !== null) && $this->htmlContent->nodes[$position]->isText()) {
+            $sub->htmlContent->nodes[$position] = $this->getEndOfText($this->htmlContent->nodes[$position], $curr);
         } elseif (!$fromCurrentTag) {
             $sub->htmlContent->position++;
             // the spaces at the start of the next text are not written after a float
@@ -332,9 +332,9 @@ class Document
     private function executeLine(): void
     {
         $lastTextPosition = null;
-        $nbCodes = count($this->htmlContent->code);
-        for (; $this->htmlContent->position < $nbCodes; $this->htmlContent->position++) {
-            $node = $this->htmlContent->code[$this->htmlContent->position];
+        $nbNodes = count($this->htmlContent->nodes);
+        for (; $this->htmlContent->position < $nbNodes; $this->htmlContent->position++) {
+            $node = $this->htmlContent->nodes[$this->htmlContent->position];
             $result = $this->executeNode($node);
             if ($result === null) {
                 $this->layout->isLineFull = true;
@@ -359,7 +359,7 @@ class Document
      */
     private function alignLine(Layout $line, float $left, float $right): void
     {
-        switch ($this->parsingCss->value['text-align']) {
+        switch ($this->parsingCss->style['text-align']) {
             case 'center':
                 $this->pdf->SetX(($left + $right - $line->maxX) * 0.5 - 0.01);
                 break;
@@ -376,7 +376,7 @@ class Document
     private function getWordSpacing(Layout $line, float $width): float
     {
         $nbSpacings = $line->nbSpacings - $line->nbFinalSpacings;
-        if (($this->parsingCss->value['text-align'] !== 'justify') || !$line->isLineFull || ($nbSpacings <= 0)) {
+        if (($this->parsingCss->style['text-align'] !== 'justify') || !$line->isLineFull || ($nbSpacings <= 0)) {
             return 0.;
         }
 

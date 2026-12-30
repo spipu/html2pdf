@@ -57,10 +57,10 @@ class BarcodeRenderer
             strtoupper($properties['type'] ?? 'C39'),
             $posX,
             $posY,
-            ($this->parsingCss->value['width'] ?: 50.),
-            ($this->parsingCss->value['height'] ?: 10.),
-            ($hasLabel ? $this->parsingCss->value['font-size'] : null),
-            $this->parsingCss->value['color'],
+            ($this->parsingCss->style['width'] ?: 50.),
+            ($this->parsingCss->style['height'] ?: 10.),
+            ($hasLabel ? $this->parsingCss->style['font-size'] : null),
+            $this->parsingCss->style['color'],
             $properties['dimension'] ?? '1D'
         );
 
@@ -96,12 +96,12 @@ class BarcodeRenderer
 
         $posX = $this->pdf->GetX();
         $posY = $this->pdf->GetY();
-        $size = (max($this->parsingCss->value['width'], $this->parsingCss->value['height']) ?: 50.);
+        $size = (max($this->parsingCss->style['width'], $this->parsingCss->style['height']) ?: 50.);
 
         if (!$this->layout->isMeasuring()) {
             $style = [
-                'fgcolor' => $this->parsingCss->value['color'],
-                'bgcolor' => $this->parsingCss->value['background']['color'],
+                'fgcolor' => $this->parsingCss->style['color'],
+                'bgcolor' => $this->parsingCss->style['background']['color'],
                 'border'  => $hasBorder,
                 'padding' => ($hasBorder ? 'auto' : 0),
             ];

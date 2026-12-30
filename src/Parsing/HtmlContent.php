@@ -49,10 +49,10 @@ class HtmlContent
     /**
      * @var Node[]
      */
-    public array $code = [];
+    public array $nodes = [];
 
-    public int $position = 0;        // current position in the code
-    public int $measurePosition = 0; // current position in the code, while the cells of a table are measured
+    public int $position = 0;        // position in the nodes
+    public int $measurePosition = 0; // position in the nodes, while the cells of a table are measured
 
     /**
      * Nodes glued to the end of the text at this position, without space between them, like "C<sub>2</sub>SO<sub>4</sub>":
@@ -61,18 +61,18 @@ class HtmlContent
      *
      * @return Node[] empty when no text is glued
      */
-    public function getGluedCodes(int $position): array
+    public function getGluedNodes(int $position): array
     {
-        $codes = [];
+        $nodes = [];
         $hasText = false;
-        $amountCodes = count($this->code);
-        for ($index = $position + 1; $index < $amountCodes; $index++) {
-            $node = $this->code[$index];
+        $amountNodes = count($this->nodes);
+        for ($index = $position + 1; $index < $amountNodes; $index++) {
+            $node = $this->nodes[$index];
             if (!$node->isText()) {
                 if (!in_array($node->getName(), self::INLINE_TAGS, true)) {
                     break;
                 }
-                $codes[] = $node;
+                $nodes[] = $node;
                 continue;
             }
 
@@ -86,12 +86,12 @@ class HtmlContent
             $glued->setParam('#glued', true);
             $hasText = true;
             if ($spacePosition === false) {
-                $codes[] = $glued;
+                $nodes[] = $glued;
                 continue;
             }
 
             $glued->setParam('#txt', substr($text, 0, $spacePosition));
-            $codes[] = $glued;
+            $nodes[] = $glued;
             break;
         }
 
@@ -99,16 +99,16 @@ class HtmlContent
             return [];
         }
 
-        return $codes;
+        return $nodes;
     }
 
     /**
-     * Like in getGluedCodes(), but backward: the text at this position continues the last word of the previous one
+     * Like in getGluedNodes(), but backward: the text at this position continues the last word of the previous one
      */
     public function isInWord(int $position): bool
     {
         for ($index = $position - 1; $index >= 0; $index--) {
-            $node = $this->code[$index];
+            $node = $this->nodes[$index];
             if ($node->isText()) {
                 return !str_ends_with($node->getParam('#txt'), ' ');
             }
@@ -135,20 +135,20 @@ class HtmlContent
      */
     public function getLevel(int $position): array
     {
-        if (!isset($this->code[$position])) {
+        if (!isset($this->nodes[$position])) {
             return [];
         }
 
-        if ($this->code[$position]->isText()) {
-            return [$this->code[$position]];
+        if ($this->nodes[$position]->isText()) {
+            return [$this->nodes[$position]];
         }
 
-        $name = $this->code[$position]->getName();
-        $level = (($this->code[$position]->isClose()) ? -1 : 1);
+        $name = $this->nodes[$position]->getName();
+        $level = (($this->nodes[$position]->isClose()) ? -1 : 1);
         $nodes = [];
-        $nbCodes = count($this->code);
-        for ($index = $position + 1; $index < $nbCodes; $index++) {
-            $node = $this->code[$index];
+        $nbNodes = count($this->nodes);
+        for ($index = $position + 1; $index < $nbNodes; $index++) {
+            $node = $this->nodes[$index];
             if ($node->getName() === $name) {
                 $level += (($node->isClose()) ? -1 : 1);
             }

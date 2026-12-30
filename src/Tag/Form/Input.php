@@ -108,8 +108,8 @@ class Input extends AbstractFormTag
 
     protected function drawText(array $properties): void
     {
-        $width = ($this->parsingCss->value['width'] ?: 40);
-        $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
+        $width = ($this->parsingCss->style['width'] ?: 40);
+        $height = ($this->parsingCss->style['height'] ?: $this->getLineHeight() * 1.3);
         $ascent = $this->getAscent($height, false);
         $posX = $this->pdf->GetX();
         $posY = $this->renderers->getForm()->getFieldY($ascent);
@@ -130,8 +130,8 @@ class Input extends AbstractFormTag
      */
     protected function drawButton(array $properties, array|string $action): void
     {
-        $width = ($this->parsingCss->value['width'] ?: 40);
-        $height = ($this->parsingCss->value['height'] ?: $this->getLineHeight() * 1.3);
+        $width = ($this->parsingCss->style['width'] ?: 40);
+        $height = ($this->parsingCss->style['height'] ?: $this->getLineHeight() * 1.3);
         $ascent = $this->getAscent($height, false);
         $posX = $this->pdf->GetX();
         $posY = $this->renderers->getForm()->getFieldY($ascent);
@@ -151,6 +151,6 @@ class Input extends AbstractFormTag
 
     protected function getLineHeight(): float
     {
-        return 1.08 * $this->parsingCss->value['font-size'];
+        return 1.08 * $this->parsingCss->style['font-size'];
     }
 }

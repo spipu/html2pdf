@@ -34,9 +34,9 @@ class SubDocumentFactory
     private ?int $pdfa;
 
     /**
-     * @param CssConverter $cssConverter
-     * @param FileLoader $fileLoader
-     * @param ImageLoader $imageLoader
+     * @param CssConverter $cssConverter converter shared with the main document
+     * @param FileLoader $fileLoader loader shared with the main document
+     * @param ImageLoader $imageLoader loader shared with the main document
      * @param int|null $pdfa PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(CssConverter $cssConverter, FileLoader $fileLoader, ImageLoader $imageLoader, ?int $pdfa)
@@ -128,7 +128,7 @@ class SubDocumentFactory
      */
     private function getRightMargin(Document $parent): float
     {
-        $style = $parent->getParsingCss()->value;
+        $style = $parent->getParsingCss()->style;
         $margin = $style['padding']['l'] + $style['padding']['r'] + $style['border']['l']['width'] + $style['border']['r']['width'];
         if ($style['width'] > 0) {
             return $margin + $parent->getPdf()->getW() - $style['width'];

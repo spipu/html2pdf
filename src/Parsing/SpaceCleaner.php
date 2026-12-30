@@ -73,7 +73,7 @@ class SpaceCleaner
      * start and at the end of a block or of a line are removed.
      * The given texts are modified directly, they are not copied
      *
-     * @param Node[] $nodes
+     * @param Node[] $nodes nodes to clean
      * @return Node[] without the empty texts
      */
     public function clean(array $nodes): array

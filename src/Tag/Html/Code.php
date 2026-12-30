@@ -25,7 +25,7 @@ class Code extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['font-family'] = 'courier';
+        $this->parsingCss->style['font-family'] = 'courier';
 
         return $this;
     }

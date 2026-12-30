@@ -87,7 +87,7 @@ class TableGrid
     }
 
     /**
-     * @param array<int, float> $rowHeights
+     * @param array<int, float> $rowHeights height of each row, in mm
      */
     public function setRowHeights(array $rowHeights): void
     {

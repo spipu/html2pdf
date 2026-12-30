@@ -171,7 +171,7 @@ class TextRenderer
     /**
      * Count the words and the spaces of the current line
      *
-     * @param array{text: string, width: float, nbWords: int} $line
+     * @param array{text: string, width: float, nbWords: int} $line words written on the line
      */
     private function addToLine(array $line): void
     {
@@ -197,7 +197,7 @@ class TextRenderer
         $text = str_replace('[[page_nb]]', $this->pdf->getMyAliasNbPages(), $text);
         $text = str_replace('[[page_cu]]', (string) $this->pdf->getMyNumPage($this->pageRenderer->getNumber()), $text);
 
-        switch ($this->parsingCss->value['text-transform']) {
+        switch ($this->parsingCss->style['text-transform']) {
             case 'capitalize':
                 return mb_convert_case($text, MB_CASE_TITLE, 'UTF-8');
 
@@ -348,17 +348,17 @@ class TextRenderer
      */
     private function isBullet(): bool
     {
-        return ($this->parsingCss->value['text-align'] === 'li_right');
+        return ($this->parsingCss->style['text-align'] === 'li_right');
     }
 
     private function getCellWidth(float $textWidth): float
     {
-        return ($this->isBullet() ? $this->parsingCss->value['width'] : $textWidth);
+        return ($this->isBullet() ? $this->parsingCss->style['width'] : $textWidth);
     }
 
     private function getTextHeight(): float
     {
-        return 1.08 * $this->parsingCss->value['font-size'];
+        return 1.08 * $this->parsingCss->style['font-size'];
     }
 
     private function getCellAlign(string $text): string
@@ -399,7 +399,7 @@ class TextRenderer
         $posY = $this->pdf->GetY();
 
         // correction for the sup and sub tags, then for the small texts on a high line
-        $correction = $height * $this->parsingCss->value['mini-decal'];
+        $correction = $height * $this->parsingCss->style['mini-decal'];
         $lineCorrection = $this->layout->getElementY($this->parsingCss->getLineHeight());
 
         $this->pdf->SetXY($this->pdf->GetX(), $posY + $correction + $lineCorrection);
@@ -422,11 +422,11 @@ class TextRenderer
     private function hasBackground(): bool
     {
         $blocks = ['div', 'fieldset', 'legend', 'table', 'td', 'th', 'tr'];
-        if (in_array($this->parsingCss->value['id_tag'], $blocks, true)) {
+        if (in_array($this->parsingCss->style['id_tag'], $blocks, true)) {
             return false;
         }
 
-        $background = $this->parsingCss->value['background'];
+        $background = $this->parsingCss->style['background'];
 
         return (($background['color'] !== null) && ($background['image'] === null));
     }

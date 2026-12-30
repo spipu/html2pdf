@@ -60,8 +60,8 @@ class ImageRenderer
     public function draw(array $properties): bool
     {
         $this->parsingCss->save();
-        $this->parsingCss->value['width'] = 0;
-        $this->parsingCss->value['height'] = 0;
+        $this->parsingCss->style['width'] = 0;
+        $this->parsingCss->style['height'] = 0;
         $this->parsingCss->analyse('img', $properties);
         if (isset($properties['#sub_li'])) {
             $this->removeBox();
@@ -76,12 +76,12 @@ class ImageRenderer
         $height += $innerMargins['t'] + $innerMargins['b'];
 
         // the position depends on the real size, not only on the one of the CSS style
-        $this->parsingCss->value['width'] = $width;
-        $this->parsingCss->value['height'] = $height;
+        $this->parsingCss->style['width'] = $width;
+        $this->parsingCss->style['height'] = $height;
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
-        if ($this->parsingCss->value['position'] === 'absolute') {
+        if ($this->parsingCss->style['position'] === 'absolute') {
             $this->drawAbsolute($image['src'], $width, $height, $innerMargins);
 
             return true;
@@ -95,17 +95,17 @@ class ImageRenderer
         $posY = $this->pdf->GetY();
         if (isset($properties['#sub_li'])) {
             // put the small bullets at the bottom of the text
-            $posY += max(0., 0.80 * $this->parsingCss->value['font-size'] - $height);
+            $posY += max(0., 0.80 * $this->parsingCss->style['font-size'] - $height);
         }
 
-        $lineY = $posY - $this->parsingCss->value['margin']['t'];
+        $lineY = $posY - $this->parsingCss->style['margin']['t'];
         $posX = $this->getAlignedX($posX, $lineY, $width);
 
         if (!$this->layout->isMeasuring()) {
             $this->drawWithBorders($image['src'], $posX, $posY, $width, $height, $innerMargins);
         }
 
-        $margin = $this->parsingCss->value['margin'];
+        $margin = $this->parsingCss->style['margin'];
         $this->moveAfterImage(
             $posX - $margin['l'],
             $posY - $margin['t'],
@@ -121,7 +121,7 @@ class ImageRenderer
         $this->layout->nbFinalSpacings = 0;
 
         // the current line is now next to the float
-        if ($isFloat && ($this->parsingCss->value['text-align'] !== 'left')) {
+        if ($isFloat && ($this->parsingCss->style['text-align'] !== 'left')) {
             $this->layout->startLine();
         }
 
@@ -134,11 +134,11 @@ class ImageRenderer
     private function removeBox(): void
     {
         foreach (['l', 't', 'r', 'b'] as $side) {
-            $this->parsingCss->value['border'][$side] = $this->parsingCss->readBorder('none');
-            $this->parsingCss->value['padding'][$side] = 0;
+            $this->parsingCss->style['border'][$side] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['padding'][$side] = 0;
         }
         foreach (['tl', 'tr', 'br', 'bl'] as $corner) {
-            $this->parsingCss->value['border']['radius'][$corner] = [0, 0];
+            $this->parsingCss->style['border']['radius'][$corner] = [0, 0];
         }
     }
 
@@ -149,8 +149,8 @@ class ImageRenderer
      */
     private function getInnerMargins(): array
     {
-        $margins = $this->borderCalculator->getWidths($this->parsingCss->value['border']);
-        foreach ($this->parsingCss->value['padding'] as $side => $padding) {
+        $margins = $this->borderCalculator->getWidths($this->parsingCss->style['border']);
+        foreach ($this->parsingCss->style['padding'] as $side => $padding) {
             $margins[$side] += (float) $padding;
         }
 
@@ -164,13 +164,13 @@ class ImageRenderer
      */
     private function getSize(int $imageWidth, int $imageHeight): array
     {
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
         $imageWidth = $imageWidth / $this->pdf->getK();
         $imageHeight = $imageHeight / $this->pdf->getK();
         $ratio = $imageWidth / $imageHeight;
 
-        $width = $value['width'];
-        $height = $value['height'];
+        $width = $style['width'];
+        $height = $style['height'];
         if (!$width && !$height) {
             // convert px to pt
             $width = 72. / 96. * $imageWidth;
@@ -183,15 +183,15 @@ class ImageRenderer
             $height = $width / $ratio;
         }
 
-        if (isset($value['max-width']) && ($value['max-width'] < $width)) {
-            $width = $value['max-width'];
-            if (!$value['height']) {
+        if (isset($style['max-width']) && ($style['max-width'] < $width)) {
+            $width = $style['max-width'];
+            if (!$style['height']) {
                 $height = $width / $ratio;
             }
         }
-        if (isset($value['max-height']) && ($value['max-height'] < $height)) {
-            $height = $value['max-height'];
-            if (!$value['width']) {
+        if (isset($style['max-height']) && ($style['max-height'] < $height)) {
+            $height = $style['max-height'];
+            if (!$style['width']) {
                 $width = $height * $ratio;
             }
         }
@@ -243,14 +243,14 @@ class ImageRenderer
     {
         $float = $this->parsingCss->getFloat();
         if ($float === 'left') {
-            return $this->layout->getLineMargins($lineY)[0] + $this->parsingCss->value['margin']['l'];
+            return $this->layout->getLineMargins($lineY)[0] + $this->parsingCss->style['margin']['l'];
         }
-        if (($float !== 'right') && ($this->parsingCss->value['text-align'] !== 'li_right')) {
+        if (($float !== 'right') && ($this->parsingCss->style['text-align'] !== 'li_right')) {
             return $posX;
         }
 
         $parentX = $posX;
-        $parentWidth = $this->parsingCss->getOldValues()['width'];
+        $parentWidth = $this->parsingCss->getParentStyle()['width'];
         if (!$parentWidth) {
             $parentX = $this->pdf->getlMargin();
             $parentWidth = $this->layout->getAvailableWidth();
@@ -265,7 +265,7 @@ class ImageRenderer
             return $posX;
         }
 
-        $margin = $this->parsingCss->value['margin'];
+        $margin = $this->parsingCss->style['margin'];
 
         return $parentX + $parentWidth - $width - $margin['r'] - $margin['l'];
     }
@@ -273,7 +273,10 @@ class ImageRenderer
     /**
      * An absolute image is not on the line: what follows continues from the position before it
      *
-     * @param array<string, float> $innerMargins
+     * @param string|null $source path or address of the image, null if it can not be loaded
+     * @param float $width width with the borders and the padding, in mm
+     * @param float $height height with the borders and the padding, in mm
+     * @param array<string, float> $innerMargins borders and padding: l, t, r and b, in mm
      *
      * @throws ImageException
      * @throws HtmlParsingException
@@ -281,12 +284,12 @@ class ImageRenderer
      */
     private function drawAbsolute(?string $source, float $width, float $height, array $innerMargins): void
     {
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
         if (!$this->layout->isMeasuring()) {
-            $this->drawWithBorders($source, $value['x'], $value['y'], $width, $height, $innerMargins);
+            $this->drawWithBorders($source, $style['x'], $style['y'], $width, $height, $innerMargins);
         }
 
-        $this->pdf->SetXY($value['xc'], $value['yc']);
+        $this->pdf->SetXY($style['xc'], $style['yc']);
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
     }
@@ -294,7 +297,12 @@ class ImageRenderer
     /**
      * Draw the image cut on its rounded corners, and its borders
      *
-     * @param array<string, float> $innerMargins
+     * @param string|null $source path or address of the image, null if it can not be loaded
+     * @param float $posX horizontal position, in mm
+     * @param float $posY vertical position, in mm
+     * @param float $width width with the borders and the padding, in mm
+     * @param float $height height with the borders and the padding, in mm
+     * @param array<string, float> $innerMargins borders and padding: l, t, r and b, in mm
      *
      * @throws ImageException
      * @throws HtmlParsingException
@@ -302,7 +310,7 @@ class ImageRenderer
      */
     private function drawWithBorders(?string $source, float $posX, float $posY, float $width, float $height, array $innerMargins): void
     {
-        $border = $this->parsingCss->value['border'];
+        $border = $this->parsingCss->style['border'];
         $isRounded = $this->borderCalculator->isRounded($border);
         if ($isRounded) {
             $this->rectangleRenderer->startInnerClipping($border, $posX, $posY, $width, $height, $innerMargins);

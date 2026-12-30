@@ -137,6 +137,14 @@ class SvgTransformTest extends TestCase
                 ]
             ],
             [
+                'translate(10mm-5mm)',
+                [
+                    1.,  0.,
+                    0.,  1.,
+                    10., -5.
+                ]
+            ],
+            [
                 'translate(10mm 5mm)',
                 [
                     1.,  0.,

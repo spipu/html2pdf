@@ -47,7 +47,7 @@ abstract class AbstractFormTag extends AbstractRendererTag
     {
         $lineHeight = $this->parsingCss->getLineHeight();
 
-        switch ($this->parsingCss->value['vertical-align']) {
+        switch ($this->parsingCss->style['vertical-align']) {
             case 'top':
             case 'text-top':
                 return 0.8 * $lineHeight;

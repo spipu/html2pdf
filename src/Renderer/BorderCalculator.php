@@ -84,7 +84,7 @@ class BorderCalculator
     /**
      * Get the radius of the corners of an area that is inside a rectangle
      *
-     * @param array<string, float[]|null> $radius
+     * @param array<string, float[]|null> $radius radius of the corners: tl, tr, br and bl, null for a square corner
      * @param array<string, float> $margins distances between the sides of the rectangle and of the area: l, t, r and b
      *
      * @return array<string, float[]|null>

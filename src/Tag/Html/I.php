@@ -25,7 +25,7 @@ class I extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['font-italic'] = true;
+        $this->parsingCss->style['font-italic'] = true;
 
         return $this;
     }

@@ -25,7 +25,7 @@ class U extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['font-underline'] = true;
+        $this->parsingCss->style['font-underline'] = true;
 
         return $this;
     }

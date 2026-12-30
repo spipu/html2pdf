@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tag;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Renderer\SvgDrawer;
+use Spipu\Html2Pdf\Renderer\SvgPathDrawer;
 
 /**
  * used by all the svg tags
@@ -54,15 +56,42 @@ abstract class AbstractSvgTag extends AbstractRendererTag
             $transform = $this->renderers->getSvg()->prepareTransform($properties['transform']);
         }
 
-        $this->pdf->doTransform($transform);
+        $this->getDrawer()->addTransform($transform);
         $this->parsingCss->save();
     }
 
     protected function closeSvg(): void
     {
-        $this->pdf->undoTransform();
+        $this->getDrawer()->removeTransform();
 
         $this->parsingCss->load();
+    }
+
+    protected function getDrawer(): SvgDrawer
+    {
+        return $this->renderers->getSvg()->getDrawer();
+    }
+
+    /**
+     * Read some distances in the attributes of the tag. A missing one is 0
+     *
+     * @param array $properties attributes of the tag
+     * @param array<string, string> $names names of the attributes, with the size used by their percentages: w or h
+     *
+     * @return float[]|null distances in mm, null if one of them can not be converted
+     */
+    protected function readDistances(array $properties, array $names): ?array
+    {
+        $distances = [];
+        foreach ($names as $name => $size) {
+            $distance = $this->cssConverter->convertToMM($properties[$name] ?? '0', $this->renderers->getSvg()->getProperty($size));
+            if ($distance === null) {
+                return null;
+            }
+            $distances[] = $distance;
+        }
+
+        return $distances;
     }
 
     /**
@@ -80,35 +109,19 @@ abstract class AbstractSvgTag extends AbstractRendererTag
     }
 
     /**
-     * @param array $actions drawing actions, see TcpdfProxy::svgPolygon
+     * @param array $actions drawing actions, see SvgPathDrawer::draw
      * @param array $properties attributes of the tag
      */
     protected function drawActions(array $actions, array $properties): void
     {
-        $style = $this->pdf->svgSetStyle($this->parsingCss->getSvgStyle($this->getName(), $properties));
+        $style = $this->getDrawer()->setStyle($this->parsingCss->getSvgStyle($this->getName(), $properties));
 
         // a value that can not be converted: nothing to draw
         if (($actions === []) || $this->hasNullValue($actions)) {
             return;
         }
 
-        $this->pdf->svgPolygon($actions, $style);
-    }
-
-    /**
-     * The separators are optional: "M10-5.5.5zm5 5" is "M 10 -5.5 .5 z m 5 5"
-     *
-     * @return string[] letters of the actions, and values with their unit
-     */
-    protected function splitValues(string $values): array
-    {
-        $number = '[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?';
-        preg_match_all('/('.$number.')\s*(mm|in|pt|px|%)?|[^\s,]/i', $values, $matches, PREG_SET_ORDER);
-
-        return array_map(
-            static fn (array $match): string => (isset($match[1]) ? $match[1].($match[2] ?? '') : $match[0]),
-            $matches
-        );
+        (new SvgPathDrawer($this->getDrawer()))->draw($actions, $style);
     }
 
     abstract protected function drawSvg(array $properties): void;

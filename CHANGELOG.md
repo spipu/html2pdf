@@ -58,6 +58,7 @@ All notable changes to this project will be documented in this file.
   * the `thead` and the `tfoot` of a table no longer have the style of the `tr` and of the `tbody` next to them on the page: they are the same on all the pages
   * the border and the background of a table are around all its cells when its first row has fewer cells than the other ones: some cells were outside
   * a `colspan` larger than the number of columns ends at the last column, like in HTML, instead of raising PHP warnings or enlarging the table
+  * the `colspan` and `rowspan` attributes are limited to 1000: a huge value used all the memory
   * a table row that contains only cells with a `rowspan` has a height: its texts were written over the next ones
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
@@ -91,11 +92,12 @@ All notable changes to this project will be documented in this file.
   * the SVG `path` tag accepts the `Q`, `S` and `T` actions, the lines given without letter after a `M` action, and the values without separator like `M10-5.5.5zm5 5`
   * the points of the SVG `polygon` and `polyline` tags can also be written without separator, like `10-5.5.5`
   * the arcs of the SVG `path` tag are right when their ellipse is turned (their angle was read in radians, and the ellipse was not turned) or too small, and the `z` action goes back to the right point after a relative `m` action
-  * the values of the SVG `transform` attribute can be separated by spaces, and `rotate(angle, x, y)` turns the shape around the given point, instead of the opposite one
+  * the values of the SVG `transform` attribute can be separated by spaces, or written without separator like `translate(10-5)`, and `rotate(angle, x, y)` turns the shape around the given point, instead of the opposite one
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
   * the `font-weight` CSS property accepts the numbers (bold from `600`) and `bolder`, and the `font-style` CSS property accepts `oblique`: they removed the bold and the italic, like `inherit` and the values that are not valid, which are now ignored
   * the `text-align`, `text-decoration` and `text-transform` CSS properties ignore `inherit` and the values that are not valid, instead of removing the style of the parent, and `text-align` accepts `start` and `end`
-  * the values of the `font-weight`, `font-style`, `text-transform` and `text-decoration` CSS properties can be written in upper case
+  * the keywords of all the CSS properties can be written in upper case, like `border: 1px DASHED red` (a plain line was drawn) or `border: NONE` (a border was drawn)
+  * the `opacity` and `fill-opacity` CSS properties accept percentages, like `50%`
   * the first line of a page after a `page_header`, `page_footer` or `page_watermark` tag has the right alignment and the right height: it was not justified, moved to the next line when it was aligned on the right, and lower when the text of the header was big
   * the default font given by `setDefaultFont()` is also used in the `page_header` and the `page_footer` tags, instead of Arial ([#474](https://github.com/spipu/html2pdf/issues/474)) - thanks to @wuliaomumulin
   * a regular expression that fails on the HTML code (for example the PCRE backtrack limit on a huge `<style>` tag) raises an `HtmlParsingException` instead of producing an empty document
@@ -204,6 +206,9 @@ All notable changes to this project will be documented in this file.
   * the first parameter of the `createIndex` method is renamed `$title` (it was `$titre`): update the calls that use named arguments
   * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
   * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
+  * the SVG methods of the PDF object (`svgSetStyle`, `svgRect`, `svgLine`, `svgEllipse`, `svgPolygon`, `doTransform`, `undoTransform`) are moved into the `SvgDrawer` and `SvgPathDrawer` classes: a custom SVG tag uses `$this->getDrawer()`
+  * the custom tags use `$this->parsingCss->style` instead of `$this->parsingCss->value`, `$this->parsingCss->parentStyles` instead of `$this->parsingCss->table`, and `$this->parsingCss->getParentStyle()` instead of `$this->parsingCss->getOldValues()`
+  * `CssConverter::convertToColor()` no longer has its second parameter, that told if the color was valid: it returns `null` if it is not
   * the `_tag_open_*` and `_tag_close_*` methods of `Html2Pdf` no longer exist: a class that extends `Html2Pdf` and defines them to change a tag or to add one is no longer called, use an extension instead, see [doc/extension.md](doc/extension.md)
   * an `Html2Pdf` object can no longer be cloned, and its `initSubHtml` method is removed: they were only used internally to measure a content. Create a new object for each document
   * the internal properties given to the tags start with `#`: a custom tag that reads `$properties['num']` must read `$properties['#num']`

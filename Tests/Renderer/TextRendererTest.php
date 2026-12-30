@@ -108,12 +108,12 @@ class TextRendererTest extends AbstractTest
         $object->writeHTML('<page>text</page>');
         $layout = (new \ReflectionProperty($object, 'document'))->getValue($object)->getLayout();
 
-        $codes = [];
+        $nodes = [];
         for ($index = 0; $index < 4; $index++) {
-            $codes[] = new Node(Node::TEXT, ['#txt' => str_repeat('w', 40)], false);
+            $nodes[] = new Node(Node::TEXT, ['#txt' => str_repeat('w', 40)], false);
         }
 
-        $this->assertEqualsWithDelta(210., $layout->measure($codes)->width, 0.01);
+        $this->assertEqualsWithDelta(210., $layout->measure($nodes)->width, 0.01);
     }
 
     /**

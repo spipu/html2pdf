@@ -26,6 +26,9 @@ class TagParser
         'selected',
     ];
 
+    // enough for any table, as a cell must fit on one page: a larger value would only use a lot of memory
+    protected const int MAX_SPAN = 1000;
+
     protected TextParser $textParser;
 
     protected array $level; // table level
@@ -126,11 +129,7 @@ class TagParser
 
                 case 'colspan':
                 case 'rowspan':
-                    $val = preg_replace('/[^0-9]/isU', '', $val);
-                    if (!$val) {
-                        $val = 1;
-                    }
-                    $param[$key] = (int) $val;
+                    $param[$key] = max(1, min(self::MAX_SPAN, (int) preg_replace('/[^0-9]/', '', $val)));
                     break;
 
                 case 'color':

@@ -27,33 +27,14 @@ class Line extends AbstractSvgTag
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
         $styles['fill'] = null;
-        $style = $this->pdf->svgSetStyle($styles);
+        $style = $this->getDrawer()->setStyle($styles);
 
-        $x1 = 0.;
-        if (isset($properties['x1'])) {
-            $x1 = $this->cssConverter->convertToMM($properties['x1'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $y1 = 0.;
-        if (isset($properties['y1'])) {
-            $y1 = $this->cssConverter->convertToMM($properties['y1'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        $x2 = 0.;
-        if (isset($properties['x2'])) {
-            $x2 = $this->cssConverter->convertToMM($properties['x2'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $y2 = 0.;
-        if (isset($properties['y2'])) {
-            $y2 = $this->cssConverter->convertToMM($properties['y2'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        // a value that can not be converted: nothing to draw
-        if (($x1 === null) || ($y1 === null) || ($x2 === null) || ($y2 === null)) {
+        $distances = $this->readDistances($properties, ['x1' => 'w', 'y1' => 'h', 'x2' => 'w', 'y2' => 'h']);
+        if ($distances === null) {
             return;
         }
 
-        $this->pdf->svgLine($x1, $y1, $x2, $y2, $style);
+        [$startX, $startY, $endX, $endY] = $distances;
+        $this->getDrawer()->drawLine($startX, $startY, $endX, $endY, $style);
     }
 }

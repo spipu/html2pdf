@@ -30,6 +30,7 @@ class SvgRenderer
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
     private BorderCalculator $borderCalculator;
+    private SvgDrawer $drawer;
     private SvgTransform $svgTransform;
     private ?DebugInterface $debug = null;
 
@@ -55,6 +56,7 @@ class SvgRenderer
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->borderCalculator = $borderCalculator;
+        $this->drawer = new SvgDrawer($pdf);
         $this->svgTransform = new SvgTransform($cssConverter);
     }
 
@@ -80,40 +82,40 @@ class SvgRenderer
         $this->parsingCss->analyse('draw', $properties);
         $this->parsingCss->fontSet();
 
-        $this->parsingCss->value['old_maxX'] = $this->layout->maxX;
-        $this->parsingCss->value['old_maxY'] = $this->layout->maxY;
-        $this->parsingCss->value['old_maxH'] = $this->layout->maxH;
+        $this->parsingCss->style['old_maxX'] = $this->layout->maxX;
+        $this->parsingCss->style['old_maxY'] = $this->layout->maxY;
+        $this->parsingCss->style['old_maxH'] = $this->layout->maxH;
 
         $this->moveToDraw();
 
-        $value = $this->parsingCss->value;
-        if ($value['height'] !== null) {
+        $style = $this->parsingCss->style;
+        if ($style['height'] !== null) {
             $this->rectangleRenderer->draw(
-                $value['x'],
-                $value['y'],
-                (float) $value['width'],
-                $value['height'],
-                $value['border'],
+                $style['x'],
+                $style['y'],
+                (float) $style['width'],
+                $style['height'],
+                $style['border'],
                 0.,
-                $value['background']
+                $style['background']
             );
         }
 
-        $border = $value['border'];
-        $width = $value['width'] - ($border['l']['width'] + $border['r']['width']);
-        $height = $value['height'] - ($border['t']['width'] + $border['b']['width']);
-        $posX = $value['x'] + $border['l']['width'];
-        $posY = $value['y'] + $border['t']['width'];
+        $border = $style['border'];
+        $width = $style['width'] - ($border['l']['width'] + $border['r']['width']);
+        $height = $style['height'] - ($border['t']['width'] + $border['b']['width']);
+        $posX = $style['x'] + $border['l']['width'];
+        $posY = $style['y'] + $border['t']['width'];
 
-        $this->parsingCss->value['width'] = $width;
-        $this->parsingCss->value['height'] = $height;
+        $this->parsingCss->style['width'] = $width;
+        $this->parsingCss->style['height'] = $height;
 
         $this->rectangleRenderer->startInnerClipping(
             $border,
-            $value['x'],
-            $value['y'],
-            (float) $value['width'],
-            (float) $value['height'],
+            $style['x'],
+            $style['y'],
+            (float) $style['width'],
+            (float) $style['height'],
             $this->borderCalculator->getWidths($border)
         );
         $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $width);
@@ -132,29 +134,29 @@ class SvgRenderer
 
         $this->stopDrawing();
 
-        $value = $this->parsingCss->value;
-        $this->layout->maxX = $value['old_maxX'];
-        $this->layout->maxY = $value['old_maxY'];
-        $this->layout->maxH = $value['old_maxH'];
+        $style = $this->parsingCss->style;
+        $this->layout->maxX = $style['old_maxX'];
+        $this->layout->maxY = $style['old_maxY'];
+        $this->layout->maxH = $style['old_maxH'];
 
-        $isAbsolute = ($value['position'] === 'absolute');
+        $isAbsolute = ($style['position'] === 'absolute');
         if ($isAbsolute) {
-            $this->pdf->SetXY($value['xc'], $value['yc']);
+            $this->pdf->SetXY($style['xc'], $style['yc']);
             $this->layout->loadMax();
         }
         if (!$isAbsolute) {
-            $width = $value['width'] + $value['border']['l']['width'] + $value['border']['r']['width'];
-            $height = $value['height'] + $value['border']['t']['width'] + $value['border']['b']['width'];
+            $width = $style['width'] + $style['border']['l']['width'] + $style['border']['r']['width'];
+            $height = $style['height'] + $style['border']['t']['width'] + $style['border']['b']['width'];
 
-            $this->pdf->SetXY($value['x'] + $width, $value['y']);
-            $this->layout->addElement($value['x'], $value['y'], $width, $height);
+            $this->pdf->SetXY($style['x'] + $width, $style['y']);
+            $this->layout->addElement($style['x'], $style['y'], $width, $height);
         }
 
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
         $this->layout->loadMargins();
 
-        if (($value['display'] !== 'inline') && !$isAbsolute) {
+        if (($style['display'] !== 'inline') && !$isAbsolute) {
             $this->layout->finishLine();
         }
 
@@ -164,7 +166,7 @@ class SvgRenderer
     }
 
     /**
-     * @param array{x: float, y: float, w: float, h: float} $properties
+     * @param array{x: float, y: float, w: float, h: float} $properties position and size of the drawing, in mm
      *
      * @throws HtmlParsingException
      */
@@ -179,7 +181,7 @@ class SvgRenderer
         $this->properties = $properties;
 
         // init translate matrix : (0,0) => (x, y)
-        $this->pdf->doTransform([1,0,0,1,$this->getProperty('x'),$this->getProperty('y')]);
+        $this->drawer->addTransform([1., 0., 0., 1., $this->getProperty('x'), $this->getProperty('y')]);
         $this->pdf->setAlpha(1.);
     }
 
@@ -188,7 +190,7 @@ class SvgRenderer
         $this->properties = null;
 
         $this->pdf->setAlpha(1.);
-        $this->pdf->undoTransform();
+        $this->drawer->removeTransform();
         $this->pdf->clippingPathStop();
     }
 
@@ -204,6 +206,11 @@ class SvgRenderer
     public function isDrawing(): bool
     {
         return is_array($this->properties);
+    }
+
+    public function getDrawer(): SvgDrawer
+    {
+        return $this->drawer;
     }
 
     /**
@@ -231,16 +238,16 @@ class SvgRenderer
     {
         $this->parsingCss->save();
         $this->parsingCss->analyse('draw', $properties);
-        $value = $this->parsingCss->value;
+        $style = $this->parsingCss->style;
         $this->parsingCss->load();
 
-        $isAbsolute = ($value['position'] === 'absolute');
-        if (($value['display'] !== 'inline') && !$isAbsolute) {
+        $isAbsolute = ($style['position'] === 'absolute');
+        if (($style['display'] !== 'inline') && !$isAbsolute) {
             return false;
         }
 
         // an absolute tag is not on the line
-        if (!$isAbsolute && !$this->layout->addInlineTag((float) $value['width'], (float) $value['margin']['l'])) {
+        if (!$isAbsolute && !$this->layout->addInlineTag((float) $style['width'], (float) $style['margin']['l'])) {
             return false;
         }
 
@@ -254,13 +261,13 @@ class SvgRenderer
      */
     private function moveToDraw(): void
     {
-        $width = $this->parsingCss->value['width'];
-        $height = $this->parsingCss->value['height'];
-        $isInFlow = !$this->parsingCss->value['position'];
-        $isInline = ($this->parsingCss->value['display'] === 'inline');
+        $width = $this->parsingCss->style['width'];
+        $height = $this->parsingCss->style['height'];
+        $isInFlow = !$this->parsingCss->style['position'];
+        $isInline = ($this->parsingCss->style['display'] === 'inline');
         $isNewLine = false;
 
-        if (!$this->layout->maxH && !$isInline && ($this->parsingCss->value['position'] !== 'absolute')) {
+        if (!$this->layout->maxH && !$isInline && ($this->parsingCss->style['position'] !== 'absolute')) {
             $this->layout->moveToLineStart();
         }
 

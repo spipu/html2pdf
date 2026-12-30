@@ -204,6 +204,7 @@ class Security implements SecurityInterface
      * Allow a host for the http/https schemes, on the given ports only.
      * Adding a host again replaces its allowed ports.
      *
+     * @param string $host name of the host, without scheme
      * @param int[] $ports allowed ports, 80 and 443 by default
      * @throws Html2PdfException
      */

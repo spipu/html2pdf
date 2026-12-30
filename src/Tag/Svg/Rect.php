@@ -26,33 +26,14 @@ class Rect extends AbstractSvgTag
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $style = $this->pdf->svgSetStyle($styles);
+        $style = $this->getDrawer()->setStyle($styles);
 
-        $x = 0.;
-        if (isset($properties['x'])) {
-            $x = $this->cssConverter->convertToMM($properties['x'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $y = 0.;
-        if (isset($properties['y'])) {
-            $y = $this->cssConverter->convertToMM($properties['y'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        $w = 0.;
-        if (isset($properties['w'])) {
-            $w = $this->cssConverter->convertToMM($properties['w'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $h = 0.;
-        if (isset($properties['h'])) {
-            $h = $this->cssConverter->convertToMM($properties['h'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        // a value that can not be converted: nothing to draw
-        if (($x === null) || ($y === null) || ($w === null) || ($h === null)) {
+        $distances = $this->readDistances($properties, ['x' => 'w', 'y' => 'h', 'w' => 'w', 'h' => 'h']);
+        if ($distances === null) {
             return;
         }
 
-        $this->pdf->svgRect($x, $y, $w, $h, $style);
+        [$x, $y, $width, $height] = $distances;
+        $this->getDrawer()->drawRect($x, $y, $width, $height, $style);
     }
 }

@@ -45,6 +45,6 @@ class G extends AbstractSvgTag
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $this->pdf->svgSetStyle($styles);
+        $this->getDrawer()->setStyle($styles);
     }
 }

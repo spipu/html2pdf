@@ -56,7 +56,7 @@ open div, text "Hello ", open b, text "you", close b, close div
 | the tables | `TableRenderer`, `Table` (state of a table), `TableGrid` (place of the cells), `TableCellSizeCalculator` |
 | the lists | `ListRenderer`: a list is drawn as a table with two columns, the bullet and the content |
 | the borders and the backgrounds | `RectangleRenderer`, `BorderRenderer` (sides and corners, described by `BorderSide`), `BorderCalculator` (radius), `BackgroundRenderer` |
-| the SVG drawings | `SvgRenderer`, `SvgTransform` (matrix of the `transform` attribute), `Tag\Svg` |
+| the SVG drawings | `SvgRenderer` (the `draw` tag), `SvgDrawer` (style, transformations and simple shapes), `SvgPathDrawer` (lines, curves and arcs of a path), `SvgTransform` (matrix of the `transform` attribute), `SvgValues` (lists of values of the attributes), `Tag\Svg` |
 | the pages, the headers, the footers | `PageRenderer` |
 | the floating images | `ImageRenderer`, `Layout::addFloatMargins()` |
 | a CSS property | `Css::analyse()`, `CssConverter` |
@@ -68,9 +68,9 @@ The tags and the renderers do not give values to each other: they read and chang
 
 ### The style: `Parsing\Css`
 
-`Css::$value` is the style of the current tag, with its distances in mm. Each tag that has a style follows the same steps:
+`Css::$style` is the style of the current tag, with its distances in mm. Each tag that has a style follows the same steps:
 
-1. `save()` puts the style of the parent on a stack
+1. `save()` puts the style of the parent on a stack, `Css::$parentStyles`
 2. `analyse()` changes the current style with the CSS rules and the `style` attribute of the tag
 3. `setPosition()` moves to the position of the tag, with its margins
 4. `fontSet()` gives the font and the colors to TCPDF

@@ -184,6 +184,55 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * The keywords can be written in upper case
+     */
+    #[DataProvider('upperCaseProvider')]
+    public function testUpperCase(string $style): void
+    {
+        $expected = $this->analyseStyle(strtolower($style));
+        $this->setUp();
+
+        $this->assertSame($expected, $this->analyseStyle($style));
+    }
+
+    public static function upperCaseProvider(): array
+    {
+        return [
+            'border'            => ['BORDER: 1PX DASHED RED'],
+            'border style'      => ['border: solid 1px red; border-left-style: DOTTED; border-top-style: NONE'],
+            'border removed'    => ['border: solid 1px red; border-left: HIDDEN'],
+            'background repeat' => ['background: RED NO-REPEAT'],
+            'display'           => ['display: INLINE'],
+            'float'             => ['float: RIGHT'],
+            'font size'         => ['font-size: X-LARGE'],
+            'margin'            => ['margin: AUTO'],
+            'overflow'          => ['overflow: HIDDEN'],
+            'position'          => ['position: RELATIVE; left: 10MM'],
+            'vertical align'    => ['vertical-align: BOTTOM'],
+        ];
+    }
+
+    public function testCaseIsKept(): void
+    {
+        $style = $this->analyseStyle('font-family: MyFont; background-image: url(Photo.PNG); list-style-image: url(Bullet.PNG)');
+
+        $this->assertSame('MyFont', $style['font-family']);
+        $this->assertSame('Photo.PNG', $style['background']['image']);
+        $this->assertSame('url(Bullet.PNG)', $style['list-style-image']);
+    }
+
+    /**
+     * A value that is not valid is ignored
+     */
+    public function testOpacity(): void
+    {
+        $opacities = ['0.5' => 0.5, '50%' => 0.5, '0' => 0., '-1' => 0., '150%' => 1., 'none' => 1., '1.2.3' => 1.];
+        foreach ($opacities as $css => $expected) {
+            $this->assertSame($expected, $this->analyseStyle('opacity: '.$css)['opacity']);
+        }
+    }
+
+    /**
      * Get the style of a tag, from the style attributes of its parents and of itself
      */
     private function analyseStyle(string ...$styles): array
@@ -197,7 +246,7 @@ class CssTest extends AbstractTest
             $css->analyse('div', $properties);
         }
 
-        return $css->value;
+        return $css->style;
     }
 
     /**
@@ -325,7 +374,7 @@ class CssTest extends AbstractTest
             $properties = ['class' => substr($selector, 1), 'style' => []];
             $css->save();
             $css->analyse('span', $properties);
-            if ($css->value['color'] === [255., 0., 0.]) {
+            if ($css->style['color'] === [255., 0., 0.]) {
                 $read[] = $selector;
             }
             $css->load();
@@ -369,9 +418,9 @@ class CssTest extends AbstractTest
         $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
         $this->assertNull($css->getLastBackground());
 
-        $css->value['background']['color'] = [255., 0., 0.];
+        $css->style['background']['color'] = [255., 0., 0.];
         $css->save();
-        $css->value['background']['color'] = [0., 0., 255.];
+        $css->style['background']['color'] = [0., 0., 255.];
 
         $this->assertSame(
             ['color' => [255., 0., 0.], 'image' => null, 'position' => null, 'repeat' => null, 'size' => null],

@@ -145,7 +145,7 @@ class SvgDrawingTest extends AbstractTest
     public function testOpacity(): void
     {
         $rect = '<rect x="1" y="1" w="9" h="9" style="fill:#FF0000;%s"></rect>';
-        $result = $this->draw(sprintf($rect, 'fill-opacity:0').sprintf($rect, 'fill-opacity:0.5').sprintf($rect, ''));
+        $result = $this->draw(sprintf($rect, 'fill-opacity:0').sprintf($rect, 'fill-opacity:50%').sprintf($rect, ''));
 
         preg_match_all('/\/CA ([\d.]+) \/ca ([\d.]+)/', $result, $states, PREG_SET_ORDER);
         $this->assertSame(['0.000000', '0.500000', '1.000000'], $this->getSortedValues(array_column($states, 2)));

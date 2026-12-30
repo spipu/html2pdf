@@ -26,28 +26,14 @@ class Circle extends AbstractSvgTag
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $style = $this->pdf->svgSetStyle($styles);
+        $style = $this->getDrawer()->setStyle($styles);
 
-        $cx = 0.;
-        if (isset($properties['cx'])) {
-            $cx = $this->cssConverter->convertToMM($properties['cx'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $cy = 0.;
-        if (isset($properties['cy'])) {
-            $cy = $this->cssConverter->convertToMM($properties['cy'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        $r = 0.;
-        if (isset($properties['r'])) {
-            $r = $this->cssConverter->convertToMM($properties['r'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        // a value that can not be converted: nothing to draw
-        if (($cx === null) || ($cy === null) || ($r === null)) {
+        $distances = $this->readDistances($properties, ['cx' => 'w', 'cy' => 'h', 'r' => 'w']);
+        if ($distances === null) {
             return;
         }
 
-        $this->pdf->svgEllipse($cx, $cy, $r, $r, $style);
+        [$centerX, $centerY, $radius] = $distances;
+        $this->getDrawer()->drawEllipse($centerX, $centerY, $radius, $radius, $style);
     }
 }

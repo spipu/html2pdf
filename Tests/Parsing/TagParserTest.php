@@ -181,6 +181,10 @@ class TagParserTest extends TagParserTestCase
         $this->assertSame(1, $result->getParam('rowspan'));
         $this->assertSame(2, $result->getParam('colspan'));
 
+        $result = $this->parser->analyzeTag('<td rowspan="5000000" colspan="99999999999999999999">');
+        $this->assertSame(1000, $result->getParam('rowspan'));
+        $this->assertSame(1000, $result->getParam('colspan'));
+
         $result = $this->parser->analyzeTag('<my_tag color="red">');
         $this->assertSame('red', $result->getParam('color'));
         $this->assertNull($result->getStyle('color'));

@@ -127,14 +127,14 @@ class FormRenderer
      */
     public function readText(): string
     {
-        $codes = $this->htmlContent->getLevel($this->htmlContent->position);
-        $this->htmlContent->position += count($codes);
+        $nodes = $this->htmlContent->getLevel($this->htmlContent->position);
+        $this->htmlContent->position += count($nodes);
 
-        if (count($codes) === 0) {
+        if (count($nodes) === 0) {
             return '';
         }
 
-        return $codes[0]->getParam('#txt', '');
+        return $nodes[0]->getParam('#txt', '');
     }
 
     /**

@@ -69,8 +69,8 @@ class LinkRenderer
         }
 
         $this->parsingCss->save();
-        $this->parsingCss->value['font-underline'] = true;
-        $this->parsingCss->value['color'] = [20, 20, 250];
+        $this->parsingCss->style['font-underline'] = true;
+        $this->parsingCss->style['color'] = [20, 20, 250];
         $this->parsingCss->analyse('a', $properties);
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();

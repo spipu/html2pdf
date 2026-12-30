@@ -70,10 +70,10 @@ class ParagraphRenderer
         $margin = $this->cssConverter->convertToMM('16px');
 
         $this->parsingCss->save();
-        $this->parsingCss->value['font-bold'] = true;
-        $this->parsingCss->value['font-size'] = $this->cssConverter->convertFontSize(self::HEADING_SIZES[$tagName]);
-        $this->parsingCss->value['margin'] = array_merge(
-            $this->parsingCss->value['margin'],
+        $this->parsingCss->style['font-bold'] = true;
+        $this->parsingCss->style['font-size'] = $this->cssConverter->convertFontSize(self::HEADING_SIZES[$tagName]);
+        $this->parsingCss->style['margin'] = array_merge(
+            $this->parsingCss->style['margin'],
             ['l' => 0, 'r' => 0, 't' => $margin, 'b' => $margin]
         );
         $this->parsingCss->analyse($tagName, $properties);
@@ -92,7 +92,7 @@ class ParagraphRenderer
         }
 
         $height = max(
-            $this->layout->maxH + $this->parsingCss->value['margin']['b'],
+            $this->layout->maxH + $this->parsingCss->style['margin']['b'],
             $this->parsingCss->getLineHeight()
         );
 
@@ -120,8 +120,8 @@ class ParagraphRenderer
         $this->parsingCss->setPosition();
         $this->parsingCss->fontSet();
 
-        $margin = $this->parsingCss->value['margin'];
-        $padding = $this->parsingCss->value['padding'];
+        $margin = $this->parsingCss->style['margin'];
+        $padding = $this->parsingCss->style['padding'];
 
         // setPosition has added the margins, but they are already in the margins of the paragraph
         $this->pdf->SetXY($this->pdf->GetX() - $margin['l'], $this->pdf->GetY() - $margin['t']);
@@ -133,12 +133,12 @@ class ParagraphRenderer
         $right = $parentRight - $margin['r'] - $padding['r'];
 
         // the width of the CSS contains the padding and the border. The paragraph never goes out of its parent
-        $border = $this->parsingCss->value['border'];
-        $width = (float) $this->parsingCss->value['width'];
+        $border = $this->parsingCss->style['border'];
+        $width = (float) $this->parsingCss->style['width'];
         $width -= $padding['l'] + $padding['r'] + $border['l']['width'] + $border['r']['width'];
         $freeWidth = $right - $left - $width;
         if (($width > 0) && ($freeWidth > 0)) {
-            if ($this->parsingCss->value['margin-auto']) {
+            if ($this->parsingCss->style['margin-auto']) {
                 $left += $freeWidth * 0.5;
             }
             $right = $left + $width;
@@ -172,7 +172,7 @@ class ParagraphRenderer
         $this->layout->paragraphMargins = null;
         $this->layout->loadMargins();
 
-        $height = (float) ($this->parsingCss->value['margin']['b'] + $this->parsingCss->value['padding']['b']);
+        $height = (float) ($this->parsingCss->style['margin']['b'] + $this->parsingCss->style['padding']['b']);
 
         $this->parsingCss->load();
         $this->parsingCss->fontSet();
@@ -192,35 +192,35 @@ class ParagraphRenderer
             return false;
         }
 
-        $fontSize = $this->parsingCss->value['font-size'];
-        $textAlign = $this->parsingCss->value['text-align'];
-        $this->parsingCss->value['text-align'] = 'left';
+        $fontSize = $this->parsingCss->style['font-size'];
+        $textAlign = $this->parsingCss->style['text-align'];
+        $this->parsingCss->style['text-align'] = 'left';
 
         if ($this->layout->maxH) {
             $this->layout->finishLine();
         }
         $this->finishLineWithFontSize($fontSize * 0.5);
-        $this->parsingCss->value['font-size'] = $fontSize;
+        $this->parsingCss->style['font-size'] = $fontSize;
 
         // full width by default
         $properties['#allwidth'] = true;
 
         $this->parsingCss->save();
-        $this->parsingCss->value['height'] = $this->cssConverter->convertToMM('1mm');
+        $this->parsingCss->style['height'] = $this->cssConverter->convertToMM('1mm');
         $this->parsingCss->analyse('hr', $properties);
 
         // the line never goes out of its parent. An invalid width is the full width
         $maxX = $this->layout->getLineMargins($this->pdf->GetY())[1];
-        $width = min($this->parsingCss->value['width'] ?? $this->parsingCss->getLastWidth(), $maxX - $this->pdf->GetX());
+        $width = min($this->parsingCss->style['width'] ?? $this->parsingCss->getLastWidth(), $maxX - $this->pdf->GetX());
         $this->layout->centerElement($width);
         $this->parsingCss->setPosition();
         $width = max(0., min($width, $maxX - $this->pdf->GetX()));
         $this->parsingCss->fontSet();
 
         // the line has at least the height of its borders
-        $value = $this->parsingCss->value;
-        $borderHeight = $value['border']['t']['width'] + $value['border']['b']['width'];
-        $height = $value['height'] - $borderHeight;
+        $style = $this->parsingCss->style;
+        $borderHeight = $style['border']['t']['width'] + $style['border']['b']['width'];
+        $height = $style['height'] - $borderHeight;
         if ($height <= 0) {
             $height = $borderHeight;
         }
@@ -230,9 +230,9 @@ class ParagraphRenderer
             $this->pdf->GetY(),
             $width,
             $height,
-            $value['border'],
+            $style['border'],
             0.,
-            $value['background']
+            $style['background']
         );
         $this->layout->maxH = $height;
 
@@ -242,8 +242,8 @@ class ParagraphRenderer
         $this->finishLineWithFontSize(0.);
         $this->finishLineWithFontSize($fontSize * 0.5);
 
-        $this->parsingCss->value['font-size'] = $fontSize;
-        $this->parsingCss->value['text-align'] = $textAlign;
+        $this->parsingCss->style['font-size'] = $fontSize;
+        $this->parsingCss->style['text-align'] = $textAlign;
         $this->layout->startLine();
 
         return true;
@@ -254,7 +254,7 @@ class ParagraphRenderer
      */
     private function finishLineWithFontSize(float $fontSize): void
     {
-        $this->parsingCss->value['font-size'] = $fontSize;
+        $this->parsingCss->style['font-size'] = $fontSize;
         $this->layout->finishLine();
     }
 
@@ -263,13 +263,13 @@ class ParagraphRenderer
      */
     private function indentFirstLine(float $left, float $right): void
     {
-        $indent = $this->parsingCss->value['text-indent'];
+        $indent = $this->parsingCss->style['text-indent'];
         if ($indent <= 0) {
             return;
         }
 
         $maxX = $this->pdf->getW() - $right;
-        $firstY = $this->pdf->GetY() + $this->parsingCss->value['margin']['t'] + $this->parsingCss->value['padding']['t'];
+        $firstY = $this->pdf->GetY() + $this->parsingCss->style['margin']['t'] + $this->parsingCss->style['padding']['t'];
         $nextY = $firstY + $this->parsingCss->getLineHeight() * Layout::INDENT_HEIGHT_RATIO;
 
         $this->layout->pageMargins[$this->layout->getMarginKey($firstY)] = [$left + $indent, $maxX];

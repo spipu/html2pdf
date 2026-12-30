@@ -45,7 +45,7 @@ class HtmlParser
     }
 
     /**
-     * @param Token[] $tokens
+     * @param Token[] $tokens tags and texts of the HTML, see HtmlLexer
      * @return Node[]
      *
      * @throws HtmlParsingException

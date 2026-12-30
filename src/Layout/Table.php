@@ -39,7 +39,7 @@ class Table
 
     // place in the grid of the current row and of the current cell, -1 before the first one
     public int $currentRow = -1;
-    public int $currentCell = -1;
+    public int $currentCellIndex = -1;
 
     // position of the table on the current page, and of its current cell
     public float $posX;
@@ -101,7 +101,7 @@ class Table
      */
     public function getCurrentCell(): ?TableCell
     {
-        return $this->grid->getCell($this->currentRow, $this->currentCell);
+        return $this->grid->getCell($this->currentRow, $this->currentCellIndex);
     }
 
     /**

@@ -25,7 +25,7 @@ class HtmlContentTest extends TestCase
     {
         $nodes = $this->getNodes();
         $content = new HtmlContent();
-        $content->code = $nodes;
+        $content->nodes = $nodes;
 
         $this->assertSame([$nodes[1], $nodes[2], $nodes[3]], $content->getLevel(0));
         $this->assertSame([$nodes[2]], $content->getLevel(1));
@@ -36,7 +36,7 @@ class HtmlContentTest extends TestCase
     public function testMoveToClosingTag(): void
     {
         $content = new HtmlContent();
-        $content->code = $this->getNodes();
+        $content->nodes = $this->getNodes();
 
         $content->moveToClosingTag();
 
@@ -48,12 +48,12 @@ class HtmlContentTest extends TestCase
      * @param string[] $expected
      */
     #[DataProvider('gluedCodesProvider')]
-    public function testGetGluedCodes(array $nodes, array $expected): void
+    public function testGetGluedNodes(array $nodes, array $expected): void
     {
         $content = new HtmlContent();
-        $content->code = array_map([$this, 'createNode'], ['C', ...$nodes]);
+        $content->nodes = array_map([$this, 'createNode'], ['C', ...$nodes]);
 
-        $result = $content->getGluedCodes(0);
+        $result = $content->getGluedNodes(0);
 
         $this->assertSame(
             $expected,
@@ -62,7 +62,7 @@ class HtmlContentTest extends TestCase
         foreach ($result as $node) {
             $this->assertSame($node->isText(), $node->getParam('#glued', false));
         }
-        foreach ($content->code as $node) {
+        foreach ($content->nodes as $node) {
             $this->assertNull($node->getParam('#glued'));
         }
     }

@@ -88,14 +88,14 @@ class ListRenderer
 
         $this->tableRenderer->openTable($properties, $tagName);
 
-        $start = $properties['style']['start'] ?? $properties['start'] ?? $this->parsingCss->value['start'] ?? 1;
+        $start = $properties['style']['start'] ?? $properties['start'] ?? $this->parsingCss->style['start'] ?? 1;
 
         // the styles are inherited, but the sub lists have their own numbers
-        unset($this->parsingCss->value['start']);
+        unset($this->parsingCss->style['start']);
 
         $this->levels[] = [
-            'style' => $this->getStyle($tagName, $this->parsingCss->value['list-style-type']),
-            'image' => $this->cssConverter->convertImage($this->parsingCss->value['list-style-image']),
+            'style' => $this->getStyle($tagName, $this->parsingCss->style['list-style-type']),
+            'image' => $this->cssConverter->convertImage($this->parsingCss->style['list-style-image']),
             'index' => $this->getFirstNumber((string) $start) - 1,
         ];
 
@@ -177,17 +177,17 @@ class ListRenderer
 
         $contentProperties = array_merge($properties, $bullet['properties']);
         unset($contentProperties['style']['width']);
-        $codes = [new Node($bullet['tag'], $contentProperties, false)];
+        $nodes = [new Node($bullet['tag'], $contentProperties, false)];
 
         $this->parsingCss->save();
         if ($bullet['small']) {
-            $this->parsingCss->value['mini-decal'] += $this->parsingCss->value['mini-size'] * 0.045;
-            $this->parsingCss->value['mini-size'] *= 0.75;
+            $this->parsingCss->style['mini-decal'] += $this->parsingCss->style['mini-size'] * 0.045;
+            $this->parsingCss->style['mini-size'] *= 0.75;
         }
 
-        $this->tableRenderer->openCell($properties, 'li', false, $codes);
+        $this->tableRenderer->openCell($properties, 'li', false, $nodes);
         if (!$this->layout->isTableMeasure) {
-            $this->layout->execute($codes);
+            $this->layout->execute($nodes);
         }
         $this->tableRenderer->closeCell($properties);
 
@@ -209,7 +209,7 @@ class ListRenderer
     /**
      * Get the tag to draw as bullet, with its properties and its style
      *
-     * @param array{style: string, image: string|null, index: int} $level
+     * @param array{style: string, image: string|null, index: int} $level current list: its style, its image, and the number of its last item
      *
      * @return array{tag: string, small: bool, style: array<string, string>, properties: array<string, mixed>}
      */

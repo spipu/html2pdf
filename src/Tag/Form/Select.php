@@ -48,8 +48,8 @@ class Select extends AbstractFormTag
 
     protected function drawSelect(array $select): void
     {
-        $width = ($this->parsingCss->value['width'] ?: 50);
-        $height = ($this->parsingCss->value['height'] ?: 1.08 * $this->parsingCss->value['font-size'] * 1.07 * $select['size'] + 1.);
+        $width = ($this->parsingCss->style['width'] ?: 50);
+        $height = ($this->parsingCss->style['height'] ?: 1.08 * $this->parsingCss->style['font-size'] * 1.07 * $select['size'] + 1.);
 
         $style = $this->parsingCss->getFormStyle();
         if ($select['multiple']) {

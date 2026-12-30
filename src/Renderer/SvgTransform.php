@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Parsing\SvgValues;
 
 /**
  * Convert the transform attribute of the SVG tags into a matrix
@@ -41,22 +42,12 @@ class SvgTransform
 
         $result = null;
         foreach ($actions as [, $name, $values]) {
-            foreach ($this->getMatrices(strtolower($name), $this->splitValues($values), $width, $height) as $matrix) {
-                $result = (($result === null) ? $matrix : $this->multiply($result, $matrix));
+            foreach ($this->getMatrices(strtolower($name), SvgValues::split($values), $width, $height) as $matrix) {
+                $result = (($result === null) ? $matrix : self::multiply($result, $matrix));
             }
         }
 
         return $result;
-    }
-
-    /**
-     * Like in SVG, the values are separated by commas or by spaces
-     *
-     * @return array<int, string> values by position, without the empty ones
-     */
-    private function splitValues(string $values): array
-    {
-        return array_filter(preg_split('/\s*,\s*|\s+/', trim($values)), static fn (string $value): bool => ($value !== ''));
     }
 
     /**
@@ -128,7 +119,13 @@ class SvgTransform
         return [[1., 0., 0., 1., $x, $y], $rotation, [1., 0., 0., 1., -$x, -$y]];
     }
 
-    private function multiply(array $first, array $second): array
+    /**
+     * @param float[] $first matrix of the first transformation
+     * @param float[] $second matrix of the transformation to apply after it
+     *
+     * @return float[]
+     */
+    public static function multiply(array $first, array $second): array
     {
         return [
             $first[0] * $second[0] + $first[2] * $second[1],

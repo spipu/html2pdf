@@ -26,33 +26,14 @@ class Ellipse extends AbstractSvgTag
     protected function drawSvg(array $properties): void
     {
         $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $style = $this->pdf->svgSetStyle($styles);
+        $style = $this->getDrawer()->setStyle($styles);
 
-        $cx = 0.;
-        if (isset($properties['cx'])) {
-            $cx = $this->cssConverter->convertToMM($properties['cx'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $cy = 0.;
-        if (isset($properties['cy'])) {
-            $cy = $this->cssConverter->convertToMM($properties['cy'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        $rx = 0.;
-        if (isset($properties['rx'])) {
-            $rx = $this->cssConverter->convertToMM($properties['rx'], $this->renderers->getSvg()->getProperty('w'));
-        }
-
-        $ry = 0.;
-        if (isset($properties['ry'])) {
-            $ry = $this->cssConverter->convertToMM($properties['ry'], $this->renderers->getSvg()->getProperty('h'));
-        }
-
-        // a value that can not be converted: nothing to draw
-        if (($cx === null) || ($cy === null) || ($rx === null) || ($ry === null)) {
+        $distances = $this->readDistances($properties, ['cx' => 'w', 'cy' => 'h', 'rx' => 'w', 'ry' => 'h']);
+        if ($distances === null) {
             return;
         }
 
-        $this->pdf->svgEllipse($cx, $cy, $rx, $ry, $style);
+        [$centerX, $centerY, $radiusX, $radiusY] = $distances;
+        $this->getDrawer()->drawEllipse($centerX, $centerY, $radiusX, $radiusY, $style);
     }
 }

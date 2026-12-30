@@ -69,7 +69,7 @@ class StylesheetLoader
     /**
      * Like in HTML5, the type is optional
      *
-     * @param array<string, string> $attributes
+     * @param array<string, string> $attributes attributes of the link tag
      */
     private function isStylesheet(array $attributes): bool
     {

@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Pdf;
 
 use DateTimeImmutable;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use TCPDF;
 
 class TcpdfProxy extends TCPDF
@@ -23,11 +22,7 @@ class TcpdfProxy extends TCPDF
     // used to make a radius with bezier : (4/3 * (sqrt(2) - 1))
     protected const float MY_ARC = 0.5522847498;
 
-    // nb of segment to build an arc with bezier curv
-    protected const int ARC_NB_SEGMENT = 8;
-
     protected DateTimeImmutable $generationDateTime;
-    protected array $_transf = [];
     protected ?int $_myLastPageGroup = null;
     protected int $_myLastPageGroupNb = 0;
     // definition file of each font family added with a file, by family name
@@ -99,7 +94,7 @@ class TcpdfProxy extends TCPDF
     /**
      * Draw a watermark centered on the current page
      *
-     * @param array{text: string, family: string, style: string, size: float, color: array, opacity: float, rotate: ?float} $watermark
+     * @param array{text: string, family: string, style: string, size: float, color: array, opacity: float, rotate: ?float} $watermark text to draw, with its style
      */
     public function drawWatermark(array $watermark): void
     {
@@ -611,8 +606,8 @@ class TcpdfProxy extends TCPDF
      * It is Html2Pdf that make the treatment.
      * If language is RTL direction this method will call to parent (TCPDF class).
      *
-     * @param float   $x
-     * @param boolean $rtloff
+     * @param float $x horizontal position, in mm
+     * @param boolean $rtloff true to ignore the right to left mode
      */
     public function SetX($x, $rtloff = false): void
     {
@@ -629,9 +624,9 @@ class TcpdfProxy extends TCPDF
      * It is Html2Pdf that make the treatment.
      * If language is RTL direction this method will call to parent (TCPDF class).
      *
-     * @param float   $y
-     * @param boolean $resetx Reset the X position
-     * @param boolean $rtloff
+     * @param float $y vertical position, in mm
+     * @param boolean $resetx true to go back to the left margin
+     * @param boolean $rtloff true to ignore the right to left mode
      */
     public function SetY($y, $resetx = true, $rtloff = false): void
     {
@@ -652,9 +647,9 @@ class TcpdfProxy extends TCPDF
      * It is Html2Pdf that make the treatment.
      * If language is RTL direction this method will call to parent (TCPDF class).
      *
-     * @param float $x
-     * @param float $y
-     * @param boolean $rtloff
+     * @param float $x horizontal position, in mm
+     * @param float $y vertical position, in mm
+     * @param boolean $rtloff true to ignore the right to left mode
      */
     public function SetXY($x, $y, $rtloff = false): void
     {
@@ -700,523 +695,11 @@ class TcpdfProxy extends TCPDF
     }
 
     /**
-     * SVG - Convert a SVG Style in PDF Style
-     *
-     * @param array $styles SVG style, see Css::getSvgStyle
-     *
-     * @return string F to fill, D to draw the outline, N to draw nothing, empty if there is no style
+     * Add a drawing command to the current page, in the PDF syntax: "10.00 20.00 m"
      */
-    public function svgSetStyle(array $styles): string
+    public function addCommand(string $command): void
     {
-        $style = '';
-
-        if (isset($styles['fill'][0])) {
-            $this->SetFillColorArray($styles['fill']);
-            $style .= 'F';
-        }
-
-        if (isset($styles['stroke'][0]) && $styles['stroke-width']) {
-            $this->SetDrawColorArray($styles['stroke']);
-            $this->SetLineWidth($styles['stroke-width']);
-            $style .= 'D';
-        }
-
-        // the opacity of the previous shape must not be kept
-        $opacity = $styles['fill-opacity'] ?? 1.;
-        if ((float) $this->getAlpha()['ca'] !== $opacity) {
-            $this->SetAlpha(1., 'Normal', $opacity);
-        }
-
-        if (($style === '') && (($styles['fill'] !== null) || ($styles['stroke'] !== null))) {
-            return 'N';
-        }
-
-        return $style;
-    }
-
-    /**
-     * SVG - end the current path
-     *
-     * @param string $style see svgSetStyle
-     */
-    private function svgEndPath(string $style): void
-    {
-        $operators = ['F' => 'f', 'FD' => 'B', 'N' => 'n'];
-
-        $this->_out($operators[$style] ?? 'S');
-    }
-
-    /**
-     * SVG - make a Rectangle
-     *
-     * @param float $x position of the left side, in mm
-     * @param float $y position of the top side, in mm
-     * @param float $w width, in mm
-     * @param float $h height, in mm
-     * @param string $style see svgSetStyle
-     */
-    public function svgRect(float $x, float $y, float $w, float $h, string $style): void
-    {
-        // prepare the 4 corners
-        $x1=$x;
-        $x2=$x+$w;
-        $x3=$x+$w;
-        $x4=$x;
-
-        $y1=$y;
-        $y2=$y;
-        $y3=$y+$h;
-        $y4=$y+$h;
-
-        $this->_Point($x1, $y1, true);
-        $this->_Line($x2, $y2, true);
-        $this->_Line($x3, $y3, true);
-        $this->_Line($x4, $y4, true);
-        $this->_Line($x1, $y1, true);
-        $this->svgEndPath($style);
-    }
-
-    /**
-     * SVG - make a Line
-     *
-     * @param float $x1 horizontal position of the start, in mm
-     * @param float $y1 vertical position of the start, in mm
-     * @param float $x2 horizontal position of the end, in mm
-     * @param float $y2 vertical position of the end, in mm
-     * @param string $style see svgSetStyle
-     */
-    public function svgLine(float $x1, float $y1, float $x2, float $y2, string $style): void
-    {
-        $this->_Point($x1, $y1, true);
-        $this->_Line($x2, $y2, true);
-        $this->svgEndPath($style);
-    }
-
-    /**
-     * SVG - make a Ellipse
-     *
-     * @param float $x0 horizontal position of the center, in mm
-     * @param float $y0 vertical position of the center, in mm
-     * @param float $rx horizontal radius, in mm
-     * @param float $ry vertical radius, in mm
-     * @param string $style see svgSetStyle
-     */
-    public function svgEllipse(float $x0, float $y0, float $rx, float $ry, string $style): void
-    {
-        $this->_Arc($x0, $y0, $rx, $ry, 0., 2*M_PI, 0., true, true);
-        $this->svgEndPath($style);
-    }
-
-    /**
-     * SVG - make an advanced polygon
-     *
-     * @param array $actions actions to draw, like in the d attribute of a path tag
-     * @param string $style see svgSetStyle
-     */
-    public function svgPolygon(array $actions, string $style): void
-    {
-        // start of the current path, last point, and direction point of the last curve
-        $startX = $startY = 0.;
-        $x = $y = 0.;
-        $directionX = $directionY = 0.;
-        $lastType = '';
-
-        foreach ($actions as $action) {
-            // in lower case, the positions start from the last point
-            $type = strtoupper($action[0]);
-            $isRelative = ($type !== $action[0]);
-            $fromX = ($isRelative ? $x : 0.);
-            $fromY = ($isRelative ? $y : 0.);
-
-            switch ($type) {
-                // start a path
-                case 'M':
-                    $x = $startX = $fromX + $action[1];
-                    $y = $startY = $fromY + $action[2];
-                    $this->_Point($x, $y, true);
-                    break;
-
-                // close the path
-                case 'Z':
-                    $x = $startX;
-                    $y = $startY;
-                    $this->_Line($x, $y, true);
-                    break;
-
-                case 'L':
-                    $x = $fromX + $action[1];
-                    $y = $fromY + $action[2];
-                    $this->_Line($x, $y, true);
-                    break;
-
-                // horizontal line
-                case 'H':
-                    $x = $fromX + $action[1];
-                    $this->_Line($x, $y, true);
-                    break;
-
-                // vertical line
-                case 'V':
-                    $y = $fromY + $action[1];
-                    $this->_Line($x, $y, true);
-                    break;
-
-                case 'A':
-                    [, $rx, $ry, $angle, $isLarge, $isClockwise] = $action;
-                    $endX = $fromX + $action[6];
-                    $endY = $fromY + $action[7];
-                    $this->svgArc($x, $y, $endX, $endY, $rx, $ry, $angle, (bool) $isLarge, (bool) $isClockwise);
-                    $x = $endX;
-                    $y = $endY;
-                    break;
-
-                // bezier curve
-                case 'C':
-                    $x1 = $fromX + $action[1];
-                    $y1 = $fromY + $action[2];
-                    $directionX = $fromX + $action[3];
-                    $directionY = $fromY + $action[4];
-                    $x = $fromX + $action[5];
-                    $y = $fromY + $action[6];
-                    $this->_Curve($x1, $y1, $directionX, $directionY, $x, $y, true);
-                    break;
-
-                // bezier curve that continues the previous one: its first direction point is the opposite of the last one
-                case 'S':
-                    $isContinued = in_array($lastType, ['C', 'S'], true);
-                    $x1 = ($isContinued ? 2. * $x - $directionX : $x);
-                    $y1 = ($isContinued ? 2. * $y - $directionY : $y);
-                    $directionX = $fromX + $action[1];
-                    $directionY = $fromY + $action[2];
-                    $x = $fromX + $action[3];
-                    $y = $fromY + $action[4];
-                    $this->_Curve($x1, $y1, $directionX, $directionY, $x, $y, true);
-                    break;
-
-                // bezier curve with only one direction point
-                case 'Q':
-                    $directionX = $fromX + $action[1];
-                    $directionY = $fromY + $action[2];
-                    $this->svgQuadraticCurve($x, $y, $directionX, $directionY, $fromX + $action[3], $fromY + $action[4]);
-                    $x = $fromX + $action[3];
-                    $y = $fromY + $action[4];
-                    break;
-
-                // the same, that continues the previous one
-                case 'T':
-                    $isContinued = in_array($lastType, ['Q', 'T'], true);
-                    $directionX = ($isContinued ? 2. * $x - $directionX : $x);
-                    $directionY = ($isContinued ? 2. * $y - $directionY : $y);
-                    $this->svgQuadraticCurve($x, $y, $directionX, $directionY, $fromX + $action[1], $fromY + $action[2]);
-                    $x = $fromX + $action[1];
-                    $y = $fromY + $action[2];
-                    break;
-
-                default:
-                    $e = new HtmlParsingException('SVG Path Error : ['.$action[0].'] is unknown');
-                    $e->setInvalidTag('POLYGON');
-                    throw $e;
-            }
-
-            $lastType = $type;
-        }
-
-        // finish the path
-        $this->svgEndPath($style);
-    }
-
-    /**
-     * SVG - go to a point
-     *
-     * @param float $x horizontal position, in mm
-     * @param float $y vertical position, in mm
-     * @param bool $trans true to apply the current transformation
-     */
-    protected function _Point(float $x, float $y, bool $trans = false): void
-    {
-        if ($trans) {
-            $this->ptTransform($x, $y);
-        }
-
-        $this->_out(sprintf('%.2F %.2F m', $x, $y));
-    }
-
-    /**
-     * SVG - make a line from the last point to (x,y)
-     *
-     * @param float $x horizontal position, in mm
-     * @param float $y vertical position, in mm
-     * @param bool $trans true to apply the current transformation
-     */
-    protected function _Line(float $x, float $y, bool $trans = false): void
-    {
-        if ($trans) {
-            $this->ptTransform($x, $y);
-        }
-
-        $this->_out(sprintf('%.2F %.2F l', $x, $y));
-    }
-
-    /**
-     * SVG - make a bezier curve from the last point to (xf,yf), with the 2 direction points (x1,y1) and (x2,y2)
-     *
-     * @param float $x1 horizontal position of the first direction point
-     * @param float $y1 vertical position of the first direction point
-     * @param float $x2 horizontal position of the second direction point
-     * @param float $y2 vertical position of the second direction point
-     * @param float $xf horizontal position of the end
-     * @param float $yf vertical position of the end
-     * @param bool $trans true to apply the current transformation
-     */
-    protected function _Curve(float $x1, float $y1, float $x2, float $y2, float $xf, float $yf, bool $trans = false): void
-    {
-        if ($trans) {
-            $this->ptTransform($x1, $y1);
-            $this->ptTransform($x2, $y2);
-            $this->ptTransform($xf, $yf);
-        }
-        $this->_out(sprintf('%.2F %.2F %.2F %.2F %.2F %.2F c', $x1, $y1, $x2, $y2, $xf, $yf));
-    }
-
-    /**
-     * SVG - bezier curve with only one direction point: a PDF needs two of them
-     *
-     * @param float $startX horizontal position of the start, in mm
-     * @param float $startY vertical position of the start, in mm
-     * @param float $directionX horizontal position of the direction point, in mm
-     * @param float $directionY vertical position of the direction point, in mm
-     * @param float $endX horizontal position of the end, in mm
-     * @param float $endY vertical position of the end, in mm
-     */
-    private function svgQuadraticCurve(
-        float $startX,
-        float $startY,
-        float $directionX,
-        float $directionY,
-        float $endX,
-        float $endY
-    ): void {
-        $this->_Curve(
-            $startX + ($directionX - $startX) * 2. / 3.,
-            $startY + ($directionY - $startY) * 2. / 3.,
-            $endX + ($directionX - $endX) * 2. / 3.,
-            $endY + ($directionY - $endY) * 2. / 3.,
-            $endX,
-            $endY,
-            true
-        );
-    }
-
-    /**
-     * SVG - make a arc with Center, Radius, from angleBegin to angleEnd
-     *
-     * @param float $xc horizontal position of the center
-     * @param float $yc vertical position of the center
-     * @param float $rx horizontal radius
-     * @param float $ry vertical radius
-     * @param float $angleBegin angle of the start, in radians
-     * @param float $angleEnd angle of the end, in radians
-     * @param float $rotation rotation of the ellipse around its center, in radians
-     * @param bool $drawFirst true to add the first point
-     * @param bool $trans true to apply the current transformation
-     */
-    protected function _Arc(
-        float $xc,
-        float $yc,
-        float $rx,
-        float $ry,
-        float $angleBegin,
-        float $angleEnd,
-        float $rotation = 0.,
-        bool $drawFirst = true,
-        bool $trans = false
-    ): void {
-        // cut in segment to convert in berize curv
-        $dt = ($angleEnd - $angleBegin)/self::ARC_NB_SEGMENT;
-        $dtm = $dt/3;
-
-        $cos = cos($rotation);
-        $sin = sin($rotation);
-
-        // position on the arc, and direction of the arc at this position
-        $getPoint = static fn (float $angle): array => [
-            $xc + $rx * cos($angle) * $cos - $ry * sin($angle) * $sin,
-            $yc + $rx * cos($angle) * $sin + $ry * sin($angle) * $cos,
-            -$rx * sin($angle) * $cos - $ry * cos($angle) * $sin,
-            -$rx * sin($angle) * $sin + $ry * cos($angle) * $cos,
-        ];
-
-        [$a0, $b0, $c0, $d0] = $getPoint($angleBegin);
-
-        // if drawFirst => draw the first point
-        if ($drawFirst) {
-            $this->_Point($a0, $b0, $trans);
-        }
-
-        // foreach segment
-        for ($i = 1; $i <= self::ARC_NB_SEGMENT; $i++) {
-            [$a1, $b1, $c1, $d1] = $getPoint(($i * $dt) + $angleBegin);
-
-            // make the bezier curv
-            $this->_Curve(
-                $a0 + ($c0 * $dtm),
-                $b0 + ($d0 * $dtm),
-                $a1 - ($c1 * $dtm),
-                $b1 - ($d1 * $dtm),
-                $a1,
-                $b1,
-                $trans
-            );
-
-            [$a0, $b0, $c0, $d0] = [$a1, $b1, $c1, $d1];
-        }
-    }
-
-    /**
-     * SVG - arc between two points. The calculation is the one of the SVG specification, appendix "Elliptical arc"
-     *
-     * @param float $startX horizontal position of the start, in mm
-     * @param float $startY vertical position of the start, in mm
-     * @param float $endX horizontal position of the end, in mm
-     * @param float $endY vertical position of the end, in mm
-     * @param float $rx horizontal radius, in mm
-     * @param float $ry vertical radius, in mm
-     * @param float $angle rotation of the ellipse, in degrees
-     * @param bool $isLarge true for the longest of the two arcs of the ellipse
-     * @param bool $isClockwise direction of the arc
-     */
-    private function svgArc(
-        float $startX,
-        float $startY,
-        float $endX,
-        float $endY,
-        float $rx,
-        float $ry,
-        float $angle,
-        bool $isLarge,
-        bool $isClockwise
-    ): void {
-        $rx = abs($rx);
-        $ry = abs($ry);
-        if (($rx === 0.) || ($ry === 0.) || (($startX === $endX) && ($startY === $endY))) {
-            $this->_Line($endX, $endY, true);
-            return;
-        }
-
-        $rotation = deg2rad($angle);
-        $cos = cos($rotation);
-        $sin = sin($rotation);
-
-        // start of the arc, from the middle of the two points and without the rotation, for a circle with a radius of 1
-        $middleX = ($startX - $endX) / 2.;
-        $middleY = ($startY - $endY) / 2.;
-        $x = ($cos * $middleX + $sin * $middleY) / $rx;
-        $y = ($cos * $middleY - $sin * $middleX) / $ry;
-
-        // the ellipse is enlarged if it is too small to join the two points
-        $distance = $x * $x + $y * $y;
-        if ($distance > 1.) {
-            $scale = sqrt($distance);
-            $rx *= $scale;
-            $ry *= $scale;
-            $x /= $scale;
-            $y /= $scale;
-            $distance = 1.;
-        }
-
-        $ratio = sqrt((1. - $distance) / $distance);
-        if ($isLarge === $isClockwise) {
-            $ratio = -$ratio;
-        }
-        $centerX = $ratio * $y;
-        $centerY = -$ratio * $x;
-
-        $angleBegin = atan2($y - $centerY, $x - $centerX);
-        $angleEnd = atan2(-$y - $centerY, -$x - $centerX);
-        if ($isClockwise && ($angleEnd < $angleBegin)) {
-            $angleEnd += 2. * M_PI;
-        }
-        if (!$isClockwise && ($angleEnd > $angleBegin)) {
-            $angleEnd -= 2. * M_PI;
-        }
-
-        $this->_Arc(
-            $cos * $centerX * $rx - $sin * $centerY * $ry + ($startX + $endX) / 2.,
-            $sin * $centerX * $rx + $cos * $centerY * $ry + ($startY + $endY) / 2.,
-            $rx,
-            $ry,
-            $angleBegin,
-            $angleEnd,
-            $rotation,
-            false,
-            true
-        );
-    }
-
-    /**
-     * SVG - transform the point (reference)
-     *
-     * @param float $x horizontal position, replaced by the new one
-     * @param float $y vertical position, replaced by the new one
-     * @param bool $trans true to convert the position into the unit of the PDF
-     */
-    public function ptTransform(float &$x, float &$y, bool $trans = true): void
-    {
-        // load the last Transfomation Matrix
-        $nb = count($this->_transf);
-        if ($nb) {
-            $m = $this->_transf[$nb-1];
-        } else {
-            $m = [1,0,0,1,0,0];
-        }
-
-        // apply the Transformation Matrix
-        [$x, $y] = [($x*$m[0]+$y*$m[2]+$m[4]), ($x*$m[1]+$y*$m[3]+$m[5])];
-
-        // if true => convert into PDF unit
-        if ($trans) {
-            $x = $x*$this->k;
-            $y = ($this->h-$y)*$this->k;
-        }
-    }
-
-    /**
-     * SVG - add a transformation Matric
-     *
-     * @param array|null $n matrix of the transformation, null for no change
-     */
-    public function doTransform(?array $n = null): void
-    {
-        // get the last Transformation Matrix
-        $nb = count($this->_transf);
-        if ($nb) {
-            $m = $this->_transf[$nb-1];
-        } else {
-            $m = [1,0,0,1,0,0];
-        }
-
-        // if no transform, get the Identity Matrix
-        if (!$n) {
-            $n = [1,0,0,1,0,0];
-        }
-
-        // create the new Transformation Matrix
-        $this->_transf[] = [
-            $m[0]*$n[0]+$m[2]*$n[1],
-            $m[1]*$n[0]+$m[3]*$n[1],
-            $m[0]*$n[2]+$m[2]*$n[3],
-            $m[1]*$n[2]+$m[3]*$n[3],
-            $m[0]*$n[4]+$m[2]*$n[5]+$m[4],
-            $m[1]*$n[4]+$m[3]*$n[5]+$m[5]
-        ];
-    }
-
-    /**
-     * SVG - remove a transformation Matric
-     */
-    public function undoTransform(): void
-    {
-        array_pop($this->_transf);
+        $this->_out($command);
     }
 
     /**

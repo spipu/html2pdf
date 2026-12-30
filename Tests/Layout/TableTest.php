@@ -26,7 +26,7 @@ class TableTest extends TestCase
 
         $table->grid->addRow();
         $table->currentRow++;
-        $table->currentCell++;
+        $table->currentCellIndex++;
         $this->assertNull($table->getCurrentCell());
 
         $cell = $table->grid->addCell(1, 1);

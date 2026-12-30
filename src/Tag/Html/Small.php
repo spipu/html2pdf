@@ -25,8 +25,8 @@ class Small extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['mini-decal']+= $this->parsingCss->value['mini-size']*0.05;
-        $this->parsingCss->value['mini-size'] *= 0.82;
+        $this->parsingCss->style['mini-decal']+= $this->parsingCss->style['mini-size']*0.05;
+        $this->parsingCss->style['mini-size'] *= 0.82;
 
         return $this;
     }

@@ -121,7 +121,7 @@ class HtmlValidator
     /**
      * To call when all the tags have been opened and closed
      *
-     * @param Node[] $nodes
+     * @param Node[] $nodes all the nodes of the HTML
      *
      * @throws HtmlParsingException
      */
@@ -183,9 +183,9 @@ class HtmlValidator
     }
 
     /**
-     * @param Node[] $nodes
-     * @param string $tag
-     * @param string $requiredTag
+     * @param Node[] $nodes all the nodes of the HTML
+     * @param string $tag tag to verify
+     * @param string $requiredTag tag that it must contain
      *
      * @throws HtmlParsingException
      */

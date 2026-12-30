@@ -288,7 +288,7 @@ class FileLoader
     /**
      * Status code of the response, 0 if unknown
      *
-     * @param array<string, mixed> $metaData
+     * @param array<string, mixed> $metaData information given by stream_get_meta_data
      */
     private function getStatusCode(array $metaData): int
     {
@@ -305,7 +305,8 @@ class FileLoader
      * Reason given by PHP when the connection fails (DNS, refused connection, SSL certificate, timeout...),
      * without the name of the PHP function
      *
-     * @param string[] $warnings
+     * @param string $url address of the file
+     * @param string[] $warnings warnings raised by PHP
      */
     private function getOpeningError(string $url, array $warnings): string
     {

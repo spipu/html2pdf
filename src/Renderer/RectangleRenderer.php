@@ -54,11 +54,11 @@ class RectangleRenderer
      * Hide what is drawn outside the inner area of a rectangle, with its rounded corners.
      * To end with TcpdfProxy::clippingPathStop()
      *
-     * @param array $border
-     * @param float $x
-     * @param float $y
-     * @param float $width
-     * @param float $height
+     * @param array $border borders read by the CSS parser
+     * @param float $x horizontal position, in mm
+     * @param float $y vertical position, in mm
+     * @param float $width width, in mm
+     * @param float $height height, in mm
      * @param array<string, float> $margins distances between the sides of the rectangle and of its inner area: l, t, r and b
      */
     public function startInnerClipping(array $border, float $x, float $y, float $width, float $height, array $margins): void

@@ -51,12 +51,12 @@ class PageRenderer
     /**
      * @var Node[]
      */
-    private array $headerCodes = [];
+    private array $headerNodes = [];
 
     /**
      * @var Node[]
      */
-    private array $footerCodes = [];
+    private array $footerNodes = [];
 
     /**
      * Numbers of the pages without header
@@ -221,8 +221,8 @@ class PageRenderer
             return true;
         }
 
-        $this->headerCodes = [];
-        $this->footerCodes = [];
+        $this->headerNodes = [];
+        $this->footerNodes = [];
         $this->watermark = null;
 
         $format = $this->convertFormat($properties['format'] ?? null);
@@ -257,7 +257,7 @@ class PageRenderer
             return false;
         }
 
-        $this->headerCodes = $this->extractCodes('page_header');
+        $this->headerNodes = $this->extractNodes('page_header');
         $this->drawThenMeasureLine($this->drawHeader(...));
 
         return true;
@@ -272,7 +272,7 @@ class PageRenderer
             return false;
         }
 
-        $this->footerCodes = $this->extractCodes('page_footer');
+        $this->footerNodes = $this->extractNodes('page_footer');
         $this->drawThenMeasureLine($this->drawFooter(...));
 
         return true;
@@ -287,9 +287,9 @@ class PageRenderer
             return false;
         }
 
-        $codes = $this->extractCodes('page_watermark');
+        $nodes = $this->extractNodes('page_watermark');
         $texts = [];
-        foreach ($codes as $node) {
+        foreach ($nodes as $node) {
             if ($node->isText()) {
                 $texts[] = $node->getParam('#txt', '');
             }
@@ -458,8 +458,8 @@ class PageRenderer
             'family'  => $this->pdf->getFontFamily(),
             'style'   => $this->pdf->getFontStyle(),
             'size'    => $this->pdf->getFontSizePt(),
-            'color'   => $this->parsingCss->value['color'],
-            'opacity' => $this->parsingCss->value['opacity'],
+            'color'   => $this->parsingCss->style['color'],
+            'opacity' => $this->parsingCss->style['opacity'],
             'rotate'  => null,
             'layer'   => 'over',
         ];
@@ -512,37 +512,37 @@ class PageRenderer
 
     private function drawHeader(): void
     {
-        if ((count($this->headerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenHeaders, true)) {
+        if ((count($this->headerNodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenHeaders, true)) {
             return;
         }
 
-        $this->layout->execute($this->headerCodes);
+        $this->layout->execute($this->headerNodes);
     }
 
     private function drawFooter(): void
     {
-        if ((count($this->footerCodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenFooters, true)) {
+        if ((count($this->footerNodes) === 0) || in_array($this->pdf->getPage(), $this->hiddenFooters, true)) {
             return;
         }
 
         $this->layout->isInFooter = true;
-        $this->layout->execute($this->footerCodes);
+        $this->layout->execute($this->footerNodes);
         $this->layout->isInFooter = false;
     }
 
     /**
-     * Get the codes of the current header or footer, and move the parsing after them.
+     * Get the nodes of the current header or footer, and move the parsing after them.
      * The tag is renamed, to be executed only by drawHeader and drawFooter
      *
      * @return Node[]
      */
-    private function extractCodes(string $tagName): array
+    private function extractNodes(string $tagName): array
     {
-        $codes = [];
-        $nbCodes = count($this->htmlContent->code);
-        for (; $this->htmlContent->position < $nbCodes; $this->htmlContent->position++) {
-            $node = $this->htmlContent->code[$this->htmlContent->position];
-            $codes[] = $node;
+        $nodes = [];
+        $nbNodes = count($this->htmlContent->nodes);
+        for (; $this->htmlContent->position < $nbNodes; $this->htmlContent->position++) {
+            $node = $this->htmlContent->nodes[$this->htmlContent->position];
+            $nodes[] = $node;
             if ($node->getName() !== $tagName) {
                 continue;
             }
@@ -552,7 +552,7 @@ class PageRenderer
             }
         }
 
-        return $codes;
+        return $nodes;
     }
 
     /**
@@ -563,8 +563,8 @@ class PageRenderer
         $this->savedState = [
             'x'            => $this->pdf->GetX(),
             'y'            => $this->pdf->GetY(),
-            'value'        => $this->parsingCss->value,
-            'table'        => $this->parsingCss->table,
+            'value'        => $this->parsingCss->style,
+            'table'        => $this->parsingCss->parentStyles,
             'marginLeft'   => $this->layout->marginLeft,
             'marginTop'    => $this->layout->marginTop,
             'marginRight'  => $this->layout->marginRight,
@@ -582,14 +582,14 @@ class PageRenderer
         $this->pdf->SetXY($this->layout->defaultLeft, $this->layout->defaultTop);
 
         $this->parsingCss->initStyle();
-        $this->parsingCss->value['width'] = $this->pdf->getW() - $this->layout->defaultLeft - $this->layout->defaultRight;
-        $this->parsingCss->table = [];
+        $this->parsingCss->style['width'] = $this->pdf->getW() - $this->layout->defaultLeft - $this->layout->defaultRight;
+        $this->parsingCss->parentStyles = [];
     }
 
     private function loadState(): void
     {
-        $this->parsingCss->value = $this->savedState['value'];
-        $this->parsingCss->table = $this->savedState['table'];
+        $this->parsingCss->style = $this->savedState['value'];
+        $this->parsingCss->parentStyles = $this->savedState['table'];
 
         $this->setMargins(
             $this->savedState['marginLeft'],

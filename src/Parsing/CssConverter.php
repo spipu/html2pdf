@@ -178,7 +178,12 @@ class CssConverter
                 $this->convertRgbValue($match[3]),
             ];
 
-            return $this->applyOpacity($color, $this->convertOpacity($match[4] ?? '1'));
+            $opacity = $this->convertOpacity($match[4] ?? '1');
+            if ($opacity === null) {
+                return null;
+            }
+
+            return $this->applyOpacity($color, $opacity);
         }
 
         if (preg_match('/^cmyk\('.$value.','.$value.','.$value.','.$value.'\)$/', $css, $match)) {
@@ -202,23 +207,27 @@ class CssConverter
     }
 
     /**
-     * @return float from 0 to 1
+     * @param string $css number from 0 to 1, or percentage
+     *
+     * @return float|null from 0 to 1, null if the value is not valid
      */
-    protected function convertOpacity(string $css): float
+    public function convertOpacity(string $css): ?float
     {
-        $opacity = (float) $css;
-        if (str_ends_with($css, '%')) {
-            $opacity /= 100.;
+        $css = trim($css);
+        $isPercentage = str_ends_with($css, '%');
+        $number = ($isPercentage ? substr($css, 0, -1) : $css);
+        if (!is_numeric($number)) {
+            return null;
         }
 
-        return min(1., $opacity);
+        return max(0., min(1., (float) $number / ($isPercentage ? 100. : 1.)));
     }
 
     /**
      * A transparent color is mixed with white: what is under it is not known
      *
-     * @param float[] $color
-     * @param float $opacity
+     * @param float[] $color red, green and blue, from 0 to 255
+     * @param float $opacity opacity of the color, from 0 to 1
      */
     protected function applyOpacity(array $color, float $opacity): array
     {
@@ -315,7 +324,7 @@ class CssConverter
     /**
      * Convert a background color: null if there is nothing to draw. A value that is not a color is ignored
      *
-     * @param string $css
+     * @param string $css color to convert
      * @param float[]|null $current color to keep if the value is ignored
      * @return float[]|null
      */
@@ -438,7 +447,7 @@ class CssConverter
 
     public function convertBackgroundRepeat(string $css): ?array
     {
-        switch ($css) {
+        switch (strtolower($css)) {
             case 'repeat':
                 return [true, true];
             case 'repeat-x':

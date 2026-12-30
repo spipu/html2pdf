@@ -25,7 +25,7 @@ class Strike extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['font-linethrough'] = true;
+        $this->parsingCss->style['font-linethrough'] = true;
 
         return $this;
     }

@@ -25,7 +25,7 @@ class B extends AbstractHtmlTag
 
     protected function overrideStyles(): self
     {
-        $this->parsingCss->value['font-bold'] = true;
+        $this->parsingCss->style['font-bold'] = true;
 
         return $this;
     }

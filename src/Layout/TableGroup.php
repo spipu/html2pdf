@@ -26,7 +26,7 @@ class TableGroup
      *
      * @var Node[]
      */
-    public array $codes = [];
+    public array $nodes = [];
 
     /**
      * Rows of the table that are in this group
