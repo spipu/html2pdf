@@ -58,6 +58,7 @@ All notable changes to this project will be documented in this file.
   * the `thead` and the `tfoot` of a table no longer have the style of the `tr` and of the `tbody` next to them on the page: they are the same on all the pages
   * the border and the background of a table are around all its cells when its first row has fewer cells than the other ones: some cells were outside
   * a `colspan` larger than the number of columns ends at the last column, like in HTML, instead of raising PHP warnings or enlarging the table
+  * a table row that contains only cells with a `rowspan` has a height: its texts were written over the next ones
   * a table that starts at the end of a page goes to the next page if its `thead` and its first row do not fit, instead of displaying its `tfoot` alone and its `thead` twice
   * a list that ends at the bottom of a page no longer creates an empty page before the next `page` tag or at the end of the document
   * a call to `writeHTML()` with only a `style` or `link` tag followed by a line break no longer creates an empty page before the next `page` tag
@@ -72,6 +73,8 @@ All notable changes to this project will be documented in this file.
   * a bookmark title with accents that is too long for its line is shortened in the index of `createIndex()`, instead of disappearing from it ([#490](https://github.com/spipu/html2pdf/issues/490)) - thanks to @maurice-f2p
   * two documents created at the same time are no longer mixed: the tables, the blocks and the lines of the first one were measured with the styles, the fonts and the security service of the second one
   * a color that is not valid, like `inherit` or a wrong name, is ignored like in HTML, instead of being black, and a `border` with a color like `rgb(255, 0, 0)`, with spaces, is no longer black
+  * a `background-position` that is not valid is ignored, instead of being partly used
+  * a `border` with a negative width is ignored like in HTML, instead of being drawn next to the block and moving its text
   * the value `1` in a `rgb()` color is no longer read as 100%: `rgb(1, 1, 1)` was white, and `rgb(1, 2, 3)` was red
   * the images of the `background`, `background-image` and `list-style-image` CSS properties can be `data:` URIs, like `url(data:image/png;base64,...)` (they were ignored), and their address can be written with quotes or spaces, like `url('photo.jpg')`, instead of throwing an `ImageException`
   * the CSS rule that follows a `@charset` or `@import` rule is no longer lost

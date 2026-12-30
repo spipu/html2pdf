@@ -54,7 +54,8 @@ class ParagraphRenderer
     }
 
     /**
-     * $tagName h1 to h6
+     * @param array $properties attributes of the tag
+     * @param string $tagName h1 to h6
      */
     public function openHeading(array $properties, string $tagName): bool
     {

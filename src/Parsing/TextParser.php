@@ -19,7 +19,8 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 class TextParser
 {
     /**
-     * $spaces true => replace multiple space+\t+\r+\n by a single space
+     * @param string $txt text to prepare
+     * @param bool $spaces true to replace the consecutive spaces and line breaks by one space
      *
      * @throws HtmlParsingException
      */

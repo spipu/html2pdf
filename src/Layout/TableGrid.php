@@ -33,6 +33,11 @@ class TableGrid
      */
     private array $slots = [];
 
+    /**
+     * @var array<int, float>
+     */
+    private array $rowHeights = [];
+
     private int $nextColumn = 0;
 
     public function addRow(): void
@@ -82,15 +87,37 @@ class TableGrid
     }
 
     /**
-     * @return TableCell[]
+     * @param array<int, float> $rowHeights
      */
-    public function getRow(int $row): array
+    public function setRowHeights(array $rowHeights): void
     {
-        return $this->rows[$row];
+        $this->rowHeights = $rowHeights;
     }
 
     /**
-     * $index number of the cell in its row, in the HTML
+     * Height of a row, calculated by TableCellSizeCalculator
+     */
+    public function getRowHeight(int $row): float
+    {
+        return $this->rowHeights[$row];
+    }
+
+    /**
+     * Height of the highest cell of a row, that can continue on the next rows
+     */
+    public function getHighestCellHeight(int $row): float
+    {
+        $height = 0.;
+        foreach ($this->rows[$row] as $cell) {
+            $height = max($height, $cell->height);
+        }
+
+        return $height;
+    }
+
+    /**
+     * @param int $row number of the row
+     * @param int $index number of the cell in its row, in the HTML
      */
     public function getCell(int $row, int $index): ?TableCell
     {
@@ -109,14 +136,6 @@ class TableGrid
         }
 
         return null;
-    }
-
-    /**
-     * Number of rows, with the ones that are only used by a too large rowspan
-     */
-    public function countRows(): int
-    {
-        return count($this->slots);
     }
 
     /**

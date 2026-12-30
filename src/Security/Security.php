@@ -69,7 +69,7 @@ class Security implements SecurityInterface
             throw new HtmlParsingException('Unauthorized path with a null byte');
         }
 
-        // a local path is case sensitive: it is checked as given
+        // a local path is case-sensitive: it is checked as given
         $localPath = trim($path);
         $path = strtolower($localPath);
         if (!$this->checkValidPathScheme($path)) {
@@ -108,7 +108,7 @@ class Security implements SecurityInterface
             return true;
         }
 
-        // for local file on windows
+        // for local file on Windows
         if (strlen($scheme) === 1 && preg_match('/^[a-z]$/i', $scheme) === 1) {
             return true;
         }

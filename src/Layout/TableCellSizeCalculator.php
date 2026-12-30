@@ -24,7 +24,7 @@ class TableCellSizeCalculator
      */
     public function calculate(TableGrid $grid): float
     {
-        $this->limitColspans($grid);
+        $this->limitSpans($grid);
 
         $columnWidths = $this->getColumnWidths($grid);
         foreach ($grid->getRows() as $cells) {
@@ -34,6 +34,7 @@ class TableCellSizeCalculator
         }
 
         $rowHeights = $this->getRowHeights($grid);
+        $grid->setRowHeights($rowHeights);
         foreach ($grid->getRows() as $cells) {
             foreach ($cells as $cell) {
                 $cell->height = $this->sum($rowHeights, $cell->row, $cell->rowspan);
@@ -45,14 +46,16 @@ class TableCellSizeCalculator
     }
 
     /**
-     * A cell ends at the last column
+     * A cell ends at the last column and at the last row
      */
-    private function limitColspans(TableGrid $grid): void
+    private function limitSpans(TableGrid $grid): void
     {
         $nbColumns = $grid->countColumns();
+        $nbRows = count($grid->getRows());
         foreach ($grid->getRows() as $cells) {
             foreach ($cells as $cell) {
                 $cell->colspan = min($cell->colspan, $nbColumns - $cell->column);
+                $cell->rowspan = min($cell->rowspan, $nbRows - $cell->row);
             }
         }
     }
@@ -105,7 +108,7 @@ class TableCellSizeCalculator
      */
     private function getRowHeights(TableGrid $grid): array
     {
-        $heights = array_fill(0, $grid->countRows(), 0.);
+        $heights = array_fill(0, count($grid->getRows()), 0.);
         $spannedCells = [];
         foreach ($grid->getRows() as $row => $cells) {
             foreach ($cells as $cell) {
@@ -136,12 +139,13 @@ class TableCellSizeCalculator
     private function enlarge(array $sizes, int $first, int $number, float $needed): array
     {
         $sum = $this->sum($sizes, $first, $number);
-        if (($sum <= 0.) || ($sum >= $needed)) {
+        if ($sum >= $needed) {
             return $sizes;
         }
 
         for ($index = $first; $index < $first + $number; $index++) {
-            $sizes[$index] = $sizes[$index] / $sum * $needed;
+            // without any size, there is no proportion to keep
+            $sizes[$index] = (($sum > 0.) ? $sizes[$index] / $sum * $needed : $needed / $number);
         }
 
         return $sizes;

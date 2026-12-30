@@ -62,7 +62,8 @@ class BlockRenderer
     }
 
     /**
-     * $tagName name of the tag displayed as a block
+     * @param array $properties attributes of the tag
+     * @param string $tagName name of the tag displayed as a block
      *
      * @throws BlockException if the block does not fit on a page
      */

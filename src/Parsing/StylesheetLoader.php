@@ -31,9 +31,8 @@ class StylesheetLoader
     }
 
     /**
-     * $attributes attributes of the link tag
+     * @param array<string, string> $attributes attributes of the link tag
      *
-     * @param array<string, string> $attributes
      * @return string the CSS code, empty if the link is not a stylesheet
      * @throws HtmlParsingException
      * @throws RemoteFileException
@@ -52,12 +51,17 @@ class StylesheetLoader
             return $css;
         }
 
-        $path = substr(preg_replace('/[?#].*$/s', '', $url), strlen($match[0]));
+        [$site, $scheme] = $match;
+        $path = substr(preg_replace('/[?#].*$/s', '', $url), strlen($site));
         $folder = substr($path, 0, (int) strrpos($path, '/'));
 
         return (string) preg_replace_callback(
             '/url\(([^)]*+)\)/i',
-            fn (array $image): string => 'url('.$this->getAbsoluteUrl(trim($image[1], " \n\r\t'\""), $match[1], $match[0], $folder).')',
+            function (array $image) use ($scheme, $site, $folder): string {
+                $url = trim($image[1], " \n\r\t'\"");
+
+                return 'url('.$this->getAbsoluteUrl($url, $scheme, $site, $folder).')';
+            },
             $css
         );
     }
@@ -78,7 +82,10 @@ class StylesheetLoader
     }
 
     /**
-     * $scheme, $site, $folder the ones of the stylesheet: "https:", "https://www.example.com" and "/css"
+     * @param string $url address written in the stylesheet
+     * @param string $scheme scheme of the stylesheet, like "https:"
+     * @param string $site site of the stylesheet, like "https://www.example.com"
+     * @param string $folder folder of the stylesheet, like "/css"
      */
     private function getAbsoluteUrl(string $url, string $scheme, string $site, string $folder): string
     {

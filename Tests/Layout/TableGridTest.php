@@ -44,7 +44,6 @@ class TableGridTest extends TestCase
             $grid->getRows()
         );
         $this->assertSame([[[0, 0], [0, 2]], [[1, 2]], [[2, 0], [2, 1]]], $places);
-        $this->assertSame(3, $grid->countRows());
         $this->assertSame(3, $grid->countColumns());
     }
 
@@ -63,7 +62,24 @@ class TableGridTest extends TestCase
     }
 
     /**
-     * A colspan does not create a column, but a rowspan reserves its rows
+     * The height of a row is calculated from its cells. The highest one can continue on the next rows
+     */
+    public function testHeights(): void
+    {
+        $grid = new TableGrid();
+        $grid->addRow();
+        $grid->addCell(2, 1)->height = 20.;
+        $grid->addCell(1, 1)->height = 8.;
+        $grid->addCell(1, 1)->height = 5.;
+
+        $grid->setRowHeights([8., 12.]);
+
+        $this->assertSame(8., $grid->getRowHeight(0));
+        $this->assertSame(20., $grid->getHighestCellHeight(0));
+    }
+
+    /**
+     * A colspan does not create a column, and a rowspan does not create a row
      */
     public function testTooLargeCell(): void
     {
@@ -73,7 +89,6 @@ class TableGridTest extends TestCase
         $grid->addCell(4, 5);
 
         $this->assertSame(2, $grid->countColumns());
-        $this->assertSame(4, $grid->countRows());
         $this->assertCount(1, $grid->getRows());
     }
 }

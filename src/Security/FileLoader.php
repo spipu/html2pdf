@@ -16,7 +16,6 @@ namespace Spipu\Html2Pdf\Security;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
-use Spipu\Html2Pdf\Security\SecurityInterface;
 
 /**
  * Load the files used by a document (images and stylesheets): local files, data URIs and remote http/https files.

@@ -105,6 +105,24 @@ class TableCellSizeCalculatorTest extends TestCase
         $this->assertEqualsWithDelta(10., $grid->getCell(1, 0)->offset, 0.00001);
     }
 
+    /**
+     * Rows without any cell on only one row: they share the height of the rowspan
+     */
+    public function testOnlyRowspans(): void
+    {
+        $grid = $this->getGrid([
+            [['width' => 10., 'height' => 20., 'rowspan' => 2]],
+            [['width' => 30., 'height' => 30., 'rowspan' => 2]],
+            [['width' => 10., 'height' => 5.]],
+        ]);
+        (new TableCellSizeCalculator())->calculate($grid);
+
+        // the first two rows share 20, then the last two ones are enlarged from 10 and 5 to 30
+        $this->assertEqualsWithDelta([10., 20., 10.], array_map($grid->getRowHeight(...), [0, 1, 2]), 0.00001);
+        $this->assertEqualsWithDelta(30., $grid->getCell(0, 0)->height, 0.00001);
+        $this->assertEqualsWithDelta(30., $grid->getCell(1, 0)->height, 0.00001);
+    }
+
     public function testTooLargeRowspan(): void
     {
         $grid = $this->getGrid([

@@ -224,26 +224,24 @@ class CssConverterTest extends CssConverterTestCase
     }
 
     #[DataProvider('convertBackgroundPositionProvider')]
-    public function testConvertBackgroundPosition(string $css, bool $expectedRes, ?array $expected): void
+    public function testConvertBackgroundPosition(string $css, ?array $expected): void
     {
-        $res = null;
-        $this->assertEquals($expected, $this->cssConverter->convertBackgroundPosition($css, $res));
-        $this->assertSame($expectedRes, $res);
+        $this->assertEquals($expected, $this->cssConverter->convertBackgroundPosition($css));
     }
 
     public static function convertBackgroundPositionProvider(): array
     {
         return [
-            'keywords'        => ['right bottom', true, ['100%', '100%']],
-            'distances'       => ['5mm 10mm', true, [5., 10.]],
-            'zero x'          => ['0 10mm', true, [0., 10.]],
-            'zero y'          => ['10mm 0px', true, [10., 0.]],
-            'zero x and y'    => ['0 0', true, [0., 0.]],
-            'zero alone'      => ['0', true, [0., '50%']],
-            'several spaces'  => ["0  \t 10mm ", true, [0., 10.]],
-            'empty'           => ['', false, null],
-            'unknown'         => ['big 10mm', false, [0., 10.]],
-            'too many values' => ['1mm 2mm 3mm', false, null],
+            'keywords'        => ['right bottom', ['100%', '100%']],
+            'distances'       => ['5mm 10mm', [5., 10.]],
+            'zero x'          => ['0 10mm', [0., 10.]],
+            'zero y'          => ['10mm 0px', [10., 0.]],
+            'zero x and y'    => ['0 0', [0., 0.]],
+            'zero alone'      => ['0', [0., '50%']],
+            'several spaces'  => ["0  \t 10mm ", [0., 10.]],
+            'empty'           => ['', null],
+            'unknown'         => ['big 10mm', null],
+            'too many values' => ['1mm 2mm 3mm', null],
         ];
     }
 

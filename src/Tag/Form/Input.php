@@ -125,7 +125,8 @@ class Input extends AbstractFormTag
     }
 
     /**
-     * $action PDF action, or JavaScript code
+     * @param array $properties attributes of the tag
+     * @param array|string $action PDF action, or JavaScript code
      */
     protected function drawButton(array $properties, array|string $action): void
     {

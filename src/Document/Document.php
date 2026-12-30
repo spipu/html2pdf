@@ -229,7 +229,7 @@ class Document
     }
 
     /**
-     * Execute some nodes outside of the current content, like a header
+     * Execute some nodes outside the current content, like a header
      *
      * @param Node[] $codes
      */
@@ -260,8 +260,8 @@ class Document
     /**
      * Measure the next line, then move to its start, that depends on the text-align
      *
-     * $curr position in the text of the first character of the new line, if new line in the write of a text
-     * $fromCurrentTag the line starts with the current tag, and not after it
+     * @param int|null $curr position of the first character of the new line, when a text continues on it, null in the other cases
+     * @param bool $fromCurrentTag true if the line starts with the current tag, and not after it
      */
     private function startLine(?int $curr, bool $fromCurrentTag): void
     {
@@ -353,14 +353,15 @@ class Document
     }
 
     /**
-     * $line layout of the sub document that measured the line
-     * $left, $right limits of the line
+     * @param Layout $line layout of the sub document that measured the line
+     * @param float $left left limit of the line, in mm
+     * @param float $right right limit of the line, in mm
      */
     private function alignLine(Layout $line, float $left, float $right): void
     {
         switch ($this->parsingCss->value['text-align']) {
             case 'center':
-                $this->pdf->SetX(($right + $this->pdf->GetX() - $line->maxX) * 0.5 - 0.01);
+                $this->pdf->SetX(($left + $right - $line->maxX) * 0.5 - 0.01);
                 break;
 
             case 'right':

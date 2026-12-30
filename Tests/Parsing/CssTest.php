@@ -140,6 +140,19 @@ class CssTest extends AbstractTest
         ];
     }
 
+    /**
+     * Like in HTML, a border with a negative width is ignored: the previous one is kept
+     */
+    public function testNegativeBorder(): void
+    {
+        $border = $this->analyseStyle('border: solid 1mm red; border-top: dashed -1mm blue; border-left: dotted -2mm blue')['border'];
+        foreach (['t', 'r', 'b', 'l'] as $side) {
+            $this->assertSame(['type' => 'solid', 'width' => 1., 'color' => [255., 0., 0.]], $border[$side]);
+        }
+
+        $this->assertSame('none', $this->analyseStyle('border: solid -1mm red')['border']['t']['type']);
+    }
+
     public function testBorderStyles(): void
     {
         $border = $this->analyseStyle('border: solid 1mm red; border-style: double dotted; border-left-style: dashed')['border'];

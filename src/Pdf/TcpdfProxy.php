@@ -39,9 +39,9 @@ class TcpdfProxy extends TCPDF
     /**
      * The sizes are always in mm, and the texts in UTF-8
      *
-     * $orientation page orientation, same as TCPDF
-     * $format the format used for pages, same as TCPDF
-     * $pdfa PDF/A version (1 or 3), null for a standard PDF
+     * @param string $orientation page orientation, same as TCPDF
+     * @param string|array $format format of the pages, same as TCPDF
+     * @param int|null $pdfa PDF/A version (1 or 3), null for a standard PDF
      */
     public function __construct(
         string $orientation = 'P',
@@ -232,8 +232,12 @@ class TcpdfProxy extends TCPDF
      * drop-down list: the viewers that use the appearance displayed the fields badly.
      * The text is centered vertically on one line if $isOneLine, else it starts at the top. Same template code as TCPDF
      *
-     * $style the style of the field, see Css::getFormStyle
-     * $selectedLines lines of the text to highlight: the selected options of a list
+     * @param float $width width of the field, in mm
+     * @param float $height height of the field, in mm
+     * @param string $text text to write, in UTF-8
+     * @param array $style style of the field, see Css::getFormStyle
+     * @param bool $isOneLine true to center the text vertically on one line
+     * @param array $selectedLines lines of the text to highlight: the selected options of a list
      */
     public function getFieldAppearance(
         float $width,
@@ -293,14 +297,14 @@ class TcpdfProxy extends TCPDF
     /**
      * start to use a rectangular Cliping Path with radius corners
      *
-     * $x (top left corner)
-     * $y (top left corner)
-     * $w (x+w  = botom rigth corner)
-     * $h (y+h = botom rigth corner)
-     * $cornerTL radius of the Top Left corner
-     * $cornerTR radius of the Top Right corner
-     * $cornerBL radius of the Bottom Left corner
-     * $cornerBR radius of the Bottom Right corner
+     * @param float|null $x position of the left side, in mm, null to have no path
+     * @param float|null $y position of the top side, in mm
+     * @param float|null $w width, in mm
+     * @param float|null $h height, in mm
+     * @param array|null $cornerTL horizontal and vertical radius of the top left corner, null for a square corner
+     * @param array|null $cornerTR the ones of the top right corner
+     * @param array|null $cornerBL the ones of the bottom left corner
+     * @param array|null $cornerBR the ones of the bottom right corner
      */
     public function clippingPathStart(
         ?float $x = null,
@@ -698,7 +702,7 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - Convert a SVG Style in PDF Style
      *
-     * $styles SVG Style
+     * @param array $styles SVG style, see Css::getSvgStyle
      */
     public function svgSetStyle(array $styles): string
     {
@@ -728,7 +732,11 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a Rectangle
      *
-     * $style PDF Style
+     * @param float $x position of the left side, in mm
+     * @param float $y position of the top side, in mm
+     * @param float $w width, in mm
+     * @param float $h height, in mm
+     * @param string $style PDF style: F to fill, D to draw the outline
      */
     public function svgRect(float $x, float $y, float $w, float $h, string $style): void
     {
@@ -776,11 +784,11 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a Ellipse
      *
-     * $x0 x Center
-     * $y0 y Center
-     * $rx x radius
-     * $ry y radius
-     * $style PDF Style
+     * @param float $x0 horizontal position of the center, in mm
+     * @param float $y0 vertical position of the center, in mm
+     * @param float $rx horizontal radius, in mm
+     * @param float $ry vertical radius, in mm
+     * @param string $style PDF style: F to fill, D to draw the outline
      */
     public function svgEllipse(float $x0, float $y0, float $rx, float $ry, string $style): void
     {
@@ -800,8 +808,8 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make an advanced polygon
      *
-     * $actions list of actions
-     * $style PDF Style
+     * @param array $actions actions to draw, like in the d attribute of a path tag
+     * @param string $style PDF style: F to fill, D to draw the outline
      */
     public function svgPolygon(array $actions, string $style): void
     {
@@ -990,7 +998,9 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - go to a point
      *
-     * $trans apply transformation
+     * @param float $x horizontal position, in mm
+     * @param float $y vertical position, in mm
+     * @param bool $trans true to apply the current transformation
      */
     protected function _Point(float $x, float $y, bool $trans = false): void
     {
@@ -1004,7 +1014,9 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a line from the last point to (x,y)
      *
-     * $trans apply transformation
+     * @param float $x horizontal position, in mm
+     * @param float $y vertical position, in mm
+     * @param bool $trans true to apply the current transformation
      */
     protected function _Line(float $x, float $y, bool $trans = false): void
     {
@@ -1018,7 +1030,13 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a bezier curve from the last point to (xf,yf), with the 2 direction points (x1,y1) and (x2,y2)
      *
-     * $trans apply transformation
+     * @param float $x1 horizontal position of the first direction point
+     * @param float $y1 vertical position of the first direction point
+     * @param float $x2 horizontal position of the second direction point
+     * @param float $y2 vertical position of the second direction point
+     * @param float $xf horizontal position of the end
+     * @param float $yf vertical position of the end
+     * @param bool $trans true to apply the current transformation
      */
     protected function _Curve(float $x1, float $y1, float $x2, float $y2, float $xf, float $yf, bool $trans = false): void
     {
@@ -1033,10 +1051,15 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a arc with Center, Radius, from angleBegin to angleEnd
      *
-     * $angleBegin in radians
-     * $angleEnd in radians
-     * $drawFirst true => add the first point
-     * $trans apply transformation
+     * @param float $xc horizontal position of the center
+     * @param float $yc vertical position of the center
+     * @param float $rx horizontal radius
+     * @param float $ry vertical radius
+     * @param float $angleBegin angle of the start, in radians
+     * @param float $angleEnd angle of the end, in radians
+     * @param bool $direction direction of the arc
+     * @param bool $drawFirst true to add the first point
+     * @param bool $trans true to apply the current transformation
      */
     protected function _Arc(
         float $xc,
@@ -1105,10 +1128,16 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - make a arc from Pt1 to Pt2, with Radius
      *
-     * $angle deviation angle of the axis X
-     * $l large-arc-flag
-     * $s sweep-flag
-     * $trans apply transformation
+     * @param float $x1 horizontal position of the start
+     * @param float $y1 vertical position of the start
+     * @param float $x2 horizontal position of the end
+     * @param float $y2 vertical position of the end
+     * @param float $rx horizontal radius
+     * @param float $ry vertical radius
+     * @param float $angle deviation angle of the horizontal axis
+     * @param int $l large-arc-flag of SVG
+     * @param int $s sweep-flag of SVG
+     * @param bool $trans true to apply the current transformation
      */
     protected function _Arc2(
         float $x1,
@@ -1215,7 +1244,9 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - transform the point (reference)
      *
-     * $trans true => convert into PDF unit
+     * @param float $x horizontal position, replaced by the new one
+     * @param float $y vertical position, replaced by the new one
+     * @param bool $trans true to convert the position into the unit of the PDF
      */
     public function ptTransform(float &$x, float &$y, bool $trans = true): void
     {
@@ -1240,7 +1271,7 @@ class TcpdfProxy extends TCPDF
     /**
      * SVG - add a transformation Matric
      *
-     * $n matrix
+     * @param array|null $n matrix of the transformation, null for no change
      */
     public function doTransform(?array $n = null): void
     {
@@ -1279,12 +1310,15 @@ class TcpdfProxy extends TCPDF
     /**
      * Convert a Html2Pdf barcode in a TCPDF barcode
      *
-     * $code code to print
-     * $type type of barcode (see tcpdf/barcodes.php for supported formats)
-     * $x, $y, $w, $h position and size in user units
-     * $labelFontsize font size of the text label, null for no label
-     * $color color of the foreground
-     * $dimension 1D or 2D
+     * @param string $code code to print
+     * @param string $type type of the barcode, see tcpdf/barcodes.php for the supported formats
+     * @param float $x horizontal position, in mm
+     * @param float $y vertical position, in mm
+     * @param float $w width, in mm
+     * @param float $h height, in mm
+     * @param float|null $labelFontsize font size of the label, null for no label
+     * @param array $color color of the bars
+     * @param string $dimension 1D or 2D
      */
     public function myBarcode(
         string $code,

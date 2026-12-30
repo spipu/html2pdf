@@ -22,9 +22,9 @@ use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Node;
+use Spipu\Html2Pdf\Layout\Table;
 use Spipu\Html2Pdf\Layout\TableCell;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
-use Spipu\Html2Pdf\Layout\TableGrid;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -43,9 +43,9 @@ class TableRenderer
     private ?DebugInterface $debug = null;
 
     /**
-     * State of each table of the document, by number (see startTableMeasure)
+     * Tables of the document, by number
      *
-     * @var array<int|string, array<string, mixed>>
+     * @var array<int, Table>
      */
     private array $tables = [];
 
@@ -94,7 +94,8 @@ class TableRenderer
     }
 
     /**
-     * $tagName name of the tag displayed as a table
+     * @param array $properties attributes of the tag
+     * @param string $tagName name of the tag displayed as a table
      */
     public function openTable(array $properties, string $tagName = 'table'): bool
     {
@@ -148,7 +149,7 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['#num']];
+        $table = $this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             $this->stopTableMeasure($table);
         }
@@ -178,16 +179,16 @@ class TableRenderer
 
         $this->openStyle($group, $properties);
 
-        $table = &$this->tables[$properties['#num']];
+        $table = $this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
-            $table[$group]['tr'][0] = $table['tr_curr'];
-            $table[$group]['code'] = $this->getGroupCodes($group);
+            $table->getGroup($group)->rows = [$table->currentRow + 1];
+            $table->getGroup($group)->codes = $this->getGroupCodes($group);
             return true;
         }
 
         // the rows are drawn by drawGroup, on each page
         $this->htmlContent->position += count($this->htmlContent->getLevel($this->htmlContent->position));
-        $table['tr_curr'] += count($table[$group]['tr']);
+        $table->currentRow += count($table->getGroup($group)->rows);
 
         return true;
     }
@@ -204,8 +205,8 @@ class TableRenderer
         $this->closeStyle();
 
         if ($this->layout->isTableMeasure) {
-            $table = &$this->tables[$properties['#num']];
-            $table[$group]['tr'] = range($table[$group]['tr'][0], $table['tr_curr'] - 1);
+            $table = $this->tables[$properties['#num']];
+            $table->getGroup($group)->rows = range($table->getGroup($group)->rows[0], $table->currentRow);
         }
 
         return true;
@@ -240,12 +241,13 @@ class TableRenderer
     {
         $span = max(1, (int) ($properties['span'] ?? 1));
         for ($index = 0; $index < $span; $index++) {
-            $this->tables[$properties['#num']]['cols'][] = $properties;
+            $this->tables[$properties['#num']]->columns[] = $properties;
         }
     }
 
     /**
-     * $tagName name of the tag displayed as a row
+     * @param array $properties attributes of the tag
+     * @param string $tagName name of the tag displayed as a row
      */
     public function openRow(array $properties, string $tagName = 'tr'): bool
     {
@@ -257,29 +259,24 @@ class TableRenderer
 
         $this->openStyle($tagName, $properties);
 
-        $table = &$this->tables[$properties['#num']];
-        $table['tr_curr']++;
-        $table['td_curr'] = 0;
+        $table = $this->tables[$properties['#num']];
+        $table->currentRow++;
+        $table->currentCell = -1;
 
         if ($this->layout->isTableMeasure) {
-            $table['grid']->addRow();
+            $table->grid->addRow();
             return true;
         }
 
-        $height = 0.;
-        foreach ($table['grid']->getRow($table['tr_curr'] - 1) as $cell) {
-            $height = max($height, $cell->height);
-        }
-
         // the rows of the thead and of the tfoot are drawn with the other ones: they can not start a new page
-        if (($this->drawnGroup === null) && !$this->isRowOnPage($table, $height)) {
+        if (($this->drawnGroup === null) && !$this->isRowOnPage($table, $table->grid->getHighestCellHeight($table->currentRow))) {
             $this->addTablePage($table);
         }
 
-        if ($table['new_page'] && (count($table['thead']['code']) > 0)) {
-            $table['new_page'] = false;
+        if ($table->isPageStart && ($table->thead->codes !== [])) {
+            $table->isPageStart = false;
             $this->drawGroup($table, 'thead');
-            $table['new_page'] = true;
+            $table->isPageStart = true;
         }
 
         return true;
@@ -288,18 +285,18 @@ class TableRenderer
     /**
      * The row must fit on the current page with the tfoot, and with the thead if it is the first row of the page
      */
-    private function isRowOnPage(array $table, float $height): bool
+    private function isRowOnPage(Table $table, float $height): bool
     {
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
-        $height += $table['margins']['b'] + $table['tfoot']['height'];
+        $height += $table->margins['b'] + $table->tfoot->height;
 
         // if they do not fit together on an empty page, a new page is useless
-        $fullHeight = $height + $table['thead']['height'];
-        if ($table['new_page'] && ($this->layout->marginTop + $table['margins']['t'] + $fullHeight <= $maxY)) {
+        $fullHeight = $height + $table->thead->height;
+        if ($table->isPageStart && ($this->layout->marginTop + $table->margins['t'] + $fullHeight <= $maxY)) {
             $height = $fullHeight;
         }
 
-        return ($table['td_y'] + $height <= $maxY);
+        return ($table->cellY + $height <= $maxY);
     }
 
     public function closeRow(array $properties): bool
@@ -312,22 +309,23 @@ class TableRenderer
 
         $this->closeStyle();
 
-        $table = &$this->tables[$properties['#num']];
+        $table = $this->tables[$properties['#num']];
         if ($this->layout->isTableMeasure) {
             return true;
         }
 
-        $table['td_x'] = $table['curr_x'] + $table['margins']['l'];
-        $table['td_y'] += $this->getRowHeight($table['grid']->getRow($table['tr_curr'] - 1));
-        $table['new_page'] = false;
+        $table->cellX = $table->posX + $table->margins['l'];
+        $table->cellY += $table->grid->getRowHeight($table->currentRow);
+        $table->isPageStart = false;
 
         return true;
     }
 
     /**
-     * $tagName name of the tag displayed as a cell
-     * $fillRow true if the cell takes all the width left on its row by the previous cells
-     * $codes content of the cell to measure, the content of the current tag by default
+     * @param array $properties attributes of the tag
+     * @param string $tagName name of the tag displayed as a cell
+     * @param bool $fillRow true if the cell takes all the width left on its row by the previous cells
+     * @param array|null $codes content of the cell to measure, the content of the current tag by default
      */
     public function openCell(array $properties, string $tagName = 'td', bool $fillRow = false, ?array $codes = null): bool
     {
@@ -337,9 +335,11 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['#num']];
-        $properties['cellpadding'] = $table['cellpadding'].'mm';
-        $properties['cellspacing'] = $table['cellspacing'].'mm';
+        $table = $this->tables[$properties['#num']];
+        $table->currentCell++;
+
+        $properties['cellpadding'] = $table->cellPadding.'mm';
+        $properties['cellspacing'] = $table->cellSpacing.'mm';
 
         $isTableCell = in_array($tagName, ['td', 'th'], true);
         $collapse = false;
@@ -363,12 +363,8 @@ class TableRenderer
             $this->collapseBorders($table, $hasWidth);
         }
 
-        $colIndex = $table['td_curr'];
-        $rowIndex = $table['tr_curr'] - 1;
-        $table['td_curr']++;
-
         if ($fillRow) {
-            $this->parsingCss->value['width'] = $this->getFreeWidth($table, $rowIndex, $colIndex);
+            $this->parsingCss->value['width'] = $this->getFreeWidth($table);
         }
 
         if ($this->layout->isTableMeasure) {
@@ -376,7 +372,7 @@ class TableRenderer
             return true;
         }
 
-        $this->startCellDrawing($table, $table['grid']->getCell($rowIndex, $colIndex));
+        $this->startCellDrawing($table, $table->getCurrentCell());
 
         return true;
     }
@@ -389,15 +385,15 @@ class TableRenderer
 
         $this->layout->maxH = 0.;
 
-        $table = &$this->tables[$properties['#num']];
-        $cell = $table['grid']->getCell($table['tr_curr'] - 1, $table['td_curr'] - 1);
+        $table = $this->tables[$properties['#num']];
+        $cell = $table->getCurrentCell();
 
         if ($this->layout->isTableMeasure) {
             $this->saveCellSize($table, $cell);
         }
         if (!$this->layout->isTableMeasure) {
             $this->layout->loadMargins();
-            $table['td_x'] += $cell->width;
+            $table->cellX += $cell->width;
         }
 
         $this->closeStyle();
@@ -447,78 +443,55 @@ class TableRenderer
         $this->addDebugStep($properties, true);
 
         $value = $this->parsingCss->value;
-        $cellSpacing = $this->cssConverter->convertToMM($properties['cellspacing'] ?? '2px');
+        $cellSpacing = $this->cssConverter->convertToMM($properties['cellspacing'] ?? '2px') ?? 0.;
 
         $margins = [];
         foreach (['t', 'r', 'b', 'l'] as $side) {
             $margins[$side] = $value['padding'][$side] + $value['border'][$side]['width'] + $cellSpacing * 0.5;
         }
 
-        $this->tables[$properties['#num']] = [
-            'border'      => (isset($properties['border']) ? $this->parsingCss->readBorder($properties['border']) : null),
-            'cellpadding' => $this->cssConverter->convertToMM($properties['cellpadding'] ?? '1px'),
-            'cellspacing' => $cellSpacing,
-            'grid'        => new TableGrid(),
-            'td_curr'     => 0,     // current column
-            'tr_curr'     => 0,     // current row
-            'curr_x'      => $this->pdf->GetX(),
-            'curr_y'      => $this->pdf->GetY(),
-            'width'       => 0,     // global width
-            'height'      => [],    // height of the table on each page
-            'align'       => $align,
-            'margins'     => $margins,
-            'page'        => 0,     // number of pages
-            'new_page'    => true,  // flag : new page for the current TR
-            'style_value' => null,  // CSS style of the table
-            'thead'       => ['tr' => [], 'height' => 0, 'code' => []],
-            'tfoot'       => ['tr' => [], 'height' => 0, 'code' => []],
-            'cols'        => [],    // properties of the COLs
-        ];
+        $border = null;
+        if (isset($properties['border'])) {
+            $border = $this->parsingCss->readBorder($properties['border']);
+        }
+
+        $this->tables[$properties['#num']] = new Table(
+            $align,
+            $border,
+            $this->cssConverter->convertToMM($properties['cellpadding'] ?? '1px') ?? 0.,
+            $cellSpacing,
+            $margins,
+            $this->pdf->GetX(),
+            $this->pdf->GetY()
+        );
 
         $this->layout->saveMargins($this->pdf->getlMargin(), $this->pdf->gettMargin(), $this->pdf->getrMargin());
 
         $this->parsingCss->value['width'] -= $margins['l'] + $margins['r'];
     }
 
-    private function stopTableMeasure(array &$table): void
+    private function stopTableMeasure(Table $table): void
     {
-        $width = $this->cellSizeCalculator->calculate($table['grid']);
+        $width = $this->cellSizeCalculator->calculate($table->grid);
 
-        foreach (['thead', 'tfoot'] as $group) {
-            $table[$group]['height'] = 0;
-            foreach ($table[$group]['tr'] as $rowIndex) {
-                $table[$group]['height'] += $this->getRowHeight($table['grid']->getRow($rowIndex));
+        foreach ([$table->thead, $table->tfoot] as $group) {
+            $group->height = 0.;
+            foreach ($group->rows as $row) {
+                $group->height += $table->grid->getRowHeight($row);
             }
         }
 
-        $table['width'] = $table['margins']['l'] + $table['margins']['r'] + $width;
+        $table->width = $table->margins['l'] + $table->margins['r'] + $width;
 
-        $freeWidth = ($this->parsingCss->getOldValues()['width'] ?: $this->layout->getAvailableWidth()) - $table['width'];
-        if (($freeWidth > 0) && ($table['align'] === 'center')) {
-            $table['curr_x'] += $freeWidth * 0.5;
+        $freeWidth = ($this->parsingCss->getOldValues()['width'] ?: $this->layout->getAvailableWidth()) - $table->width;
+        if (($freeWidth > 0) && ($table->align === 'center')) {
+            $table->posX += $freeWidth * 0.5;
         }
-        if (($freeWidth > 0) && ($table['align'] === 'right')) {
-            $table['curr_x'] += $freeWidth;
-        }
-
-        $table['height'] = $this->getPageHeights($table);
-    }
-
-    /**
-     * Height of a row, without the cells on several rows
-     *
-     * @param TableCell[] $cells
-     */
-    private function getRowHeight(array $cells): float
-    {
-        $height = 0.;
-        foreach ($cells as $cell) {
-            if ($cell->rowspan === 1) {
-                $height = max($height, $cell->height);
-            }
+        if (($freeWidth > 0) && ($table->align === 'right')) {
+            $table->posX += $freeWidth;
         }
 
-        return $height;
+        $table->pageHeights = $this->getPageHeights($table);
     }
 
     /**
@@ -526,40 +499,31 @@ class TableRenderer
      *
      * @return array<int, float|null>
      */
-    private function getPageHeights(array $table): array
+    private function getPageHeights(Table $table): array
     {
         // the margins, the thead and the tfoot are on each page
-        $minHeight = $table['margins']['t'] + $table['margins']['b'] + ($table['thead']['height'] + $table['tfoot']['height']);
+        $minHeight = $table->margins['t'] + $table->margins['b'] + ($table->thead->height + $table->tfoot->height);
         $maxY = $this->pdf->getH() - $this->pdf->getbMargin();
 
         $heights = [];
-        $posY = $table['curr_y'];
+        $posY = $table->posY;
         $height = $minHeight;
+        $bodyRows = $table->getBodyRows();
 
-        foreach ($table['grid']->getRows() as $rowIndex => $cells) {
-            if (in_array($rowIndex, $table['thead']['tr'], true) || in_array($rowIndex, $table['tfoot']['tr'], true)) {
-                continue;
-            }
-
-            $fullHeight = 0.;
-            foreach ($cells as $cell) {
-                $fullHeight = max($fullHeight, $cell->height);
-            }
-
-            if ($posY + $fullHeight + $height > $maxY) {
+        foreach ($bodyRows as $row) {
+            if ($posY + $table->grid->getHighestCellHeight($row) + $height > $maxY) {
                 $heights[] = (($height === $minHeight) ? null : $height);
                 $height = $minHeight;
                 $posY = $this->layout->marginTop;
             }
-            $height += $this->getRowHeight($cells);
+            $height += $table->grid->getRowHeight($row);
         }
 
         // without any row, the thead and the tfoot are displayed
-        $hasRows = $this->hasRows($table);
-        if (!$hasRows && ($posY + $minHeight > $maxY)) {
+        if (($bodyRows === []) && ($posY + $minHeight > $maxY)) {
             $heights[] = null;
         }
-        if (($height !== $minHeight) || !$hasRows) {
+        if (($height !== $minHeight) || ($bodyRows === [])) {
             $heights[] = $height;
         }
 
@@ -567,61 +531,51 @@ class TableRenderer
     }
 
     /**
-     * True if there is at least a row outside of the thead and of the tfoot
-     */
-    private function hasRows(array $table): bool
-    {
-        $rows = array_diff(array_keys($table['grid']->getRows()), $table['thead']['tr'], $table['tfoot']['tr']);
-
-        return count($rows) > 0;
-    }
-
-    /**
      * The thead is drawn with the first row of each page: without any row, it must be drawn at the end of the table
      */
-    private function drawTableWithoutRow(array &$table): void
+    private function drawTableWithoutRow(Table $table): void
     {
         // the first page has no height if the table does not fit on it
-        if (count($table['height']) > 1) {
+        if (count($table->pageHeights) > 1) {
             $this->moveTableToNewPage($table);
         }
 
-        $table['new_page'] = false;
+        $table->isPageStart = false;
         $this->drawGroup($table, 'thead');
     }
 
-    private function startTableDrawing(array &$table): void
+    private function startTableDrawing(Table $table): void
     {
-        $table['page'] = 0;
-        $table['td_curr'] = 0;
-        $table['tr_curr'] = 0;
-        $table['td_x'] = $table['margins']['l'] + $table['curr_x'];
-        $table['td_y'] = $table['margins']['t'] + $table['curr_y'];
-        $table['style_value'] = $this->parsingCss->value;
-        $table['style_level'] = count($this->parsingCss->table);
+        $table->currentPage = 0;
+        $table->currentRow = -1;
+        $table->currentCell = -1;
+        $table->cellX = $table->margins['l'] + $table->posX;
+        $table->cellY = $table->margins['t'] + $table->posY;
+        $table->style = $this->parsingCss->value;
+        $table->styleLevel = count($this->parsingCss->table);
 
         $this->drawTableBackground($table, 0.);
     }
 
-    private function stopTableDrawing(array &$table): void
+    private function stopTableDrawing(Table $table): void
     {
-        if (!$this->hasRows($table)) {
+        if ($table->getBodyRows() === []) {
             $this->drawTableWithoutRow($table);
         }
 
         $this->drawGroup($table, 'tfoot');
 
-        $posY = $table['curr_y'];
-        $nbPages = count($table['height']);
+        $posY = $table->posY;
+        $nbPages = count($table->pageHeights);
         if ($nbPages > 1) {
             $posY = $this->layout->marginTop;
         }
         if ($nbPages > 0) {
-            $posY += $table['height'][$nbPages - 1];
+            $posY += $table->pageHeights[$nbPages - 1];
         }
         $posY += $this->parsingCss->value['margin']['b'];
 
-        $this->layout->addArea($table['curr_x'], $posY, $table['width'], 0.);
+        $this->layout->addArea($table->posX, $posY, $table->width, 0.);
         $this->pdf->SetXY($this->pdf->getlMargin(), $posY);
         $this->layout->loadMargins();
     }
@@ -629,72 +583,73 @@ class TableRenderer
     /**
      * Draw the background and the borders of the table on the current page, if its height is known
      */
-    private function drawTableBackground(array $table, float $margin): void
+    private function drawTableBackground(Table $table, float $margin): void
     {
-        if (!isset($table['height'][$table['page']])) {
+        if (!isset($table->pageHeights[$table->currentPage])) {
             return;
         }
 
         $this->rectangleRenderer->draw(
-            $table['curr_x'],
-            $table['curr_y'],
-            (float) $table['width'],
-            $table['height'][$table['page']],
-            $table['style_value']['border'],
+            $table->posX,
+            $table->posY,
+            $table->width,
+            $table->pageHeights[$table->currentPage],
+            $table->style['border'],
             $margin,
-            $table['style_value']['background']
+            $table->style['background']
         );
     }
 
     /**
      * Continue the table on a new page
      */
-    private function addTablePage(array &$table): void
+    private function addTablePage(Table $table): void
     {
         // if there is no row on the current page, the whole table goes to the next one
-        if (!$table['new_page']) {
+        if (!$table->isPageStart) {
             $this->drawGroup($table, 'tfoot');
         }
         $this->moveTableToNewPage($table);
     }
 
-    private function moveTableToNewPage(array &$table): void
+    private function moveTableToNewPage(Table $table): void
     {
-        $table['new_page'] = true;
+        $table->isPageStart = true;
         $this->layout->newPage();
 
-        $table['page']++;
-        $table['curr_y'] = $this->pdf->GetY();
-        $table['td_y'] = $table['curr_y'] + $table['margins']['t'];
+        $table->currentPage++;
+        $table->posY = $this->pdf->GetY();
+        $table->cellY = $table->posY + $table->margins['t'];
 
-        $this->drawTableBackground($table, $table['cellspacing'] * 0.5);
+        $this->drawTableBackground($table, $table->cellSpacing * 0.5);
     }
 
     /**
      * Draw the thead or the tfoot, if there is one. It can be drawn once a row is opened: it must not have its style
+     *
+     * @param Table $table table that contains the group
+     * @param string $name thead or tfoot
      */
-    private function drawGroup(array &$table, string $group): void
+    private function drawGroup(Table $table, string $name): void
     {
-        if (count($table[$group]['code']) === 0) {
+        $group = $table->getGroup($name);
+        if ($group->codes === []) {
             return;
         }
 
-        $oldRow = $table['tr_curr'];
-        $oldCell = $table['td_curr'];
+        $oldRow = $table->currentRow;
+        $oldCell = $table->currentCell;
         $oldGroup = $this->drawnGroup;
 
-        $table['tr_curr'] = $table[$group]['tr'][0];
-        $table['td_curr'] = 0;
+        $table->currentRow = $group->rows[0] - 1;
+        $table->currentCell = -1;
 
-        $this->drawnGroup = $group;
-        $this->parsingCss->executeWithParentStyle(
-            $table['style_level'],
-            fn () => $this->layout->execute($table[$group]['code'])
-        );
+        $this->drawnGroup = $name;
+        $this->parsingCss->executeWithParentStyle($table->styleLevel, fn () => $this->layout->execute($group->codes));
         $this->drawnGroup = $oldGroup;
 
-        $table['tr_curr'] = $oldRow;
-        $table['td_curr'] = $oldCell;
+        $table->currentRow = $oldRow;
+        $table->currentCell = $oldCell;
     }
 
     /**
@@ -736,22 +691,19 @@ class TableRenderer
     /**
      * Add the style and the class of the COL tags to the properties of a cell
      */
-    private function addColumnStyle(array $table, array $properties): array
+    private function addColumnStyle(Table $table, array $properties): array
     {
-        // during the measure, the cell is not yet in the grid
-        $cell = $table['grid']->getCell($table['tr_curr'] - 1, $table['td_curr']);
-        $colIndex = $cell?->column ?? $table['grid']->getNextColumn();
-        if (!isset($table['cols'][$colIndex])) {
+        $index = $table->getCurrentCell()?->column ?? $table->grid->getNextColumn();
+        if (!isset($table->columns[$index])) {
             return $properties;
         }
 
-        $column = $table['cols'][$colIndex];
+        $column = $table->columns[$index];
 
         $widths = [];
-        $colspan = $properties['colspan'] ?? 1;
-        for ($index = 0; $index < $colspan; $index++) {
-            if (isset($table['cols'][$colIndex + $index]['style']['width'])) {
-                $widths[] = $table['cols'][$colIndex + $index]['style']['width'];
+        foreach (array_slice($table->columns, $index, $properties['colspan'] ?? 1) as $spannedColumn) {
+            if (isset($spannedColumn['style']['width'])) {
+                $widths[] = $spannedColumn['style']['width'];
             }
         }
 
@@ -791,7 +743,7 @@ class TableRenderer
     /**
      * Style given by the row and the table to the cells
      */
-    private function getLegacyStyle(array $table): array
+    private function getLegacyStyle(Table $table): array
     {
         $legacy = [];
 
@@ -800,8 +752,8 @@ class TableRenderer
             $legacy['background'] = $background;
         }
 
-        if ($table['border']) {
-            $legacy['border'] = array_fill_keys(['l', 't', 'r', 'b'], $table['border']);
+        if ($table->border !== null) {
+            $legacy['border'] = array_fill_keys(['l', 't', 'r', 'b'], $table->border);
         }
 
         return $legacy;
@@ -810,15 +762,15 @@ class TableRenderer
     /**
      * Remove the borders already drawn by the previous cells
      */
-    private function collapseBorders(array $table, bool $hasWidth): void
+    private function collapseBorders(Table $table, bool $hasWidth): void
     {
-        $isAfterRow = (($table['tr_curr'] > 1) && !$table['new_page']);
-        $isAfterHead = (($this->drawnGroup !== 'thead') && (count($table['thead']['code']) > 0));
+        $isAfterRow = (($table->currentRow > 0) && !$table->isPageStart);
+        $isAfterHead = (($this->drawnGroup !== 'thead') && ($table->thead->codes !== []));
         if (!$this->layout->isTableMeasure && ($isAfterRow || $isAfterHead)) {
             $this->parsingCss->value['border']['t'] = $this->parsingCss->readBorder('none');
         }
 
-        if ($table['td_curr'] > 0) {
+        if ($table->currentCell > 0) {
             if (!$hasWidth) {
                 $this->parsingCss->value['width'] += $this->parsingCss->value['border']['l']['width'];
             }
@@ -829,13 +781,13 @@ class TableRenderer
     /**
      * Padding, spacing and border of the current cell
      */
-    private function getCellMargins(array $table): array
+    private function getCellMargins(Table $table): array
     {
         $value = $this->parsingCss->value;
 
         $margins = [];
         foreach (['t', 'r', 'b', 'l'] as $side) {
-            $margins[$side] = $value['padding'][$side] + 0.5 * $table['cellspacing'] + $value['border'][$side]['width'];
+            $margins[$side] = $value['padding'][$side] + 0.5 * $table->cellSpacing + $value['border'][$side]['width'];
         }
 
         return $margins;
@@ -844,11 +796,11 @@ class TableRenderer
     /**
      * Width of the content of a cell that takes all the width left on its row by the previous cells
      */
-    private function getFreeWidth(array $table, int $rowIndex, int $colIndex): float
+    private function getFreeWidth(Table $table): float
     {
         $width = (float) $this->parsingCss->value['width'];
-        for ($col = 0; $col < $colIndex; $col++) {
-            $width -= $table['grid']->getCell($rowIndex, $col)->width;
+        for ($index = 0; $index < $table->currentCell; $index++) {
+            $width -= $table->grid->getCell($table->currentRow, $index)->width;
         }
 
         $margins = $this->getCellMargins($table);
@@ -856,9 +808,9 @@ class TableRenderer
         return max(0., $width - $margins['l'] - $margins['r']);
     }
 
-    private function measureCell(array $table, array $properties, ?array $codes): void
+    private function measureCell(Table $table, array $properties, ?array $codes): void
     {
-        $table['grid']->addCell($properties['rowspan'] ?? 1, $properties['colspan'] ?? 1);
+        $table->grid->addCell($properties['rowspan'] ?? 1, $properties['colspan'] ?? 1);
 
         if ($codes === null) {
             $codes = $this->htmlContent->getLevel($this->htmlContent->measurePosition);
@@ -880,7 +832,7 @@ class TableRenderer
      *
      * @throws TableException
      */
-    private function saveCellSize(array $table, TableCell $cell): void
+    private function saveCellSize(Table $table, TableCell $cell): void
     {
         if ($this->testTdInOnePage && ($this->cellContentSize->nbPages > 1)) {
             throw new TableException('The content of the TD tag does not fit on only one page');
@@ -899,17 +851,17 @@ class TableRenderer
         $this->cellContentSize = null;
     }
 
-    private function startCellDrawing(array &$table, TableCell $cell): void
+    private function startCellDrawing(Table $table, TableCell $cell): void
     {
-        $table['td_x'] += $cell->offset;
+        $table->cellX += $cell->offset;
 
         $this->rectangleRenderer->draw(
-            $table['td_x'],
-            $table['td_y'],
+            $table->cellX,
+            $table->cellY,
             $cell->width,
             $cell->height,
             $this->parsingCss->value['border'],
-            $table['cellspacing'] * 0.5,
+            $table->cellSpacing * 0.5,
             $this->parsingCss->value['background']
         );
 
@@ -927,8 +879,8 @@ class TableRenderer
                 break;
         }
 
-        $posX = $table['td_x'] + $margins['l'];
-        $posY = $table['td_y'] + $margins['t'] + $correction;
+        $posX = $table->cellX + $margins['l'];
+        $posY = $table->cellY + $margins['t'] + $correction;
 
         $this->layout->saveMargins($posX, 0., $this->pdf->getW() - $posX - $this->parsingCss->value['width']);
         $this->pdf->SetXY($posX, $posY);

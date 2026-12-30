@@ -60,11 +60,11 @@ class Html2Pdf
     protected bool $isStarted = false; // the conversion has started: the settings can no longer be changed
 
     /**
-     * $orientation page orientation, same as TCPDF
-     * $format the format used for pages, same as TCPDF
-     * $encoding charset encoding of the input HTML, converted into UTF-8
-     * $margins default margins in mm (left, top, right, bottom)
-     * $pdfa PDF/A version (1 or 3), null for a standard PDF
+     * @param string $orientation page orientation, same as TCPDF
+     * @param string|array $format format of the pages, same as TCPDF
+     * @param string $encoding charset encoding of the input HTML, converted into UTF-8
+     * @param array $margins default margins in mm (left, top, right, bottom)
+     * @param int|null $pdfa PDF/A version (1 or 3), null for a standard PDF
      *
      * @throws Html2PdfException
      */
@@ -299,9 +299,9 @@ class Html2Pdf
      *
      * @see TCPDF::addFont
      *
-     * $family Font family. The name can be chosen arbitrarily. If it is a standard family name, it will override the corresponding font.
-     * $style Font style. Possible values are (case insensitive):<ul><li>empty string: regular (default)</li><li>B: bold</li><li>I: italic</li><li>BI or IB: bold italic</li></ul>
-     * $file The font definition file. By default, the name is built from the family and style, in lower case with no spaces.
+     * @param string $family font family: the name can be chosen freely, and the one of a standard family replaces its font
+     * @param string $style font style, in any case: empty for regular, B for bold, I for italic, BI or IB for bold italic
+     * @param string $file font definition file, by default the family and the style in lower case, without space
      */
     public function addFont(string $family, string $style = '', string $file = ''): self
     {
@@ -311,16 +311,16 @@ class Html2Pdf
     }
 
     /**
-     * display a automatic index, from the bookmarks
+     * display an automatic index, from the bookmarks
      *
-     * $title index title
-     * $sizeTitle font size of the index title, in pt
-     * $sizeBookmark font size of the index, in pt
-     * $bookmarkTitle add a bookmark for the index, at his beginning
-     * $displayPage display the page numbers
-     * $onPage if null : at the end of the document on a new page, else on the $onPage page
-     * $fontName font name to use
-     * $marginTop margin top to use on the index page, with its unit, like 10mm
+     * @param string $title title of the index
+     * @param float $sizeTitle font size of the title, in pt
+     * @param float $sizeBookmark font size of the bookmarks, in pt
+     * @param bool $bookmarkTitle true to add a bookmark on the index itself
+     * @param bool $displayPage true to display the page numbers
+     * @param int|null $onPage number of the existing page to use, null to add a page at the end of the document
+     * @param string|null $fontName font to use, helvetica if null
+     * @param string|null $marginTop space above the title, with its unit, like 10mm
      */
     public function createIndex(
         string $title = 'Index',
@@ -366,7 +366,7 @@ class Html2Pdf
      *  S : return the document as a string (name is ignored).
      *  FI: equivalent to F + I option
      *  FD: equivalent to F + D option
-     *  E : return the document as base64 mime multi-part email attachment (RFC 2045)
+     *  E : return the document as base64 mime multipart email attachment (RFC 2045)
      *
      * @throws Html2PdfException
      * @return string content of the PDF, if $dest=S

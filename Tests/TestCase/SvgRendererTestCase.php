@@ -7,6 +7,7 @@ namespace Spipu\Html2Pdf\Tests\TestCase;
 use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Security\FileLoader;
+use Spipu\Html2Pdf\Html2Pdf;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\HtmlContent;
@@ -19,6 +20,14 @@ use Spipu\Html2Pdf\Security\Security;
 abstract class SvgRendererTestCase extends TestCase
 {
     protected SvgRenderer $svgRenderer;
+
+    /**
+     * The configuration of TCPDF must be loaded before its class
+     */
+    public static function setUpBeforeClass(): void
+    {
+        class_exists(Html2Pdf::class);
+    }
 
     public function setUp(): void
     {

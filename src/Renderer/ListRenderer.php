@@ -63,7 +63,8 @@ class ListRenderer
     }
 
     /**
-     * $tagName ul or ol
+     * @param array $properties attributes of the tag
+     * @param string $tagName ul or ol
      */
     public function openList(array $properties, string $tagName): bool
     {

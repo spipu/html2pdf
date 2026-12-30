@@ -36,12 +36,16 @@ class IndexRenderer
     }
 
     /**
-     * $title title of the index
-     * $titleSize, $bookmarkSize font sizes
-     * $bookmarkTitle add a bookmark on the index
-     * $displayPage display the page number of each bookmark
-     * $onPage number of the existing page to use, null to add a page at the end of the document
-     * $marginTop space above the title, in mm
+     * Draw the title of the index, then one line for each bookmark
+     *
+     * @param string $title title of the index
+     * @param float $titleSize font size of the title, in pt
+     * @param float $bookmarkSize font size of the bookmarks, in pt
+     * @param bool $bookmarkTitle true to add a bookmark on the index itself
+     * @param bool $displayPage true to display the page number of each bookmark
+     * @param int|null $onPage number of the first existing page to use, null to add a page at the end of the document
+     * @param string $fontName font of the title and of the bookmarks
+     * @param float $marginTop space above the title, on the first page of the index, in mm
      */
     public function draw(
         string $title,

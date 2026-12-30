@@ -27,14 +27,14 @@ class SvgRenderer
     private TcpdfProxy $pdf;
     private ParsingCss $parsingCss;
     private HtmlContent $htmlContent;
-    private CssConverter $cssConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
     private BorderCalculator $borderCalculator;
+    private SvgTransform $svgTransform;
     private ?DebugInterface $debug = null;
 
     /**
-     * Position and size of the current draw tag, in mm, null outside of a draw tag
+     * Position and size of the current draw tag, in mm, null outside a draw tag
      *
      * @var array{x: float, y: float, w: float, h: float}|null
      */
@@ -52,10 +52,10 @@ class SvgRenderer
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
         $this->htmlContent = $htmlContent;
-        $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->borderCalculator = $borderCalculator;
+        $this->svgTransform = new SvgTransform($cssConverter);
     }
 
     public function setDebug(?DebugInterface $debug): void
@@ -178,7 +178,7 @@ class SvgRenderer
 
         $this->properties = $properties;
 
-        // init the translate matrix : (0,0) => (x, y)
+        // init translate matrix : (0,0) => (x, y)
         $this->pdf->doTransform([1,0,0,1,$this->getProperty('x'),$this->getProperty('y')]);
         $this->pdf->setAlpha(1.);
     }
@@ -207,7 +207,7 @@ class SvgRenderer
     }
 
     /**
-     * $key x, y, w or h
+     * @param string $key x, y, w or h
      */
     public function getProperty(string $key): float
     {
@@ -219,171 +219,7 @@ class SvgRenderer
      */
     public function prepareTransform(string $transform): ?array
     {
-        if (!$transform) {
-            return null;
-        }
-
-        // sections must be like scale(...)
-        if (!preg_match_all('/([a-z]+)\(([^\)]*)\)/isU', $transform, $match)) {
-            return null;
-        }
-
-        $actions = [];
-
-        $amountMatches = count($match[0]);
-        for ($k=0; $k < $amountMatches; $k++) {
-            $name = strtolower($match[1][$k]);
-
-            $values = [];
-            $string = trim($match[2][$k]);
-            if ($string !== '') {
-                $values = explode(',', $string);
-            }
-            foreach ($values as $key => $value) {
-                $value = trim($value);
-                if ($value === '') {
-                    unset($values[$key]);
-                    continue;
-                }
-
-                $values[$key] = $value;
-            }
-
-            // prepare the matrix, depending on the action
-            switch ($name) {
-                case 'scale':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 1.;
-                    }
-
-                    if (!array_key_exists(1, $values)) {
-                        $values[1] = $values[0];
-                    }
-
-                    $values[0] = floatval($values[0]);
-                    $values[1] = floatval($values[1]);
-
-                    $actions[] = [$values[0],0.,0.,$values[1],0.,0.];
-                    break;
-
-                case 'translate':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 0.;
-                    }
-
-                    if (!array_key_exists(1, $values)) {
-                        $values[1] = 0.;
-                    }
-
-                    $values[0] = $this->cssConverter->convertToMM($values[0], $this->getProperty('w'));
-                    $values[1] = $this->cssConverter->convertToMM($values[1], $this->getProperty('h'));
-
-                    $actions[] = [1.,0.,0.,1.,$values[0],$values[1]];
-                    break;
-
-                case 'rotate':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 0.;
-                    }
-                    if (!array_key_exists(1, $values)) {
-                        $values[1] = 0.;
-                    }
-                    if (!array_key_exists(2, $values)) {
-                        $values[2] = 0.;
-                    }
-
-                    $values[0] = floatval($values[0])*M_PI/180.;
-                    $values[1] = $this->cssConverter->convertToMM($values[1], $this->getProperty('w'));
-                    $values[2] = $this->cssConverter->convertToMM($values[2], $this->getProperty('h'));
-
-                    if ($values[1] || $values[2]) {
-                        $actions[] = [1.,0.,0.,1.,-$values[1],-$values[2]];
-                    }
-
-                    $actions[] = [cos($values[0]),sin($values[0]),-sin($values[0]),cos($values[0]),0.,0.];
-
-                    if ($values[1] || $values[2]) {
-                        $actions[] = [1.,0.,0.,1.,$values[1],$values[2]];
-                    }
-                    break;
-
-                case 'skewx':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 0.;
-                    }
-
-                    $values[0] = floatval($values[0])*M_PI/180.;
-
-                    $actions[] = [1.,0.,tan($values[0]),1.,0.,0.];
-                    break;
-
-                case 'skewy':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 0.;
-                    }
-
-                    $values[0] = floatval($values[0])*M_PI/180.;
-
-                    $actions[] = [1.,tan($values[0]),0.,1.,0.,0.];
-                    break;
-
-                case 'matrix':
-                    if (!array_key_exists(0, $values)) {
-                        $values[0] = 0.;
-                    }
-
-                    if (!array_key_exists(1, $values)) {
-                        $values[1] = 0.;
-                    }
-
-                    if (!array_key_exists(2, $values)) {
-                        $values[2] = 0.;
-                    }
-
-                    if (!array_key_exists(3, $values)) {
-                        $values[3] = 0.;
-                    }
-
-                    if (!array_key_exists(4, $values)) {
-                        $values[4] = 0.;
-                    }
-
-                    if (!array_key_exists(5, $values)) {
-                        $values[5] = 0.;
-                    }
-
-                    $values[0] = floatval($values[0]);
-                    $values[1] = floatval($values[1]);
-                    $values[2] = floatval($values[2]);
-                    $values[3] = floatval($values[3]);
-                    $values[4] = $this->cssConverter->convertToMM($values[4], $this->getProperty('w'));
-                    $values[5] = $this->cssConverter->convertToMM($values[5], $this->getProperty('h'));
-
-                    $actions[] = $values;
-                    break;
-            }
-        }
-
-        if (!$actions) {
-            return null;
-        }
-
-        $m = $actions[0];
-        unset($actions[0]);
-
-        // foreach matrix => multiply to the last matrix
-        foreach ($actions as $n) {
-            $m = [
-                $m[0]*$n[0]+$m[2]*$n[1],
-                $m[1]*$n[0]+$m[3]*$n[1],
-                $m[0]*$n[2]+$m[2]*$n[3],
-                $m[1]*$n[2]+$m[3]*$n[3],
-                $m[0]*$n[4]+$m[2]*$n[5]+$m[4],
-                $m[1]*$n[4]+$m[3]*$n[5]+$m[5]
-            ];
-        }
-
-        return $m;
+        return $this->svgTransform->getMatrix($transform, $this->getProperty('w'), $this->getProperty('h'));
     }
 
     /**

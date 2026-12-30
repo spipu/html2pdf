@@ -54,6 +54,19 @@ class BorderCalculatorTest extends TestCase
         ];
     }
 
+    /**
+     * A cell without height is smaller than its spacing
+     */
+    public function testRadiusOfANegativeRectangle(): void
+    {
+        $none = ['tl' => [0, 0], 'tr' => [0, 0], 'br' => [0, 0], 'bl' => [0, 0]];
+
+        $this->assertSame(
+            ['tl' => null, 'tr' => null, 'br' => null, 'bl' => null],
+            (new BorderCalculator())->getRadius(['radius' => $none], 40., -0.5)
+        );
+    }
+
     public function testRadiusOfAnEmptyRectangle(): void
     {
         $border = ['radius' => array_fill_keys(['tl', 'tr', 'br', 'bl'], [5., 5.])];

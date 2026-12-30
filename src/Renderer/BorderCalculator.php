@@ -110,7 +110,8 @@ class BorderCalculator
     }
 
     /**
-     * $radius distance in mm, or percentage of the side
+     * @param float|string $radius distance in mm, or percentage of the side
+     * @param float $side size of the side, in mm
      */
     private function convertRadius(float|string $radius, float $side): float
     {
@@ -123,7 +124,7 @@ class BorderCalculator
 
     private function getRatio(float $side, float $sumRadius): float
     {
-        if ($sumRadius <= $side) {
+        if (($sumRadius <= 0.) || ($sumRadius <= $side)) {
             return 1.;
         }
 

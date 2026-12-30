@@ -76,7 +76,9 @@ class FormRenderer
     }
 
     /**
-     * $size number of visible options
+     * @param string $name name of the field
+     * @param bool $multiple true if several options can be selected
+     * @param int $size number of visible options
      */
     public function startSelect(string $name, bool $multiple, int $size): void
     {
@@ -138,7 +140,7 @@ class FormRenderer
     /**
      * Position of a field from the top of the current line, aligned on the baseline of the text
      *
-     * $ascent height of the field above the baseline, see AbstractFormTag::getAscent
+     * @param float $ascent height of the field above the baseline, in mm, see AbstractFormTag::getAscent
      */
     public function getFieldY(float $ascent): float
     {

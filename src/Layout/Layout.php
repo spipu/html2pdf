@@ -97,11 +97,12 @@ class Layout
     /**
      * Link the layout to its document
      *
-     * $newPage   function (?int $curr): void             create a new page, with its background, header and footer
-     * $startLine function (?int $curr, bool $fromCurrentTag): void
-     *                                                    move to the start of the line, depending on the text-align
-     * $measure   function (Node[] $codes): ContentSize  measure a content, without drawing it
-     * $execute   function (Node[] $codes): void         draw a content, outside of the current parsing
+     * @param TcpdfProxy $pdf
+     * @param ParsingCss $parsingCss
+     * @param Closure $newPage function (?int $curr): void, creates a new page, with its background, header and footer
+     * @param Closure $startLine function (?int $curr, bool $fromCurrentTag): void, moves to the start of the line, depending on the text-align
+     * @param Closure $measure function (Node[] $codes): ContentSize, measures a content, without drawing it
+     * @param Closure $execute function (Node[] $codes): void, draws a content, outside the current parsing
      */
     public function init(
         TcpdfProxy $pdf,
@@ -240,7 +241,11 @@ class Layout
      * Add an element aligned on the baseline of the text of the line, like a form field.
      * The text of the line is written 80% above the baseline, see getElementY
      *
-     * $ascent height of the element above the baseline
+     * @param float $posX horizontal position, in mm
+     * @param float $posY vertical position, in mm
+     * @param float $width width, in mm
+     * @param float $height height, in mm
+     * @param float $ascent height of the element above the baseline, in mm
      */
     public function addAlignedElement(float $posX, float $posY, float $width, float $height, float $ascent): void
     {
@@ -267,7 +272,7 @@ class Layout
     /**
      * The last element of a justified line ends exactly on the margin: a rounding must not move it to the next line
      *
-     * $right position of the margin
+     * @param float $right position of the right margin, in mm
      */
     public function getLineEnd(float $right): float
     {
@@ -289,7 +294,8 @@ class Layout
     /**
      * Add an inline tag to the line, when only this line is measured (see $isForOneLine)
      *
-     * $margins left and right margins of the tag: they are not used to know if it fits on the line
+     * @param float $width width of the tag, in mm
+     * @param float $margins left and right margins of the tag, in mm: they are not used to know if it fits on the line
      *
      * @return bool false if the tag does not fit: it ends the line
      */
@@ -480,7 +486,11 @@ class Layout
     /**
      * Add margins, for a float
      *
-     * $float (left / right)
+     * @param string $float left or right
+     * @param float $xLeft left side of the element, in mm
+     * @param float $yTop top side of the element, in mm
+     * @param float $xRight right side of the element, in mm
+     * @param float $yBottom bottom side of the element, in mm
      */
     public function addFloatMargins(string $float, float $xLeft, float $yTop, float $xRight, float $yBottom): void
     {
@@ -527,9 +537,9 @@ class Layout
     /**
      * Save old margins (push), and set new ones
      *
-     * $ml left margin
-     * $mt top margin
-     * $mr right margin
+     * @param float $ml left margin, in mm
+     * @param float $mt top margin, in mm
+     * @param float $mr right margin, in mm
      */
     public function saveMargins(float $ml, float $mt, float $mr): void
     {
@@ -575,7 +585,7 @@ class Layout
     }
 
     /**
-     * save the current maxs (push)
+     * save the current max (push)
      */
     public function saveMax(): void
     {
@@ -583,7 +593,7 @@ class Layout
     }
 
     /**
-     * load the last saved current maxs (pop)
+     * load the last saved current max (pop)
      */
     public function loadMax(): void
     {
@@ -604,7 +614,8 @@ class Layout
     /**
      * new line, with a specific height
      *
-     * $curr position in the text of the first character of the new line, if new line in the write of a text
+     * @param float $h height of the line, in mm
+     * @param int|null $curr position of the first character of the new line, when a text continues on it, null in the other cases
      */
     public function newLine(float $h, ?int $curr = null): void
     {
@@ -631,8 +642,8 @@ class Layout
     /**
      * make a break line
      *
-     * $h current line height
-     * $curr position in the text of the first character of the new line, if new line in the write of a text
+     * @param float $h height of the current line, in mm
+     * @param int|null $curr position of the first character of the new line, when a text continues on it, null in the other cases
      */
     public function breakLine(float $h, ?int $curr = null): void
     {

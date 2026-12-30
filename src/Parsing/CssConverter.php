@@ -41,9 +41,8 @@ class CssConverter
     /**
      * convert a distance to mm
      *
-     * $css distance to convert: a number (any number valid for PHP, like 10, -1.5, +5 or 1e-5),
-     *      followed by an optional unit (px by default, pt, in, mm or %)
-     * $old parent distance, used by the % unit
+     * @param float|string $css distance to convert: a number valid for PHP, then an optional unit (px by default, pt, in, mm or %)
+     * @param float $old distance of the parent, used by the percentages, in mm
      */
     public function convertToMM(float|string $css, float $old = 0.): ?float
     {
@@ -75,8 +74,8 @@ class CssConverter
     }
 
     /**
-     * $css font size to convert
-     * $parent parent font size
+     * @param string $css font size to convert
+     * @param float $parent font size of the parent, in mm
      */
     public function convertFontSize(string $css, float $parent = 0.): ?float
     {
@@ -250,7 +249,7 @@ class CssConverter
      */
     protected function convertSubColor(string $c): float
     {
-        if (substr($c, -1) === '%') {
+        if (str_ends_with($c, '%')) {
             $c = floatVal(substr($c, 0, -1)) / 100.;
         } else {
             $c = floatVal($c);
@@ -263,8 +262,8 @@ class CssConverter
     }
 
     /**
-     * $css css background properties
-     * $value parsed values (by reference, because, there is a legacy of the parent CSS properties)
+     * @param string $css background CSS property
+     * @param array $value background to update: the values that are not given are kept
      */
     public function convertBackground(string $css, array &$value): void
     {
@@ -309,11 +308,7 @@ class CssConverter
 
         // if we have a position to parse
         if ($pos !== '') {
-            // try to read it
-            $pos = $this->convertBackgroundPosition($pos, $ok);
-            if ($ok) {
-                $value['position'] = $pos;
-            }
+            $value['position'] = $this->convertBackgroundPosition($pos) ?? $value['position'];
         }
     }
 
@@ -358,13 +353,9 @@ class CssConverter
 
     /**
      * @return array|null (x, y), or null if the position is not valid
-     *
-     * $res flag if convert is ok or not
      */
-    public function convertBackgroundPosition(string $css, ?bool &$res): ?array
+    public function convertBackgroundPosition(string $css): ?array
     {
-        $res = false;
-
         $css = explode(' ', trim((string) preg_replace('/[\s]+/', ' ', $css)));
 
         // we must have 2 values. if 0 or >2 : error. if 1 => put center for 2
@@ -380,7 +371,6 @@ class CssConverter
 
         $x = 0.;
         $y = 0.;
-        $res = true;
 
         if ($css[0] === 'left') {
             $x = '0%';
@@ -397,7 +387,7 @@ class CssConverter
         } elseif ($this->convertToMM($css[0]) !== null) {
             $x = $this->convertToMM($css[0]);
         } else {
-            $res = false;
+            return null;
         }
 
         if ($css[1] === 'left') {
@@ -415,7 +405,7 @@ class CssConverter
         } elseif ($this->convertToMM($css[1]) !== null) {
             $y = $this->convertToMM($css[1]);
         } else {
-            $res = false;
+            return null;
         }
 
         return [$x, $y];

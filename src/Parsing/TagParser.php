@@ -42,7 +42,7 @@ class TagParser
      */
     public function analyzeTag(string $code): Node
     {
-        // name of the tag, opening, closure, autoclosure
+        // name of the tag, opening, closure, auto-closure
         $tag = '<([\/]{0,1})([_a-z0-9]+)([\/>\s]+)';
         if (!preg_match('/'.$tag.'/isU', $code, $match)) {
             $e = new HtmlParsingException('The HTML tag ['.$code.'] provided is invalid');
@@ -65,7 +65,7 @@ class TagParser
 
         $param = array_merge($defaultParams, $this->extractTagAttributes($code));
         $param['style'] = trim($param['style']);
-        if (strlen($param['style']) > 0 && substr($param['style'], -1) !== ';') {
+        if (strlen($param['style']) > 0 && !str_ends_with($param['style'], ';')) {
             $param['style'].= ';';
         }
 
@@ -160,7 +160,7 @@ class TagParser
         // determining the level of table opening, with an added level
         if (in_array($name, ['ul', 'ol', 'table'], true) && !$close) {
             $this->num++;
-            array_push($this->level, $this->num);
+            $this->level[] = $this->num;
         }
 
         // get the level of the table containing the element

@@ -149,8 +149,11 @@ class PageRenderer
     /**
      * Create a new page
      *
-     * $format, $orientation, $background the ones of the previous page by default
-     * $curr position in the text of the first character of the new page, if new page in the write of a text
+     * @param string|array|null $format format of the page, the one of the previous page by default
+     * @param string|null $orientation orientation of the page, the one of the previous page by default
+     * @param array|null $background background of the page, the one of the previous page by default
+     * @param int|null $curr position of the first character of the new page, when a text continues on it, null in the other cases
+     * @param bool $resetPageNumber true to start a new group of pages
      */
     public function addPage(
         string|array|null $format = null,
@@ -579,7 +582,6 @@ class PageRenderer
         $this->pdf->SetXY($this->layout->defaultLeft, $this->layout->defaultTop);
 
         $this->parsingCss->initStyle();
-        $this->parsingCss->resetStyle();
         $this->parsingCss->value['width'] = $this->pdf->getW() - $this->layout->defaultLeft - $this->layout->defaultRight;
         $this->parsingCss->table = [];
     }

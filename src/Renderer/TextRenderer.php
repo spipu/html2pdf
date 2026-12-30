@@ -60,8 +60,8 @@ class TextRenderer
     }
 
     /**
-     * $gluedWidth width of the next texts glued to the last word, without space between them: the word and its end
-     * must fit together on a line
+     * @param string $text text to write
+     * @param float $gluedWidth width in mm of the next texts glued to the last word, without space: they must fit together on a line
      *
      * @return bool|null null if only the current line is measured, and if the text continues on the next one
      * @throws LongSentenceException
@@ -232,7 +232,7 @@ class TextRenderer
     }
 
     /**
-     * The word spacing is applied to the non breaking spaces too: TCPDF writes them like the other ones
+     * The word spacing is applied to the non-breaking spaces too: TCPDF writes them like the other ones
      */
     private function countSpaces(string $text): int
     {
@@ -248,7 +248,9 @@ class TextRenderer
     }
 
     /**
-     * $width width of the words, without the stretching of a justified line
+     * @param array $words words to write on the line
+     * @param float $width width of the words, without the stretching of a justified line, in mm
+     * @param float $right right limit of the line, in mm
      */
     private function isTooLong(array $words, float $width, float $right): bool
     {
@@ -430,7 +432,7 @@ class TextRenderer
     }
 
     /**
-     * $position position in the text of the first word of the next line
+     * @param int $position position in the text of the first word of the next line
      */
     private function moveToNextLine(int $position): void
     {

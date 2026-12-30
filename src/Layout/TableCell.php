@@ -21,7 +21,7 @@ class TableCell
 {
     public readonly int $row;
     public readonly int $column; // the first one, if the cell uses several columns
-    public readonly int $rowspan;
+    public int $rowspan;
     public int $colspan;
 
     // sizes with the padding and the borders
