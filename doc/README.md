@@ -4,6 +4,7 @@
 ## Documentation
 
   * [How to Install Html2Pdf](./install.md)
+  * [Migration from 5.x to 6.0](./migration.md)
   * [Basic Usage](./basic.md)
   * [Strict HTML](./html.md)
   * [Page and Margin](./page.md)

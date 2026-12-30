@@ -179,6 +179,8 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking changes
 
+To update your code, see [doc/migration.md](doc/migration.md).
+
   * a document is created by `Html2PdfFactory`, and no longer by the constructor of `Html2Pdf`. Its settings are in a `Config` object, see [doc/basic.md](doc/basic.md):
     * `new Html2Pdf()` becomes `(new Html2PdfFactory())->create()`
     * `new Html2Pdf('L', 'A5', 'fr', true, 'UTF-8', $margins, 3)` becomes `(new Html2PdfFactory())->create((new Config())->setOrientation('L')->setFormat('A5')->setMargins($margins)->setPdfa(3))`
@@ -219,6 +221,7 @@ All notable changes to this project will be documented in this file.
   * the form fields without `name` are named `pdf_field_1`, `pdf_field_2`..., instead of `champs_pdf_1`: give a `name` to the fields that you read
   * the `Node` and `Token` classes are moved from `Spipu\Html2Pdf\Parsing` to `Spipu\Html2Pdf\Model`, with the other classes that only contain data
   * the `Spipu\Html2Pdf\CssConverter` class is moved to `Spipu\Html2Pdf\Parsing\CssConverter`: custom tags that implement `TagInterface` directly must use the new name of `CssConverter`
+  * the `Spipu\Html2Pdf\MyPdf` class is renamed `Spipu\Html2Pdf\Pdf\TcpdfProxy`
   * the custom SVG tags draw with `$this->renderers->getSvg()` instead of `$this->svgDrawer`
   * the SVG methods of the PDF object (`svgSetStyle`, `svgRect`, `svgLine`, `svgEllipse`, `svgPolygon`, `doTransform`, `undoTransform`) are moved into the `SvgDrawer` and `SvgPathDrawer` classes: a custom SVG tag uses `$this->getDrawer()`
   * the custom tags use `$this->parsingCss->style` instead of `$this->parsingCss->value`, `$this->parsingCss->parentStyles` instead of `$this->parsingCss->table`, and `$this->parsingCss->getParentStyle()` instead of `$this->parsingCss->getOldValues()`
