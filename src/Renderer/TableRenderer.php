@@ -59,7 +59,8 @@ class TableRenderer
         HtmlContent $htmlContent,
         CssConverter $cssConverter,
         Layout $layout,
-        RectangleRenderer $rectangleRenderer
+        RectangleRenderer $rectangleRenderer,
+        TableCellSizeCalculator $cellSizeCalculator
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -67,7 +68,7 @@ class TableRenderer
         $this->cssConverter = $cssConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
-        $this->cellSizeCalculator = new TableCellSizeCalculator();
+        $this->cellSizeCalculator = $cellSizeCalculator;
     }
 
     public function setDebug(?DebugInterface $debug): void

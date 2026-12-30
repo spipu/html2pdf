@@ -20,6 +20,9 @@ use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\HtmlParser;
+use Spipu\Html2Pdf\Parsing\HtmlValidator;
+use Spipu\Html2Pdf\Parsing\SpaceCleaner;
+use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
 
 class HtmlParserTest extends TestCase
@@ -30,7 +33,7 @@ class HtmlParserTest extends TestCase
     #[DataProvider('htmlProvider')]
     public function testParse(string $html, array $expected): void
     {
-        $this->assertSame($expected, $this->parse(new HtmlParser(new TextParser()), $html));
+        $this->assertSame($expected, $this->parse($this->createParser(), $html));
     }
 
     /**
@@ -52,14 +55,14 @@ class HtmlParserTest extends TestCase
 
     public function testLinesOfTheTags(): void
     {
-        $nodes = (new HtmlParser(new TextParser()))->parse((new HtmlLexer())->tokenize("<p>\n<b/></p>"));
+        $nodes = $this->createParser()->parse((new HtmlLexer())->tokenize("<p>\n<b/></p>"));
 
         $this->assertSame([1, 2, 2, 2], array_map(static fn (Node $node): ?int => $node->getLine(), $nodes));
     }
 
     public function testNothingIsKeptFromAContentInError(): void
     {
-        $parser = new HtmlParser(new TextParser());
+        $parser = $this->createParser();
         try {
             $this->parse($parser, '<div><pre>a</b>');
             $this->fail('The exception is not thrown');
@@ -89,5 +92,12 @@ class HtmlParserTest extends TestCase
         }
 
         return $result;
+    }
+
+    private function createParser(): HtmlParser
+    {
+        $textParser = new TextParser();
+
+        return new HtmlParser($textParser, new TagParser($textParser), new HtmlValidator(), new SpaceCleaner());
     }
 }

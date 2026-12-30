@@ -16,7 +16,6 @@ namespace Spipu\Html2Pdf\Tag;
 
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Renderer\SvgDrawer;
-use Spipu\Html2Pdf\Renderer\SvgPathDrawer;
 
 /**
  * used by all the svg tags
@@ -121,7 +120,7 @@ abstract class AbstractSvgTag extends AbstractRendererTag
             return;
         }
 
-        (new SvgPathDrawer($this->getDrawer()))->draw($actions, $style);
+        $this->renderers->getSvg()->getPathDrawer()->draw($actions, $style);
     }
 
     abstract protected function drawSvg(array $properties): void;

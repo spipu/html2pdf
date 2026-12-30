@@ -18,7 +18,6 @@ use Closure;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Model\CssSelector;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
-use Spipu\Html2Pdf\Security\FileLoader;
 
 class Css
 {
@@ -74,10 +73,11 @@ class Css
         TcpdfProxy $pdf,
         TagParser $tagParser,
         CssConverter $cssConverter,
-        FileLoader $fileLoader
+        CssSelectorParser $selectorParser,
+        StylesheetLoader $stylesheetLoader
     ) {
-        $this->selectorParser = new CssSelectorParser();
-        $this->stylesheetLoader = new StylesheetLoader($fileLoader);
+        $this->selectorParser = $selectorParser;
+        $this->stylesheetLoader = $stylesheetLoader;
         $this->cssConverter = $cssConverter;
         $this->init();
         $this->setPdf($pdf);

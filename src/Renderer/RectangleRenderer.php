@@ -42,13 +42,18 @@ class RectangleRenderer
     protected Layout $layout;
     protected TcpdfProxy $pdf;
 
-    public function __construct(TcpdfProxy $pdf, Layout $layout, BorderCalculator $borderCalculator, ImageLoader $imageLoader)
-    {
+    public function __construct(
+        TcpdfProxy $pdf,
+        Layout $layout,
+        BorderCalculator $borderCalculator,
+        BackgroundRenderer $backgroundRenderer,
+        BorderRenderer $borderRenderer
+    ) {
         $this->pdf = $pdf;
         $this->layout = $layout;
         $this->borderCalculator = $borderCalculator;
-        $this->backgroundRenderer = new BackgroundRenderer($pdf, $imageLoader);
-        $this->borderRenderer = new BorderRenderer($pdf);
+        $this->backgroundRenderer = $backgroundRenderer;
+        $this->borderRenderer = $borderRenderer;
     }
 
     /**

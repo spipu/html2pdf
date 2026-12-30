@@ -15,12 +15,6 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Renderer;
 
 use Spipu\Html2Pdf\Debug\DebugInterface;
-use Spipu\Html2Pdf\Layout\Layout;
-use Spipu\Html2Pdf\Model\HtmlContent;
-use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\CssConverter;
-use Spipu\Html2Pdf\Pdf\TcpdfProxy;
-use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
  * All the renderers of a document. Each document has its own ones: the sub documents that measure a content
@@ -44,30 +38,35 @@ class Renderers
     private TextRenderer $text;
 
     public function __construct(
-        TcpdfProxy $pdf,
-        ParsingCss $parsingCss,
-        HtmlContent $htmlContent,
-        CssConverter $cssConverter,
-        Layout $layout,
-        FileLoader $fileLoader,
-        ImageLoader $imageLoader
+        BarcodeRenderer $barcode,
+        BlockRenderer $block,
+        CertRenderer $cert,
+        FormRenderer $form,
+        ImageRenderer $image,
+        IndexRenderer $index,
+        LinkRenderer $link,
+        ListRenderer $list,
+        PageRenderer $page,
+        ParagraphRenderer $paragraph,
+        RectangleRenderer $rectangle,
+        SvgRenderer $svg,
+        TableRenderer $table,
+        TextRenderer $text
     ) {
-        $borderCalculator = new BorderCalculator();
-
-        $this->page = new PageRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $imageLoader);
-        $this->link = new LinkRenderer($pdf, $parsingCss);
-        $this->text = new TextRenderer($pdf, $parsingCss, $htmlContent, $layout, $this->page, $this->link);
-        $this->barcode = new BarcodeRenderer($pdf, $parsingCss, $layout);
-        $this->index = new IndexRenderer($pdf, $layout);
-        $this->form = new FormRenderer($pdf, $htmlContent, $layout);
-        $this->rectangle = new RectangleRenderer($pdf, $layout, $borderCalculator, $imageLoader);
-        $this->image = new ImageRenderer($pdf, $parsingCss, $layout, $this->link, $this->rectangle, $borderCalculator, $imageLoader);
-        $this->block = new BlockRenderer($pdf, $parsingCss, $htmlContent, $layout, $this->rectangle);
-        $this->paragraph = new ParagraphRenderer($pdf, $parsingCss, $cssConverter, $layout, $this->rectangle);
-        $this->svg = new SvgRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle, $borderCalculator);
-        $this->cert = new CertRenderer($pdf, $parsingCss, $layout, $this->block, $fileLoader);
-        $this->table = new TableRenderer($pdf, $parsingCss, $htmlContent, $cssConverter, $layout, $this->rectangle);
-        $this->list = new ListRenderer($parsingCss, $cssConverter, $layout, $this->table);
+        $this->barcode = $barcode;
+        $this->block = $block;
+        $this->cert = $cert;
+        $this->form = $form;
+        $this->image = $image;
+        $this->index = $index;
+        $this->link = $link;
+        $this->list = $list;
+        $this->page = $page;
+        $this->paragraph = $paragraph;
+        $this->rectangle = $rectangle;
+        $this->svg = $svg;
+        $this->table = $table;
+        $this->text = $text;
     }
 
     public function setDebug(?DebugInterface $debug): void

@@ -25,7 +25,7 @@ All notable changes to this project will be documented in this file.
   * use `declare(strict_types=1)` in all the classes, and add native types on the class constants
   * add native return types and parameter types on the methods, when the type is always the same
   * add native types on the properties, on their getters and setters, and on the parameters of the constructor that initialize them
-  * add the `Document\Document` class (execution of the tags, measure of the lines and of the contents) and the `Document\SubDocumentFactory` class, extracted from `Html2Pdf`
+  * add the `Document\Document` class (execution of the tags, measure of the lines and of the contents) and the `Document\DocumentFactory` class, extracted from `Html2Pdf`
   * add the `Layout\Layout` class (used area, margins, line breaks, page breaks and measure of a content), extracted from `Html2Pdf`
   * add the `BarcodeRenderer`, `BlockRenderer`, `CertRenderer`, `FormRenderer`, `ImageRenderer`, `IndexRenderer`, `LinkRenderer`, `ListRenderer`, `PageRenderer`, `ParagraphRenderer`, `RectangleRenderer`, `TableRenderer` and `TextRenderer` classes in the `Renderer` namespace, and the `Layout\TableCellSizeCalculator` class, extracted from `Html2Pdf`
   * add the `Tag\TagProcessor` class, that finds and executes the tags of the extensions, extracted from `Html2Pdf`

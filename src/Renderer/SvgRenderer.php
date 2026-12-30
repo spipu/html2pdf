@@ -20,7 +20,6 @@ use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Model\SvgMatrix;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -33,6 +32,7 @@ class SvgRenderer
     private RectangleRenderer $rectangleRenderer;
     private BorderCalculator $borderCalculator;
     private SvgDrawer $drawer;
+    private SvgPathDrawer $pathDrawer;
     private SvgTransform $svgTransform;
     private SvgValueParser $valueParser;
     private ?DebugInterface $debug = null;
@@ -48,10 +48,13 @@ class SvgRenderer
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
         HtmlContent $htmlContent,
-        CssConverter $cssConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer,
-        BorderCalculator $borderCalculator
+        BorderCalculator $borderCalculator,
+        SvgDrawer $drawer,
+        SvgPathDrawer $pathDrawer,
+        SvgTransform $svgTransform,
+        SvgValueParser $valueParser
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
@@ -59,9 +62,10 @@ class SvgRenderer
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->borderCalculator = $borderCalculator;
-        $this->drawer = new SvgDrawer($pdf);
-        $this->valueParser = new SvgValueParser();
-        $this->svgTransform = new SvgTransform($cssConverter, $this->valueParser);
+        $this->drawer = $drawer;
+        $this->pathDrawer = $pathDrawer;
+        $this->svgTransform = $svgTransform;
+        $this->valueParser = $valueParser;
     }
 
     public function setDebug(?DebugInterface $debug): void
@@ -215,6 +219,11 @@ class SvgRenderer
     public function getDrawer(): SvgDrawer
     {
         return $this->drawer;
+    }
+
+    public function getPathDrawer(): SvgPathDrawer
+    {
+        return $this->pathDrawer;
     }
 
     public function getValueParser(): SvgValueParser

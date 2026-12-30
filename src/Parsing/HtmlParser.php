@@ -38,12 +38,12 @@ class HtmlParser
 
     private bool $isPreformatted = false;
 
-    public function __construct(TextParser $textParser)
+    public function __construct(TextParser $textParser, TagParser $tagParser, HtmlValidator $htmlValidator, SpaceCleaner $spaceCleaner)
     {
-        $this->htmlValidator = new HtmlValidator();
-        $this->spaceCleaner = new SpaceCleaner();
-        $this->tagParser = new TagParser($textParser);
         $this->textParser = $textParser;
+        $this->tagParser = $tagParser;
+        $this->htmlValidator = $htmlValidator;
+        $this->spaceCleaner = $spaceCleaner;
     }
 
     /**

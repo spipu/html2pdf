@@ -18,20 +18,28 @@ use DateTimeImmutable;
 use Spipu\Html2Pdf\Debug\Debug;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Document\Document;
-use Spipu\Html2Pdf\Document\SubDocumentFactory;
+use Spipu\Html2Pdf\Document\DocumentFactory;
 use Spipu\Html2Pdf\Exception\AlreadyStartedException;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Extension\Core;
 use Spipu\Html2Pdf\Extension\ExtensionInterface;
+use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
+use Spipu\Html2Pdf\Parsing\CssSelectorParser;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\HtmlParser;
+use Spipu\Html2Pdf\Parsing\HtmlValidator;
 use Spipu\Html2Pdf\Parsing\Marker;
+use Spipu\Html2Pdf\Parsing\SpaceCleaner;
+use Spipu\Html2Pdf\Parsing\StylesheetLoader;
+use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Renderer\BorderCalculator;
 use Spipu\Html2Pdf\Renderer\ImageLoader;
+use Spipu\Html2Pdf\Renderer\SvgTransform;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Security\SecurityInterface;
@@ -44,6 +52,7 @@ class Html2Pdf
 {
     protected CssConverter $cssConverter;
     protected Document $document;
+    protected DocumentFactory $documentFactory;
     protected FileLoader $fileLoader;
     protected HtmlParser $htmlParser;
     protected ImageLoader $imageLoader;
@@ -52,7 +61,6 @@ class Html2Pdf
     protected ParsingCss $parsingCss;
     protected TcpdfProxy $pdf;
     protected SecurityInterface $security;
-    protected SubDocumentFactory $subDocumentFactory;
 
     protected ?DebugInterface $debug = null;
 
@@ -86,28 +94,32 @@ class Html2Pdf
 
         $this->cssConverter = new CssConverter();
         $textParser = new TextParser();
+        $tagParser = new TagParser($textParser);
 
         $this->parsingCss = new ParsingCss(
             $this->pdf,
-            new TagParser($textParser),
+            $tagParser,
             $this->cssConverter,
-            $this->fileLoader
+            new CssSelectorParser(),
+            new StylesheetLoader($this->fileLoader)
         );
         $this->parsingCss->fontSet();
 
         $this->lexer = new HtmlLexer();
-        $this->htmlParser = new HtmlParser($textParser);
+        $this->htmlParser = new HtmlParser($textParser, $tagParser, new HtmlValidator(), new SpaceCleaner());
 
-        $this->subDocumentFactory = new SubDocumentFactory($this->cssConverter, $this->fileLoader, $this->imageLoader, $pdfa);
-        $this->document = new Document(
-            $this->pdf,
-            $this->parsingCss,
+        $svgValueParser = new SvgValueParser();
+        $this->documentFactory = new DocumentFactory(
+            new BorderCalculator(),
             $this->cssConverter,
-            new TagProcessor(),
             $this->fileLoader,
             $this->imageLoader,
-            $this->subDocumentFactory
+            new SvgTransform($this->cssConverter, $svgValueParser),
+            $svgValueParser,
+            new TableCellSizeCalculator(),
+            $pdfa
         );
+        $this->document = $this->documentFactory->create($this->pdf, $this->parsingCss, new TagProcessor());
         $this->document->getLayout()->setDefaultMargins($margins);
         $this->document->getLayout()->setPageMargins([]);
         $this->document->getRenderers()->getPage()->setFormat($format, $orientation);
@@ -349,7 +361,7 @@ class Html2Pdf
      */
     public function clean(): self
     {
-        $this->subDocumentFactory->clean();
+        $this->documentFactory->clean();
         $this->document->getRenderers()->getTable()->clean();
         $this->fileLoader->clean();
 

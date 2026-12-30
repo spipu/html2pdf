@@ -17,25 +17,25 @@ namespace Spipu\Html2Pdf\Renderer;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
 
 /**
- * Draw one SVG path: lines, curves and arcs that follow each other. The distances are in mm
+ * Draw the SVG paths: lines, curves and arcs that follow each other. The distances are in mm
  */
 class SvgPathDrawer
 {
     private SvgDrawer $drawer;
 
     // start of the current part of the path: the Z action goes back to it
-    private float $startX = 0.;
-    private float $startY = 0.;
+    private float $startX;
+    private float $startY;
 
     // last position
-    private float $x = 0.;
-    private float $y = 0.;
+    private float $x;
+    private float $y;
 
     // last direction point of the last curve: the S and T actions continue it
-    private float $directionX = 0.;
-    private float $directionY = 0.;
+    private float $directionX;
+    private float $directionY;
 
-    private string $lastType = '';
+    private string $lastType;
 
     public function __construct(SvgDrawer $drawer)
     {
@@ -50,6 +50,8 @@ class SvgPathDrawer
      */
     public function draw(array $actions, string $style): void
     {
+        $this->startPath();
+
         foreach ($actions as $action) {
             $name = array_shift($action);
             $type = strtoupper($name);
@@ -62,6 +64,17 @@ class SvgPathDrawer
         }
 
         $this->drawer->endPath($style);
+    }
+
+    private function startPath(): void
+    {
+        $this->startX = 0.;
+        $this->startY = 0.;
+        $this->x = 0.;
+        $this->y = 0.;
+        $this->directionX = 0.;
+        $this->directionY = 0.;
+        $this->lastType = '';
     }
 
     /**

@@ -20,11 +20,8 @@ use Spipu\Html2Pdf\Model\ContentSize;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
-use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
-use Spipu\Html2Pdf\Renderer\ImageLoader;
 use Spipu\Html2Pdf\Renderer\Renderers;
-use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Tag\TagProcessor;
 use WeakReference;
 
@@ -33,43 +30,32 @@ use WeakReference;
  */
 class Document
 {
+    private DocumentFactory $documentFactory;
     private HtmlContent $htmlContent;
     private Layout $layout;
     private ParsingCss $parsingCss;
     private TcpdfProxy $pdf;
     private Renderers $renderers;
-    private SubDocumentFactory $subDocumentFactory;
     private TagProcessor $tagProcessor;
 
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
-        CssConverter $cssConverter,
+        HtmlContent $htmlContent,
+        Layout $layout,
+        Renderers $renderers,
         TagProcessor $tagProcessor,
-        FileLoader $fileLoader,
-        ImageLoader $imageLoader,
-        SubDocumentFactory $subDocumentFactory
+        DocumentFactory $documentFactory
     ) {
         $this->pdf = $pdf;
         $this->parsingCss = $parsingCss;
-        $this->subDocumentFactory = $subDocumentFactory;
-        $this->htmlContent = new HtmlContent();
-
-        $this->layout = new Layout();
-        $this->initLayout();
-
-        $this->renderers = new Renderers(
-            $pdf,
-            $parsingCss,
-            $this->htmlContent,
-            $cssConverter,
-            $this->layout,
-            $fileLoader,
-            $imageLoader
-        );
-
+        $this->htmlContent = $htmlContent;
+        $this->layout = $layout;
+        $this->renderers = $renderers;
         $this->tagProcessor = $tagProcessor;
-        $this->tagProcessor->setDocument($pdf, $parsingCss, $cssConverter, $this->renderers);
+        $this->documentFactory = $documentFactory;
+
+        $this->initLayout();
         $this->setDebug(null);
     }
 
@@ -251,7 +237,7 @@ class Document
      */
     private function measure(array $nodes): ContentSize
     {
-        $sub = $this->subDocumentFactory->create($this);
+        $sub = $this->documentFactory->createSubDocument($this);
         $sub->execute($nodes);
 
         return new ContentSize($sub->layout->maxX, $sub->layout->maxY, $sub->pdf->getPage());
@@ -293,7 +279,7 @@ class Document
      */
     private function measureLine(float $width, ?int $curr, bool $fromCurrentTag): Layout
     {
-        $sub = $this->subDocumentFactory->create($this);
+        $sub = $this->documentFactory->createSubDocument($this);
         $sub->layout->saveMargins(0., 0., $sub->pdf->getW() - $width);
         $sub->layout->isForOneLine = true;
 

@@ -63,6 +63,15 @@ open div, text "Hello ", open b, text "you", close b, close div
 | a CSS property | `Css::analyse()`, `CssConverter` |
 | the CSS selectors and the priority of the rules | `CssSelectorParser`, `CssSelector`, `Css::getFromCSS()` |
 
+## Where the services are created
+
+A class never creates the services it needs: it receives them in its constructor. They are assembled in only two places:
+
+  * `Html2Pdf` creates the ones that read the HTML and the CSS, and that load the files
+  * `DocumentFactory` creates a document with its renderers, for the main document and for each sub document. It shares the services without state, like `CssConverter` or `BorderCalculator`
+
+The classes of `Model` are only data: they are created where they are needed.
+
 ## The shared state
 
 The tags and the renderers do not give values to each other: they read and change the same objects.
@@ -105,7 +114,7 @@ There are three kinds of measure:
 | a line | where does it start, and what is its height? | a sub document, that stops at the end of the line | `Layout::$isForOneLine` |
 | a table | which size does each cell have? | the document itself, that reads the table a first time without drawing it | `Layout::$isTableMeasure` |
 
-A **sub document** is another `Document` object, with its own TCPDF object, that is never output. `SubDocumentFactory::create()` gives it the style, the tags and the settings of its parent. Its TCPDF object is a clone of an empty one, because creating it each time would be slow.
+A **sub document** is another `Document` object, with its own TCPDF object, that is never output. `DocumentFactory::createSubDocument()` gives it the style, the tags and the settings of its parent. Its TCPDF object is a clone of an empty one, because creating it each time would be slow.
 
 Each `Html2Pdf` object has its own factory, shared by its main document and all its sub documents: two PDF can be created at the same time.
 
