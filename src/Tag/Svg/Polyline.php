@@ -14,52 +14,17 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tag\Svg;
 
-use Spipu\Html2Pdf\Tag\AbstractSvgTag;
+use Spipu\Html2Pdf\Tag\AbstractSvgPointsTag;
 
-class Polyline extends AbstractSvgTag
+class Polyline extends AbstractSvgPointsTag
 {
     public function getName(): string
     {
         return 'polyline';
     }
 
-    protected function drawSvg(array $properties): void
+    protected function isClosed(): bool
     {
-        $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $style = $this->pdf->svgSetStyle($styles);
-
-        $path = isset($properties['points']) ? $properties['points'] : null;
-        if ($path) {
-            $path = str_replace(',', ' ', $path);
-            $path = preg_replace('/[\s]+/', ' ', trim($path));
-
-            $path = explode(' ', $path);
-            foreach ($path as $k => $v) {
-                $path[$k] = trim($v);
-                if ($path[$k] === '') {
-                    unset($path[$k]);
-                }
-            }
-            $path = array_values($path);
-
-            $amountPath = count($path);
-
-            $actions = [];
-            // a lone last coordinate is ignored
-            for ($k=0; $k+1<$amountPath; $k+=2) {
-                $actions[] = [
-                    ($k ? 'L' : 'M') ,
-                    $this->cssConverter->convertToMM($path[$k+0], $this->renderers->getSvg()->getProperty('w')),
-                    $this->cssConverter->convertToMM($path[$k+1], $this->renderers->getSvg()->getProperty('h'))
-                ];
-            }
-
-            // a value that can not be converted: nothing to draw
-            if ($this->hasNullValue($actions)) {
-                return;
-            }
-
-            $this->pdf->svgPolygon($actions, $style);
-        }
+        return false;
     }
 }

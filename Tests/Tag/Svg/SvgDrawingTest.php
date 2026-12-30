@@ -55,6 +55,35 @@ class SvgDrawingTest extends AbstractTest
         ];
     }
 
+    #[DataProvider('pointsProvider')]
+    public function testPoints(string $content, string $path): void
+    {
+        $this->assertSameDrawing('<path style="stroke:#0000FF" d="'.$path.'"></path>', $content);
+    }
+
+    public static function pointsProvider(): array
+    {
+        $polygon = '<polygon style="stroke:#0000FF" points="%s"></polygon>';
+        $polyline = '<polyline style="stroke:#0000FF" points="%s"></polyline>';
+
+        return [
+            'polygon'                   => [sprintf($polygon, '10,10 50,10 50,40'), 'M 10 10 L 50 10 L 50 40 z'],
+            'polyline'                  => [sprintf($polyline, '10,10 50,10 50,40'), 'M 10 10 L 50 10 L 50 40'],
+            'units'                     => [sprintf($polyline, "10mm 5%\n , 20mm,10%"), 'M 10mm 5% L 20mm 10%'],
+            'without separator'         => [sprintf($polygon, '10-5.5.5 20 30'), 'M 10 -5.5 L 0.5 20 z'],
+            'lone last coordinate'      => [sprintf($polygon, '10 10 50 10 50'), 'M 10 10 L 50 10 z'],
+        ];
+    }
+
+    public function testInvalidPoints(): void
+    {
+        foreach (['', '5', '10 10 a 20', '10 10 5em 20'] as $points) {
+            $result = $this->draw('<polygon style="stroke:#0000FF" points="'.$points.'"></polygon>');
+
+            $this->assertDoesNotMatchRegularExpression('/ [ml]$/m', $result);
+        }
+    }
+
     /**
      * A quarter turn swaps the two radius of the ellipse: the points of the arc are the same
      */

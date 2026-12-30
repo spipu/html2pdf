@@ -79,5 +79,37 @@ abstract class AbstractSvgTag extends AbstractRendererTag
         return false;
     }
 
+    /**
+     * @param array $actions drawing actions, see TcpdfProxy::svgPolygon
+     * @param array $properties attributes of the tag
+     */
+    protected function drawActions(array $actions, array $properties): void
+    {
+        $style = $this->pdf->svgSetStyle($this->parsingCss->getSvgStyle($this->getName(), $properties));
+
+        // a value that can not be converted: nothing to draw
+        if (($actions === []) || $this->hasNullValue($actions)) {
+            return;
+        }
+
+        $this->pdf->svgPolygon($actions, $style);
+    }
+
+    /**
+     * The separators are optional: "M10-5.5.5zm5 5" is "M 10 -5.5 .5 z m 5 5"
+     *
+     * @return string[] letters of the actions, and values with their unit
+     */
+    protected function splitValues(string $values): array
+    {
+        $number = '[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?';
+        preg_match_all('/('.$number.')\s*(mm|in|pt|px|%)?|[^\s,]/i', $values, $matches, PREG_SET_ORDER);
+
+        return array_map(
+            static fn (array $match): string => (isset($match[1]) ? $match[1].($match[2] ?? '') : $match[0]),
+            $matches
+        );
+    }
+
     abstract protected function drawSvg(array $properties): void;
 }

@@ -47,17 +47,7 @@ class Path extends AbstractSvgTag
 
     protected function drawSvg(array $properties): void
     {
-        $styles = $this->parsingCss->getSvgStyle($this->getName(), $properties);
-        $style = $this->pdf->svgSetStyle($styles);
-
-        $actions = $this->readActions($properties['d'] ?? '');
-
-        // a value that can not be converted: nothing to draw
-        if (($actions === []) || $this->hasNullValue($actions)) {
-            return;
-        }
-
-        $this->pdf->svgPolygon($actions, $style);
+        $this->drawActions($this->readActions($properties['d'] ?? ''), $properties);
     }
 
     /**
@@ -68,7 +58,7 @@ class Path extends AbstractSvgTag
     protected function readActions(string $path): array
     {
         // read from the end of the array: it is a lot faster on the long paths
-        $tokens = array_reverse($this->splitPath($path));
+        $tokens = array_reverse($this->splitValues($path));
 
         $actions = [];
         $name = null;
@@ -107,22 +97,6 @@ class Path extends AbstractSvgTag
         }
 
         return $actions;
-    }
-
-    /**
-     * The separators are optional: "M10-5.5.5zm5 5" is "M 10 -5.5 .5 z m 5 5"
-     *
-     * @return string[] letters of the actions, and values with their unit
-     */
-    protected function splitPath(string $path): array
-    {
-        $number = '[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?';
-        preg_match_all('/('.$number.')\s*(mm|in|pt|px|%)?|[^\s,]/i', $path, $matches, PREG_SET_ORDER);
-
-        return array_map(
-            static fn (array $match): string => (isset($match[1]) ? $match[1].($match[2] ?? '') : $match[0]),
-            $matches
-        );
     }
 
     /**

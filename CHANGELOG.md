@@ -89,6 +89,7 @@ All notable changes to this project will be documented in this file.
   * a SVG shape with `fill: none` or `stroke: none` is no longer filled or outlined, even in a `g` tag that has a color
   * the `fill-opacity` CSS property is only applied to the inside of its shape, and no longer to its outline and to the next shapes, and `0` is transparent
   * the SVG `path` tag accepts the `Q`, `S` and `T` actions, the lines given without letter after a `M` action, and the values without separator like `M10-5.5.5zm5 5`
+  * the points of the SVG `polygon` and `polyline` tags can also be written without separator, like `10-5.5.5`
   * the arcs of the SVG `path` tag are right when their ellipse is turned (their angle was read in radians, and the ellipse was not turned) or too small, and the `z` action goes back to the right point after a relative `m` action
   * the values of the SVG `transform` attribute can be separated by spaces, and `rotate(angle, x, y)` turns the shape around the given point, instead of the opposite one
   * the `border-width`, `border-style`, `border-top-width`, `border-top-style`... CSS properties accept a width of `0` and the styles `none`, `hidden` and `double`: they were ignored, so a border could not be removed on one side
