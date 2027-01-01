@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Parsing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spipu\Html2Pdf\Html2PdfInterface;
+use Spipu\Html2Pdf\Parsing\Css;
 use Spipu\Html2Pdf\Parsing\TagParser;
 use Spipu\Html2Pdf\Parsing\TextParser;
 use Spipu\Html2Pdf\Tests\AbstractTest;
@@ -57,6 +59,20 @@ class CssTest extends AbstractTest
             ['none', 'none'],
             ['unknown', null],
         ];
+    }
+
+    public function testFormStyle(): void
+    {
+        $css = $this->getCss($this->getObject());
+        $css->save();
+        $css->analyse('input', ['style' => ['color' => '#FF0000', 'border' => 'dashed 0.1mm #0000FF', 'font-size' => '5mm']]);
+
+        $style = $css->getFormStyle();
+        $this->assertSame([255., 0., 0.], $style['textColor']);
+        $this->assertSame([0., 0., 255.], $style['strokeColor']);
+        $this->assertSame('dashed', $style['borderStyle']);
+        $this->assertSame(1, $style['lineWidth']);
+        $this->assertSame(5., $style['textSize']);
     }
 
     public function testIdInUpperCase(): void
@@ -263,13 +279,18 @@ class CssTest extends AbstractTest
         }
     }
 
+    private function getCss(Html2PdfInterface $object): Css
+    {
+        return (new \ReflectionProperty($object, 'document'))->getValue($object)->getParsingCss();
+    }
+
     /**
      * Get the style of a tag, from the style attributes of its parents and of itself
      */
     private function analyseStyle(string ...$styles): array
     {
         $object = $this->getObject();
-        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
+        $css = $this->getCss($object);
         $tagParser = new TagParser(new TextParser());
         foreach ($styles as $style) {
             $properties = ['style' => $tagParser->parseStyle($style)];
@@ -397,8 +418,8 @@ class CssTest extends AbstractTest
     public function testAtRule(string $style, array $expected): void
     {
         $object = $this->getObject();
-        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
-        $css->extractStyle('<style>'.$style.'</style>');
+        $object->writeHTML('<style>'.$style.'</style>');
+        $css = $this->getCss($object);
 
         $read = [];
         foreach (['.a', '.b', '.c', '.d'] as $selector) {
@@ -446,7 +467,7 @@ class CssTest extends AbstractTest
     public function testLastBackground(): void
     {
         $object = $this->getObject();
-        $css = (new \ReflectionProperty($object, 'parsingCss'))->getValue($object);
+        $css = $this->getCss($object);
         $this->assertNull($css->getLastBackground());
 
         $css->style['background']['color'] = [255., 0., 0.];

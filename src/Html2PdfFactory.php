@@ -22,6 +22,7 @@ use Spipu\Html2Pdf\Extension\ExtensionInterface;
 use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
 use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssBorderConverter;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\CssSelectorParser;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
@@ -29,6 +30,7 @@ use Spipu\Html2Pdf\Parsing\HtmlParser;
 use Spipu\Html2Pdf\Parsing\HtmlValidator;
 use Spipu\Html2Pdf\Parsing\Marker;
 use Spipu\Html2Pdf\Parsing\SpaceCleaner;
+use Spipu\Html2Pdf\Parsing\Stylesheet;
 use Spipu\Html2Pdf\Parsing\StylesheetLoader;
 use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Parsing\TagParser;
@@ -100,21 +102,16 @@ class Html2PdfFactory implements Html2PdfFactoryInterface
         $marker->setCurrentDate($dateTime);
 
         $cssConverter = new CssConverter();
+        $borderConverter = new CssBorderConverter($cssConverter);
         $fileLoader = new FileLoader($this->security);
         $textParser = new TextParser();
         $tagParser = new TagParser($textParser);
 
-        $parsingCss = new ParsingCss(
-            $pdf,
-            $tagParser,
-            $cssConverter,
-            new CssSelectorParser(),
-            new StylesheetLoader($fileLoader),
-            $config
-        );
+        $stylesheet = new Stylesheet(new CssSelectorParser(), new StylesheetLoader($fileLoader), $tagParser);
+        $parsingCss = new ParsingCss($pdf, $cssConverter, $borderConverter, $stylesheet, $config);
         $parsingCss->fontSet();
 
-        $document = $this->createDocumentFactory($config, $cssConverter, $fileLoader)
+        $document = $this->createDocumentFactory($config, $cssConverter, $borderConverter, $fileLoader)
             ->create($pdf, $parsingCss, $this->createTagProcessor());
         $document->getLayout()->setPageMargins([]);
 
@@ -130,18 +127,23 @@ class Html2PdfFactory implements Html2PdfFactoryInterface
             new HtmlLexer(),
             new HtmlParser($textParser, $tagParser, new HtmlValidator(), new SpaceCleaner()),
             $marker,
-            $parsingCss,
+            $stylesheet,
             $pdf,
             $this->debug
         );
     }
 
-    private function createDocumentFactory(Config $config, CssConverter $cssConverter, FileLoader $fileLoader): DocumentFactory
-    {
+    private function createDocumentFactory(
+        Config $config,
+        CssConverter $cssConverter,
+        CssBorderConverter $borderConverter,
+        FileLoader $fileLoader
+    ): DocumentFactory {
         $svgValueParser = new SvgValueParser();
 
         return new DocumentFactory(
             new BorderCalculator(),
+            $borderConverter,
             $cssConverter,
             $fileLoader,
             new ImageLoader($fileLoader, $config),

@@ -16,6 +16,16 @@ namespace Spipu\Html2Pdf\Parsing;
 
 class CssConverter
 {
+    /**
+     * Name of each side in the styles
+     */
+    public const array SIDES = [
+        'top' => 't',
+        'right' => 'r',
+        'bottom' => 'b',
+        'left' => 'l',
+    ];
+
     protected array $htmlColor = []; // list of the HTML colors
 
     /**
@@ -458,5 +468,44 @@ class CssConverter
                 return [false, false];
         }
         return null;
+    }
+
+    /**
+     * Values of a property separated by spaces. The ones of a function, like rgb(1, 2, 3), are not separated
+     *
+     * @return string[]
+     */
+    public function splitValues(string $css): array
+    {
+        return preg_split('/\s+/', preg_replace('/,\s+/', ',', $css), -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    /**
+     * Read from 1 to 4 values, for the four sides
+     *
+     * @return array<string, string> values of the sides t, r, b and l, empty if there is no value
+     */
+    public function splitSides(string $css): array
+    {
+        $values = $this->splitValues($css);
+        if ($values === []) {
+            return [];
+        }
+
+        return array_combine(self::SIDES, $this->completeSides($values));
+    }
+
+    /**
+     * Complete the values of the sides (top, right, bottom, left) or of the corners: a missing one is the one of the opposite
+     *
+     * @param array<int, float|string> $values from 1 to 4 values
+     *
+     * @return array<int, float|string>
+     */
+    public function completeSides(array $values): array
+    {
+        $second = $values[1] ?? $values[0];
+
+        return [$values[0], $second, $values[2] ?? $values[0], $values[3] ?? $second];
     }
 }

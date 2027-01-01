@@ -42,6 +42,13 @@ class BlockRenderer
      */
     private array $savedLines = [];
 
+    /**
+     * Used area of the document before each opened block with a hidden overflow
+     *
+     * @var array<int, array{maxX: float, maxY: float, maxH: float, isInOverflow: bool}>
+     */
+    private array $savedAreas = [];
+
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
@@ -302,19 +309,22 @@ class BlockRenderer
 
     private function startOverflow(): void
     {
-        $this->parsingCss->style['old_maxX'] = $this->layout->maxX;
-        $this->parsingCss->style['old_maxY'] = $this->layout->maxY;
-        $this->parsingCss->style['old_maxH'] = $this->layout->maxH;
-        $this->parsingCss->style['old_overflow'] = $this->layout->isInOverflow;
+        $this->savedAreas[] = [
+            'maxX'         => $this->layout->maxX,
+            'maxY'         => $this->layout->maxY,
+            'maxH'         => $this->layout->maxH,
+            'isInOverflow' => $this->layout->isInOverflow,
+        ];
         $this->layout->isInOverflow = true;
     }
 
     private function stopOverflow(): void
     {
-        $this->layout->maxX = $this->parsingCss->style['old_maxX'];
-        $this->layout->maxY = $this->parsingCss->style['old_maxY'];
-        $this->layout->maxH = $this->parsingCss->style['old_maxH'];
-        $this->layout->isInOverflow = $this->parsingCss->style['old_overflow'];
+        $area = array_pop($this->savedAreas);
+        $this->layout->maxX = $area['maxX'];
+        $this->layout->maxY = $area['maxY'];
+        $this->layout->maxH = $area['maxH'];
+        $this->layout->isInOverflow = $area['isInOverflow'];
         $this->pdf->clippingPathStop();
     }
 

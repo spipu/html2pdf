@@ -19,6 +19,7 @@ use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssBorderConverter;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -27,6 +28,7 @@ use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 class ImageRenderer
 {
     private BorderCalculator $borderCalculator;
+    private CssBorderConverter $borderConverter;
     private ImageLoader $imageLoader;
     private Layout $layout;
     private LinkRenderer $linkRenderer;
@@ -41,6 +43,7 @@ class ImageRenderer
         LinkRenderer $linkRenderer,
         RectangleRenderer $rectangleRenderer,
         BorderCalculator $borderCalculator,
+        CssBorderConverter $borderConverter,
         ImageLoader $imageLoader
     ) {
         $this->pdf = $pdf;
@@ -49,6 +52,7 @@ class ImageRenderer
         $this->linkRenderer = $linkRenderer;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->borderCalculator = $borderCalculator;
+        $this->borderConverter = $borderConverter;
         $this->imageLoader = $imageLoader;
     }
 
@@ -134,7 +138,7 @@ class ImageRenderer
     private function removeBox(): void
     {
         foreach (['l', 't', 'r', 'b'] as $side) {
-            $this->parsingCss->style['border'][$side] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['border'][$side] = $this->borderConverter->getNoBorder();
             $this->parsingCss->style['padding'][$side] = 0;
         }
         foreach (['tl', 'tr', 'br', 'bl'] as $corner) {

@@ -18,11 +18,11 @@ use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Document\Document;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Model\Config;
-use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\HtmlLexer;
 use Spipu\Html2Pdf\Parsing\HtmlParser;
 use Spipu\Html2Pdf\Parsing\Marker;
+use Spipu\Html2Pdf\Parsing\Stylesheet;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 /**
@@ -49,7 +49,7 @@ class Html2Pdf implements Html2PdfInterface
     protected HtmlLexer $htmlLexer;
     protected HtmlParser $htmlParser;
     protected Marker $marker;
-    protected ParsingCss $parsingCss;
+    protected Stylesheet $stylesheet;
     protected TcpdfProxy $pdf;
 
     protected bool $isClosed = false;
@@ -61,7 +61,7 @@ class Html2Pdf implements Html2PdfInterface
         HtmlLexer $htmlLexer,
         HtmlParser $htmlParser,
         Marker $marker,
-        ParsingCss $parsingCss,
+        Stylesheet $stylesheet,
         TcpdfProxy $pdf,
         ?DebugInterface $debug = null
     ) {
@@ -71,7 +71,7 @@ class Html2Pdf implements Html2PdfInterface
         $this->htmlLexer = $htmlLexer;
         $this->htmlParser = $htmlParser;
         $this->marker = $marker;
-        $this->parsingCss = $parsingCss;
+        $this->stylesheet = $stylesheet;
         $this->pdf = $pdf;
         $this->debug = $debug;
     }
@@ -111,7 +111,7 @@ class Html2Pdf implements Html2PdfInterface
         $this->checkNotClosed();
 
         $html = $this->marker->replace($this->convertToUtf8($html));
-        $html = $this->parsingCss->extractStyle($html);
+        $html = $this->stylesheet->extract($html);
         $this->document->execute($this->htmlParser->parse($this->htmlLexer->tokenize($html)));
 
         return $this;
@@ -212,7 +212,7 @@ class Html2Pdf implements Html2PdfInterface
     {
         $this->isClosed = true;
 
-        unset($this->document, $this->marker, $this->parsingCss, $this->pdf);
+        unset($this->document, $this->marker, $this->stylesheet, $this->pdf);
     }
 
     /**

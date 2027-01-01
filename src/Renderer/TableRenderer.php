@@ -25,6 +25,7 @@ use Spipu\Html2Pdf\Model\Node;
 use Spipu\Html2Pdf\Model\Table;
 use Spipu\Html2Pdf\Model\TableCell;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssBorderConverter;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
@@ -38,6 +39,7 @@ class TableRenderer
     private ParsingCss $parsingCss;
     private HtmlContent $htmlContent;
     private CssConverter $cssConverter;
+    private CssBorderConverter $borderConverter;
     private Layout $layout;
     private RectangleRenderer $rectangleRenderer;
     private TableCellSizeCalculator $cellSizeCalculator;
@@ -59,6 +61,7 @@ class TableRenderer
         ParsingCss $parsingCss,
         HtmlContent $htmlContent,
         CssConverter $cssConverter,
+        CssBorderConverter $borderConverter,
         Layout $layout,
         RectangleRenderer $rectangleRenderer,
         TableCellSizeCalculator $cellSizeCalculator,
@@ -68,6 +71,7 @@ class TableRenderer
         $this->parsingCss = $parsingCss;
         $this->htmlContent = $htmlContent;
         $this->cssConverter = $cssConverter;
+        $this->borderConverter = $borderConverter;
         $this->layout = $layout;
         $this->rectangleRenderer = $rectangleRenderer;
         $this->cellSizeCalculator = $cellSizeCalculator;
@@ -111,7 +115,7 @@ class TableRenderer
         // with collapse, only the cells have borders
         if (($tagName === 'table') && ($this->parsingCss->style['border']['collapse'] ?? false)) {
             $properties['cellspacing'] = 0.;
-            $none = $this->parsingCss->readBorder('none');
+            $none = $this->borderConverter->getNoBorder();
             foreach (['t', 'r', 'b', 'l'] as $side) {
                 $this->parsingCss->style['border'][$side] = $none;
             }
@@ -438,7 +442,7 @@ class TableRenderer
 
         $border = null;
         if (isset($properties['border'])) {
-            $border = $this->parsingCss->readBorder($properties['border']);
+            $border = $this->borderConverter->convert($properties['border']) ?? $this->borderConverter->getNoBorder();
         }
 
         $this->tables[$properties['#num']] = new Table(
@@ -753,14 +757,14 @@ class TableRenderer
         $isAfterRow = (($table->currentRow > 0) && !$table->isPageStart);
         $isAfterHead = (($this->drawnGroup !== 'thead') && ($table->thead->nodes !== []));
         if (!$this->layout->isTableMeasure && ($isAfterRow || $isAfterHead)) {
-            $this->parsingCss->style['border']['t'] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['border']['t'] = $this->borderConverter->getNoBorder();
         }
 
         if ($table->currentCellIndex > 0) {
             if (!$hasWidth) {
                 $this->parsingCss->style['width'] += $this->parsingCss->style['border']['l']['width'];
             }
-            $this->parsingCss->style['border']['l'] = $this->parsingCss->readBorder('none');
+            $this->parsingCss->style['border']['l'] = $this->borderConverter->getNoBorder();
         }
     }
 

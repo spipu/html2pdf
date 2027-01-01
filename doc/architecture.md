@@ -12,7 +12,7 @@ All the classes are under the namespace `\Spipu\Html2Pdf`, in the `/src` folder.
 
 ```
 HTML
- |  Parsing\Css::extractStyle     reads and removes the <style> and <link> tags
+ |  Parsing\Stylesheet::extract    reads and removes the <style> and <link> tags
  |  Parsing\HtmlLexer             cuts the HTML into tokens: tags and texts
  |  Parsing\HtmlParser            converts the tokens into nodes, checks the structure, cleans the spaces
  v
@@ -60,8 +60,8 @@ open div, text "Hello ", open b, text "you", close b, close div
 | the SVG drawings | `SvgRenderer` (the `draw` tag), `SvgDrawer` (style, transformations and simple shapes), `SvgPathDrawer` (lines, curves and arcs of a path), `SvgTransform` (reads the `transform` attribute), `SvgMatrix`, `SvgValueParser` (lists of values of the attributes), `Tag\Svg` |
 | the pages, the headers, the footers | `PageRenderer` |
 | the floating images | `ImageRenderer`, `Layout::addFloatMargins()` |
-| a CSS property | `Css::analyse()`, `CssConverter` |
-| the CSS selectors and the priority of the rules | `CssSelectorParser`, `CssSelector`, `Css::getFromCSS()` |
+| a CSS property | `Css::readProperty()`, `CssConverter`, `CssBorderConverter` (borders and rounded corners) |
+| the CSS selectors and the priority of the rules | `Stylesheet`, `CssSelectorParser`, `CssSelector` |
 
 ## Where the services are created
 
@@ -85,7 +85,7 @@ The tags and the renderers do not give values to each other: they read and chang
 `Css::$style` is the style of the current tag, with its distances in mm. Each tag that has a style follows the same steps:
 
 1. `save()` puts the style of the parent on a stack, `Css::$parentStyles`
-2. `analyse()` changes the current style with the CSS rules and the `style` attribute of the tag
+2. `analyse()` changes the current style with the CSS rules, kept in `Stylesheet`, and the `style` attribute of the tag: it reads each property in the order of the CSS, then it computes the final size and the distances from the sides
 3. `setPosition()` moves to the position of the tag, with its margins
 4. `fontSet()` gives the font and the colors to TCPDF
 5. when the tag is closed, `load()` takes back the style of the parent, then `fontSet()` applies it

@@ -15,34 +15,11 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Parsing;
 
 use Closure;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Model\Config;
-use Spipu\Html2Pdf\Model\CssSelector;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
 
 class Css
 {
-    protected const array SIDES = [
-        'top' => 't',
-        'right' => 'r',
-        'bottom' => 'b',
-        'left' => 'l',
-    ];
-
-    protected const array BORDER_TYPES = [
-        'dashed',
-        'dotted',
-        'double',
-        'solid',
-    ];
-
-    protected const array NO_BORDER = [
-        'type' => 'none',
-        'width' => 0,
-        'color' => [0, 0, 0],
-    ];
-
     protected const array RADIUS_CORNERS = [
         'border-top-left-radius' => 'tl',
         'border-top-right-radius' => 'tr',
@@ -50,42 +27,32 @@ class Css
         'border-bottom-left-radius' => 'bl',
     ];
 
+    protected CssBorderConverter $borderConverter;
     protected Config $config;
     protected CssConverter $cssConverter;
-    protected CssSelectorParser $selectorParser;
+    protected Stylesheet $stylesheet;
     protected TcpdfProxy $pdf;
-    protected StylesheetLoader $stylesheetLoader;
-    protected TagParser $tagParser;
 
     protected bool $onlyLeft = false;       // flag if we are in a sub document => only "text-align:left" is used
 
     public array $style = [];        // style of the current tag
     public array $parentStyles = []; // styles of its parents, from the first one to the nearest one
 
-    /**
-     * CSS rules, in their order
-     *
-     * @var array<int, array{selector: CssSelector, properties: array<string, string>}>
-     */
-    protected array $rules = [];
-
     protected int $nbTags = 0; // number of tags already identified
 
     public function __construct(
         TcpdfProxy $pdf,
-        TagParser $tagParser,
         CssConverter $cssConverter,
-        CssSelectorParser $selectorParser,
-        StylesheetLoader $stylesheetLoader,
+        CssBorderConverter $borderConverter,
+        Stylesheet $stylesheet,
         Config $config
     ) {
+        $this->borderConverter = $borderConverter;
         $this->config = $config;
-        $this->selectorParser = $selectorParser;
-        $this->stylesheetLoader = $stylesheetLoader;
         $this->cssConverter = $cssConverter;
+        $this->stylesheet = $stylesheet;
         $this->init();
         $this->setPdf($pdf);
-        $this->tagParser = $tagParser;
     }
 
     public function setPdf(TcpdfProxy $pdf): void
@@ -156,7 +123,7 @@ class Css
      */
     protected function resetStyle(string $tagName = ''): void
     {
-        $border = $this->readBorder('solid 1px #000000');
+        $border = $this->borderConverter->convert('solid 1px #000000');
 
         // prepare the Collapse attribute
         $collapse = $this->style['border']['collapse'] ?? false;
@@ -180,16 +147,16 @@ class Css
         $this->style['opacity']    = 1.;
         $this->style['overflow']   = 'visible';
         $this->style['background'] = ['color' => null, 'image' => null, 'position' => null, 'repeat' => null, 'size' => null];
-        $this->style['border']     = $this->createBorders($this->readBorder('none'), 0., $collapse);
+        $this->style['border']     = $this->createBorders($this->borderConverter->getNoBorder(), 0., $collapse);
 
         // specific values for some tags
         if (!in_array($tagName, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], true)) {
-            $this->style['margin'] = array_fill_keys(self::SIDES, 0);
+            $this->style['margin'] = array_fill_keys(CssConverter::SIDES, 0);
         }
 
         if (in_array($tagName, ['input', 'select', 'textarea'], true)) {
             $this->style['vertical-align'] = 'baseline';
-            $this->style['border'] = array_merge($this->style['border'], array_fill_keys(self::SIDES, null));
+            $this->style['border'] = array_merge($this->style['border'], array_fill_keys(CssConverter::SIDES, null));
         }
 
         if ($tagName === 'p') {
@@ -217,9 +184,9 @@ class Css
             $this->style['list-style-image'] = '';
         }
 
-        $this->style['padding'] = array_fill_keys(self::SIDES, 0);
+        $this->style['padding'] = array_fill_keys(CssConverter::SIDES, 0);
         if (in_array($tagName, ['tr', 'td'], true)) {
-            $this->style['padding'] = array_fill_keys(self::SIDES, $this->cssConverter->convertToMM('1px'));
+            $this->style['padding'] = array_fill_keys(CssConverter::SIDES, $this->cssConverter->convertToMM('1px'));
         }
 
         if ($tagName === 'hr') {
@@ -236,7 +203,7 @@ class Css
      */
     protected function createBorders(array $border, float $radius = 0., bool $collapse = false): array
     {
-        $borders = array_fill_keys(self::SIDES, $border);
+        $borders = array_fill_keys(CssConverter::SIDES, $border);
         $borders['radius'] = array_fill_keys(self::RADIUS_CORNERS, [$radius, $radius]);
         $borders['collapse'] = $collapse;
 
@@ -555,413 +522,424 @@ class Css
             $this->style[$property] = (is_array($value) ? array_replace($this->style[$property], $value) : $value);
         }
 
-        // some flags
-        $correctWidth = false;
-        $noWidth = true;
-
         // the position is read first: the values in percent depend on it
         if (isset($styles['position'])) {
             $styles = ['position' => $styles['position']] + $styles;
         }
 
-        // read all the css styles
         foreach ($styles as $property => $val) {
-            // the keywords can be written in upper case, but not the names of the fonts and of the files
-            if (($property !== 'font-family') && (stripos($val, 'url(') === false)) {
-                $val = strtolower($val);
-            }
-
-            switch ($property) {
-                case 'font-family':
-                    $val = explode(',', $val);
-                    $val = trim($val[0]);
-                    $val = trim($val, '\'"');
-                    if ($val && strtolower($val) !== 'inherit') {
-                        $this->style['font-family'] = $val;
-                    }
-                    break;
-
-                case 'font-weight':
-                    $this->style['font-bold'] = $this->cssConverter->convertFontWeight($val) ?? $this->style['font-bold'];
-                    break;
-
-                case 'font-style':
-                    $this->style['font-italic'] = $this->cssConverter->convertFontStyle($val) ?? $this->style['font-italic'];
-                    break;
-
-                case 'text-decoration':
-                    $val = explode(' ', $val);
-                    if (array_intersect($val, ['line-through', 'none', 'overline', 'underline']) === []) {
-                        break;
-                    }
-                    $this->style['font-underline']   = (in_array('underline', $val, true));
-                    $this->style['font-overline']    = (in_array('overline', $val, true));
-                    $this->style['font-linethrough'] = (in_array('line-through', $val, true));
-                    break;
-
-                case 'text-indent':
-                    $this->style['text-indent'] = $this->cssConverter->convertToMM($val);
-                    break;
-
-                case 'text-transform':
-                    if (in_array($val, ['capitalize', 'lowercase', 'none', 'uppercase'], true)) {
-                        $this->style['text-transform'] = $val;
-                    }
-                    break;
-
-                case 'font-size':
-                    $val = $this->cssConverter->convertFontSize($val, $this->style['font-size']);
-                    if ($val) {
-                        $this->style['font-size'] = $val;
-                    }
-                    break;
-
-                case 'color':
-                    $this->style['color'] = $this->cssConverter->convertToColor($val) ?? $this->style['color'];
-                    if ($tagName === 'hr') {
-                        foreach (self::SIDES as $side) {
-                            $this->style['border'][$side]['color'] = $this->style['color'];
-                        }
-                    }
-                    break;
-
-                case 'text-align':
-                    $val = ['start' => 'left', 'end' => 'right'][$val] ?? $val;
-                    if (in_array($val, ['center', 'justify', 'left', 'li_right', 'right'], true)) {
-                        $this->style['text-align'] = $val;
-                    }
-                    break;
-
-                case 'vertical-align':
-                    $this->style['vertical-align'] = $val;
-                    break;
-
-                case 'width':
-                    $this->style['width'] = $this->cssConverter->convertToMM($val, $this->getLastWidth());
-                    if ($this->style['width'] && str_ends_with($val, '%')) {
-                        $correctWidth=true;
-                    }
-                    $noWidth = false;
-                    break;
-
-                case 'max-width':
-                    $this->style[$property] = $this->cssConverter->convertToMM($val, $this->getLastWidth());
-                    break;
-
-                case 'height':
-                case 'max-height':
-                    $this->style[$property] = $this->cssConverter->convertToMM($val, $this->getLastHeight());
-                    break;
-
-                case 'line-height':
-                    if (preg_match('/^[0-9\.]+$/isU', $val) && is_numeric($val)) {
-                        $val = floor($val*100).'%';
-                    }
-                    $this->style['line-height'] = $val;
-                    break;
-
-                case 'rotate':
-                    $this->style['rotate'] = null;
-                    if (is_numeric($val) && in_array((float) $val, [0., -90., 90., 180., 270., -180., -270.], true)) {
-                        $this->style['rotate'] = ((int) $val + 360) % 360;
-                    }
-                    break;
-
-                case 'opacity':
-                    $this->style['opacity'] = $this->cssConverter->convertOpacity($val) ?? $this->style['opacity'];
-                    break;
-
-                case 'overflow':
-                    if (!in_array($val, ['visible', 'hidden'], true)) {
-                        $val = 'visible';
-                    }
-                    $this->style['overflow'] = $val;
-                    break;
-
-                case 'padding':
-                    foreach ($this->splitSides($val) as $side => $sideValue) {
-                        $this->style['padding'][$side] = $this->cssConverter->convertToMM($sideValue);
-                    }
-                    break;
-
-                case 'padding-top':
-                case 'padding-right':
-                case 'padding-bottom':
-                case 'padding-left':
-                    $side = self::SIDES[substr($property, strlen('padding-'))];
-                    $this->style['padding'][$side] = $this->cssConverter->convertToMM($val);
-                    break;
-
-                case 'margin':
-                    if ($val === 'auto') {
-                        $this->style['margin-auto'] = true;
-                        break;
-                    }
-                    foreach ($this->splitSides($val) as $side => $sideValue) {
-                        $this->setMargin($side, $sideValue);
-                    }
-                    break;
-
-                case 'margin-top':
-                case 'margin-right':
-                case 'margin-bottom':
-                case 'margin-left':
-                    $this->setMargin(self::SIDES[substr($property, strlen('margin-'))], $val);
-                    break;
-
-                case 'border':
-                    $border = $this->parseBorder($val);
-                    if ($border !== null) {
-                        $this->style['border'] = array_merge($this->style['border'], array_fill_keys(self::SIDES, $border));
-                    }
-                    break;
-
-                case 'border-color':
-                case 'border-style':
-                case 'border-width':
-                    $this->setBorders(substr($property, strlen('border-')), $val);
-                    break;
-
-                case 'border-top-color':
-                case 'border-top-style':
-                case 'border-top-width':
-                case 'border-right-color':
-                case 'border-right-style':
-                case 'border-right-width':
-                case 'border-bottom-color':
-                case 'border-bottom-style':
-                case 'border-bottom-width':
-                case 'border-left-color':
-                case 'border-left-style':
-                case 'border-left-width':
-                    [, $side, $name] = explode('-', $property);
-                    $this->setBorder(self::SIDES[$side], $name, $val);
-                    break;
-
-                case 'border-collapse':
-                    if ($tagName === 'table') {
-                        $this->style['border']['collapse'] = ($val === 'collapse');
-                    }
-                    break;
-
-                case 'border-radius':
-                    $val = explode('/', $val);
-                    if (count($val)>2) {
-                        break;
-                    }
-                    $valH = $this->cssConverter->convertToRadius(trim($val[0]));
-                    if (count($valH)<1 || count($valH)>4) {
-                        break;
-                    }
-                    $valH = $this->completeSides($valH);
-                    if (isset($val[1])) {
-                        $valV = $this->cssConverter->convertToRadius(trim($val[1]));
-                        if (count($valV)<1 || count($valV)>4) {
-                            break;
-                        }
-                        $valV = $this->completeSides($valV);
-                    } else {
-                        $valV = $valH;
-                    }
-                    $this->style['border']['radius'] = [
-                        'tl' => [$valH[0], $valV[0]],
-                        'tr' => [$valH[1], $valV[1]],
-                        'br' => [$valH[2], $valV[2]],
-                        'bl' => [$valH[3], $valV[3]],
-                    ];
-                    break;
-
-                case 'border-top-left-radius':
-                case 'border-top-right-radius':
-                case 'border-bottom-right-radius':
-                case 'border-bottom-left-radius':
-                    $val = $this->cssConverter->convertToRadius($val);
-                    if (count($val)<1 || count($val)>2) {
-                        break;
-                    }
-                    $this->style['border']['radius'][self::RADIUS_CORNERS[$property]] = [$val[0], $val[1] ?? $val[0]];
-                    break;
-
-                case 'border-top':
-                case 'border-right':
-                case 'border-bottom':
-                case 'border-left':
-                    $side = self::SIDES[substr($property, strlen('border-'))];
-                    $this->style['border'][$side] = $this->parseBorder($val) ?? $this->style['border'][$side];
-                    break;
-
-                case 'background-color':
-                    $this->style['background']['color'] = $this->cssConverter->convertBackgroundColor(
-                        $val,
-                        $this->style['background']['color']
-                    );
-                    break;
-
-                case 'background-image':
-                    $this->style['background']['image'] = $this->cssConverter->convertImage($val);
-                    break;
-
-                case 'background-position':
-                    $this->style['background']['position'] = $this->cssConverter->convertBackgroundPosition($val)
-                        ?? $this->style['background']['position'];
-                    break;
-
-                case 'background-repeat':
-                    $this->style['background']['repeat'] = $this->cssConverter->convertBackgroundRepeat($val);
-                    break;
-
-                case 'background-size':
-                    $this->style['background']['size'] = $this->cssConverter->convertBackgroundSize($val);
-                    break;
-
-                case 'background':
-                    $this->cssConverter->convertBackground($val, $this->style['background']);
-                    break;
-
-                case 'position':
-                    if ($val === 'absolute') {
-                        $this->style['position'] = 'absolute';
-                    } elseif ($val === 'relative') {
-                        $this->style['position'] = 'relative';
-                    } else {
-                        $this->style['position'] = null;
-                    }
-                    break;
-
-                case 'float':
-                    if ($val === 'left') {
-                        $this->style['float'] = 'left';
-                    } elseif ($val === 'right') {
-                        $this->style['float'] = 'right';
-                    } else {
-                        $this->style['float'] = null;
-                    }
-                    break;
-
-                case 'display':
-                    if ($val === 'inline') {
-                        $this->style['display'] = 'inline';
-                    } elseif ($val === 'block') {
-                        $this->style['display'] = 'block';
-                    } elseif ($val === 'none') {
-                        $this->style['display'] = 'none';
-                    } else {
-                        $this->style['display'] = null;
-                    }
-                    break;
-
-                case 'top':
-                case 'bottom':
-                case 'left':
-                case 'right':
-                    $this->style[$property] = $val;
-                    break;
-
-                case 'list-style':
-                case 'list-style-type':
-                case 'list-style-image':
-                    if ($property === 'list-style') {
-                        $property = 'list-style-type';
-                    }
-                    $this->style[$property] = $val;
-                    break;
-
-                case 'page-break-before':
-                case 'page-break-after':
-                    $this->style[$property] = $val;
-                    break;
-
-                case 'start':
-                    $this->style[$property] = $val;
-                    break;
-
-                default:
-                    break;
+            // PHP converts a name that is a number into an integer: it is not a CSS property
+            if (is_string($property)) {
+                $this->readProperty($property, $val, $tagName);
             }
         }
 
         $this->removeBordersWithoutStyle();
-
-        $return = true;
-
-        // only for P tag
-        if ($this->style['margin']['t'] === null) {
-            $this->style['margin']['t'] = $this->style['font-size'];
-        }
-        if ($this->style['margin']['b'] === null) {
-            $this->style['margin']['b'] = $this->style['font-size'];
-        }
+        $this->completeParagraphMargins();
 
         // force the text align to left, if asked by the document renderer
         if ($this->onlyLeft) {
             $this->style['text-align'] = 'left';
         }
 
-        // the padding and the borders of a cell are added to its size by the table
-        $isCell = in_array($tagName, ['th', 'td'], true);
+        $hasWidth = isset($styles['width']);
+        $isPercentWidth = ($hasWidth && $this->style['width'] && str_ends_with($styles['width'], '%'));
 
-        // the ones of an image are added to its size by its renderer
-        $isContentSize = ($isCell || ($tagName === 'img'));
-
-        // correction on the width (quick box)
-        if ($noWidth
-            && in_array($tagName, ['div', 'blockquote', 'fieldset'], true)
-            && $this->style['position'] !== 'absolute'
-        ) {
-            $this->style['width'] = $this->getLastWidth();
-            $this->style['width']-= $this->style['margin']['l'] + $this->style['margin']['r'];
-        } else {
-            if ($correctWidth) {
-                if (!in_array($tagName, ['table', 'ul', 'ol', 'li', 'div', 'blockquote', 'fieldset', 'hr', 'p'], true)) {
-                    $this->style['width']-= $this->style['padding']['l'] + $this->style['padding']['r'];
-                    $this->style['width']-= ($this->style['border']['l']['width'] ?? 0.) + ($this->style['border']['r']['width'] ?? 0.);
-                }
-                if ($isCell) {
-                    $this->style['width']-= $this->cssConverter->convertToMM($param['cellspacing'] ?? '2px');
-                    $return = false;
-                }
-                if ($this->style['width']<0) {
-                    $this->style['width']=0;
-                }
-            } elseif (!$isContentSize) {
-                if ($this->style['width']) {
-                    // the fields of a form have no border: TCPDF draws its own one
-                    $this->style['width'] += ($this->style['border']['l']['width'] ?? 0.) + ($this->style['border']['r']['width'] ?? 0.);
-                    if ($this->style['padding']['l']) {
-                        $this->style['width'] += $this->style['padding']['l'];
-                    }
-                    if ($this->style['padding']['r']) {
-                        $this->style['width'] += $this->style['padding']['r'];
-                    }
-                }
-            }
-        }
-        if ($this->style['height'] && !$isContentSize) {
-            $this->style['height'] += ($this->style['border']['b']['width'] ?? 0.) + ($this->style['border']['t']['width'] ?? 0.);
-            if ($this->style['padding']['b']) {
-                $this->style['height'] += $this->style['padding']['b'];
-            }
-            if ($this->style['padding']['t']) {
-                $this->style['height'] += $this->style['padding']['t'];
-            }
-        }
-
-        if ($this->style['top'] !== null) {
-            $this->style['top']     = $this->cssConverter->convertToMM($this->style['top'], $this->getLastHeight(true));
-        }
-        if ($this->style['bottom'] !== null) {
-            $this->style['bottom']  = $this->cssConverter->convertToMM($this->style['bottom'], $this->getLastHeight(true));
-        }
-        if ($this->style['left'] !== null) {
-            $this->style['left']    = $this->cssConverter->convertToMM($this->style['left'], $this->getLastWidth(true));
-        }
-        if ($this->style['right'] !== null) {
-            $this->style['right']   = $this->cssConverter->convertToMM($this->style['right'], $this->getLastWidth(true));
-        }
-
+        $this->completeWidth($tagName, $hasWidth, $isPercentWidth);
+        $this->completeHeight($tagName);
+        $this->convertSides();
         $this->placeBetweenSides($tagName);
 
-        return $return;
+        $isPercentCell = ($isPercentWidth && $this->isCell($tagName));
+        if ($isPercentCell) {
+            $this->style['width'] = max(0, $this->style['width'] - $this->cssConverter->convertToMM($param['cellspacing'] ?? '2px'));
+        }
+
+        return !$isPercentCell;
+    }
+
+    /**
+     * Read one CSS property, and ignore it if it is not known. A value that is not valid is ignored too, except if it is said otherwise
+     */
+    protected function readProperty(string $property, string $val, string $tagName): void
+    {
+        // the keywords can be written in upper case, but not the names of the fonts and of the files
+        if (($property !== 'font-family') && (stripos($val, 'url(') === false)) {
+            $val = strtolower($val);
+        }
+
+        switch ($property) {
+            case 'font-family':
+                $this->readFontFamily($val);
+                break;
+
+            case 'font-weight':
+                $this->style['font-bold'] = $this->cssConverter->convertFontWeight($val) ?? $this->style['font-bold'];
+                break;
+
+            case 'font-style':
+                $this->style['font-italic'] = $this->cssConverter->convertFontStyle($val) ?? $this->style['font-italic'];
+                break;
+
+            case 'text-decoration':
+                $this->readTextDecoration($val);
+                break;
+
+            case 'text-indent':
+                $this->style['text-indent'] = $this->cssConverter->convertToMM($val);
+                break;
+
+            case 'text-transform':
+                $this->style['text-transform'] = $this->getKeyword($val, ['capitalize', 'lowercase', 'none', 'uppercase'])
+                    ?? $this->style['text-transform'];
+                break;
+
+            case 'font-size':
+                // a null size is ignored too
+                $this->style['font-size'] = ($this->cssConverter->convertFontSize($val, $this->style['font-size']) ?: $this->style['font-size']);
+                break;
+
+            case 'color':
+                $this->readColor($val, $tagName);
+                break;
+
+            case 'text-align':
+                $val = ['start' => 'left', 'end' => 'right'][$val] ?? $val;
+                $this->style['text-align'] = $this->getKeyword($val, ['center', 'justify', 'left', 'li_right', 'right'])
+                    ?? $this->style['text-align'];
+                break;
+
+            case 'width':
+            case 'max-width':
+                $this->style[$property] = $this->cssConverter->convertToMM($val, $this->getLastWidth());
+                break;
+
+            case 'height':
+            case 'max-height':
+                $this->style[$property] = $this->cssConverter->convertToMM($val, $this->getLastHeight());
+                break;
+
+            case 'line-height':
+                if (preg_match('/^[0-9\.]+$/isU', $val) && is_numeric($val)) {
+                    $val = floor($val*100).'%';
+                }
+                $this->style['line-height'] = $val;
+                break;
+
+            case 'rotate':
+                $this->readRotation($val);
+                break;
+
+            case 'opacity':
+                $this->style['opacity'] = $this->cssConverter->convertOpacity($val) ?? $this->style['opacity'];
+                break;
+
+            case 'overflow':
+                $this->style['overflow'] = $this->getKeyword($val, ['hidden']) ?? 'visible';
+                break;
+
+            case 'padding':
+                foreach ($this->cssConverter->splitSides($val) as $side => $sideValue) {
+                    $this->style['padding'][$side] = $this->cssConverter->convertToMM($sideValue);
+                }
+                break;
+
+            case 'padding-top':
+            case 'padding-right':
+            case 'padding-bottom':
+            case 'padding-left':
+                $side = CssConverter::SIDES[substr($property, strlen('padding-'))];
+                $this->style['padding'][$side] = $this->cssConverter->convertToMM($val);
+                break;
+
+            case 'margin':
+                $this->readMargins($val);
+                break;
+
+            case 'margin-top':
+            case 'margin-right':
+            case 'margin-bottom':
+            case 'margin-left':
+                $this->setMargin(CssConverter::SIDES[substr($property, strlen('margin-'))], $val);
+                break;
+
+            case 'border':
+                $border = $this->borderConverter->convert($val);
+                if ($border !== null) {
+                    $this->style['border'] = array_merge($this->style['border'], array_fill_keys(CssConverter::SIDES, $border));
+                }
+                break;
+
+            case 'border-color':
+            case 'border-style':
+            case 'border-width':
+                $this->setBorders(substr($property, strlen('border-')), $val);
+                break;
+
+            case 'border-top-color':
+            case 'border-top-style':
+            case 'border-top-width':
+            case 'border-right-color':
+            case 'border-right-style':
+            case 'border-right-width':
+            case 'border-bottom-color':
+            case 'border-bottom-style':
+            case 'border-bottom-width':
+            case 'border-left-color':
+            case 'border-left-style':
+            case 'border-left-width':
+                [, $side, $name] = explode('-', $property);
+                $this->setBorder(CssConverter::SIDES[$side], $name, $val);
+                break;
+
+            case 'border-collapse':
+                if ($tagName === 'table') {
+                    $this->style['border']['collapse'] = ($val === 'collapse');
+                }
+                break;
+
+            case 'border-radius':
+                $this->style['border']['radius'] = $this->borderConverter->convertRadius($val) ?? $this->style['border']['radius'];
+                break;
+
+            case 'border-top-left-radius':
+            case 'border-top-right-radius':
+            case 'border-bottom-right-radius':
+            case 'border-bottom-left-radius':
+                $corner = self::RADIUS_CORNERS[$property];
+                $this->style['border']['radius'][$corner] = $this->borderConverter->convertCornerRadius($val)
+                    ?? $this->style['border']['radius'][$corner];
+                break;
+
+            case 'border-top':
+            case 'border-right':
+            case 'border-bottom':
+            case 'border-left':
+                $side = CssConverter::SIDES[substr($property, strlen('border-'))];
+                $this->style['border'][$side] = $this->borderConverter->convert($val) ?? $this->style['border'][$side];
+                break;
+
+            case 'background-color':
+                $this->style['background']['color'] = $this->cssConverter->convertBackgroundColor(
+                    $val,
+                    $this->style['background']['color']
+                );
+                break;
+
+            case 'background-image':
+                $this->style['background']['image'] = $this->cssConverter->convertImage($val);
+                break;
+
+            case 'background-position':
+                $this->style['background']['position'] = $this->cssConverter->convertBackgroundPosition($val)
+                    ?? $this->style['background']['position'];
+                break;
+
+            case 'background-repeat':
+                $this->style['background']['repeat'] = $this->cssConverter->convertBackgroundRepeat($val);
+                break;
+
+            case 'background-size':
+                $this->style['background']['size'] = $this->cssConverter->convertBackgroundSize($val);
+                break;
+
+            case 'background':
+                $this->cssConverter->convertBackground($val, $this->style['background']);
+                break;
+
+            case 'position':
+                $this->style['position'] = $this->getKeyword($val, ['absolute', 'relative']);
+                break;
+
+            case 'float':
+                $this->style['float'] = $this->getKeyword($val, ['left', 'right']);
+                break;
+
+            case 'display':
+                $this->style['display'] = $this->getKeyword($val, ['block', 'inline', 'none']);
+                break;
+
+            case 'top':
+            case 'bottom':
+            case 'left':
+            case 'right':
+                $this->style[$property] = $val;
+                break;
+
+            case 'list-style':
+                $this->style['list-style-type'] = $val;
+                break;
+
+            case 'list-style-image':
+            case 'list-style-type':
+            case 'page-break-after':
+            case 'page-break-before':
+            case 'start':
+            case 'vertical-align':
+                $this->style[$property] = $val;
+                break;
+        }
+    }
+
+    /**
+     * @param string[] $keywords keywords that can be used
+     *
+     * @return string|null null if the value is not one of them
+     */
+    protected function getKeyword(string $css, array $keywords): ?string
+    {
+        if (!in_array($css, $keywords, true)) {
+            return null;
+        }
+
+        return $css;
+    }
+
+    /**
+     * Only the first font of a list is used
+     */
+    protected function readFontFamily(string $css): void
+    {
+        $family = trim(trim(explode(',', $css)[0]), '\'"');
+        if ($family && (strtolower($family) !== 'inherit')) {
+            $this->style['font-family'] = $family;
+        }
+    }
+
+    protected function readTextDecoration(string $css): void
+    {
+        $values = explode(' ', $css);
+        if (array_intersect($values, ['line-through', 'none', 'overline', 'underline']) === []) {
+            return;
+        }
+
+        $this->style['font-underline'] = in_array('underline', $values, true);
+        $this->style['font-overline'] = in_array('overline', $values, true);
+        $this->style['font-linethrough'] = in_array('line-through', $values, true);
+    }
+
+    /**
+     * The color of a horizontal line is the one of its borders
+     */
+    protected function readColor(string $css, string $tagName): void
+    {
+        $this->style['color'] = $this->cssConverter->convertToColor($css) ?? $this->style['color'];
+        if ($tagName !== 'hr') {
+            return;
+        }
+
+        foreach (CssConverter::SIDES as $side) {
+            $this->style['border'][$side]['color'] = $this->style['color'];
+        }
+    }
+
+    /**
+     * Only the quarter turns are possible, the other angles give no rotation
+     */
+    protected function readRotation(string $css): void
+    {
+        $this->style['rotate'] = null;
+        if (is_numeric($css) && in_array((float) $css, [0., -90., 90., 180., 270., -180., -270.], true)) {
+            $this->style['rotate'] = ((int) $css + 360) % 360;
+        }
+    }
+
+    protected function readMargins(string $css): void
+    {
+        if ($css === 'auto') {
+            $this->style['margin-auto'] = true;
+            return;
+        }
+
+        foreach ($this->cssConverter->splitSides($css) as $side => $value) {
+            $this->setMargin($side, $value);
+        }
+    }
+
+    /**
+     * The top and bottom margins of a paragraph are null until they are given: the height of its text by default
+     */
+    protected function completeParagraphMargins(): void
+    {
+        $this->style['margin']['t'] = $this->style['margin']['t'] ?? $this->style['font-size'];
+        $this->style['margin']['b'] = $this->style['margin']['b'] ?? $this->style['font-size'];
+    }
+
+    protected function isCell(string $tagName): bool
+    {
+        return in_array($tagName, ['td', 'th'], true);
+    }
+
+    /**
+     * The padding and the borders of a cell are added to its size by the table, and the ones of an image by its renderer
+     */
+    protected function isContentSize(string $tagName): bool
+    {
+        return ($this->isCell($tagName) || ($tagName === 'img'));
+    }
+
+    /**
+     * Padding and borders of two opposite sides, in mm. The fields of a form have no border: TCPDF draws its own one
+     */
+    protected function getBoxSize(string $firstSide, string $secondSide): float
+    {
+        $size = ($this->style['border'][$firstSide]['width'] ?? 0.) + ($this->style['border'][$secondSide]['width'] ?? 0.);
+
+        return $size + (float) $this->style['padding'][$firstSide] + (float) $this->style['padding'][$secondSide];
+    }
+
+    /**
+     * Width with the padding and the borders
+     *
+     * @param string $tagName name of the tag
+     * @param bool $hasWidth true if the CSS gives a width
+     * @param bool $isPercentWidth true if this width is in percent: it already contains the padding and the borders
+     */
+    protected function completeWidth(string $tagName, bool $hasWidth, bool $isPercentWidth): void
+    {
+        if (!$hasWidth && ($this->style['position'] !== 'absolute') && in_array($tagName, ['blockquote', 'div', 'fieldset'], true)) {
+            $this->style['width'] = $this->getLastWidth() - ($this->style['margin']['l'] + $this->style['margin']['r']);
+            return;
+        }
+
+        if ($isPercentWidth) {
+            if (!in_array($tagName, ['blockquote', 'div', 'fieldset', 'hr', 'li', 'ol', 'p', 'table', 'ul'], true)) {
+                $this->style['width'] = max(0, $this->style['width'] - $this->getBoxSize('l', 'r'));
+            }
+            return;
+        }
+
+        if ($this->style['width'] && !$this->isContentSize($tagName)) {
+            $this->style['width'] += $this->getBoxSize('l', 'r');
+        }
+    }
+
+    /**
+     * Height with the padding and the borders
+     */
+    protected function completeHeight(string $tagName): void
+    {
+        if ($this->style['height'] && !$this->isContentSize($tagName)) {
+            $this->style['height'] += $this->getBoxSize('t', 'b');
+        }
+    }
+
+    /**
+     * Convert the distances from the sides of the parent into mm
+     */
+    protected function convertSides(): void
+    {
+        $sizes = [
+            'top'    => $this->getLastHeight(true),
+            'bottom' => $this->getLastHeight(true),
+            'left'   => $this->getLastWidth(true),
+            'right'  => $this->getLastWidth(true),
+        ];
+        foreach ($sizes as $side => $size) {
+            if ($this->style[$side] !== null) {
+                $this->style[$side] = $this->cssConverter->convertToMM($this->style[$side], $size);
+            }
+        }
     }
 
     /**
@@ -1119,8 +1097,7 @@ class Css
     }
 
     /**
-     * Get the CSS properties of the current tag. Like in HTML, a rule is replaced by the ones with a higher priority,
-     * and by the next ones with the same priority
+     * Get the CSS properties of the current tag
      */
     protected function getFromCSS(): array
     {
@@ -1129,56 +1106,8 @@ class Css
         foreach ([...$this->parentStyles, $this->style] as $value) {
             $tags[$value['id_number']] = $value;
         }
-        $tags = array_values($tags);
 
-        $found = [];
-        foreach ($this->rules as $rule) {
-            if ($rule['selector']->matches($tags)) {
-                $found[$rule['selector']->getPriority()][] = $rule['properties'];
-            }
-        }
-        ksort($found);
-
-        return array_merge(...array_merge(...$found));
-    }
-
-    /**
-     * Complete the values of the sides (top, right, bottom, left) or of the corners: a missing one is the one of the opposite
-     *
-     * @param array<int, float|string> $values from 1 to 4 values
-     *
-     * @return array<int, float|string>
-     */
-    protected function completeSides(array $values): array
-    {
-        $values[1] ??= $values[0];
-        $values[2] ??= $values[0];
-        $values[3] ??= $values[1];
-
-        return $values;
-    }
-
-    /**
-     * @return string[]
-     */
-    protected function splitValues(string $css): array
-    {
-        return preg_split('/\s+/', preg_replace('/,\s+/', ',', $css), -1, PREG_SPLIT_NO_EMPTY);
-    }
-
-    /**
-     * Read from 1 to 4 values, for the four sides
-     *
-     * @return array<string, string> values of the sides t, r, b and l, empty if there is no value
-     */
-    protected function splitSides(string $css): array
-    {
-        $values = $this->splitValues($css);
-        if ($values === []) {
-            return [];
-        }
-
-        return array_combine(self::SIDES, array_slice($this->completeSides($values), 0, 4));
+        return $this->stylesheet->getProperties(array_values($tags));
     }
 
     protected function setMargin(string $side, string $css): void
@@ -1192,57 +1121,6 @@ class Css
     }
 
     /**
-     * Read a border, without border if it is not valid
-     */
-    public function readBorder(string $css): array
-    {
-        return $this->parseBorder($css) ?? self::NO_BORDER;
-    }
-
-    /**
-     * Like in HTML, a border with a negative width is not valid
-     */
-    protected function parseBorder(string $css): ?array
-    {
-        // default value
-        $type  = 'solid';
-        $width = $this->cssConverter->convertToMM('1pt');
-        $color = [0, 0, 0];
-
-        foreach ($this->splitValues(strtolower($css)) as $value) {
-            // if no border => return none
-            if ($value === 'none' || $value === 'hidden') {
-                return self::NO_BORDER;
-            }
-
-            // try to convert the value as a distance
-            $tmp = $this->cssConverter->convertToMM($value);
-
-            // if the convert is ok => it is a width
-            if ($tmp !== null) {
-                $width = $tmp;
-            // else, it could be the type
-            } elseif (in_array($value, self::BORDER_TYPES, true)) {
-                $type = $value;
-            // else, it could be the color
-            } else {
-                $color = $this->cssConverter->convertToColor($value) ?? $color;
-            }
-        }
-
-        if ($width < 0.) {
-            return null;
-        }
-
-        // if no width => return none
-        if (!$width) {
-            return self::NO_BORDER;
-        }
-
-        return ['type' => $type, 'width' => $width, 'color' => $color];
-    }
-
-    /**
      * Set a property of the four borders
      *
      * @param string $name color, style or width
@@ -1250,7 +1128,7 @@ class Css
      */
     protected function setBorders(string $name, string $css): void
     {
-        foreach ($this->splitSides($css) as $side => $value) {
+        foreach ($this->cssConverter->splitSides($css) as $side => $value) {
             $this->setBorder($side, $name, $value);
         }
     }
@@ -1272,7 +1150,7 @@ class Css
                 if (in_array($css, ['hidden', 'none'], true)) {
                     $this->style['border'][$side]['type'] = 'none';
                 }
-                if (in_array($css, self::BORDER_TYPES, true)) {
+                if (in_array($css, CssBorderConverter::STYLES, true)) {
                     $this->style['border'][$side]['type'] = $css;
                 }
                 break;
@@ -1291,107 +1169,10 @@ class Css
      */
     protected function removeBordersWithoutStyle(): void
     {
-        foreach (self::SIDES as $side) {
+        foreach (CssConverter::SIDES as $side) {
             if (($this->style['border'][$side]['type'] ?? '') === 'none') {
                 $this->style['border'][$side]['width'] = 0;
             }
         }
-    }
-
-    /**
-     * @throws HtmlParsingException
-     */
-    protected function analyseStyle(string $code): void
-    {
-        $code = preg_replace('/[\s]+/', ' ', $code);
-        if ($code === null) {
-            $this->throwRegexErrorException();
-        }
-
-        $code = preg_replace('/\/\*.*?\*\//s', '', $code);
-        if ($code === null) {
-            $this->throwRegexErrorException();
-        }
-
-        // the at-rules are ignored, with their content: @charset "UTF-8"; @media print { p { color: red } }
-        $code = preg_replace('/(?:^ ?|(?<=[};])|(?<=[};] ))@[^{};]++(?:;|(\{(?:[^{}]++|(?1))*+\}))/', '', $code);
-        if ($code === null) {
-            $this->throwRegexErrorException();
-        }
-
-        // split each CSS code "selector { value }"
-        preg_match_all('/([^{}]+){([^}]*)}/isU', $code, $match);
-
-        $amountMatch = count($match[0]);
-        for ($k = 0; $k < $amountMatch; $k++) {
-            $css = $this->tagParser->parseStyle($match[2][$k]);
-
-            foreach (explode(',', $match[1][$k]) as $name) {
-                $selector = $this->selectorParser->parse($name);
-                if ($selector !== null) {
-                    $this->rules[] = ['selector' => $selector, 'properties' => $css];
-                }
-            }
-        }
-    }
-
-    /**
-     * Extract the css files from a html code
-     *
-     * @throws HtmlParsingException
-     * @throws SecurityException
-     */
-    public function extractStyle(string $html): string
-    {
-        $style = ' ';
-
-        // extract the link tags, and remove them in the html code
-        preg_match_all('/<link([^>]*)>/isU', $html, $match);
-        $html = preg_replace('/<link[^>]*>/isU', '', $html);
-        if ($html === null) {
-            $this->throwRegexErrorException();
-        }
-        $html = preg_replace('/<\/link[^>]*>/isU', '', $html);
-        if ($html === null) {
-            $this->throwRegexErrorException();
-        }
-
-        foreach ($match[1] as $code) {
-            $style .= $this->stylesheetLoader->load($this->tagParser->extractTagAttributes($code))."\n";
-        }
-
-        // extract the style tags, and remove them from the html code
-        preg_match_all('/<style[^>]*>(.*)<\/style[^>]*>/isU', $html, $match);
-        $html = preg_replace_callback('/<style[^>]*>(.*)<\/style[^>]*>/isU', [$this, 'removeStyleTag'], $html);
-        if ($html === null) {
-            $this->throwRegexErrorException();
-        }
-
-        foreach ($match[1] as $code) {
-            $code = str_replace('<!--', '', $code);
-            $code = str_replace('-->', '', $code);
-            $style.= $code."\n";
-        }
-
-        $this->analyseStyle($style);
-
-        return $html;
-    }
-
-    protected function throwRegexErrorException(): never
-    {
-        throw new HtmlParsingException('Unable to parse the HTML code: '.preg_last_error_msg());
-    }
-
-    /**
-     * Keep the line breaks of the tag: the errors give the number of the line
-     *
-     * @param string[] $match style tag, with its content
-     */
-    protected function removeStyleTag(array $match): string
-    {
-        $nbLines = count(explode("\n", $match[0]))-1;
-
-        return str_pad('', $nbLines, "\n");
     }
 }

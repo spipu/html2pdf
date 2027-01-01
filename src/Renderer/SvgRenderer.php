@@ -44,6 +44,13 @@ class SvgRenderer
      */
     private ?array $properties = null;
 
+    /**
+     * Used area of the document before the current draw tag: maximum X, maximum Y, and height of the line
+     *
+     * @var array{0: float, 1: float, 2: float}
+     */
+    private array $savedArea = [0., 0., 0.];
+
     public function __construct(
         TcpdfProxy $pdf,
         ParsingCss $parsingCss,
@@ -90,9 +97,7 @@ class SvgRenderer
         $this->parsingCss->analyse('draw', $properties);
         $this->parsingCss->fontSet();
 
-        $this->parsingCss->style['old_maxX'] = $this->layout->maxX;
-        $this->parsingCss->style['old_maxY'] = $this->layout->maxY;
-        $this->parsingCss->style['old_maxH'] = $this->layout->maxH;
+        $this->savedArea = [$this->layout->maxX, $this->layout->maxY, $this->layout->maxH];
 
         $this->moveToDraw();
 
@@ -143,9 +148,7 @@ class SvgRenderer
         $this->stopDrawing();
 
         $style = $this->parsingCss->style;
-        $this->layout->maxX = $style['old_maxX'];
-        $this->layout->maxY = $style['old_maxY'];
-        $this->layout->maxH = $style['old_maxH'];
+        [$this->layout->maxX, $this->layout->maxY, $this->layout->maxH] = $this->savedArea;
 
         $isAbsolute = ($style['position'] === 'absolute');
         if ($isAbsolute) {

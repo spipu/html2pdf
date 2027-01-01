@@ -19,6 +19,7 @@ use Spipu\Html2Pdf\Layout\TableCellSizeCalculator;
 use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Model\HtmlContent;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
+use Spipu\Html2Pdf\Parsing\CssBorderConverter;
 use Spipu\Html2Pdf\Parsing\CssConverter;
 use Spipu\Html2Pdf\Parsing\SvgValueParser;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -53,6 +54,7 @@ use Spipu\Html2Pdf\Security\FileLoader;
 class DocumentFactory
 {
     private BorderCalculator $borderCalculator;
+    private CssBorderConverter $borderConverter;
     private Config $config;
     private CssConverter $cssConverter;
     private FileLoader $fileLoader;
@@ -65,6 +67,7 @@ class DocumentFactory
 
     public function __construct(
         BorderCalculator $borderCalculator,
+        CssBorderConverter $borderConverter,
         CssConverter $cssConverter,
         FileLoader $fileLoader,
         ImageLoader $imageLoader,
@@ -74,6 +77,7 @@ class DocumentFactory
         Config $config
     ) {
         $this->borderCalculator = $borderCalculator;
+        $this->borderConverter = $borderConverter;
         $this->cssConverter = $cssConverter;
         $this->fileLoader = $fileLoader;
         $this->imageLoader = $imageLoader;
@@ -129,6 +133,7 @@ class DocumentFactory
             $parsingCss,
             $htmlContent,
             $this->cssConverter,
+            $this->borderConverter,
             $layout,
             $rectangle,
             $this->tableCellSizeCalculator,
@@ -140,7 +145,7 @@ class DocumentFactory
             $block,
             new CertRenderer($pdf, $parsingCss, $layout, $block, $this->fileLoader),
             new FormRenderer($pdf, $htmlContent, $layout),
-            new ImageRenderer($pdf, $parsingCss, $layout, $link, $rectangle, $this->borderCalculator, $this->imageLoader),
+            new ImageRenderer($pdf, $parsingCss, $layout, $link, $rectangle, $this->borderCalculator, $this->borderConverter, $this->imageLoader),
             new IndexRenderer($pdf, $layout),
             $link,
             new ListRenderer($parsingCss, $this->cssConverter, $layout, $table),
