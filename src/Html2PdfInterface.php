@@ -1,6 +1,6 @@
 <?php
 /**
- * Html2Pdf Library - main class
+ * Html2Pdf Library
  *
  * HTML => PDF converter
  * distributed under the OSL-3.0 License
