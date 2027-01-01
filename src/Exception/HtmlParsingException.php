@@ -22,7 +22,7 @@ class HtmlParsingException extends Html2PdfException
 
     /**
      * @param string $message message of the error
-     * @param string|null $invalidTag name of the tag in error, null if the error does not come from a tag
+     * @param string|null $invalidTag tag in error: its name, or its code if the name can not be read. Null if the error does not come from a tag
      * @param int|null $htmlLine line of the HTML where the error occurred, null if it is not known
      */
     public function __construct(string $message, ?string $invalidTag = null, ?int $htmlLine = null)

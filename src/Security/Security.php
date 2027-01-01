@@ -66,30 +66,36 @@ class Security implements SecurityInterface
     {
         // a null byte is never valid, and makes the PHP file functions throw a ValueError
         if (str_contains($path, "\0")) {
-            throw new SecurityException('Unauthorized path with a null byte');
+            throw new SecurityException('Unauthorized path with a null byte', $this->shortenPath($path));
         }
 
         // a local path is case-sensitive: it is checked as given
-        $localPath = trim($path);
-        $path = strtolower($localPath);
+        $originalPath = trim($path);
+        $path = strtolower($originalPath);
         if (!$this->checkValidPathScheme($path)) {
-            throw new SecurityException('Unauthorized path scheme');
+            throw new SecurityException('Unauthorized path scheme', $this->shortenPath($originalPath));
         }
 
         if ($this->isLocalPath($path)) {
-            $this->checkValidLocalPath($localPath);
+            $this->checkValidLocalPath($originalPath);
             return;
         }
 
         if ($this->checkAllowedHosts) {
+            $shortPath = $this->shortenPath($originalPath);
             if (!$this->checkValidPathHost($path)) {
-                throw new SecurityException('Unauthorized path host on ' . $path);
+                throw new SecurityException('Unauthorized path host on ' . $shortPath, $shortPath);
             }
 
             if (!$this->checkValidPathPort($path)) {
-                throw new SecurityException('Unauthorized path port on ' . $path);
+                throw new SecurityException('Unauthorized path port on ' . $shortPath, $shortPath);
             }
         }
+    }
+
+    protected function shortenPath(string $path): string
+    {
+        return mb_strimwidth($path, 0, SecurityException::MAX_PATH_LENGTH, '...', 'UTF-8');
     }
 
     protected function checkValidPathScheme(string $path): bool
@@ -138,12 +144,13 @@ class Security implements SecurityInterface
      */
     protected function checkValidLocalPath(string $path): void
     {
+        $shortPath = $this->shortenPath($path);
         if (!$this->allowLocalFiles) {
-            throw new SecurityException('Unauthorized local file');
+            throw new SecurityException('Unauthorized local file', $shortPath);
         }
 
         if (in_array(substr($path, 0, 1), self::TCPDF_PREFIXES, true)) {
-            throw new SecurityException('Unauthorized local path on ' . $path);
+            throw new SecurityException('Unauthorized local path on ' . $shortPath, $shortPath);
         }
 
         if (count($this->allowedDirectories) === 0) {
@@ -159,7 +166,7 @@ class Security implements SecurityInterface
             }
         }
 
-        throw new SecurityException('Unauthorized local path on ' . $path);
+        throw new SecurityException('Unauthorized local path on ' . $shortPath, $shortPath);
     }
 
     /**

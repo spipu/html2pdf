@@ -19,6 +19,11 @@ use Exception;
 class Html2PdfException extends Exception
 {
     /**
+     * Maximum length of a path in an exception: a data URI contains the whole file
+     */
+    public const int MAX_PATH_LENGTH = 200;
+
+    /**
      * Details of the error, to add to a log for example
      *
      * @return array<string, string|int|float|null> values by name in snake case, null for a value that is not known

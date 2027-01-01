@@ -302,4 +302,46 @@ class SecurityTest extends AbstractTest
         $security->checkValidPath('http://intranet:6379/');
         $this->assertTrue(true);
     }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('refusedPathProvider')]
+    public function testRefusedPathIsGiven(string $path, string $message): void
+    {
+        $security = new Security();
+        $security->addAllowedHost('www.html2pdf.fr');
+        $security->disableLocalFiles();
+
+        try {
+            $security->checkValidPath($path);
+            $this->fail('An exception must be thrown');
+        } catch (SecurityException $exception) {
+            $this->assertSame($message, $exception->getMessage());
+            $this->assertSame($path, $exception->getPath());
+        }
+    }
+
+    public function testRefusedPathIsShortened(): void
+    {
+        $security = new Security();
+
+        foreach (['data:text/plain,', 'https://other.example/'] as $start) {
+            try {
+                $security->checkValidPath($start . str_repeat('a', 10000));
+                $this->fail('An exception must be thrown');
+            } catch (SecurityException $exception) {
+                $this->assertSame($start . str_repeat('a', 197 - strlen($start)) . '...', $exception->getPath());
+                $this->assertLessThan(300, strlen($exception->getMessage()));
+            }
+        }
+    }
+
+    public static function refusedPathProvider(): array
+    {
+        return [
+            'null byte' => ["/Folder/Logo\0.gif", 'Unauthorized path with a null byte'],
+            'scheme' => ['phar://Folder/Logo.gif', 'Unauthorized path scheme'],
+            'host' => ['https://Other.example/Logo.gif', 'Unauthorized path host on https://Other.example/Logo.gif'],
+            'port' => ['https://www.html2pdf.fr:81/Logo.gif', 'Unauthorized path port on https://www.html2pdf.fr:81/Logo.gif'],
+            'local file' => ['/Folder/Logo.gif', 'Unauthorized local file'],
+        ];
+    }
 }

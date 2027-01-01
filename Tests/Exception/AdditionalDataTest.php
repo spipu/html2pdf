@@ -40,7 +40,6 @@ class AdditionalDataTest extends TestCase
             'generic' => [new Html2PdfException('error'), []],
             'block' => [new BlockException('error'), []],
             'table' => [new TableException('error'), []],
-            'security' => [new SecurityException('error'), []],
             'parsing' => [
                 new HtmlParsingException('error', 'my_tag', 42),
                 ['invalid_tag' => 'my_tag', 'html_line' => 42],
@@ -56,6 +55,10 @@ class AdditionalDataTest extends TestCase
             'remote file' => [
                 new RemoteFileException('error', 'https://my-host.example/my_image.png'),
                 ['url' => 'https://my-host.example/my_image.png'],
+            ],
+            'security' => [
+                new SecurityException('error', '/private/my_image.png'),
+                ['path' => '/private/my_image.png'],
             ],
             'long sentence' => [
                 new LongSentenceException('error', 'my sentence', 242, 142),

@@ -15,9 +15,9 @@ LongSentenceException | <ul><li>getSentence</li><li>getWidthBox</li><li>getLengt
 TableException | | Occurs if the content of a TD does not fit on only one page
 BlockException | | Occurs if a block (`div`, `blockquote`, `fieldset`, `legend`, `pre`) does not fit on only one page
 RemoteFileException | <ul><li>getUrl</li></ul> | Occurs if a remote file (image, background image, stylesheet) can not be loaded, with the reason in the message: the HTTP status, like `HTTP status 404`, or the connection error given by PHP (DNS, refused connection, SSL certificate, timeout...)
-SecurityException | | Occurs if a file (image, background image, stylesheet, certificate) is refused by the security rules: scheme, host, port, folder or redirection that is not allowed, see [Security](./security.md)
+SecurityException | <ul><li>getPath</li></ul> | Occurs if a file (image, background image, stylesheet, certificate) is refused by the security rules: scheme, host, port, folder or redirection that is not allowed, see [Security](./security.md)
 
-All the exceptions have a `getAdditionalData` method, that returns these additional info in an array, by name: for example `['invalid_tag' => 'td', 'html_line' => 12]`. The array is empty if the exception has no additional info, and a value is null if it is not known.
+All the exceptions have a `getAdditionalData` method, that returns these additional info in an array, by name: for example `['invalid_tag' => 'td', 'html_line' => 12]`. The array is empty if the exception has no additional info, and a value is null if it is not known. A path or an address of more than 200 characters, like a `data:` URI, is shortened.
 
 ## Handle the exceptions
 

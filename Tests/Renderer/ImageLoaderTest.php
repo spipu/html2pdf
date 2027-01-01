@@ -84,6 +84,18 @@ class ImageLoaderTest extends TestCase
         }
     }
 
+    public function testDataUriIsShortenedInTheException(): void
+    {
+        try {
+            $this->getLoader(true)->getImage('data:image/png;base64,' . str_repeat('a', 10000));
+            $this->fail('A wrong image must raise an exception');
+        } catch (ImageException $exception) {
+            $expected = 'data:image/png;base64,' . str_repeat('a', 175) . '...';
+            $this->assertSame($expected, $exception->getImage());
+            $this->assertSame('Unable to get the size of the image [' . $expected . ']', $exception->getMessage());
+        }
+    }
+
     public function testMissingImageNotTested(): void
     {
         $loader = $this->getLoader(false);

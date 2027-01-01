@@ -130,6 +130,8 @@ class ImageLoader
 
     private function createException(string $message, string $source): ImageException
     {
+        $source = mb_strimwidth($source, 0, ImageException::MAX_PATH_LENGTH, '...', 'UTF-8');
+
         return new ImageException($message . ' [' . $source . ']', $source);
     }
 }

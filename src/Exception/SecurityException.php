@@ -19,4 +19,28 @@ namespace Spipu\Html2Pdf\Exception;
  */
 class SecurityException extends Html2PdfException
 {
+    protected string $path;
+
+    /**
+     * @param string $message message of the error
+     * @param string $path refused path or address, as written in the HTML
+     */
+    public function __construct(string $message, string $path)
+    {
+        parent::__construct($message);
+
+        $this->path = $path;
+    }
+
+    public function getPath(): string
+    {
+        return $this->path;
+    }
+
+    public function getAdditionalData(): array
+    {
+        return [
+            'path' => $this->path,
+        ];
+    }
 }

@@ -258,7 +258,7 @@ class FileLoader
         try {
             $statusCode = $this->getStatusCode(stream_get_meta_data($handle));
             if (($statusCode >= 300) && ($statusCode < 400)) {
-                throw new SecurityException('Unauthorized redirection on ' . $url);
+                throw new SecurityException('Unauthorized redirection on ' . $url, $url);
             }
 
             if ($statusCode === 0) {

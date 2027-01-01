@@ -119,7 +119,7 @@ The `ExceptionFormatter` class is removed: Html2Pdf no longer displays the error
 
 The `ERROR_CODE` constants are removed, and `getCode()` always returns 0: use the class of the exception, like `catch (ImageException $e)`.
 
-If you have your own security service, throw a `SecurityException` in its `checkValidPath()` method.
+If you have your own security service, throw a `SecurityException` in its `checkValidPath()` method, with the refused path: `new SecurityException('Unauthorized path', $path)`.
 
 If your code creates exceptions, in a custom tag for example, give their details to the constructor, the `set...()` methods are removed:
 
