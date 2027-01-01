@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Tests;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Tag\AbstractTag;
 
@@ -70,14 +70,14 @@ class Html2PdfTest extends AbstractTest
         $object = $this->startDocument(null, $security);
         $object->writeHTML('<img src="' . __DIR__ . '/Image/res/logo.png" alt="" />');
 
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized local path');
         $object->writeHTML('<img src="' . __DIR__ . '/Image/res/../../../examples/res/logo.png" alt="" />');
     }
 
     public function testSecurityKoImg(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
         $object = $this->getObject();
         $object->writeHTML('<div><img src="phar://test.com/php.phar" alt="" /></div>');
@@ -85,7 +85,7 @@ class Html2PdfTest extends AbstractTest
 
     public function testSecurityKoBackground(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
         $object = $this->getObject();
         $object->writeHTML('<div><div style="background-image: url(phar://test.com/php.phar)" /></div>');
@@ -106,7 +106,7 @@ class Html2PdfTest extends AbstractTest
 
     public function testTcpdfExternalStreamPrefixIsRefused(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized local path');
 
         $object = $this->startDocument($this->createConfig()->setImageRequired(false));
@@ -116,7 +116,7 @@ class Html2PdfTest extends AbstractTest
     #[\PHPUnit\Framework\Attributes\DataProvider('providerPathWithNullByte')]
     public function testPathWithNullByteIsRefused(string $html): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path with a null byte');
 
         $object = $this->startDocument($this->createConfig()->setImageRequired(false));

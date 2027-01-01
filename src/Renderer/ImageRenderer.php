@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -54,7 +54,7 @@ class ImageRenderer
 
     /**
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function draw(array $properties): bool
@@ -279,7 +279,7 @@ class ImageRenderer
      * @param array<string, float> $innerMargins borders and padding: l, t, r and b, in mm
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     private function drawAbsolute(?string $source, float $width, float $height, array $innerMargins): void
@@ -305,7 +305,7 @@ class ImageRenderer
      * @param array<string, float> $innerMargins borders and padding: l, t, r and b, in mm
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     private function drawWithBorders(?string $source, float $posX, float $posY, float $width, float $height, array $innerMargins): void
@@ -335,7 +335,7 @@ class ImageRenderer
      * Draw the image, or a gray area if it can not be loaded
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     private function drawFile(?string $source, float $posX, float $posY, float $width, float $height): void

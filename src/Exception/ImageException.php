@@ -16,19 +16,24 @@ namespace Spipu\Html2Pdf\Exception;
 
 class ImageException extends Html2PdfException
 {
-    const int ERROR_CODE = 2;
+    protected string $image;
 
-    protected ?string $image = null;
-
-    public function setImage(string $value): self
+    public function __construct(string $message, string $image)
     {
-        $this->image = $value;
+        parent::__construct($message);
 
-        return $this;
+        $this->image = $image;
     }
 
-    public function getImage(): ?string
+    public function getImage(): string
     {
         return $this->image;
+    }
+
+    public function getAdditionalData(): array
+    {
+        return [
+            'image_src' => $this->image,
+        ];
     }
 }

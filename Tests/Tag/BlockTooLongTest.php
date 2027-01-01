@@ -28,7 +28,6 @@ class BlockTooLongTest extends AbstractTest
     public function testRefused(string $html, string $expectedTag): void
     {
         $this->expectException(BlockException::class);
-        $this->expectExceptionCode(6);
         $this->expectExceptionMessage('The content of the ' . $expectedTag . ' tag does not fit on only one page');
 
         (new Html2PdfFactory())->create()->writeHTML('<page>' . $html . '</page>');

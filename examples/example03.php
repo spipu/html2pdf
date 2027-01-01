@@ -11,22 +11,15 @@
  */
 require_once dirname(__FILE__).'/../vendor/autoload.php';
 
-use Spipu\Html2Pdf\Exception\ExceptionFormatter;
-use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Model\Config;
 
-try {
-    ob_start();
-    include dirname(__FILE__).'/res/example03.php';
-    $content = ob_get_clean();
+ob_start();
+include dirname(__FILE__).'/res/example03.php';
+$content = ob_get_clean();
 
-    $config = (new Config())->setMargins([3, 3, 3, 3]);
-    $html2pdf = (new Html2PdfFactory())->create($config);
-    $html2pdf->getTcpdf()->SetDisplayMode('fullpage');
-    $html2pdf->writeHTML($content);
-    $html2pdf->output('example03.pdf');
-} catch (Html2PdfException $e) {
-    $formatter = new ExceptionFormatter($e);
-    echo $formatter->getHtmlMessage();
-}
+$config = (new Config())->setMargins([3, 3, 3, 3]);
+$html2pdf = (new Html2PdfFactory())->create($config);
+$html2pdf->getTcpdf()->SetDisplayMode('fullpage');
+$html2pdf->writeHTML($content);
+$html2pdf->output('example03.pdf');

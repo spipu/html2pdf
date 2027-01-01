@@ -178,9 +178,7 @@ class HtmlValidator
             $message = 'The following tags have not been closed:';
         }
 
-        $exception = new HtmlParsingException($message.' '.implode(', ', $this->openedTags));
-        $exception->setInvalidTag($this->openedTags[0]);
-        throw $exception;
+        throw new HtmlParsingException($message.' '.implode(', ', $this->openedTags), $this->openedTags[0]);
     }
 
     /**
@@ -219,10 +217,6 @@ class HtmlValidator
 
     private function createException(string $message, Node $node): HtmlParsingException
     {
-        $exception = new HtmlParsingException($message);
-        $exception->setInvalidTag($node->getName());
-        $exception->setHtmlLine($node->getLine());
-
-        return $exception;
+        return new HtmlParsingException($message, $node->getName(), $node->getLine());
     }
 }

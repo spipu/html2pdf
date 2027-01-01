@@ -18,10 +18,13 @@ use Exception;
 
 class Html2PdfException extends Exception
 {
-    const int ERROR_CODE = 0;
-
-    public function __construct(string $message)
+    /**
+     * Details of the error, to add to a log for example
+     *
+     * @return array<string, string|int|float|null> values by name in snake case, null for a value that is not known
+     */
+    public function getAdditionalData(): array
     {
-        parent::__construct($message, static::ERROR_CODE);
+        return [];
     }
 }

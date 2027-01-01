@@ -181,9 +181,7 @@ class SvgRenderer
     public function startDrawing(array $properties): void
     {
         if ($this->isDrawing()) {
-            $e = new HtmlParsingException('We are already in a draw tag');
-            $e->setInvalidTag('draw');
-            throw $e;
+            throw new HtmlParsingException('We are already in a draw tag', 'draw');
         }
 
         $this->properties = $properties;

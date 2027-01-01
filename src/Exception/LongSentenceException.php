@@ -16,47 +16,48 @@ namespace Spipu\Html2Pdf\Exception;
 
 class LongSentenceException extends Html2PdfException
 {
-    const int ERROR_CODE = 3;
+    protected string $sentence;
 
-    protected ?string $sentence = null;
+    protected float $widthBox;
 
-    protected ?float $widthBox = null;
+    protected float $length;
 
-    protected ?float $length = null;
-
-    public function setSentence(string $value): self
+    /**
+     * @param string $message message of the error
+     * @param string $sentence text that is too long
+     * @param float $widthBox width of the box that contains the text, in mm
+     * @param float $length width of the text on one line, in mm
+     */
+    public function __construct(string $message, string $sentence, float $widthBox, float $length)
     {
-        $this->sentence = $value;
+        parent::__construct($message);
 
-        return $this;
+        $this->sentence = $sentence;
+        $this->widthBox = $widthBox;
+        $this->length = $length;
     }
 
-    public function getSentence(): ?string
+    public function getSentence(): string
     {
         return $this->sentence;
     }
 
-    public function setWidthBox(float $value): self
-    {
-        $this->widthBox = $value;
-
-        return $this;
-    }
-
-    public function getWidthBox(): ?float
+    public function getWidthBox(): float
     {
         return $this->widthBox;
     }
 
-    public function setLength(float $value): self
-    {
-        $this->length = $value;
-
-        return $this;
-    }
-
-    public function getLength(): ?float
+    public function getLength(): float
     {
         return $this->length;
+    }
+
+    public function getAdditionalData(): array
+    {
+        return [
+            'sentence' => $this->sentence,
+            'box_width' => $this->widthBox,
+            'length' => $this->length,
+        ];
     }
 }

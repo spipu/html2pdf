@@ -41,7 +41,6 @@ try {
 After:
 
 ```php
-use Spipu\Html2Pdf\Exception\ExceptionFormatter;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Model\Config;
@@ -59,8 +58,7 @@ try {
     $html2pdf->writeHTML($html);
     $html2pdf->output('invoice.pdf');
 } catch (Html2PdfException $e) {
-    $formatter = new ExceptionFormatter($e);
-    echo $formatter->getHtmlMessage();
+    $logger->error($e->getMessage(), ['exception' => $e] + $e->getAdditionalData());
 }
 ```
 
@@ -112,6 +110,30 @@ A document is closed by its output: after it, all its methods throw an `Html2Pdf
 ### The security rules are shared
 
 In 5.4, `getSecurityService()` changed the rules of one document. Now it changes the rules of all the documents of the factory: a host allowed for a document is also allowed for the next ones. If a document needs its own rules, create a factory for it, see [Security](./security.md).
+
+### The exceptions
+
+A file refused by the security rules throws a `SecurityException`, and no longer an `HtmlParsingException`. Nothing changes if you catch `Html2PdfException`, the parent of all the exceptions.
+
+The `ExceptionFormatter` class is removed: Html2Pdf no longer displays the errors, because their details must not be shown to the users. Let your framework handle the exception, or write it in a log. `$e->getAdditionalData()` gives the details that it displayed.
+
+The `ERROR_CODE` constants are removed, and `getCode()` always returns 0: use the class of the exception, like `catch (ImageException $e)`.
+
+If you have your own security service, throw a `SecurityException` in its `checkValidPath()` method.
+
+If your code creates exceptions, in a custom tag for example, give their details to the constructor, the `set...()` methods are removed:
+
+```php
+// before
+$e = new HtmlParsingException('The attribute is missing');
+$e->setInvalidTag('example');
+throw $e;
+
+// after
+throw new HtmlParsingException('The attribute is missing', 'example');
+```
+
+See [Exceptions](./exception.md).
 
 ## Check your HTML
 

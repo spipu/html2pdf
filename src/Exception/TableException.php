@@ -16,5 +16,4 @@ namespace Spipu\Html2Pdf\Exception;
 
 class TableException extends Html2PdfException
 {
-    const int ERROR_CODE = 4;
 }

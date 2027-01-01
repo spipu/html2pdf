@@ -16,5 +16,4 @@ namespace Spipu\Html2Pdf\Exception;
 
 class BlockException extends Html2PdfException
 {
-    const int ERROR_CODE = 6;
 }

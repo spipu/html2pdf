@@ -35,10 +35,9 @@ class ExamplesTest extends TestCase
         // get the content of the file
         $content = file_get_contents($filename);
 
-        // keep only the example
-        $parts = explode('try {', $content);
-        $parts = explode('} catch', $parts[1]);
-        $content = $parts[0];
+        // keep only the example: its code starts after the last class to use
+        $content = preg_replace('/^.*\nuse [^\n]+;\n/s', '', $content, 1, $count);
+        $this->assertSame(1, $count, 'The code of the example is not found');
 
         // replace the good path
         $content = str_replace('dirname(__FILE__)', "'$folder'", $content);

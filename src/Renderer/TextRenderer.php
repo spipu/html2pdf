@@ -440,13 +440,11 @@ class TextRenderer
 
     private function createLongSentenceException(array $words, float $boxWidth, float $width): LongSentenceException
     {
-        $exception = new LongSentenceException(
-            'The current sentence takes more than '.$this->config->getSentenceMaxLines().' lines is the current box'
+        return new LongSentenceException(
+            'The current sentence takes more than '.$this->config->getSentenceMaxLines().' lines is the current box',
+            $this->joinWords($words),
+            $boxWidth,
+            $width
         );
-        $exception->setSentence($this->joinWords($words));
-        $exception->setWidthBox($boxWidth);
-        $exception->setLength($width);
-
-        return $exception;
     }
 }

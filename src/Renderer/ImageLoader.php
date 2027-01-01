@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Model\Config;
 use Spipu\Html2Pdf\Security\FileLoader;
 
@@ -43,7 +43,7 @@ class ImageLoader
      * @return array{src: string|null, width: int, height: int}
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getImage(string $source): array
@@ -76,7 +76,7 @@ class ImageLoader
      * @return array{0: int, 1: int}|null width and height
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getBackgroundImageSize(string $source): ?array
@@ -93,7 +93,7 @@ class ImageLoader
      * File to give to the PDF engine to draw an image, null if it must not be drawn
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getImageFile(string $source): ?string
@@ -112,7 +112,7 @@ class ImageLoader
      *
      * @return array{0: int, 1: int}|null
      *
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     private function getImageSize(string $source): ?array
@@ -130,9 +130,6 @@ class ImageLoader
 
     private function createException(string $message, string $source): ImageException
     {
-        $exception = new ImageException($message . ' [' . $source . ']');
-        $exception->setImage($source);
-
-        return $exception;
+        return new ImageException($message . ' [' . $source . ']', $source);
     }
 }

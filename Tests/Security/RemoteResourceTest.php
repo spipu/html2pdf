@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Security;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Html2PdfFactory;
@@ -110,7 +110,7 @@ class RemoteResourceTest extends AbstractTest
         try {
             $next->writeHTML('<table><tr><td><img src="' . self::$server->getUrl('/logo.png?next') . '"></td></tr></table>');
             $this->fail('The image of the next document must be refused');
-        } catch (HtmlParsingException $e) {
+        } catch (SecurityException $e) {
             $this->assertStringContainsString('Unauthorized path host', $e->getMessage());
         }
 
@@ -119,7 +119,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testImageRedirectionIsRefused(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized redirection');
 
         $this->html2pdf->writeHTML('<img src="' . self::$server->getUrl('/redirect') . '">');
@@ -127,7 +127,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testBackgroundRedirectionIsRefused(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized redirection');
 
         $this->html2pdf->writeHTML(
@@ -137,7 +137,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testStylesheetRedirectionIsRefused(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized redirection');
 
         $this->html2pdf->writeHTML(
@@ -247,7 +247,7 @@ class RemoteResourceTest extends AbstractTest
      */
     public function testRedirectionIsRefusedWhenTheImagesAreNotTested(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized redirection');
 
         $this->startDocument($this->createConfig()->setImageRequired(false), $this->createSecurity());
@@ -256,7 +256,7 @@ class RemoteResourceTest extends AbstractTest
 
     public function testPortNotAllowed(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path port');
 
         $security = new Security();

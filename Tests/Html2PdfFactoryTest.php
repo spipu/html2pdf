@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Spipu\Html2Pdf\Debug\DebugInterface;
 use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Extension\ExtensionInterface;
 use Spipu\Html2Pdf\Html2PdfFactory;
 use Spipu\Html2Pdf\Html2PdfInterface;
@@ -75,7 +76,7 @@ class Html2PdfFactoryTest extends TestCase
         $factory = new Html2PdfFactory($security);
         $factory->create();
 
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $factory->create()->writeHTML('<page><img src="/image.png"></page>');
     }
 
@@ -150,7 +151,7 @@ class Html2PdfFactoryTest extends TestCase
         $this->assertInstanceOf(Security::class, $defaultSecurity);
         $defaultSecurity->disableLocalFiles();
 
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $factory->create()->writeHTML('<page><img src="/image.png"></page>');
     }
 

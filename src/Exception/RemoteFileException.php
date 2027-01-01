@@ -16,19 +16,24 @@ namespace Spipu\Html2Pdf\Exception;
 
 class RemoteFileException extends Html2PdfException
 {
-    const int ERROR_CODE = 7;
+    protected string $url;
 
-    protected ?string $url = null;
-
-    public function setUrl(string $value): self
+    public function __construct(string $message, string $url)
     {
-        $this->url = $value;
+        parent::__construct($message);
 
-        return $this;
+        $this->url = $url;
     }
 
-    public function getUrl(): ?string
+    public function getUrl(): string
     {
         return $this->url;
+    }
+
+    public function getAdditionalData(): array
+    {
+        return [
+            'url' => $this->url,
+        ];
     }
 }

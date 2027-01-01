@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Security;
 
 use PHPUnit\Framework\TestCase;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
 use Spipu\Html2Pdf\Security\FileLoader;
 use Spipu\Html2Pdf\Security\Security;
@@ -198,7 +198,7 @@ class FileLoaderTest extends TestCase
 
     public function testRedirectionIsRefused(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized redirection on ' . self::$server->getUrl('/redirect'));
 
         $this->getLoader()->getContent(self::$server->getUrl('/redirect'));
@@ -206,7 +206,7 @@ class FileLoaderTest extends TestCase
 
     public function testPathIsChecked(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path host');
 
         $this->getLoader()->getImageSize('http://not-allowed.example/logo.png');

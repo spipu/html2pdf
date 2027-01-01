@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
-use Spipu\Html2Pdf\Security\FileLoader;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Parsing\Css as ParsingCss;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
+use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
  * Add an electronic signature to the document, on a block
@@ -46,7 +46,7 @@ class CertRenderer
     }
 
     /**
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     public function open(array $properties): bool
     {
@@ -69,7 +69,7 @@ class CertRenderer
     /**
      * Sign the document with the certificate, if it exists
      *
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     private function sign(array $properties): void
     {

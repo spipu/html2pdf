@@ -11,21 +11,13 @@
  */
 require_once dirname(__FILE__).'/../vendor/autoload.php';
 
-use Spipu\Html2Pdf\Exception\ExceptionFormatter;
-use Spipu\Html2Pdf\Exception\Html2PdfException;
 use Spipu\Html2Pdf\Html2PdfFactory;
 
+$html2pdf = (new Html2PdfFactory())->create();
 
-try {
-    $html2pdf = (new Html2PdfFactory())->create();
+$content = file_get_contents(dirname(__FILE__) . '/res/utf8.txt');
+$content = '<page style="font-family: freeserif"><br />'.nl2br($content).'</page>';
 
-    $content = file_get_contents(dirname(__FILE__) . '/res/utf8.txt');
-    $content = '<page style="font-family: freeserif"><br />'.nl2br($content).'</page>';
-
-    $html2pdf->getTcpdf()->SetDisplayMode('real');
-    $html2pdf->writeHTML($content);
-    $html2pdf->output('utf8.pdf');
-} catch (Html2PdfException $e) {
-    $formatter = new ExceptionFormatter($e);
-    echo $formatter->getHtmlMessage();
-}
+$html2pdf->getTcpdf()->SetDisplayMode('real');
+$html2pdf->writeHTML($content);
+$html2pdf->output('utf8.pdf');

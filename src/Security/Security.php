@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Security;
 
 use Spipu\Html2Pdf\Exception\Html2PdfException;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 
 class Security implements SecurityInterface
 {
@@ -60,20 +60,20 @@ class Security implements SecurityInterface
     protected bool $allowLocalFiles = true;
 
     /**
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     public function checkValidPath(string $path): void
     {
         // a null byte is never valid, and makes the PHP file functions throw a ValueError
         if (str_contains($path, "\0")) {
-            throw new HtmlParsingException('Unauthorized path with a null byte');
+            throw new SecurityException('Unauthorized path with a null byte');
         }
 
         // a local path is case-sensitive: it is checked as given
         $localPath = trim($path);
         $path = strtolower($localPath);
         if (!$this->checkValidPathScheme($path)) {
-            throw new HtmlParsingException('Unauthorized path scheme');
+            throw new SecurityException('Unauthorized path scheme');
         }
 
         if ($this->isLocalPath($path)) {
@@ -83,11 +83,11 @@ class Security implements SecurityInterface
 
         if ($this->checkAllowedHosts) {
             if (!$this->checkValidPathHost($path)) {
-                throw new HtmlParsingException('Unauthorized path host on ' . $path);
+                throw new SecurityException('Unauthorized path host on ' . $path);
             }
 
             if (!$this->checkValidPathPort($path)) {
-                throw new HtmlParsingException('Unauthorized path port on ' . $path);
+                throw new SecurityException('Unauthorized path port on ' . $path);
             }
         }
     }
@@ -134,16 +134,16 @@ class Security implements SecurityInterface
 
     /**
      * @param string $path local path, with its original case
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     protected function checkValidLocalPath(string $path): void
     {
         if (!$this->allowLocalFiles) {
-            throw new HtmlParsingException('Unauthorized local file');
+            throw new SecurityException('Unauthorized local file');
         }
 
         if (in_array(substr($path, 0, 1), self::TCPDF_PREFIXES, true)) {
-            throw new HtmlParsingException('Unauthorized local path on ' . $path);
+            throw new SecurityException('Unauthorized local path on ' . $path);
         }
 
         if (count($this->allowedDirectories) === 0) {
@@ -159,7 +159,7 @@ class Security implements SecurityInterface
             }
         }
 
-        throw new HtmlParsingException('Unauthorized local path on ' . $path);
+        throw new SecurityException('Unauthorized local path on ' . $path);
     }
 
     /**

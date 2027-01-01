@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Spipu\Html2Pdf\Tests\Security;
 
 use Spipu\Html2Pdf\Exception\Html2PdfException;
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Security\Security;
 use Spipu\Html2Pdf\Tests\AbstractTest;
 
@@ -34,7 +34,7 @@ class SecurityTest extends AbstractTest
 
     public function testBadScheme(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
 
         $security = new Security();
@@ -56,7 +56,7 @@ class SecurityTest extends AbstractTest
     #[\PHPUnit\Framework\Attributes\DataProvider('providerInvalidUrl')]
     public function testInvalidUrl(string $url): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path scheme');
 
         $security = new Security();
@@ -66,7 +66,7 @@ class SecurityTest extends AbstractTest
 
     public function testBadHost(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path host');
 
         $security = new Security();
@@ -86,7 +86,7 @@ class SecurityTest extends AbstractTest
 
     public function testPortNotAllowedByDefault(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path port on https://www.html2pdf.fr:8443/logo.gif');
 
         $security = new Security();
@@ -100,7 +100,7 @@ class SecurityTest extends AbstractTest
         $security->addAllowedHost('intranet', [8080]);
         $security->checkValidPath('http://intranet:8080/logo.gif');
 
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path port');
         $security->checkValidPath('http://intranet/logo.gif');
     }
@@ -112,7 +112,7 @@ class SecurityTest extends AbstractTest
         $security->addAllowedHost('intranet', [8081]);
         $security->checkValidPath('http://intranet:8081/logo.gif');
 
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path port');
         $security->checkValidPath('http://intranet:8080/logo.gif');
     }
@@ -214,7 +214,7 @@ class SecurityTest extends AbstractTest
             $security = new Security();
             $security->addAllowedDirectory($root . '/allowed');
 
-            $this->expectException(HtmlParsingException::class);
+            $this->expectException(SecurityException::class);
             $this->expectExceptionMessage('Unauthorized local path');
             $security->checkValidPath($root . $path);
         } finally {
@@ -247,7 +247,7 @@ class SecurityTest extends AbstractTest
 
     public function testLocalFilesDisabled(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized local file');
 
         $security = new Security();
@@ -278,7 +278,7 @@ class SecurityTest extends AbstractTest
     #[\PHPUnit\Framework\Attributes\DataProvider('providerTcpdfPrefix')]
     public function testTcpdfPrefixIsRefused(string $path): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized local path on ' . $path);
 
         $security = new Security();
@@ -287,7 +287,7 @@ class SecurityTest extends AbstractTest
 
     public function testNullByte(): void
     {
-        $this->expectException(HtmlParsingException::class);
+        $this->expectException(SecurityException::class);
         $this->expectExceptionMessage('Unauthorized path with a null byte');
 
         $security = new Security();

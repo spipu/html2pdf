@@ -45,9 +45,7 @@ abstract class AbstractSvgTag extends AbstractRendererTag
     protected function openSvg(array $properties): void
     {
         if (!$this->renderers->getSvg()->isDrawing()) {
-            $e = new HtmlParsingException('The asked ['.$this->getName().'] tag is not in a [DRAW] tag');
-            $e->setInvalidTag($this->getName());
-            throw $e;
+            throw new HtmlParsingException('The asked ['.$this->getName().'] tag is not in a [DRAW] tag', $this->getName());
         }
 
         $transform = null;

@@ -36,6 +36,6 @@ $security->addAllowedDirectory(dirname(__DIR__, 2));
 $html2pdf = (new Spipu\Html2Pdf\Html2PdfFactory($security))->create();
 try {
     $html2pdf->writeHTML('<img src="' . $outsidePath . '">');
-} catch (Spipu\Html2Pdf\Exception\HtmlParsingException $e) {
+} catch (Spipu\Html2Pdf\Exception\SecurityException $e) {
     echo 'allowed directory: ' . $e->getMessage() . "\n";
 }

@@ -152,9 +152,12 @@ class SvgDrawerTest extends TestCase
 
     public function testUnknownAction(): void
     {
-        $this->expectException(HtmlParsingException::class);
-        $this->expectExceptionMessage('[b] is unknown');
-
-        (new SvgPathDrawer($this->drawer))->draw([['M', 0., 0.], ['b']], 'D');
+        try {
+            (new SvgPathDrawer($this->drawer))->draw([['M', 0., 0.], ['b']], 'D');
+            $this->fail('An exception must be thrown');
+        } catch (HtmlParsingException $exception) {
+            $this->assertStringContainsString('[b] is unknown', $exception->getMessage());
+            $this->assertSame('path', $exception->getInvalidTag());
+        }
     }
 }

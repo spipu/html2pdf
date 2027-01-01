@@ -49,9 +49,7 @@ class TagParser
         // name of the tag, opening, closure, auto-closure
         $tag = '<([\/]{0,1})([_a-z0-9]+)([\/>\s]+)';
         if (!preg_match('/'.$tag.'/isU', $code, $match)) {
-            $e = new HtmlParsingException('The HTML tag ['.$code.'] provided is invalid');
-            $e->setInvalidTag($code);
-            throw $e;
+            throw new HtmlParsingException('The HTML tag ['.$code.'] provided is invalid', $code);
         }
         $close     = ($match[1] === '/');
         $autoclose = (preg_match('/\/>$/isU', $code) === 1);

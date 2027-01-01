@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Security;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 
 /**
  * Load the files used by a document (images and stylesheets): local files, data URIs and remote http/https files.
@@ -76,7 +76,7 @@ class FileLoader
     /**
      * Content of a local or remote file, null if a local file can not be loaded
      *
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getContent(string $path): ?string
@@ -103,7 +103,7 @@ class FileLoader
      * Size of an image in pixels, null if it is not an image or if a local file can not be loaded
      *
      * @return array{0: int, 1: int}|null width and height
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getImageSize(string $src): ?array
@@ -131,7 +131,7 @@ class FileLoader
      * File to give to the PDF engine to draw an image: a local path, or its data prefixed by "@" for a data URI.
      * Null if a local file does not exist, or if the temporary file of a remote image can not be written.
      *
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function getImageFile(string $src): ?string
@@ -159,7 +159,7 @@ class FileLoader
     /**
      * Absolute path of a local file, null if it does not exist
      *
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     public function getLocalFile(string $path): ?string
     {
@@ -201,7 +201,7 @@ class FileLoader
     }
 
     /**
-     * @throws HtmlParsingException if the server answers with a redirection
+     * @throws SecurityException if the server answers with a redirection
      * @throws RemoteFileException if the file can not be loaded
      */
     private function loadRemote(string $url): string
@@ -223,7 +223,7 @@ class FileLoader
     }
 
     /**
-     * @throws HtmlParsingException if the server answers with a redirection
+     * @throws SecurityException if the server answers with a redirection
      * @throws RemoteFileException if the file can not be loaded
      */
     private function download(string $url): string
@@ -258,7 +258,7 @@ class FileLoader
         try {
             $statusCode = $this->getStatusCode(stream_get_meta_data($handle));
             if (($statusCode >= 300) && ($statusCode < 400)) {
-                throw new HtmlParsingException('Unauthorized redirection on ' . $url);
+                throw new SecurityException('Unauthorized redirection on ' . $url);
             }
 
             if ($statusCode === 0) {
@@ -324,10 +324,7 @@ class FileLoader
 
     private function createRemoteFileException(string $url, string $reason): RemoteFileException
     {
-        $exception = new RemoteFileException('Unable to load the remote file [' . $url . ']: ' . $reason);
-        $exception->setUrl($url);
-
-        return $exception;
+        return new RemoteFileException('Unable to load the remote file [' . $url . ']: ' . $reason, $url);
     }
 
     private function createTemporaryFile(string $content): ?string

@@ -140,14 +140,11 @@ class TagProcessor
 
     private function createUnknownTagException(Node $node): HtmlParsingException
     {
-        $exception = new HtmlParsingException(
-            'The html tag ['.$node->getName().'] is not known by Html2Pdf. '.
-            'You can create it and push it on the Html2Pdf GitHub project.'
+        return new HtmlParsingException(
+            'The html tag ['.$node->getName().'] is not known by Html2Pdf. You can create it and push it on the Html2Pdf GitHub project.',
+            $node->getName(),
+            $node->getLine()
         );
-        $exception->setInvalidTag($node->getName());
-        $exception->setHtmlLine($node->getLine());
-
-        return $exception;
     }
 
     /**

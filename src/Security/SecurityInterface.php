@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Security;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 
 interface SecurityInterface
 {
     /**
-     * @throws HtmlParsingException
+     * @throws SecurityException
      */
     public function checkValidPath(string $path): void;
 }

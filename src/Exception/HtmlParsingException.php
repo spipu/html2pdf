@@ -16,20 +16,21 @@ namespace Spipu\Html2Pdf\Exception;
 
 class HtmlParsingException extends Html2PdfException
 {
-    const int ERROR_CODE = 1;
+    protected ?string $invalidTag;
 
-    protected ?string $invalidTag = null;
+    protected ?int $htmlLine;
 
     /**
-     * the line in HTML data where the error occurred
+     * @param string $message message of the error
+     * @param string|null $invalidTag name of the tag in error, null if the error does not come from a tag
+     * @param int|null $htmlLine line of the HTML where the error occurred, null if it is not known
      */
-    protected ?int $htmlLine = null;
-
-    public function setInvalidTag(string $value): self
+    public function __construct(string $message, ?string $invalidTag = null, ?int $htmlLine = null)
     {
-        $this->invalidTag = $value;
+        parent::__construct($message);
 
-        return $this;
+        $this->invalidTag = $invalidTag;
+        $this->htmlLine = $htmlLine;
     }
 
     public function getInvalidTag(): ?string
@@ -37,15 +38,16 @@ class HtmlParsingException extends Html2PdfException
         return $this->invalidTag;
     }
 
-    public function setHtmlLine(?int $lineNumber): self
-    {
-        $this->htmlLine = $lineNumber;
-
-        return $this;
-    }
-
     public function getHtmlLine(): ?int
     {
         return $this->htmlLine;
+    }
+
+    public function getAdditionalData(): array
+    {
+        return [
+            'invalid_tag' => $this->invalidTag,
+            'html_line' => $this->htmlLine,
+        ];
     }
 }

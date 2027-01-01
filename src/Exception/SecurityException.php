@@ -1,6 +1,6 @@
 <?php
 /**
- * Html2Pdf Library - Tests
+ * Html2Pdf Library - Exception class
  *
  * HTML => PDF converter
  * distributed under the OSL-3.0 License
@@ -12,10 +12,11 @@
 
 declare(strict_types=1);
 
-namespace Spipu\Html2Pdf\Tests\TestCase;
+namespace Spipu\Html2Pdf\Exception;
 
-use PHPUnit\Framework\TestCase;
-
-abstract class ExceptionFormatterTestCase extends TestCase
+/**
+ * A file is refused by the security rules
+ */
+class SecurityException extends Html2PdfException
 {
 }

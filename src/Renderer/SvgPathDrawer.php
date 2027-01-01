@@ -159,9 +159,7 @@ class SvgPathDrawer
                 break;
 
             default:
-                $e = new HtmlParsingException('SVG Path Error : ['.$name.'] is unknown');
-                $e->setInvalidTag('POLYGON');
-                throw $e;
+                throw new HtmlParsingException('SVG Path Error : ['.$name.'] is unknown', 'path');
         }
     }
 

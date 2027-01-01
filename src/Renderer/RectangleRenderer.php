@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Renderer;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\ImageException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Layout\Layout;
 use Spipu\Html2Pdf\Model\BorderSide;
 use Spipu\Html2Pdf\Pdf\TcpdfProxy;
@@ -94,7 +94,7 @@ class RectangleRenderer
      * @param array $background background read by the CSS parser
      *
      * @throws ImageException
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function draw(

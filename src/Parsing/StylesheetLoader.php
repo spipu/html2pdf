@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace Spipu\Html2Pdf\Parsing;
 
-use Spipu\Html2Pdf\Exception\HtmlParsingException;
 use Spipu\Html2Pdf\Exception\RemoteFileException;
+use Spipu\Html2Pdf\Exception\SecurityException;
 use Spipu\Html2Pdf\Security\FileLoader;
 
 /**
@@ -34,7 +34,7 @@ class StylesheetLoader
      * @param array<string, string> $attributes attributes of the link tag
      *
      * @return string the CSS code, empty if the link is not a stylesheet
-     * @throws HtmlParsingException
+     * @throws SecurityException
      * @throws RemoteFileException
      */
     public function load(array $attributes): string
