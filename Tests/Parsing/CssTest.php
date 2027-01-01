@@ -34,6 +34,37 @@ class CssTest extends AbstractTest
     }
 
     /**
+     * The name of a property that is a number is ignored, like any unknown one
+     */
+    public function testNumericProperty(): void
+    {
+        $result = $this->getPdf('<style>p {100: red; color: #FF0000}</style><p style="7: a">a</p>');
+
+        $this->assertStringContainsString(self::RED, $result);
+    }
+
+    #[DataProvider('displayProvider')]
+    public function testDisplay(string $display, ?string $expected): void
+    {
+        $this->assertSame($expected, $this->analyseStyle('display: '.$display)['display']);
+    }
+
+    public static function displayProvider(): array
+    {
+        return [
+            ['inline', 'inline'],
+            ['block', 'block'],
+            ['none', 'none'],
+            ['unknown', null],
+        ];
+    }
+
+    public function testIdInUpperCase(): void
+    {
+        $this->assertStringContainsString(self::RED, $this->getPdf('<style>#Total {color: #FF0000}</style><p id="TOTAL">a</p>'));
+    }
+
+    /**
      * ".5" and ".50" are equal numbers, but not the same selector
      */
     public function testNumericClasses(): void

@@ -6,6 +6,8 @@
      colors="true"
      backupGlobals="false"
      backupStaticProperties="false"
+     failOnNotice="true"
+     failOnWarning="true"
 >
     <testsuites>
         <testsuite name="unit">
